@@ -2599,6 +2599,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PCI scan done'**
   String get pciScanned;
+
+  /// No description provided for @securitySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Security Settings'**
+  String get securitySettings;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changeUsernameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Username'**
+  String get changeUsernameTitle;
+
+  /// No description provided for @oldPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Password'**
+  String get oldPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPassword;
+
+  /// No description provided for @oldUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Username'**
+  String get oldUsername;
+
+  /// No description provided for @newUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'New Username'**
+  String get newUsername;
+
+  /// No description provided for @confirmUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Username'**
+  String get confirmUsername;
+
+  /// No description provided for @dateTimeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & Time'**
+  String get dateTimeSettings;
+
+  /// No description provided for @syncClientTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with This Device'**
+  String get syncClientTime;
+
+  /// No description provided for @dstSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Daylight Saving Time'**
+  String get dstSettings;
+
+  /// No description provided for @systemServices.
+  ///
+  /// In en, this message translates to:
+  /// **'System Services'**
+  String get systemServices;
+
+  /// No description provided for @adbSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'ADB'**
+  String get adbSwitch;
+
+  /// No description provided for @modemLogSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Modem Log'**
+  String get modemLogSwitch;
+
+  /// No description provided for @telnetService.
+  ///
+  /// In en, this message translates to:
+  /// **'Telnet Service'**
+  String get telnetService;
+
+  /// No description provided for @sshService.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH'**
+  String get sshService;
+
+  /// No description provided for @commLogBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Comm Log Backup'**
+  String get commLogBackup;
+
+  /// No description provided for @unormalReboot.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected Reboot Protection'**
+  String get unormalReboot;
+
+  /// No description provided for @tr069LogSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'TR-069 Log'**
+  String get tr069LogSwitch;
+
+  /// No description provided for @sfpIpa.
+  ///
+  /// In en, this message translates to:
+  /// **'SFP IPA Mode'**
+  String get sfpIpa;
+
+  /// No description provided for @lightsOut.
+  ///
+  /// In en, this message translates to:
+  /// **'LED Lights-Out Schedule'**
+  String get lightsOut;
+
+  /// No description provided for @wifiSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Schedule'**
+  String get wifiSchedule;
+
+  /// No description provided for @scheduledRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled Restart'**
+  String get scheduledRestart;
+
+  /// No description provided for @systemLog.
+  ///
+  /// In en, this message translates to:
+  /// **'System Log'**
+  String get systemLog;
+
+  /// No description provided for @refreshLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Log'**
+  String get refreshLog;
+
+  /// No description provided for @logSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Settings'**
+  String get logSettings;
+
+  /// No description provided for @logGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Grade'**
+  String get logGrade;
+
+  /// No description provided for @logSizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Size (KB)'**
+  String get logSizeKb;
+
+  /// No description provided for @networkTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Tools'**
+  String get networkTools;
+
+  /// No description provided for @pingTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping'**
+  String get pingTool;
+
+  /// No description provided for @traceTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Traceroute'**
+  String get traceTool;
+
+  /// No description provided for @tcpdumpTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Tcpdump'**
+  String get tcpdumpTool;
+
+  /// No description provided for @remoteCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote Packet Capture'**
+  String get remoteCapture;
+
+  /// No description provided for @pingHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get pingHost;
+
+  /// No description provided for @pingTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping Count'**
+  String get pingTimes;
+
+  /// No description provided for @runTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get runTool;
+
+  /// No description provided for @stopTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopTool;
+
+  /// No description provided for @getStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get getStatus;
+
+  /// No description provided for @selfCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Self-Check'**
+  String get selfCheck;
+
+  /// No description provided for @runSelfCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Run Self-Check'**
+  String get runSelfCheck;
+
+  /// No description provided for @upgradeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade Settings'**
+  String get upgradeSettings;
+
+  /// No description provided for @autoUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Upgrade'**
+  String get autoUpgrade;
+
+  /// No description provided for @latestVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Version'**
+  String get latestVersion;
+
+  /// No description provided for @fotaSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'FOTA Settings'**
+  String get fotaSettings;
+
+  /// No description provided for @calibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration'**
+  String get calibration;
+
+  /// No description provided for @restoreFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Factory Settings'**
+  String get restoreFactory;
+
+  /// No description provided for @restoreWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This will erase all settings and reboot the device. Continue?'**
+  String get restoreWarning;
+
+  /// No description provided for @passwordChangedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Please log in again.'**
+  String get passwordChangedMsg;
+
+  /// No description provided for @factoryResetMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Factory reset started. Please log in again.'**
+  String get factoryResetMsg;
+
+  /// No description provided for @restartWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart Week (CSV)'**
+  String get restartWeek;
+
+  /// No description provided for @startTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Time'**
+  String get startTimeLabel;
+
+  /// No description provided for @endTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End Time'**
+  String get endTimeLabel;
+
+  /// No description provided for @restartTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart Time'**
+  String get restartTimeLabel;
 }
 
 class _AppLocalizationsDelegate

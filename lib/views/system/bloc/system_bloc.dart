@@ -19,6 +19,37 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     on<DataSwitchApplied>(_onDataSwitch);
     on<RoamingApplied>(_onRoaming);
     on<ApnApplied>(_onApn);
+    on<PasswdChanged>(_onPasswdChanged);
+    on<UsernameChanged>(_onUsernameChanged);
+    on<LanguageApplied>(_onLanguageApplied);
+    on<DateTimeApplied>(_onDateTimeApplied);
+    on<SyncClientTimeRequested>(_onSyncClientTime);
+    on<DstApplied>(_onDstApplied);
+    on<AdbApplied>(_onAdbApplied);
+    on<ModemLogApplied>(_onModemLogApplied);
+    on<SysServiceApplied>(_onSysServiceApplied);
+    on<SshApplied>(_onSshApplied);
+    on<CommLogApplied>(_onCommLogApplied);
+    on<UnormalRebootApplied>(_onUnormalRebootApplied);
+    on<Tr069LogApplied>(_onTr069LogApplied);
+    on<RestoreFactoryRequested>(_onRestoreFactory);
+    on<SfpApplied>(_onSfpApplied);
+    on<LightsOutApplied>(_onLightsOutApplied);
+    on<WifiScheduleApplied>(_onWifiScheduleApplied);
+    on<RestartTimerApplied>(_onRestartTimerApplied);
+    on<LogInfoApplied>(_onLogInfoApplied);
+    on<SysLogRequested>(_onSysLogRequested);
+    on<PingRunRequested>(_onPingRun);
+    on<PingStopRequested>(_onPingStop);
+    on<TraceRunRequested>(_onTraceRun);
+    on<TraceStopRequested>(_onTraceStop);
+    on<TcpdumpStartRequested>(_onTcpdumpStart);
+    on<TcpdumpStopRequested>(_onTcpdumpStop);
+    on<TcpdumpStatusRequested>(_onTcpdumpStatus);
+    on<RemoteCaptureApplied>(_onRemoteCaptureApplied);
+    on<SelfCheckRunRequested>(_onSelfCheckRun);
+    on<AutoUpgradeApplied>(_onAutoUpgradeApplied);
+    on<FotaApplied>(_onFotaApplied);
   }
 
   final DeviceApi _deviceApi;
@@ -33,6 +64,31 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     final data = await _networkApi.getDataSwitch();
     final roam = await _networkApi.getDataRoaming();
     final apn = await _networkApi.getApnConfig();
+    final dateTimeRes = await _systemApi.getDateTime();
+    final dstRes = await _systemApi.getDstSettings();
+    final adbRes = await _systemApi.getAdbSwitch();
+    final modemLogRes = await _systemApi.getModemLogSwitch();
+    final serviceRes = await _systemApi.getSysService();
+    final sshRes = await _systemApi.getSshSettings();
+    final commLogRes = await _systemApi.getCommLogBackup();
+    final unormalRes = await _systemApi.getUnormalReboot();
+    final tr069LogRes = await _systemApi.getTr069LogSwitch();
+    final sfpRes = await _systemApi.getSfpIpa();
+    final lightsRes = await _systemApi.getLightsOut();
+    final wifiSchedRes = await _systemApi.getWifiSchedule();
+    final restartRes = await _systemApi.getRestartTimer();
+    final logInfoRes = await _systemApi.getLogInfo();
+    final remoteCapRes = await _systemApi.getRemoteCapture();
+    final selfCheckRes = await _systemApi.getSelfCheck();
+    final autoUpgradeRes = await _systemApi.getAutoUpgrade();
+    final detectionRes = await _systemApi.getDetectionVersion();
+    final fotaRes = await _systemApi.getFota();
+    final lteCalRes = await _systemApi.getLteCalibration();
+    final nrCalRes = await _systemApi.getNrCalibration();
+    final wcdmaCalRes = await _systemApi.getWcdmaCalibration();
+    final endcRes = await _systemApi.getEndcInfo();
+    final mountRes = await _systemApi.getMountInfo();
+    final sysLogRes = await _systemApi.getSysLog();
 
     String? err;
     if (sys.isFailure) {
@@ -50,6 +106,40 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
         dataSwitch: data.data?.toJson() ?? const <String, dynamic>{},
         roaming: roam.data?.toJson() ?? const <String, dynamic>{},
         apn: apn.data?.toJson() ?? const <String, dynamic>{},
+        dateTime: dateTimeRes.data?.toJson() ?? const <String, dynamic>{},
+        dst: dstRes.data?.toJson() ?? const <String, dynamic>{},
+        adb: adbRes.data?.toJson() ?? const <String, dynamic>{},
+        modemLog: modemLogRes.data?.toJson() ?? const <String, dynamic>{},
+        sysService: serviceRes.data?.toJson() ?? const <String, dynamic>{},
+        ssh: sshRes.data?.toJson() ?? const <String, dynamic>{},
+        commLog: commLogRes.data?.toJson() ?? const <String, dynamic>{},
+        unormal: unormalRes.data?.toJson() ?? const <String, dynamic>{},
+        tr069Log: tr069LogRes.data?.toJson() ?? const <String, dynamic>{},
+        sfpIpa: sfpRes.data?.toJson() ?? const <String, dynamic>{},
+        lightsOut: lightsRes.data?.toJson() ?? const <String, dynamic>{},
+        wifiSchedule: wifiSchedRes.data?.toJson() ?? const <String, dynamic>{},
+        restartTimer: restartRes.data?.toJson() ?? const <String, dynamic>{},
+        logInfo: logInfoRes.data?.toJson() ?? const <String, dynamic>{},
+        remoteCapture: remoteCapRes.data?.toJson() ?? const <String, dynamic>{},
+        selfCheck: selfCheckRes.data?.toJson() ?? const <String, dynamic>{},
+        autoUpgrade: autoUpgradeRes.data?.toJson() ?? const <String, dynamic>{},
+        detectionVersion:
+            detectionRes.data?.toJson()['get_version']?.toString() ?? '',
+        fota: fotaRes.data?.toJson() ?? const <String, dynamic>{},
+        lteCal: lteCalRes.isSuccess
+            ? (lteCalRes.data!.toJson()['message']?.toString() ?? '')
+            : (lteCalRes.error?.displayMessage() ?? ''),
+        nrCal: nrCalRes.isSuccess
+            ? (nrCalRes.data!.toJson()['message']?.toString() ?? '')
+            : (nrCalRes.error?.displayMessage() ?? ''),
+        wcdmaCal: wcdmaCalRes.isSuccess
+            ? (wcdmaCalRes.data!.toJson()['message']?.toString() ?? '')
+            : (wcdmaCalRes.error?.displayMessage() ?? ''),
+        endcInfo: endcRes.isSuccess
+            ? (endcRes.data!.toJson()['message']?.toString() ?? '')
+            : (endcRes.error?.displayMessage() ?? ''),
+        mountInfo: mountRes.data?.toJson()['mount_info']?.toString() ?? '',
+        sysLogText: sysLogRes.data?.toJson()['text']?.toString() ?? '',
       ),
     );
   }
@@ -132,5 +222,552 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     }
     emit(state.copyWith(actionLoading: false, successMessage: 'apn'));
     add(const SystemRefreshed());
+  }
+
+  Future<void> _finishSaved(
+    Emitter<SystemState> emit,
+    dynamic res, {
+    String message = 'saved',
+  }) async {
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(actionLoading: false, successMessage: message));
+    add(const SystemRefreshed());
+  }
+
+  Future<void> _onPasswdChanged(
+    PasswdChanged event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setChangePasswd(data: event.data);
+    await _finishSaved(emit, res, message: 'passwd_changed');
+  }
+
+  Future<void> _onUsernameChanged(
+    UsernameChanged event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setChangeUsername(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onLanguageApplied(
+    LanguageApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setLanguage(
+      data: <String, dynamic>{'languageSelect': event.code.toUpperCase()},
+    );
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onDateTimeApplied(
+    DateTimeApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setDateTime(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onSyncClientTime(
+    SyncClientTimeRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final now = DateTime.now();
+    String two(int v) {
+      return v.toString().padLeft(2, '0');
+    }
+
+    final formatted =
+        '${now.year}-${two(now.month)}-${two(now.day)} ${two(now.hour)}:${two(now.minute)}:${two(now.second)}';
+    final res = await _systemApi.syncClientTime(
+      data: <String, dynamic>{'clientTime': formatted},
+    );
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onDstApplied(
+    DstApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setDstSettings(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onAdbApplied(
+    AdbApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setAdbSwitch(
+      data: <String, dynamic>{'adbSwitch': event.enabled ? '1' : '0'},
+    );
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onModemLogApplied(
+    ModemLogApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setModemLogSwitch(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onSysServiceApplied(
+    SysServiceApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setSysService(
+      data: <String, dynamic>{'telnet_orca': event.enabled ? '1' : '0'},
+    );
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onSshApplied(
+    SshApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setSshSettings(
+      data: <String, dynamic>{'ssh': event.enabled ? '1' : '0'},
+    );
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onCommLogApplied(
+    CommLogApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setCommLogBackup(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onUnormalRebootApplied(
+    UnormalRebootApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setUnormalReboot(
+      data: <String, dynamic>{
+        'sysUnormalRebootSwitch': event.enabled ? '1' : '0',
+      },
+    );
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onTr069LogApplied(
+    Tr069LogApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setTr069LogSwitch(
+      data: <String, dynamic>{'switch': event.enabled ? '1' : '0'},
+    );
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onRestoreFactory(
+    RestoreFactoryRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.restoreFactory();
+    await _finishSaved(emit, res, message: 'factory_reset');
+  }
+
+  Future<void> _onSfpApplied(
+    SfpApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setSfpIpa(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onLightsOutApplied(
+    LightsOutApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setLightsOut(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onWifiScheduleApplied(
+    WifiScheduleApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setWifiSchedule(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onRestartTimerApplied(
+    RestartTimerApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setRestartTimer(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onLogInfoApplied(
+    LogInfoApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setLogInfo(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onSysLogRequested(
+    SysLogRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.getSysLog();
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        sysLogText: res.data!.toJson()['text']?.toString() ?? '',
+        clearError: true,
+      ),
+    );
+  }
+
+  Future<void> _onPingRun(
+    PingRunRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.sendNetworkTool(
+      subcmd: 0,
+      extra: <String, dynamic>{'pingTimes': event.times, 'url': event.url},
+    );
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final fileRes = await _systemApi.getFileData(
+      url: '/tmp/tzwww/pingrt',
+      subcmd: 168,
+    );
+    if (fileRes.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: fileRes.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        pingResult: fileRes.data!.toJson()['text']?.toString() ?? '',
+        clearError: true,
+      ),
+    );
+  }
+
+  Future<void> _onPingStop(
+    PingStopRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.sendNetworkTool(
+      subcmd: 0,
+      extra: <String, dynamic>{'pingTimes': '0', 'url': ''},
+    );
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(actionLoading: false, clearError: true));
+  }
+
+  Future<void> _onTraceRun(
+    TraceRunRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.sendNetworkTool(
+      subcmd: 2,
+      extra: <String, dynamic>{
+        'stopped': '0',
+        'port': event.port,
+        'url': event.url,
+      },
+    );
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final fileRes = await _systemApi.getFileData(
+      url: '/tmp/tzwww/tracepathrt',
+      subcmd: 168,
+    );
+    if (fileRes.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: fileRes.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        traceResult: fileRes.data!.toJson()['text']?.toString() ?? '',
+        clearError: true,
+      ),
+    );
+  }
+
+  Future<void> _onTraceStop(
+    TraceStopRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.sendNetworkTool(
+      subcmd: 2,
+      extra: <String, dynamic>{'stopped': '1', 'port': '-1', 'url': ''},
+    );
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(actionLoading: false, clearError: true));
+  }
+
+  Future<void> _onTcpdumpStart(
+    TcpdumpStartRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.sendNetworkTool(
+      subcmd: 1,
+      extra: <String, dynamic>{'stopped': '1', 'if': event.iface},
+    );
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(actionLoading: false, successMessage: 'saved'));
+    add(const SystemRefreshed());
+  }
+
+  Future<void> _onTcpdumpStop(
+    TcpdumpStopRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.sendNetworkTool(
+      subcmd: 1,
+      extra: <String, dynamic>{'stopped': '0', 'if': ''},
+    );
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(actionLoading: false, clearError: true));
+  }
+
+  Future<void> _onTcpdumpStatus(
+    TcpdumpStatusRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.sendNetworkTool(
+      subcmd: 1,
+      extra: <String, dynamic>{'if': event.iface},
+      isPost: false,
+    );
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        tcpdumpStatus: res.data!.toJson()['message']?.toString() ?? '',
+        clearError: true,
+      ),
+    );
+  }
+
+  Future<void> _onRemoteCaptureApplied(
+    RemoteCaptureApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setRemoteCapture(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onSelfCheckRun(
+    SelfCheckRunRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.runSelfCheck();
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        selfCheck: res.data!.toJson(),
+        successMessage: 'saved',
+        clearError: true,
+      ),
+    );
+  }
+
+  Future<void> _onAutoUpgradeApplied(
+    AutoUpgradeApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setAutoUpgrade(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onFotaApplied(
+    FotaApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setFota(data: event.data);
+    await _finishSaved(emit, res);
   }
 }

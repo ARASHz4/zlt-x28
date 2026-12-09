@@ -46,3 +46,249 @@ class ApnApplied extends SystemEvent {
     return <Object?>[data];
   }
 }
+
+class PasswdChanged extends SystemEvent {
+  const PasswdChanged(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class UsernameChanged extends SystemEvent {
+  const UsernameChanged(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class LanguageApplied extends SystemEvent {
+  const LanguageApplied(this.code);
+  final String code;
+  @override
+  List<Object?> get props {
+    return <Object?>[code];
+  }
+}
+
+class DateTimeApplied extends SystemEvent {
+  const DateTimeApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class SyncClientTimeRequested extends SystemEvent {
+  const SyncClientTimeRequested();
+}
+
+class DstApplied extends SystemEvent {
+  const DstApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class AdbApplied extends SystemEvent {
+  const AdbApplied(this.enabled);
+  final bool enabled;
+  @override
+  List<Object?> get props {
+    return <Object?>[enabled];
+  }
+}
+
+class ModemLogApplied extends SystemEvent {
+  const ModemLogApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class SysServiceApplied extends SystemEvent {
+  const SysServiceApplied(this.enabled);
+  final bool enabled;
+  @override
+  List<Object?> get props {
+    return <Object?>[enabled];
+  }
+}
+
+class SshApplied extends SystemEvent {
+  const SshApplied(this.enabled);
+  final bool enabled;
+  @override
+  List<Object?> get props {
+    return <Object?>[enabled];
+  }
+}
+
+class CommLogApplied extends SystemEvent {
+  const CommLogApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class UnormalRebootApplied extends SystemEvent {
+  const UnormalRebootApplied(this.enabled);
+  final bool enabled;
+  @override
+  List<Object?> get props {
+    return <Object?>[enabled];
+  }
+}
+
+class Tr069LogApplied extends SystemEvent {
+  const Tr069LogApplied(this.enabled);
+  final bool enabled;
+  @override
+  List<Object?> get props {
+    return <Object?>[enabled];
+  }
+}
+
+class RestoreFactoryRequested extends SystemEvent {
+  const RestoreFactoryRequested();
+}
+
+class SfpApplied extends SystemEvent {
+  const SfpApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class LightsOutApplied extends SystemEvent {
+  const LightsOutApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class WifiScheduleApplied extends SystemEvent {
+  const WifiScheduleApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class RestartTimerApplied extends SystemEvent {
+  const RestartTimerApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class LogInfoApplied extends SystemEvent {
+  const LogInfoApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class SysLogRequested extends SystemEvent {
+  const SysLogRequested();
+}
+
+class PingRunRequested extends SystemEvent {
+  const PingRunRequested({required this.url, required this.times});
+  final String url;
+  final String times;
+  @override
+  List<Object?> get props {
+    return <Object?>[url, times];
+  }
+}
+
+class PingStopRequested extends SystemEvent {
+  const PingStopRequested();
+}
+
+class TraceRunRequested extends SystemEvent {
+  const TraceRunRequested({required this.url, required this.port});
+  final String url;
+  final String port;
+  @override
+  List<Object?> get props {
+    return <Object?>[url, port];
+  }
+}
+
+class TraceStopRequested extends SystemEvent {
+  const TraceStopRequested();
+}
+
+class TcpdumpStartRequested extends SystemEvent {
+  const TcpdumpStartRequested(this.iface);
+  final String iface;
+  @override
+  List<Object?> get props {
+    return <Object?>[iface];
+  }
+}
+
+class TcpdumpStopRequested extends SystemEvent {
+  const TcpdumpStopRequested();
+}
+
+class TcpdumpStatusRequested extends SystemEvent {
+  const TcpdumpStatusRequested(this.iface);
+  final String iface;
+  @override
+  List<Object?> get props {
+    return <Object?>[iface];
+  }
+}
+
+class RemoteCaptureApplied extends SystemEvent {
+  const RemoteCaptureApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class SelfCheckRunRequested extends SystemEvent {
+  const SelfCheckRunRequested();
+}
+
+class AutoUpgradeApplied extends SystemEvent {
+  const AutoUpgradeApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class FotaApplied extends SystemEvent {
+  const FotaApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}

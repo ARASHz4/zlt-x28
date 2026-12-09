@@ -30,6 +30,60 @@ void main() {
       'sendCommand(cmd:113)': () {
         return api.sendCommand(cmd: 113, method: 'GET');
       },
+      'getDateTime': () {
+        return api.getDateTime();
+      },
+      'getDstSettings': () {
+        return api.getDstSettings();
+      },
+      'getAdbSwitch': () {
+        return api.getAdbSwitch();
+      },
+      'getModemLogSwitch': () {
+        return api.getModemLogSwitch();
+      },
+      'getCommLogBackup': () {
+        return api.getCommLogBackup();
+      },
+      'getUnormalReboot': () {
+        return api.getUnormalReboot();
+      },
+      'getTr069LogSwitch': () {
+        return api.getTr069LogSwitch();
+      },
+      'getSfpIpa': () {
+        return api.getSfpIpa();
+      },
+      'getLightsOut': () {
+        return api.getLightsOut();
+      },
+      'getWifiSchedule': () {
+        return api.getWifiSchedule();
+      },
+      'getRestartTimer': () {
+        return api.getRestartTimer();
+      },
+      'getLogInfo': () {
+        return api.getLogInfo();
+      },
+      'getRemoteCapture': () {
+        return api.getRemoteCapture();
+      },
+      'getSelfCheck': () {
+        return api.getSelfCheck();
+      },
+      'getAutoUpgrade': () {
+        return api.getAutoUpgrade();
+      },
+      'getDetectionVersion': () {
+        return api.getDetectionVersion();
+      },
+      'getFota': () {
+        return api.getFota();
+      },
+      'getSysLog': () {
+        return api.getSysLog();
+      },
     };
 
     final failures = <String>[];

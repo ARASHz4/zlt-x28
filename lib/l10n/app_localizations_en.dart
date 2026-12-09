@@ -1267,4 +1267,167 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pciScanned => 'PCI scan done';
+
+  @override
+  String get securitySettings => 'Security Settings';
+
+  @override
+  String get changePasswordTitle => 'Change Password';
+
+  @override
+  String get changeUsernameTitle => 'Change Username';
+
+  @override
+  String get oldPassword => 'Old Password';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get oldUsername => 'Old Username';
+
+  @override
+  String get newUsername => 'New Username';
+
+  @override
+  String get confirmUsername => 'Confirm Username';
+
+  @override
+  String get dateTimeSettings => 'Date & Time';
+
+  @override
+  String get syncClientTime => 'Sync with This Device';
+
+  @override
+  String get dstSettings => 'Daylight Saving Time';
+
+  @override
+  String get systemServices => 'System Services';
+
+  @override
+  String get adbSwitch => 'ADB';
+
+  @override
+  String get modemLogSwitch => 'Modem Log';
+
+  @override
+  String get telnetService => 'Telnet Service';
+
+  @override
+  String get sshService => 'SSH';
+
+  @override
+  String get commLogBackup => 'Comm Log Backup';
+
+  @override
+  String get unormalReboot => 'Unexpected Reboot Protection';
+
+  @override
+  String get tr069LogSwitch => 'TR-069 Log';
+
+  @override
+  String get sfpIpa => 'SFP IPA Mode';
+
+  @override
+  String get lightsOut => 'LED Lights-Out Schedule';
+
+  @override
+  String get wifiSchedule => 'Wi-Fi Schedule';
+
+  @override
+  String get scheduledRestart => 'Scheduled Restart';
+
+  @override
+  String get systemLog => 'System Log';
+
+  @override
+  String get refreshLog => 'Refresh Log';
+
+  @override
+  String get logSettings => 'Log Settings';
+
+  @override
+  String get logGrade => 'Log Grade';
+
+  @override
+  String get logSizeKb => 'Log Size (KB)';
+
+  @override
+  String get networkTools => 'Network Tools';
+
+  @override
+  String get pingTool => 'Ping';
+
+  @override
+  String get traceTool => 'Traceroute';
+
+  @override
+  String get tcpdumpTool => 'Tcpdump';
+
+  @override
+  String get remoteCapture => 'Remote Packet Capture';
+
+  @override
+  String get pingHost => 'Host';
+
+  @override
+  String get pingTimes => 'Ping Count';
+
+  @override
+  String get runTool => 'Run';
+
+  @override
+  String get stopTool => 'Stop';
+
+  @override
+  String get getStatus => 'Status';
+
+  @override
+  String get selfCheck => 'Device Self-Check';
+
+  @override
+  String get runSelfCheck => 'Run Self-Check';
+
+  @override
+  String get upgradeSettings => 'Upgrade Settings';
+
+  @override
+  String get autoUpgrade => 'Auto Upgrade';
+
+  @override
+  String get latestVersion => 'Latest Version';
+
+  @override
+  String get fotaSettings => 'FOTA Settings';
+
+  @override
+  String get calibration => 'Calibration';
+
+  @override
+  String get restoreFactory => 'Restore Factory Settings';
+
+  @override
+  String get restoreWarning =>
+      'This will erase all settings and reboot the device. Continue?';
+
+  @override
+  String get passwordChangedMsg => 'Password changed. Please log in again.';
+
+  @override
+  String get factoryResetMsg => 'Factory reset started. Please log in again.';
+
+  @override
+  String get restartWeek => 'Restart Week (CSV)';
+
+  @override
+  String get startTimeLabel => 'Start Time';
+
+  @override
+  String get endTimeLabel => 'End Time';
+
+  @override
+  String get restartTimeLabel => 'Restart Time';
 }

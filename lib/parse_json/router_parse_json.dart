@@ -110,6 +110,38 @@ import 'package:zlt_x28/models/vxlan_response.dart';
 import 'package:zlt_x28/models/voice_advance_response.dart';
 import 'package:zlt_x28/models/voice_basic_response.dart';
 import 'package:zlt_x28/models/voip_advance_response.dart';
+import 'package:zlt_x28/models/change_passwd_response.dart';
+import 'package:zlt_x28/models/change_username_response.dart';
+import 'package:zlt_x28/models/language_change_response.dart';
+import 'package:zlt_x28/models/date_time_settings_response.dart';
+import 'package:zlt_x28/models/sync_client_time_response.dart';
+import 'package:zlt_x28/models/dst_settings_response.dart';
+import 'package:zlt_x28/models/adb_switch_response.dart';
+import 'package:zlt_x28/models/modem_log_switch_response.dart';
+import 'package:zlt_x28/models/sys_service_response.dart';
+import 'package:zlt_x28/models/ssh_settings_response.dart';
+import 'package:zlt_x28/models/comm_log_backup_response.dart';
+import 'package:zlt_x28/models/unormal_reboot_response.dart';
+import 'package:zlt_x28/models/tr069_log_switch_response.dart';
+import 'package:zlt_x28/models/restore_factory_response.dart';
+import 'package:zlt_x28/models/sfp_ipa_response.dart';
+import 'package:zlt_x28/models/lights_out_response.dart';
+import 'package:zlt_x28/models/wifi_schedule_response.dart';
+import 'package:zlt_x28/models/restart_timer_response.dart';
+import 'package:zlt_x28/models/sys_log_response.dart';
+import 'package:zlt_x28/models/log_info_response.dart';
+import 'package:zlt_x28/models/network_tools_response.dart';
+import 'package:zlt_x28/models/file_data_response.dart';
+import 'package:zlt_x28/models/remote_capture_response.dart';
+import 'package:zlt_x28/models/self_check_response.dart';
+import 'package:zlt_x28/models/auto_upgrade_response.dart';
+import 'package:zlt_x28/models/detection_version_response.dart';
+import 'package:zlt_x28/models/fota_response.dart';
+import 'package:zlt_x28/models/lte_calibration_response.dart';
+import 'package:zlt_x28/models/nr_calibration_response.dart';
+import 'package:zlt_x28/models/wcdma_calibration_response.dart';
+import 'package:zlt_x28/models/endc_info_response.dart';
+import 'package:zlt_x28/models/mount_info_response.dart';
 
 import 'dart:convert';
 
@@ -695,5 +727,133 @@ class RouterParseJson {
 
   VoipAdvanceResponse voipAdvanceResponse(Map<String, dynamic> json) {
     return VoipAdvanceResponse.fromJson(json);
+  }
+
+  ChangePasswdResponse changePasswdResponse(Map<String, dynamic> json) {
+    return ChangePasswdResponse.fromJson(json);
+  }
+
+  ChangeUsernameResponse changeUsernameResponse(Map<String, dynamic> json) {
+    return ChangeUsernameResponse.fromJson(json);
+  }
+
+  LanguageChangeResponse languageChangeResponse(Map<String, dynamic> json) {
+    return LanguageChangeResponse.fromJson(json);
+  }
+
+  DateTimeSettingsResponse dateTimeSettingsResponse(Map<String, dynamic> json) {
+    return DateTimeSettingsResponse.fromJson(json);
+  }
+
+  SyncClientTimeResponse syncClientTimeResponse(Map<String, dynamic> json) {
+    return SyncClientTimeResponse.fromJson(json);
+  }
+
+  DstSettingsResponse dstSettingsResponse(Map<String, dynamic> json) {
+    return DstSettingsResponse.fromJson(json);
+  }
+
+  AdbSwitchResponse adbSwitchResponse(Map<String, dynamic> json) {
+    return AdbSwitchResponse.fromJson(json);
+  }
+
+  ModemLogSwitchResponse modemLogSwitchResponse(Map<String, dynamic> json) {
+    return ModemLogSwitchResponse.fromJson(json);
+  }
+
+  SysServiceResponse sysServiceResponse(Map<String, dynamic> json) {
+    return SysServiceResponse.fromJson(json);
+  }
+
+  SshSettingsResponse sshSettingsResponse(Map<String, dynamic> json) {
+    return SshSettingsResponse.fromJson(json);
+  }
+
+  CommLogBackupResponse commLogBackupResponse(Map<String, dynamic> json) {
+    return CommLogBackupResponse.fromJson(json);
+  }
+
+  UnormalRebootResponse unormalRebootResponse(Map<String, dynamic> json) {
+    return UnormalRebootResponse.fromJson(json);
+  }
+
+  Tr069LogSwitchResponse tr069LogSwitchResponse(Map<String, dynamic> json) {
+    return Tr069LogSwitchResponse.fromJson(json);
+  }
+
+  RestoreFactoryResponse restoreFactoryResponse(Map<String, dynamic> json) {
+    return RestoreFactoryResponse.fromJson(json);
+  }
+
+  SfpIpaResponse sfpIpaResponse(Map<String, dynamic> json) {
+    return SfpIpaResponse.fromJson(json);
+  }
+
+  LightsOutResponse lightsOutResponse(Map<String, dynamic> json) {
+    return LightsOutResponse.fromJson(json);
+  }
+
+  WifiScheduleResponse wifiScheduleResponse(Map<String, dynamic> json) {
+    return WifiScheduleResponse.fromJson(json);
+  }
+
+  RestartTimerResponse restartTimerResponse(Map<String, dynamic> json) {
+    return RestartTimerResponse.fromJson(json);
+  }
+
+  SysLogResponse sysLogResponse(Map<String, dynamic> json) {
+    return SysLogResponse.fromJson(json);
+  }
+
+  LogInfoResponse logInfoResponse(Map<String, dynamic> json) {
+    return LogInfoResponse.fromJson(json);
+  }
+
+  NetworkToolsResponse networkToolsResponse(Map<String, dynamic> json) {
+    return NetworkToolsResponse.fromJson(json);
+  }
+
+  FileDataResponse fileDataResponse(Map<String, dynamic> json) {
+    return FileDataResponse.fromJson(json);
+  }
+
+  RemoteCaptureResponse remoteCaptureResponse(Map<String, dynamic> json) {
+    return RemoteCaptureResponse.fromJson(json);
+  }
+
+  SelfCheckResponse selfCheckResponse(Map<String, dynamic> json) {
+    return SelfCheckResponse.fromJson(json);
+  }
+
+  AutoUpgradeResponse autoUpgradeResponse(Map<String, dynamic> json) {
+    return AutoUpgradeResponse.fromJson(json);
+  }
+
+  DetectionVersionResponse detectionVersionResponse(Map<String, dynamic> json) {
+    return DetectionVersionResponse.fromJson(json);
+  }
+
+  FotaResponse fotaResponse(Map<String, dynamic> json) {
+    return FotaResponse.fromJson(json);
+  }
+
+  LteCalibrationResponse lteCalibrationResponse(Map<String, dynamic> json) {
+    return LteCalibrationResponse.fromJson(json);
+  }
+
+  NrCalibrationResponse nrCalibrationResponse(Map<String, dynamic> json) {
+    return NrCalibrationResponse.fromJson(json);
+  }
+
+  WcdmaCalibrationResponse wcdmaCalibrationResponse(Map<String, dynamic> json) {
+    return WcdmaCalibrationResponse.fromJson(json);
+  }
+
+  EndcInfoResponse endcInfoResponse(Map<String, dynamic> json) {
+    return EndcInfoResponse.fromJson(json);
+  }
+
+  MountInfoResponse mountInfoResponse(Map<String, dynamic> json) {
+    return MountInfoResponse.fromJson(json);
   }
 }

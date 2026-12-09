@@ -1267,4 +1267,167 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get pciScanned => 'اسکن PCI انجام شد';
+
+  @override
+  String get securitySettings => 'تنظیمات امنیتی';
+
+  @override
+  String get changePasswordTitle => 'تغییر گذرواژه';
+
+  @override
+  String get changeUsernameTitle => 'تغییر نام کاربری';
+
+  @override
+  String get oldPassword => 'گذرواژه کنونی';
+
+  @override
+  String get newPassword => 'گذرواژه جدید';
+
+  @override
+  String get confirmPassword => 'تکرار گذرواژه جدید';
+
+  @override
+  String get oldUsername => 'نام کاربری کنونی';
+
+  @override
+  String get newUsername => 'نام کاربری جدید';
+
+  @override
+  String get confirmUsername => 'تکرار نام کاربری جدید';
+
+  @override
+  String get dateTimeSettings => 'تاریخ و ساعت';
+
+  @override
+  String get syncClientTime => 'همگام‌سازی با ساعت این دستگاه';
+
+  @override
+  String get dstSettings => 'ساعت تابستانی (DST)';
+
+  @override
+  String get systemServices => 'سرویس‌های سیستم';
+
+  @override
+  String get adbSwitch => 'ADB';
+
+  @override
+  String get modemLogSwitch => 'لاگ مودم';
+
+  @override
+  String get telnetService => 'سرویس Telnet';
+
+  @override
+  String get sshService => 'SSH';
+
+  @override
+  String get commLogBackup => 'پشتیبان لاگ ارتباطات';
+
+  @override
+  String get unormalReboot => 'محافظت ریبوت غیرمنتظره';
+
+  @override
+  String get tr069LogSwitch => 'لاگ TR-069';
+
+  @override
+  String get sfpIpa => 'حالت SFP IPA';
+
+  @override
+  String get lightsOut => 'زمان‌بندی خاموشی LED';
+
+  @override
+  String get wifiSchedule => 'زمان‌بندی وای‌فای';
+
+  @override
+  String get scheduledRestart => 'ریبوت زمان‌بندی‌شده';
+
+  @override
+  String get systemLog => 'لاگ سیستم';
+
+  @override
+  String get refreshLog => 'بروزرسانی لاگ';
+
+  @override
+  String get logSettings => 'تنظیمات لاگ';
+
+  @override
+  String get logGrade => 'سطح لاگ';
+
+  @override
+  String get logSizeKb => 'اندازه لاگ (KB)';
+
+  @override
+  String get networkTools => 'ابزارهای شبکه';
+
+  @override
+  String get pingTool => 'Ping';
+
+  @override
+  String get traceTool => 'Traceroute';
+
+  @override
+  String get tcpdumpTool => 'Tcpdump';
+
+  @override
+  String get remoteCapture => 'ضبط بسته ریموت';
+
+  @override
+  String get pingHost => 'هاست';
+
+  @override
+  String get pingTimes => 'تعداد پینگ';
+
+  @override
+  String get runTool => 'اجرا';
+
+  @override
+  String get stopTool => 'توقف';
+
+  @override
+  String get getStatus => 'وضعیت';
+
+  @override
+  String get selfCheck => 'خودآزمایی دستگاه';
+
+  @override
+  String get runSelfCheck => 'اجرای خودآزمایی';
+
+  @override
+  String get upgradeSettings => 'تنظیمات ارتقا';
+
+  @override
+  String get autoUpgrade => 'ارتقای خودکار';
+
+  @override
+  String get latestVersion => 'آخرین نسخه';
+
+  @override
+  String get fotaSettings => 'تنظیمات FOTA';
+
+  @override
+  String get calibration => 'کالیبراسیون';
+
+  @override
+  String get restoreFactory => 'بازنشانی کارخانه';
+
+  @override
+  String get restoreWarning =>
+      'این کار همه تنظیمات را پاک می‌کند و دستگاه ریبوت می‌شود. ادامه می‌دهید؟';
+
+  @override
+  String get passwordChangedMsg => 'گذرواژه تغییر کرد. دوباره وارد شوید.';
+
+  @override
+  String get factoryResetMsg => 'بازنشانی کارخانه شروع شد. دوباره وارد شوید.';
+
+  @override
+  String get restartWeek => 'روزهای ریبوت (CSV)';
+
+  @override
+  String get startTimeLabel => 'زمان شروع';
+
+  @override
+  String get endTimeLabel => 'زمان پایان';
+
+  @override
+  String get restartTimeLabel => 'زمان ریبوت';
 }

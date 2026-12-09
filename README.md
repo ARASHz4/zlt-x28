@@ -1,9 +1,5 @@
 # ZLT X28 Manager
 
-یک اپلیکیشن فلاتر برای مدیریت روترهای **ZLT X28 / X28 PRO**: مشاهده وضعیت مودم و شبکه،
-مدیریت کامل تنظیمات (Wi-Fi، شبکه موبایل، فایروال، رادیو و…)، پیامک و دفترچه تلفن،
-ابزارهای عیب‌یابی و تنظیمات سیستم — با رابط کاربری موبایل‌محور، مدرن و دوبانده (فارسی/انگلیسی).
-
 A Flutter app for managing **ZLT X28 / X28 PRO** routers over their local web API:
 live modem/network status, full settings (Wi‑Fi, mobile network, firewall, radio),
 SMS/USSD and phone book, diagnostics, and system configuration — in a
@@ -60,6 +56,8 @@ modem's own web panel.
   cell lock, neighbor cells, AT command, network mode, next/reset login
   time), with parsers in `lib/parse_json/`. API methods call Dio directly —
   no per-method try/catch.
+- **Full API reference:** [`docs/API.md`](docs/API.md) lists every router
+  command with its cmd id, method, Dart function, return model and purpose.
 
 ## Architecture & code conventions
 

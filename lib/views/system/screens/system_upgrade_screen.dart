@@ -1,0 +1,294 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zlt_x28/extensions.dart';
+import 'package:zlt_x28/l10n/app_localizations.dart';
+import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
+import 'package:zlt_x28/widgets/common/info_widgets.dart';
+
+class SystemUpgradeScreen extends StatefulWidget {
+  const SystemUpgradeScreen({super.key});
+
+  @override
+  State<SystemUpgradeScreen> createState() {
+    return _SystemUpgradeScreenState();
+  }
+}
+
+class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
+  final Map<String, Map<String, TextEditingController>> _genControllers =
+      <String, Map<String, TextEditingController>>{};
+  final Map<String, bool> _genSwitches = <String, bool>{};
+  bool _seeded = false;
+
+  @override
+  void dispose() {
+    _disposeGenControllers();
+    super.dispose();
+  }
+
+  void _disposeGenControllers() {
+    for (final section in _genControllers.values) {
+      for (final controller in section.values) {
+        controller.dispose();
+      }
+    }
+    _genControllers.clear();
+  }
+
+  void _seedGenSection(
+    String id,
+    Map<String, dynamic> raw,
+    List<String> fields,
+    List<String> switchKeys,
+  ) {
+    final section = <String, TextEditingController>{};
+    for (final field in fields) {
+      section[field] = TextEditingController(text: _rawStrData(raw[field]));
+    }
+    _genControllers[id] = section;
+    for (final key in switchKeys) {
+      _genSwitches['$id:$key'] = _isOn(raw[key]);
+    }
+  }
+
+  String _rawStrData(dynamic value) {
+    if (value == null) {
+      return '';
+    }
+    return value.toString().trim();
+  }
+
+  Map<String, dynamic> _buildGenData(String id, Map<String, dynamic> raw) {
+    final data = _withoutMeta(raw);
+    final section = _genControllers[id] ?? <String, TextEditingController>{};
+    for (final entry in section.entries) {
+      data[entry.key] = entry.value.text.trim();
+    }
+    return data;
+  }
+
+  Widget _genSectionCard(
+    BuildContext context, {
+    required String title,
+    required String id,
+    required List<String> fields,
+    required List<String> switchKeys,
+    required bool busy,
+    required VoidCallback onApply,
+  }) {
+    final t = AppLocalizations.of(context)!;
+    final section = _genControllers[id] ?? <String, TextEditingController>{};
+    return SectionCard(
+      title: title,
+      subtitle: t.currentSettings,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final key in switchKeys)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(key),
+              value: _genSwitches['$id:$key'] ?? false,
+              onChanged: busy
+                  ? null
+                  : (value) {
+                      setState(() {
+                        _genSwitches['$id:$key'] = value;
+                      });
+                    },
+            ),
+          for (final field in fields) ...[
+            TextField(
+              controller: section[field],
+              enabled: !busy,
+              obscureText: field.toLowerCase().contains('pass'),
+              decoration: InputDecoration(labelText: field),
+            ),
+            const SizedBox(height: 12),
+          ],
+          FilledButton.icon(
+            onPressed: busy ? null : onApply,
+            icon: const Icon(Icons.save_outlined),
+            label: Text(busy ? t.loading : t.applySettings),
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool _isMetaKey(String key) {
+    return key == 'success' || key == 'cmd' || key == 'message';
+  }
+
+  Map<String, dynamic> _withoutMeta(Map<String, dynamic> data) {
+    final result = <String, dynamic>{};
+    for (final entry in data.entries) {
+      if (_isMetaKey(entry.key)) {
+        continue;
+      }
+      result[entry.key] = entry.value;
+    }
+    return result;
+  }
+
+  bool _isOn(dynamic value) {
+    if (value == true) {
+      return true;
+    }
+    final text = _txtRaw(value).toLowerCase();
+    return text == '1' || text == 'true' || text == 'on' || text == 'yes';
+  }
+
+  String _txtRaw(dynamic value) {
+    if (value == null) {
+      return '';
+    }
+    return value.toString().trim();
+  }
+
+  String _txt(dynamic value) {
+    if (value == null) {
+      return '-';
+    }
+    final text = value.toString().trim();
+    if (text.isEmpty) {
+      return '-';
+    }
+    return text;
+  }
+
+  void _seedFromState(SystemState state) {
+    if (_seeded || state.loading) {
+      return;
+    }
+    _disposeGenControllers();
+    _seedGenSection(
+      'fota',
+      state.fota,
+      <String>[
+        'url',
+        'username',
+        'password',
+        'serverRule',
+        'checkTime',
+        'idleTime',
+        'backupUrl',
+      ],
+      <String>['fotaSwitch'],
+    );
+    _seedGenSection(
+      'autoUpgrade',
+      state.autoUpgrade,
+      <String>['autoValue'],
+      <String>['tr069Enabld'],
+    );
+    _seeded = true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return BlocConsumer<SystemBloc, SystemState>(
+      listener: (context, state) {
+        if (state.errorMessage != null && !state.loading) {
+          context.showError(message: state.errorMessage!);
+        }
+        if (state.successMessage == 'saved') {
+          context.showSnackBar(message: t.saved);
+          _seeded = false;
+        }
+        if (!state.loading) {
+          _seedFromState(state);
+        }
+      },
+      builder: (context, state) {
+        if (state.loading) {
+          return LoadingBlock(label: t.loading);
+        }
+        final busy = state.actionLoading;
+
+        return RefreshIndicator(
+          onRefresh: () async {
+            _seeded = false;
+            context.read<SystemBloc>().add(const SystemRefreshed());
+          },
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              SectionCard(
+                title: t.upgradeSettings,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    InfoRow(
+                      label: t.latestVersion,
+                      value: _txt(state.detectionVersion),
+                    ),
+                    _genSectionCard(
+                      context,
+                      title: t.autoUpgrade,
+                      id: 'autoUpgrade',
+                      fields: const <String>['autoValue'],
+                      switchKeys: const <String>['tr069Enabld'],
+                      busy: busy,
+                      onApply: () {
+                        final data = _buildGenData(
+                          'autoUpgrade',
+                          state.autoUpgrade,
+                        );
+                        data['tr069Enabld'] =
+                            (_genSwitches['autoUpgrade:tr069Enabld'] ?? false)
+                            ? '1'
+                            : '0';
+                        context.read<SystemBloc>().add(
+                          AutoUpgradeApplied(data),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _genSectionCard(
+                      context,
+                      title: t.fotaSettings,
+                      id: 'fota',
+                      fields: const <String>[
+                        'url',
+                        'username',
+                        'password',
+                        'serverRule',
+                        'checkTime',
+                        'idleTime',
+                        'backupUrl',
+                      ],
+                      switchKeys: const <String>['fotaSwitch'],
+                      busy: busy,
+                      onApply: () {
+                        final data = _buildGenData('fota', state.fota);
+                        data['fotaSwitch'] =
+                            (_genSwitches['fota:fotaSwitch'] ?? false)
+                            ? '1'
+                            : '0';
+                        context.read<SystemBloc>().add(FotaApplied(data));
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              SectionCard(
+                title: t.calibration,
+                child: Column(
+                  children: [
+                    InfoRow(label: 'LTE', value: _txt(state.lteCal)),
+                    InfoRow(label: 'NR', value: _txt(state.nrCal)),
+                    InfoRow(label: 'WCDMA', value: _txt(state.wcdmaCal)),
+                    InfoRow(label: 'ENDC', value: _txt(state.endcInfo)),
+                    InfoRow(label: 'mount_info', value: _txt(state.mountInfo)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

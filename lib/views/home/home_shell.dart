@@ -57,7 +57,16 @@ import 'package:zlt_x28/views/sms/screens/sms_phonebook_screen.dart';
 import 'package:zlt_x28/views/sms/screens/sms_send_screen.dart';
 import 'package:zlt_x28/views/sms/screens/sms_settings_screen.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
-import 'package:zlt_x28/views/system/system_page.dart';
+import 'package:zlt_x28/views/system/screens/system_danger_screen.dart';
+import 'package:zlt_x28/views/system/screens/system_datetime_screen.dart';
+import 'package:zlt_x28/views/system/screens/system_device_screen.dart';
+import 'package:zlt_x28/views/system/screens/system_intelligent_screen.dart';
+import 'package:zlt_x28/views/system/screens/system_logs_screen.dart';
+import 'package:zlt_x28/views/system/screens/system_mobileapn_screen.dart';
+import 'package:zlt_x28/views/system/screens/system_security_screen.dart';
+import 'package:zlt_x28/views/system/screens/system_services_screen.dart';
+import 'package:zlt_x28/views/system/screens/system_tools_screen.dart';
+import 'package:zlt_x28/views/system/screens/system_upgrade_screen.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/views/wifi/screens/wifi_advance_screen.dart';
 import 'package:zlt_x28/views/wifi/screens/wifi_macfilter_screen.dart';
@@ -472,9 +481,31 @@ class _HomeShellViewState extends State<_HomeShellView> {
         }
 
         Widget systemScreen(String screenId) {
+          final Widget child;
+          if (screenId == 'device') {
+            child = const SystemDeviceScreen();
+          } else if (screenId == 'mobileApn') {
+            child = const SystemMobileApnScreen();
+          } else if (screenId == 'security') {
+            child = const SystemSecurityScreen();
+          } else if (screenId == 'datetime') {
+            child = const SystemDatetimeScreen();
+          } else if (screenId == 'services') {
+            child = const SystemServicesScreen();
+          } else if (screenId == 'intelligent') {
+            child = const SystemIntelligentScreen();
+          } else if (screenId == 'logs') {
+            child = const SystemLogsScreen();
+          } else if (screenId == 'tools') {
+            child = const SystemToolsScreen();
+          } else if (screenId == 'upgrade') {
+            child = const SystemUpgradeScreen();
+          } else {
+            child = const SystemDangerScreen();
+          }
           return BlocProvider<SystemBloc>.value(
             value: systemBloc,
-            child: SystemPage(screenId: screenId),
+            child: child,
           );
         }
 

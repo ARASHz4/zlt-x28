@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:zlt_x28/models/login_result.dart';
-import 'package:zlt_x28/models/logout_response.dart';
-import 'package:zlt_x28/models/next_login_response.dart';
-import 'package:zlt_x28/models/reset_login_time_response.dart';
+import 'package:zlt_x28/models/logout.dart';
+import 'package:zlt_x28/models/next_login.dart';
+import 'package:zlt_x28/models/reset_login_time.dart';
 import 'package:zlt_x28/utils/crypto_utils.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
@@ -12,7 +12,7 @@ import 'package:zlt_x28/http/router_api_base.dart';
 class AuthApi extends RouterApiBase {
   AuthApi(super.client);
 
-  Future<HttpResponse<NextLoginResponse>> getNextLoginTime() async {
+  Future<HttpResponse<NextLogin>> getNextLoginTime() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -41,7 +41,7 @@ class AuthApi extends RouterApiBase {
     return HttpSuccess(parse.nextLoginResponse(json));
   }
 
-  Future<HttpResponse<ResetLoginTimeResponse>> resetLoginTime() async {
+  Future<HttpResponse<ResetLoginTime>> resetLoginTime() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -135,7 +135,7 @@ class AuthApi extends RouterApiBase {
     return HttpSuccess(result);
   }
 
-  Future<HttpResponse<LogoutResponse>> logout() async {
+  Future<HttpResponse<Logout>> logout() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,

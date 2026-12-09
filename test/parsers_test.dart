@@ -8,7 +8,9 @@ void main() {
 
   test('smsListResponse decodes base64 entries', () {
     final entry1 = base64Encode(
-      utf8.encode('7 0 MY\$SERVICE 2026/12/08 16:07:33 Hello world from modem'),
+      utf8.encode(
+        '7 0 MY\$SERVICE 2026/12/08 16:07:33 Hello world from modem',
+      ),
     );
     final entry2 = base64Encode(
       utf8.encode('9 1 +989120000000 2026/12/09 08:15:00 Second message here'),

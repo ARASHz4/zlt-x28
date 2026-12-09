@@ -13,14 +13,14 @@ class OverviewState extends Equatable {
   });
 
   const OverviewState.initial()
-      : loading = true,
-        sysStatus = const <String, dynamic>{},
-        deviceInfo = const <String, dynamic>{},
-        wanInfo = const <String, dynamic>{},
-        wifi24 = const <String, dynamic>{},
-        wifi5 = const <String, dynamic>{},
-        errorMessage = null,
-        lastUpdated = null;
+    : loading = true,
+      sysStatus = const <String, dynamic>{},
+      deviceInfo = const <String, dynamic>{},
+      wanInfo = const <String, dynamic>{},
+      wifi24 = const <String, dynamic>{},
+      wifi5 = const <String, dynamic>{},
+      errorMessage = null,
+      lastUpdated = null;
 
   final bool loading;
   final Map<String, dynamic> sysStatus;

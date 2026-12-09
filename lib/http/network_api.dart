@@ -1,28 +1,28 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/apn_config_response.dart';
-import 'package:zlt_x28/models/apply_filter_response.dart';
-import 'package:zlt_x28/models/dhcp_config_response.dart';
-import 'package:zlt_x28/models/ip_mac_binding_response.dart';
-import 'package:zlt_x28/models/multi_dhcp_response.dart';
-import 'package:zlt_x28/models/route_table_response.dart';
-import 'package:zlt_x28/models/static_lease_response.dart';
-import 'package:zlt_x28/models/vlan_config_response.dart';
-import 'package:zlt_x28/models/auto_dial_response.dart';
-import 'package:zlt_x28/models/broadband_config_response.dart';
-import 'package:zlt_x28/models/flight_mode_response.dart';
-import 'package:zlt_x28/models/multi_wan_config_response.dart';
-import 'package:zlt_x28/models/network_mode_switch_response.dart';
-import 'package:zlt_x28/models/network_set_mode_response.dart';
-import 'package:zlt_x28/models/traffic_limit_response.dart';
-import 'package:zlt_x28/models/wan_link_detect_response.dart';
-import 'package:zlt_x28/models/connect_network_response.dart';
-import 'package:zlt_x28/models/data_roaming_response.dart';
-import 'package:zlt_x28/models/data_switch_response.dart';
-import 'package:zlt_x28/models/disconnect_network_response.dart';
-import 'package:zlt_x28/models/lan_info_response.dart';
-import 'package:zlt_x28/models/lte_status_response.dart';
-import 'package:zlt_x28/models/wan_info_response.dart';
+import 'package:zlt_x28/models/apn_config.dart';
+import 'package:zlt_x28/models/apply_filter.dart';
+import 'package:zlt_x28/models/dhcp_config.dart';
+import 'package:zlt_x28/models/ip_mac_binding.dart';
+import 'package:zlt_x28/models/multi_dhcp.dart';
+import 'package:zlt_x28/models/route_table.dart';
+import 'package:zlt_x28/models/static_lease.dart';
+import 'package:zlt_x28/models/vlan_config.dart';
+import 'package:zlt_x28/models/auto_dial.dart';
+import 'package:zlt_x28/models/broadband_config.dart';
+import 'package:zlt_x28/models/flight_mode.dart';
+import 'package:zlt_x28/models/multi_wan_config.dart';
+import 'package:zlt_x28/models/network_mode_switch.dart';
+import 'package:zlt_x28/models/network_set_mode.dart';
+import 'package:zlt_x28/models/traffic_limit.dart';
+import 'package:zlt_x28/models/wan_link_detect.dart';
+import 'package:zlt_x28/models/connect_network.dart';
+import 'package:zlt_x28/models/data_roaming.dart';
+import 'package:zlt_x28/models/data_switch.dart';
+import 'package:zlt_x28/models/disconnect_network.dart';
+import 'package:zlt_x28/models/lan_info.dart';
+import 'package:zlt_x28/models/lte_status.dart';
+import 'package:zlt_x28/models/wan_info.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
@@ -30,7 +30,7 @@ import 'package:zlt_x28/http/router_api_base.dart';
 class NetworkApi extends RouterApiBase {
   NetworkApi(super.client);
 
-  Future<HttpResponse<WanInfoResponse>> getWanInfo() async {
+  Future<HttpResponse<WanInfo>> getWanInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -51,7 +51,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.wanInfoResponse(json));
   }
 
-  Future<HttpResponse<LanInfoResponse>> getLanInfo() async {
+  Future<HttpResponse<LanInfo>> getLanInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -70,7 +70,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.lanInfoResponse(json));
   }
 
-  Future<HttpResponse<LteStatusResponse>> getLteStatus() async {
+  Future<HttpResponse<LteStatus>> getLteStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -89,7 +89,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.lteStatusResponse(json));
   }
 
-  Future<HttpResponse<ApnConfigResponse>> getApnConfig() async {
+  Future<HttpResponse<ApnConfig>> getApnConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -108,7 +108,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.apnConfigResponse(json));
   }
 
-  Future<HttpResponse<ApnConfigResponse>> setApnConfig({
+  Future<HttpResponse<ApnConfig>> setApnConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -131,7 +131,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.apnConfigResponse(json));
   }
 
-  Future<HttpResponse<DataSwitchResponse>> getDataSwitch() async {
+  Future<HttpResponse<DataSwitch>> getDataSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -150,7 +150,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.dataSwitchResponse(json));
   }
 
-  Future<HttpResponse<DataSwitchResponse>> setDataSwitch({
+  Future<HttpResponse<DataSwitch>> setDataSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -173,7 +173,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.dataSwitchResponse(json));
   }
 
-  Future<HttpResponse<DataRoamingResponse>> getDataRoaming() async {
+  Future<HttpResponse<DataRoaming>> getDataRoaming() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -192,7 +192,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.dataRoamingResponse(json));
   }
 
-  Future<HttpResponse<DataRoamingResponse>> setDataRoaming({
+  Future<HttpResponse<DataRoaming>> setDataRoaming({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -215,7 +215,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.dataRoamingResponse(json));
   }
 
-  Future<HttpResponse<ConnectNetworkResponse>> connectNetwork() async {
+  Future<HttpResponse<ConnectNetwork>> connectNetwork() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -234,7 +234,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.connectNetworkResponse(json));
   }
 
-  Future<HttpResponse<DisconnectNetworkResponse>> disconnectNetwork() async {
+  Future<HttpResponse<DisconnectNetwork>> disconnectNetwork() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -253,7 +253,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.disconnectNetworkResponse(json));
   }
 
-  Future<HttpResponse<DhcpConfigResponse>> getDhcpConfig() async {
+  Future<HttpResponse<DhcpConfig>> getDhcpConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -272,7 +272,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.dhcpConfigResponse(json));
   }
 
-  Future<HttpResponse<DhcpConfigResponse>> setDhcpConfig({
+  Future<HttpResponse<DhcpConfig>> setDhcpConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -293,7 +293,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.dhcpConfigResponse(json));
   }
 
-  Future<HttpResponse<StaticLeaseResponse>> getStaticLease() async {
+  Future<HttpResponse<StaticLease>> getStaticLease() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -312,7 +312,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.staticLeaseResponse(json));
   }
 
-  Future<HttpResponse<StaticLeaseResponse>> setStaticLease({
+  Future<HttpResponse<StaticLease>> setStaticLease({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -339,7 +339,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.staticLeaseResponse(json));
   }
 
-  Future<HttpResponse<IpMacBindingResponse>> getIpMacBinding() async {
+  Future<HttpResponse<IpMacBinding>> getIpMacBinding() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -364,7 +364,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.ipMacBindingResponse(json));
   }
 
-  Future<HttpResponse<IpMacBindingResponse>> setIpMacBinding({
+  Future<HttpResponse<IpMacBinding>> setIpMacBinding({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -391,7 +391,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.ipMacBindingResponse(json));
   }
 
-  Future<HttpResponse<ApplyFilterResponse>> applyFilter() async {
+  Future<HttpResponse<ApplyFilter>> applyFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -410,7 +410,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.applyFilterResponse(json));
   }
 
-  Future<HttpResponse<MultiDhcpResponse>> getMultiDhcpConfig() async {
+  Future<HttpResponse<MultiDhcp>> getMultiDhcpConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -429,7 +429,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.multiDhcpResponse(json));
   }
 
-  Future<HttpResponse<MultiDhcpResponse>> setMultiDhcpConfig({
+  Future<HttpResponse<MultiDhcp>> setMultiDhcpConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -452,7 +452,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.multiDhcpResponse(json));
   }
 
-  Future<HttpResponse<VlanConfigResponse>> getVlanConfig() async {
+  Future<HttpResponse<VlanConfig>> getVlanConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -471,7 +471,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.vlanConfigResponse(json));
   }
 
-  Future<HttpResponse<VlanConfigResponse>> setVlanConfig({
+  Future<HttpResponse<VlanConfig>> setVlanConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -494,7 +494,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.vlanConfigResponse(json));
   }
 
-  Future<HttpResponse<RouteTableResponse>> getRouteTable() async {
+  Future<HttpResponse<RouteTable>> getRouteTable() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -513,7 +513,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.routeTableResponse(json));
   }
 
-  Future<HttpResponse<RouteTableResponse>> setRouteTable({
+  Future<HttpResponse<RouteTable>> setRouteTable({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -540,7 +540,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.routeTableResponse(json));
   }
 
-  Future<HttpResponse<NetworkSetModeResponse>> getNetworkSetMode() async {
+  Future<HttpResponse<NetworkSetMode>> getNetworkSetMode() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -559,7 +559,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.networkSetModeResponse(json));
   }
 
-  Future<HttpResponse<AutoDialResponse>> setAutoDial({
+  Future<HttpResponse<AutoDial>> setAutoDial({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -582,7 +582,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.autoDialResponse(json));
   }
 
-  Future<HttpResponse<FlightModeResponse>> setFlightMode({
+  Future<HttpResponse<FlightMode>> setFlightMode({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -605,7 +605,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.flightModeResponse(json));
   }
 
-  Future<HttpResponse<TrafficLimitResponse>> getTrafficLimit() async {
+  Future<HttpResponse<TrafficLimit>> getTrafficLimit() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -624,7 +624,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.trafficLimitResponse(json));
   }
 
-  Future<HttpResponse<TrafficLimitResponse>> setTrafficLimit({
+  Future<HttpResponse<TrafficLimit>> setTrafficLimit({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -647,7 +647,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.trafficLimitResponse(json));
   }
 
-  Future<HttpResponse<BroadbandConfigResponse>> getBroadbandConfig() async {
+  Future<HttpResponse<BroadbandConfig>> getBroadbandConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -666,7 +666,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.broadbandConfigResponse(json));
   }
 
-  Future<HttpResponse<BroadbandConfigResponse>> setBroadbandConfig({
+  Future<HttpResponse<BroadbandConfig>> setBroadbandConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -689,7 +689,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.broadbandConfigResponse(json));
   }
 
-  Future<HttpResponse<MultiWanConfigResponse>> getMultiWanConfig() async {
+  Future<HttpResponse<MultiWanConfig>> getMultiWanConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -708,7 +708,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.multiWanConfigResponse(json));
   }
 
-  Future<HttpResponse<MultiWanConfigResponse>> setMultiWanConfig({
+  Future<HttpResponse<MultiWanConfig>> setMultiWanConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -731,7 +731,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.multiWanConfigResponse(json));
   }
 
-  Future<HttpResponse<NetworkModeSwitchResponse>> getNetworkModeSwitch() async {
+  Future<HttpResponse<NetworkModeSwitch>> getNetworkModeSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -750,7 +750,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.networkModeSwitchResponse(json));
   }
 
-  Future<HttpResponse<NetworkModeSwitchResponse>> setNetworkModeSwitch({
+  Future<HttpResponse<NetworkModeSwitch>> setNetworkModeSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -773,7 +773,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.networkModeSwitchResponse(json));
   }
 
-  Future<HttpResponse<WanLinkDetectResponse>> getWanLinkDetect() async {
+  Future<HttpResponse<WanLinkDetect>> getWanLinkDetect() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -792,7 +792,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.wanLinkDetectResponse(json));
   }
 
-  Future<HttpResponse<WanLinkDetectResponse>> setWanLinkDetect({
+  Future<HttpResponse<WanLinkDetect>> setWanLinkDetect({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();

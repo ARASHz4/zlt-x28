@@ -88,9 +88,7 @@ void main() {
       await Hive.close();
       dir.deleteSync(recursive: true);
     },
-    skip: (allowSmsSend && smsNumber.isNotEmpty && smsText.isNotEmpty)
-        ? false
-        : 'Set ZLT_ALLOW_SMS_SEND=true, ZLT_SMS_NUMBER, ZLT_SMS_TEXT to run send SMS test.',
+    skip: (allowSmsSend && smsNumber.isNotEmpty && smsText.isNotEmpty) ? false : 'Set ZLT_ALLOW_SMS_SEND=true, ZLT_SMS_NUMBER, ZLT_SMS_TEXT to run send SMS test.',
   );
 
   test(
@@ -105,9 +103,7 @@ void main() {
       final api = SmsApi(client);
 
       final res = await api.sendUssd(
-        data: <String, dynamic>{
-          'ussdCode': ussdCode,
-        },
+        data: <String, dynamic>{'ussdCode': ussdCode},
       );
       expect(res.isSuccess, isTrue);
 

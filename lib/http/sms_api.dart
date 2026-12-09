@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/send_sms_response.dart';
-import 'package:zlt_x28/models/send_ussd_response.dart';
-import 'package:zlt_x28/models/sms_info_response.dart';
-import 'package:zlt_x28/models/sms_list_response.dart';
-import 'package:zlt_x28/models/delete_phone_book_response.dart';
-import 'package:zlt_x28/models/phone_book_response.dart';
-import 'package:zlt_x28/models/set_phone_book_response.dart';
-import 'package:zlt_x28/models/sms_setting_response.dart';
+import 'package:zlt_x28/models/send_sms.dart';
+import 'package:zlt_x28/models/send_ussd.dart';
+import 'package:zlt_x28/models/sms_info.dart';
+import 'package:zlt_x28/models/sms_list.dart';
+import 'package:zlt_x28/models/delete_phone_book.dart';
+import 'package:zlt_x28/models/phone_book.dart';
+import 'package:zlt_x28/models/set_phone_book.dart';
+import 'package:zlt_x28/models/sms_setting.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
@@ -15,7 +15,7 @@ import 'package:zlt_x28/http/router_api_base.dart';
 class SmsApi extends RouterApiBase {
   SmsApi(super.client);
 
-  Future<HttpResponse<SmsInfoResponse>> getSmsInfo() async {
+  Future<HttpResponse<SmsInfo>> getSmsInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -34,7 +34,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.smsInfoResponse(json));
   }
 
-  Future<HttpResponse<SmsListResponse>> getSmsList({
+  Future<HttpResponse<SmsList>> getSmsList({
     int pageNum = 1,
     int subcmd = 0,
   }) async {
@@ -62,9 +62,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.smsListResponse(json));
   }
 
-  Future<HttpResponse<SmsInfoResponse>> markSmsRead({
-    required String index,
-  }) async {
+  Future<HttpResponse<SmsInfo>> markSmsRead({required String index}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -89,9 +87,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.smsInfoResponse(json));
   }
 
-  Future<HttpResponse<SmsInfoResponse>> deleteSms({
-    required String index,
-  }) async {
+  Future<HttpResponse<SmsInfo>> deleteSms({required String index}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -116,7 +112,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.smsInfoResponse(json));
   }
 
-  Future<HttpResponse<SendSmsResponse>> sendSms({
+  Future<HttpResponse<SendSms>> sendSms({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -139,7 +135,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.sendSmsResponse(json));
   }
 
-  Future<HttpResponse<SendUssdResponse>> sendUssd({
+  Future<HttpResponse<SendUssd>> sendUssd({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -162,7 +158,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.sendUssdResponse(json));
   }
 
-  Future<HttpResponse<SmsSettingResponse>> getSmsSetting() async {
+  Future<HttpResponse<SmsSetting>> getSmsSetting() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -181,7 +177,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.smsSettingResponse(json));
   }
 
-  Future<HttpResponse<SmsSettingResponse>> setSmsSetting({
+  Future<HttpResponse<SmsSetting>> setSmsSetting({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -204,7 +200,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.smsSettingResponse(json));
   }
 
-  Future<HttpResponse<PhoneBookResponse>> getPhoneBook({
+  Future<HttpResponse<PhoneBook>> getPhoneBook({
     int subcmd = 0,
     int perPage = 10,
     int pageNum = 1,
@@ -239,7 +235,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.phoneBookResponse(json));
   }
 
-  Future<HttpResponse<SetPhoneBookResponse>> setPhoneBook({
+  Future<HttpResponse<SetPhoneBook>> setPhoneBook({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -262,7 +258,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.setPhoneBookResponse(json));
   }
 
-  Future<HttpResponse<DeletePhoneBookResponse>> deletePhoneBook({
+  Future<HttpResponse<DeletePhoneBook>> deletePhoneBook({
     required String delId,
   }) async {
     final http = await client.dio();

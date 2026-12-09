@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/radio_api.dart';
-import 'package:zlt_x28/models/plmn_scan_response.dart';
+import 'package:zlt_x28/models/plmn_scan.dart';
 
 part 'radio_event.dart';
 part 'radio_state.dart';

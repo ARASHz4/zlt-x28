@@ -16,7 +16,8 @@ void main() {
       ? envHost
       : (Platform.environment['ZLT_HOST'] ?? '192.168.70.1');
   final envToken = Platform.environment['ZLT_TOKEN'] ?? '';
-  final allowStateChanging = Platform.environment['ZLT_ALLOW_STATE_CHANGING'] == 'true';
+  final allowStateChanging =
+      Platform.environment['ZLT_ALLOW_STATE_CHANGING'] == 'true';
 
   test('RadioApi read endpoints', () async {
     final dir = Directory.systemTemp.createTempSync('zlt_radio_api_test_');
@@ -91,8 +92,6 @@ void main() {
       await Hive.close();
       dir.deleteSync(recursive: true);
     },
-    skip: allowStateChanging
-        ? false
-        : 'Set ZLT_ALLOW_STATE_CHANGING=true to run state-changing radio tests.',
+    skip: allowStateChanging ? false : 'Set ZLT_ALLOW_STATE_CHANGING=true to run state-changing radio tests.',
   );
 }

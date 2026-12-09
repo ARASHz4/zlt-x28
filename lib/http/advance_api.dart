@@ -3,41 +3,41 @@ import 'dart:convert';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
-import 'package:zlt_x28/models/display_solution_response.dart';
-import 'package:zlt_x28/models/ue_config_response.dart';
-import 'package:zlt_x28/models/rsrp_threshold_response.dart';
-import 'package:zlt_x28/models/warm_control_response.dart';
-import 'package:zlt_x28/models/sleep_settings_response.dart';
-import 'package:zlt_x28/models/snmp_response.dart';
-import 'package:zlt_x28/models/tr069_response.dart';
-import 'package:zlt_x28/models/tr369_response.dart';
-import 'package:zlt_x28/models/portal_response.dart';
-import 'package:zlt_x28/models/onenet_response.dart';
-import 'package:zlt_x28/models/dm_platform_response.dart';
-import 'package:zlt_x28/models/telecom_dm_response.dart';
-import 'package:zlt_x28/models/link_dm_response.dart';
-import 'package:zlt_x28/models/mqtt_settings_response.dart';
-import 'package:zlt_x28/models/ip_passthrough_response.dart';
-import 'package:zlt_x28/models/multi_ip_passthrough_response.dart';
-import 'package:zlt_x28/models/ddns_response.dart';
-import 'package:zlt_x28/models/sip_alg_response.dart';
-import 'package:zlt_x28/models/pci_lock_response.dart';
-import 'package:zlt_x28/models/pci_scan_response.dart';
-import 'package:zlt_x28/models/antenna_status_response.dart';
-import 'package:zlt_x28/models/vpn_generic_response.dart';
-import 'package:zlt_x28/models/l2tpv3_response.dart';
-import 'package:zlt_x28/models/gre_response.dart';
-import 'package:zlt_x28/models/ipsec_response.dart';
-import 'package:zlt_x28/models/ipsec_status_response.dart';
-import 'package:zlt_x28/models/vxlan_response.dart';
-import 'package:zlt_x28/models/voice_advance_response.dart';
-import 'package:zlt_x28/models/voice_basic_response.dart';
-import 'package:zlt_x28/models/voip_advance_response.dart';
+import 'package:zlt_x28/models/display_solution.dart';
+import 'package:zlt_x28/models/ue_config.dart';
+import 'package:zlt_x28/models/rsrp_threshold.dart';
+import 'package:zlt_x28/models/warm_control.dart';
+import 'package:zlt_x28/models/sleep_settings.dart';
+import 'package:zlt_x28/models/snmp.dart';
+import 'package:zlt_x28/models/tr069.dart';
+import 'package:zlt_x28/models/tr369.dart';
+import 'package:zlt_x28/models/portal.dart';
+import 'package:zlt_x28/models/onenet.dart';
+import 'package:zlt_x28/models/dm_platform.dart';
+import 'package:zlt_x28/models/telecom_dm.dart';
+import 'package:zlt_x28/models/link_dm.dart';
+import 'package:zlt_x28/models/mqtt_settings.dart';
+import 'package:zlt_x28/models/ip_passthrough.dart';
+import 'package:zlt_x28/models/multi_ip_passthrough.dart';
+import 'package:zlt_x28/models/ddns.dart';
+import 'package:zlt_x28/models/sip_alg.dart';
+import 'package:zlt_x28/models/pci_lock.dart';
+import 'package:zlt_x28/models/pci_scan.dart';
+import 'package:zlt_x28/models/antenna_status.dart';
+import 'package:zlt_x28/models/vpn_generic.dart';
+import 'package:zlt_x28/models/l2tpv3.dart';
+import 'package:zlt_x28/models/gre.dart';
+import 'package:zlt_x28/models/ipsec.dart';
+import 'package:zlt_x28/models/ipsec_status.dart';
+import 'package:zlt_x28/models/vxlan.dart';
+import 'package:zlt_x28/models/voice_advance.dart';
+import 'package:zlt_x28/models/voice_basic.dart';
+import 'package:zlt_x28/models/voip_advance.dart';
 
 class AdvanceApi extends RouterApiBase {
   AdvanceApi(super.client);
 
-  Future<HttpResponse<DisplaySolutionResponse>> getDisplaySolution() async {
+  Future<HttpResponse<DisplaySolution>> getDisplaySolution() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -56,7 +56,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.displaySolutionResponse(json));
   }
 
-  Future<HttpResponse<DisplaySolutionResponse>> setDisplaySolution({
+  Future<HttpResponse<DisplaySolution>> setDisplaySolution({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -83,7 +83,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.displaySolutionResponse(json));
   }
 
-  Future<HttpResponse<UeConfigResponse>> getUeConfig() async {
+  Future<HttpResponse<UeConfig>> getUeConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -102,7 +102,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.ueConfigResponse(json));
   }
 
-  Future<HttpResponse<UeConfigResponse>> setUeConfig({
+  Future<HttpResponse<UeConfig>> setUeConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -129,7 +129,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.ueConfigResponse(json));
   }
 
-  Future<HttpResponse<RsrpThresholdResponse>> getRsrpThreshold() async {
+  Future<HttpResponse<RsrpThreshold>> getRsrpThreshold() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -148,7 +148,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.rsrpThresholdResponse(json));
   }
 
-  Future<HttpResponse<RsrpThresholdResponse>> setRsrpThreshold({
+  Future<HttpResponse<RsrpThreshold>> setRsrpThreshold({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -175,7 +175,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.rsrpThresholdResponse(json));
   }
 
-  Future<HttpResponse<WarmControlResponse>> getWarmControl() async {
+  Future<HttpResponse<WarmControl>> getWarmControl() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -194,7 +194,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.warmControlResponse(json));
   }
 
-  Future<HttpResponse<WarmControlResponse>> setWarmControl({
+  Future<HttpResponse<WarmControl>> setWarmControl({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -221,7 +221,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.warmControlResponse(json));
   }
 
-  Future<HttpResponse<SleepSettingsResponse>> getSleepSettings() async {
+  Future<HttpResponse<SleepSettings>> getSleepSettings() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -240,7 +240,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.sleepSettingsResponse(json));
   }
 
-  Future<HttpResponse<SleepSettingsResponse>> setSleepSettings({
+  Future<HttpResponse<SleepSettings>> setSleepSettings({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -267,7 +267,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.sleepSettingsResponse(json));
   }
 
-  Future<HttpResponse<SnmpResponse>> getSnmp() async {
+  Future<HttpResponse<Snmp>> getSnmp() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -286,7 +286,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.snmpResponse(json));
   }
 
-  Future<HttpResponse<SnmpResponse>> setSnmp({
+  Future<HttpResponse<Snmp>> setSnmp({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -313,7 +313,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.snmpResponse(json));
   }
 
-  Future<HttpResponse<Tr069Response>> getTr069() async {
+  Future<HttpResponse<Tr069>> getTr069() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -332,7 +332,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.tr069Response(json));
   }
 
-  Future<HttpResponse<Tr069Response>> setTr069({
+  Future<HttpResponse<Tr069>> setTr069({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -359,7 +359,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.tr069Response(json));
   }
 
-  Future<HttpResponse<Tr369Response>> getTr369() async {
+  Future<HttpResponse<Tr369>> getTr369() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -378,7 +378,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.tr369Response(json));
   }
 
-  Future<HttpResponse<Tr369Response>> setTr369({
+  Future<HttpResponse<Tr369>> setTr369({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -405,7 +405,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.tr369Response(json));
   }
 
-  Future<HttpResponse<PortalResponse>> getPortal() async {
+  Future<HttpResponse<Portal>> getPortal() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -424,7 +424,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.portalResponse(json));
   }
 
-  Future<HttpResponse<PortalResponse>> setPortal({
+  Future<HttpResponse<Portal>> setPortal({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -451,7 +451,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.portalResponse(json));
   }
 
-  Future<HttpResponse<OneNetResponse>> getOneNet() async {
+  Future<HttpResponse<OneNet>> getOneNet() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -470,7 +470,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.oneNetResponse(json));
   }
 
-  Future<HttpResponse<OneNetResponse>> setOneNet({
+  Future<HttpResponse<OneNet>> setOneNet({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -497,7 +497,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.oneNetResponse(json));
   }
 
-  Future<HttpResponse<DmPlatformResponse>> getDmPlatform() async {
+  Future<HttpResponse<DmPlatform>> getDmPlatform() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -516,7 +516,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.dmPlatformResponse(json));
   }
 
-  Future<HttpResponse<DmPlatformResponse>> setDmPlatform({
+  Future<HttpResponse<DmPlatform>> setDmPlatform({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -543,7 +543,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.dmPlatformResponse(json));
   }
 
-  Future<HttpResponse<TelecomDmResponse>> getTelecomDm() async {
+  Future<HttpResponse<TelecomDm>> getTelecomDm() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -562,7 +562,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.telecomDmResponse(json));
   }
 
-  Future<HttpResponse<TelecomDmResponse>> setTelecomDm({
+  Future<HttpResponse<TelecomDm>> setTelecomDm({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -589,7 +589,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.telecomDmResponse(json));
   }
 
-  Future<HttpResponse<LinkDmResponse>> getLinkDm() async {
+  Future<HttpResponse<LinkDm>> getLinkDm() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -608,7 +608,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.linkDmResponse(json));
   }
 
-  Future<HttpResponse<LinkDmResponse>> setLinkDm({
+  Future<HttpResponse<LinkDm>> setLinkDm({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -635,7 +635,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.linkDmResponse(json));
   }
 
-  Future<HttpResponse<MqttSettingsResponse>> getMqttSettings() async {
+  Future<HttpResponse<MqttSettings>> getMqttSettings() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -654,7 +654,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.mqttSettingsResponse(json));
   }
 
-  Future<HttpResponse<MqttSettingsResponse>> setMqttSettings({
+  Future<HttpResponse<MqttSettings>> setMqttSettings({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -681,7 +681,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.mqttSettingsResponse(json));
   }
 
-  Future<HttpResponse<IpPassthroughResponse>> getIpPassthrough() async {
+  Future<HttpResponse<IpPassthrough>> getIpPassthrough() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -700,7 +700,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.ipPassthroughResponse(json));
   }
 
-  Future<HttpResponse<IpPassthroughResponse>> setIpPassthrough({
+  Future<HttpResponse<IpPassthrough>> setIpPassthrough({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -727,8 +727,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.ipPassthroughResponse(json));
   }
 
-  Future<HttpResponse<MultiIpPassthroughResponse>>
-  getMultiIpPassthrough() async {
+  Future<HttpResponse<MultiIpPassthrough>> getMultiIpPassthrough() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -747,7 +746,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.multiIpPassthroughResponse(json));
   }
 
-  Future<HttpResponse<MultiIpPassthroughResponse>> setMultiIpPassthrough({
+  Future<HttpResponse<MultiIpPassthrough>> setMultiIpPassthrough({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -774,7 +773,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.multiIpPassthroughResponse(json));
   }
 
-  Future<HttpResponse<DdnsResponse>> getDdns() async {
+  Future<HttpResponse<Ddns>> getDdns() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -793,7 +792,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.ddnsResponse(json));
   }
 
-  Future<HttpResponse<DdnsResponse>> setDdns({
+  Future<HttpResponse<Ddns>> setDdns({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -820,7 +819,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.ddnsResponse(json));
   }
 
-  Future<HttpResponse<SipAlgResponse>> getSipAlg() async {
+  Future<HttpResponse<SipAlg>> getSipAlg() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -839,7 +838,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.sipAlgResponse(json));
   }
 
-  Future<HttpResponse<SipAlgResponse>> setSipAlg({
+  Future<HttpResponse<SipAlg>> setSipAlg({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -866,7 +865,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.sipAlgResponse(json));
   }
 
-  Future<HttpResponse<PciLockResponse>> getPciLock() async {
+  Future<HttpResponse<PciLock>> getPciLock() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -885,7 +884,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.pciLockResponse(json));
   }
 
-  Future<HttpResponse<PciLockResponse>> setPciLock({
+  Future<HttpResponse<PciLock>> setPciLock({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -912,7 +911,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.pciLockResponse(json));
   }
 
-  Future<HttpResponse<AntennaStatusResponse>> getAntennaStatus() async {
+  Future<HttpResponse<AntennaStatus>> getAntennaStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -931,7 +930,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.antennaStatusResponse(json));
   }
 
-  Future<HttpResponse<VpnGenericResponse>> getVpnGeneric() async {
+  Future<HttpResponse<VpnGeneric>> getVpnGeneric() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -950,7 +949,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.vpnGenericResponse(json));
   }
 
-  Future<HttpResponse<VpnGenericResponse>> setVpnGeneric({
+  Future<HttpResponse<VpnGeneric>> setVpnGeneric({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -977,7 +976,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.vpnGenericResponse(json));
   }
 
-  Future<HttpResponse<L2tpv3Response>> getL2tpv3() async {
+  Future<HttpResponse<L2tpv3>> getL2tpv3() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -996,7 +995,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.l2tpv3Response(json));
   }
 
-  Future<HttpResponse<L2tpv3Response>> setL2tpv3({
+  Future<HttpResponse<L2tpv3>> setL2tpv3({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -1023,7 +1022,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.l2tpv3Response(json));
   }
 
-  Future<HttpResponse<GreResponse>> getGre() async {
+  Future<HttpResponse<Gre>> getGre() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1042,9 +1041,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.greResponse(json));
   }
 
-  Future<HttpResponse<GreResponse>> setGre({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpResponse<Gre>> setGre({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1069,7 +1066,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.greResponse(json));
   }
 
-  Future<HttpResponse<VxlanResponse>> getVxlan() async {
+  Future<HttpResponse<Vxlan>> getVxlan() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1088,7 +1085,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.vxlanResponse(json));
   }
 
-  Future<HttpResponse<VxlanResponse>> setVxlan({
+  Future<HttpResponse<Vxlan>> setVxlan({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -1115,7 +1112,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.vxlanResponse(json));
   }
 
-  Future<HttpResponse<VoiceAdvanceResponse>> getVoiceAdvance() async {
+  Future<HttpResponse<VoiceAdvance>> getVoiceAdvance() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1134,7 +1131,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.voiceAdvanceResponse(json));
   }
 
-  Future<HttpResponse<VoiceAdvanceResponse>> setVoiceAdvance({
+  Future<HttpResponse<VoiceAdvance>> setVoiceAdvance({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -1161,7 +1158,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.voiceAdvanceResponse(json));
   }
 
-  Future<HttpResponse<VoiceBasicResponse>> getVoiceBasic() async {
+  Future<HttpResponse<VoiceBasic>> getVoiceBasic() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1180,7 +1177,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.voiceBasicResponse(json));
   }
 
-  Future<HttpResponse<VoiceBasicResponse>> setVoiceBasic({
+  Future<HttpResponse<VoiceBasic>> setVoiceBasic({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -1207,7 +1204,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.voiceBasicResponse(json));
   }
 
-  Future<HttpResponse<VoipAdvanceResponse>> getVoipAdvance() async {
+  Future<HttpResponse<VoipAdvance>> getVoipAdvance() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1226,7 +1223,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.voipAdvanceResponse(json));
   }
 
-  Future<HttpResponse<VoipAdvanceResponse>> setVoipAdvance({
+  Future<HttpResponse<VoipAdvance>> setVoipAdvance({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -1253,7 +1250,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.voipAdvanceResponse(json));
   }
 
-  Future<HttpResponse<IpsecResponse>> getIpsec() async {
+  Future<HttpResponse<Ipsec>> getIpsec() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1278,7 +1275,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.ipsecResponse(json));
   }
 
-  Future<HttpResponse<IpsecResponse>> setIpsec({
+  Future<HttpResponse<Ipsec>> setIpsec({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -1305,7 +1302,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.ipsecResponse(json));
   }
 
-  Future<HttpResponse<IpsecStatusResponse>> getIpsecStatus() async {
+  Future<HttpResponse<IpsecStatus>> getIpsecStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1330,7 +1327,7 @@ class AdvanceApi extends RouterApiBase {
     return HttpSuccess(parse.ipsecStatusResponse(json));
   }
 
-  Future<HttpResponse<PciScanResponse>> scanPci() async {
+  Future<HttpResponse<PciScan>> scanPci() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,

@@ -3,30 +3,30 @@ import 'dart:convert';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
-import 'package:zlt_x28/models/apply_filter_response.dart';
-import 'package:zlt_x28/models/ddos_response.dart';
-import 'package:zlt_x28/models/default_filter_response.dart';
-import 'package:zlt_x28/models/dmz_response.dart';
-import 'package:zlt_x28/models/firewall_mac_filter_response.dart';
-import 'package:zlt_x28/models/firewall_switch_response.dart';
-import 'package:zlt_x28/models/game_traffic_response.dart';
-import 'package:zlt_x28/models/ip_port_filter_response.dart';
-import 'package:zlt_x28/models/mac_default_filter_response.dart';
-import 'package:zlt_x28/models/parent_control_response.dart';
-import 'package:zlt_x28/models/port_filter_response.dart';
-import 'package:zlt_x28/models/port_forward_response.dart';
-import 'package:zlt_x28/models/remote_web_port_response.dart';
-import 'package:zlt_x28/models/simple_access_response.dart';
-import 'package:zlt_x28/models/speed_limit_response.dart';
-import 'package:zlt_x28/models/system_port_response.dart';
-import 'package:zlt_x28/models/upnp_status_response.dart';
-import 'package:zlt_x28/models/url_default_filter_response.dart';
-import 'package:zlt_x28/models/url_filter_response.dart';
+import 'package:zlt_x28/models/apply_filter.dart';
+import 'package:zlt_x28/models/ddos.dart';
+import 'package:zlt_x28/models/default_filter.dart';
+import 'package:zlt_x28/models/dmz.dart';
+import 'package:zlt_x28/models/firewall_mac_filter.dart';
+import 'package:zlt_x28/models/firewall_switch.dart';
+import 'package:zlt_x28/models/game_traffic.dart';
+import 'package:zlt_x28/models/ip_port_filter.dart';
+import 'package:zlt_x28/models/mac_default_filter.dart';
+import 'package:zlt_x28/models/parent_control.dart';
+import 'package:zlt_x28/models/port_filter.dart';
+import 'package:zlt_x28/models/port_forward.dart';
+import 'package:zlt_x28/models/remote_web_port.dart';
+import 'package:zlt_x28/models/simple_access.dart';
+import 'package:zlt_x28/models/speed_limit.dart';
+import 'package:zlt_x28/models/system_port.dart';
+import 'package:zlt_x28/models/upnp_status.dart';
+import 'package:zlt_x28/models/url_default_filter.dart';
+import 'package:zlt_x28/models/url_filter.dart';
 
 class FirewallApi extends RouterApiBase {
   FirewallApi(super.client);
 
-  Future<HttpResponse<FirewallSwitchResponse>> getFirewallSwitch() async {
+  Future<HttpResponse<FirewallSwitch>> getFirewallSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -45,7 +45,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.firewallSwitchResponse(json));
   }
 
-  Future<HttpResponse<FirewallSwitchResponse>> setFirewallSwitch({
+  Future<HttpResponse<FirewallSwitch>> setFirewallSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -68,7 +68,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.firewallSwitchResponse(json));
   }
 
-  Future<HttpResponse<DmzResponse>> getDmz() async {
+  Future<HttpResponse<Dmz>> getDmz() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -93,9 +93,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.dmzResponse(json));
   }
 
-  Future<HttpResponse<DmzResponse>> setDmz({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpResponse<Dmz>> setDmz({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -120,7 +118,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.dmzResponse(json));
   }
 
-  Future<HttpResponse<RemoteWebPortResponse>> getRemoteWebPort() async {
+  Future<HttpResponse<RemoteWebPort>> getRemoteWebPort() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -139,7 +137,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.remoteWebPortResponse(json));
   }
 
-  Future<HttpResponse<RemoteWebPortResponse>> setRemoteWebPort({
+  Future<HttpResponse<RemoteWebPort>> setRemoteWebPort({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -162,7 +160,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.remoteWebPortResponse(json));
   }
 
-  Future<HttpResponse<UpnpStatusResponse>> getUpnpStatus() async {
+  Future<HttpResponse<UpnpStatus>> getUpnpStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -181,7 +179,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.upnpStatusResponse(json));
   }
 
-  Future<HttpResponse<UpnpStatusResponse>> setUpnpStatus({
+  Future<HttpResponse<UpnpStatus>> setUpnpStatus({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -204,7 +202,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.upnpStatusResponse(json));
   }
 
-  Future<HttpResponse<DdosResponse>> getDdos() async {
+  Future<HttpResponse<Ddos>> getDdos() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -223,7 +221,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.ddosResponse(json));
   }
 
-  Future<HttpResponse<DdosResponse>> setDdos({
+  Future<HttpResponse<Ddos>> setDdos({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -246,7 +244,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.ddosResponse(json));
   }
 
-  Future<HttpResponse<SimpleAccessResponse>> getSimpleAccess() async {
+  Future<HttpResponse<SimpleAccess>> getSimpleAccess() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -265,7 +263,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.simpleAccessResponse(json));
   }
 
-  Future<HttpResponse<SimpleAccessResponse>> setSimpleAccess({
+  Future<HttpResponse<SimpleAccess>> setSimpleAccess({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -288,7 +286,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.simpleAccessResponse(json));
   }
 
-  Future<HttpResponse<ParentControlResponse>> getParentControl() async {
+  Future<HttpResponse<ParentControl>> getParentControl() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -307,7 +305,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.parentControlResponse(json));
   }
 
-  Future<HttpResponse<ParentControlResponse>> setParentControl({
+  Future<HttpResponse<ParentControl>> setParentControl({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -330,7 +328,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.parentControlResponse(json));
   }
 
-  Future<HttpResponse<PortForwardResponse>> getPortForward() async {
+  Future<HttpResponse<PortForward>> getPortForward() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -355,7 +353,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.portForwardResponse(json));
   }
 
-  Future<HttpResponse<PortForwardResponse>> setPortForward({
+  Future<HttpResponse<PortForward>> setPortForward({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -382,7 +380,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.portForwardResponse(json));
   }
 
-  Future<HttpResponse<SystemPortResponse>> getSystemPort() async {
+  Future<HttpResponse<SystemPort>> getSystemPort() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -401,7 +399,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.systemPortResponse(json));
   }
 
-  Future<HttpResponse<IpPortFilterResponse>> getIpPortFilter() async {
+  Future<HttpResponse<IpPortFilter>> getIpPortFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -426,7 +424,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.ipPortFilterResponse(json));
   }
 
-  Future<HttpResponse<IpPortFilterResponse>> setIpPortFilter({
+  Future<HttpResponse<IpPortFilter>> setIpPortFilter({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -453,7 +451,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.ipPortFilterResponse(json));
   }
 
-  Future<HttpResponse<FirewallMacFilterResponse>> getMacFilterRules() async {
+  Future<HttpResponse<FirewallMacFilter>> getMacFilterRules() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -478,7 +476,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.firewallMacFilterResponse(json));
   }
 
-  Future<HttpResponse<FirewallMacFilterResponse>> setMacFilterRules({
+  Future<HttpResponse<FirewallMacFilter>> setMacFilterRules({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -505,7 +503,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.firewallMacFilterResponse(json));
   }
 
-  Future<HttpResponse<PortFilterResponse>> getPortFilter() async {
+  Future<HttpResponse<PortFilter>> getPortFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -530,7 +528,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.portFilterResponse(json));
   }
 
-  Future<HttpResponse<PortFilterResponse>> setPortFilter({
+  Future<HttpResponse<PortFilter>> setPortFilter({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -557,7 +555,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.portFilterResponse(json));
   }
 
-  Future<HttpResponse<UrlFilterResponse>> getUrlFilter() async {
+  Future<HttpResponse<UrlFilter>> getUrlFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -582,7 +580,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.urlFilterResponse(json));
   }
 
-  Future<HttpResponse<UrlFilterResponse>> setUrlFilter({
+  Future<HttpResponse<UrlFilter>> setUrlFilter({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -609,7 +607,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.urlFilterResponse(json));
   }
 
-  Future<HttpResponse<DefaultFilterResponse>> getDefaultFilter() async {
+  Future<HttpResponse<DefaultFilter>> getDefaultFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -628,7 +626,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.defaultFilterResponse(json));
   }
 
-  Future<HttpResponse<DefaultFilterResponse>> setDefaultFilter({
+  Future<HttpResponse<DefaultFilter>> setDefaultFilter({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -655,7 +653,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.defaultFilterResponse(json));
   }
 
-  Future<HttpResponse<MacDefaultFilterResponse>> getMacDefaultFilter() async {
+  Future<HttpResponse<MacDefaultFilter>> getMacDefaultFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -674,7 +672,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.macDefaultFilterResponse(json));
   }
 
-  Future<HttpResponse<MacDefaultFilterResponse>> setMacDefaultFilter({
+  Future<HttpResponse<MacDefaultFilter>> setMacDefaultFilter({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -701,7 +699,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.macDefaultFilterResponse(json));
   }
 
-  Future<HttpResponse<UrlDefaultFilterResponse>> getUrlDefaultFilter() async {
+  Future<HttpResponse<UrlDefaultFilter>> getUrlDefaultFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -720,7 +718,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.urlDefaultFilterResponse(json));
   }
 
-  Future<HttpResponse<UrlDefaultFilterResponse>> setUrlDefaultFilter({
+  Future<HttpResponse<UrlDefaultFilter>> setUrlDefaultFilter({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -747,7 +745,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.urlDefaultFilterResponse(json));
   }
 
-  Future<HttpResponse<SpeedLimitResponse>> getSpeedLimit() async {
+  Future<HttpResponse<SpeedLimit>> getSpeedLimit() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -772,7 +770,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.speedLimitResponse(json));
   }
 
-  Future<HttpResponse<SpeedLimitResponse>> setSpeedLimit({
+  Future<HttpResponse<SpeedLimit>> setSpeedLimit({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -799,7 +797,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.speedLimitResponse(json));
   }
 
-  Future<HttpResponse<GameTrafficResponse>> getGameTraffic() async {
+  Future<HttpResponse<GameTraffic>> getGameTraffic() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -824,7 +822,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.gameTrafficResponse(json));
   }
 
-  Future<HttpResponse<GameTrafficResponse>> setGameTraffic({
+  Future<HttpResponse<GameTraffic>> setGameTraffic({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -851,7 +849,7 @@ class FirewallApi extends RouterApiBase {
     return HttpSuccess(parse.gameTrafficResponse(json));
   }
 
-  Future<HttpResponse<ApplyFilterResponse>> applyFilter() async {
+  Future<HttpResponse<ApplyFilter>> applyFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/sms_api.dart';
-import 'package:zlt_x28/models/sms_list_response.dart';
+import 'package:zlt_x28/models/sms_list.dart';
 
 part 'sms_event.dart';
 part 'sms_state.dart';

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
-import 'package:zlt_x28/models/sms_list_response.dart';
+import 'package:zlt_x28/models/sms_list.dart';
 import 'package:zlt_x28/views/sms/bloc/sms_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 

@@ -1,18 +1,18 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/at_command_response.dart';
-import 'package:zlt_x28/models/band_lock_response.dart';
-import 'package:zlt_x28/models/cell_lock_response.dart';
-import 'package:zlt_x28/models/neighbor_cell_response.dart';
-import 'package:zlt_x28/models/network_mode_response.dart';
-import 'package:zlt_x28/models/network_signal_response.dart';
-import 'package:zlt_x28/models/operator_select_response.dart';
-import 'package:zlt_x28/models/modem_pin_response.dart';
-import 'package:zlt_x28/models/plmn_lock_response.dart';
-import 'package:zlt_x28/models/plmn_scan_response.dart';
-import 'package:zlt_x28/models/rescan_network_response.dart';
-import 'package:zlt_x28/models/sim_status_response.dart';
-import 'package:zlt_x28/models/unlock_sim_response.dart';
+import 'package:zlt_x28/models/at_command.dart';
+import 'package:zlt_x28/models/band_lock.dart';
+import 'package:zlt_x28/models/cell_lock.dart';
+import 'package:zlt_x28/models/neighbor_cell.dart';
+import 'package:zlt_x28/models/network_mode.dart';
+import 'package:zlt_x28/models/network_signal.dart';
+import 'package:zlt_x28/models/operator_select.dart';
+import 'package:zlt_x28/models/modem_pin.dart';
+import 'package:zlt_x28/models/plmn_lock.dart';
+import 'package:zlt_x28/models/plmn_scan.dart';
+import 'package:zlt_x28/models/rescan_network.dart';
+import 'package:zlt_x28/models/sim_status.dart';
+import 'package:zlt_x28/models/unlock_sim.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
@@ -20,7 +20,7 @@ import 'package:zlt_x28/http/router_api_base.dart';
 class RadioApi extends RouterApiBase {
   RadioApi(super.client);
 
-  Future<HttpResponse<NetworkSignalResponse>> getNetworkSignal() async {
+  Future<HttpResponse<NetworkSignal>> getNetworkSignal() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -39,7 +39,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.networkSignalResponse(json));
   }
 
-  Future<HttpResponse<NetworkModeResponse>> getNetworkMode() async {
+  Future<HttpResponse<NetworkMode>> getNetworkMode() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -58,7 +58,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.networkModeResponse(json));
   }
 
-  Future<HttpResponse<NetworkModeResponse>> setNetworkMode({
+  Future<HttpResponse<NetworkMode>> setNetworkMode({
     required String networkMode,
   }) async {
     final http = await client.dio();
@@ -85,7 +85,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.networkModeResponse(json));
   }
 
-  Future<HttpResponse<BandLockResponse>> getBandLock() async {
+  Future<HttpResponse<BandLock>> getBandLock() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -104,7 +104,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.bandLockResponse(json));
   }
 
-  Future<HttpResponse<BandLockResponse>> setBandLock({
+  Future<HttpResponse<BandLock>> setBandLock({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -127,7 +127,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.bandLockResponse(json));
   }
 
-  Future<HttpResponse<CellLockResponse>> getCellLock() async {
+  Future<HttpResponse<CellLock>> getCellLock() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -152,7 +152,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.cellLockResponse(json));
   }
 
-  Future<HttpResponse<CellLockResponse>> setCellLock({
+  Future<HttpResponse<CellLock>> setCellLock({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -179,7 +179,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.cellLockResponse(json));
   }
 
-  Future<HttpResponse<NeighborCellResponse>> getNeighborCells() async {
+  Future<HttpResponse<NeighborCell>> getNeighborCells() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -198,7 +198,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.neighborCellResponse(json));
   }
 
-  Future<HttpResponse<NeighborCellResponse>> scanNeighborCells() async {
+  Future<HttpResponse<NeighborCell>> scanNeighborCells() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -223,7 +223,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.neighborCellResponse(json));
   }
 
-  Future<HttpResponse<AtCommandResponse>> sendAtCommand({
+  Future<HttpResponse<AtCommand>> sendAtCommand({
     required String atCommand,
   }) async {
     final encoded = base64Encode(utf8.encode(atCommand));
@@ -251,7 +251,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.atCommandResponse(json));
   }
 
-  Future<HttpResponse<OperatorSelectResponse>> selectOperator({
+  Future<HttpResponse<OperatorSelect>> selectOperator({
     required String plmn,
     String act = '7',
   }) async {
@@ -283,7 +283,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.operatorSelectResponse(json));
   }
 
-  Future<HttpResponse<PlmnScanResponse>> getPlmnScanList() async {
+  Future<HttpResponse<PlmnScan>> getPlmnScanList() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -302,7 +302,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.plmnScanResponse(json));
   }
 
-  Future<HttpResponse<PlmnScanResponse>> scanPlmn() async {
+  Future<HttpResponse<PlmnScan>> scanPlmn() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -327,7 +327,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.plmnScanResponse(json));
   }
 
-  Future<HttpResponse<PlmnLockResponse>> getPlmnLock() async {
+  Future<HttpResponse<PlmnLock>> getPlmnLock() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -346,7 +346,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.plmnLockResponse(json));
   }
 
-  Future<HttpResponse<PlmnLockResponse>> setPlmnLock({
+  Future<HttpResponse<PlmnLock>> setPlmnLock({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -369,7 +369,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.plmnLockResponse(json));
   }
 
-  Future<HttpResponse<SimStatusResponse>> getSimStatus() async {
+  Future<HttpResponse<SimStatus>> getSimStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -388,7 +388,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.simStatusResponse(json));
   }
 
-  Future<HttpResponse<ModemPinResponse>> sendModemPin({
+  Future<HttpResponse<ModemPin>> sendModemPin({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -411,7 +411,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.modemPinResponse(json));
   }
 
-  Future<HttpResponse<UnlockSimResponse>> getUnlockSim() async {
+  Future<HttpResponse<UnlockSim>> getUnlockSim() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -430,7 +430,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.unlockSimResponse(json));
   }
 
-  Future<HttpResponse<UnlockSimResponse>> unlockSim({
+  Future<HttpResponse<UnlockSim>> unlockSim({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -453,7 +453,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.unlockSimResponse(json));
   }
 
-  Future<HttpResponse<RescanNetworkResponse>> rescanNetwork() async {
+  Future<HttpResponse<RescanNetwork>> rescanNetwork() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,

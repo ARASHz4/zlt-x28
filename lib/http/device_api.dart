@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/device_info_response.dart';
-import 'package:zlt_x28/models/device_version_response.dart';
-import 'package:zlt_x28/models/sys_info_response.dart';
-import 'package:zlt_x28/models/sys_status_response.dart';
+import 'package:zlt_x28/models/device_info.dart';
+import 'package:zlt_x28/models/device_version.dart';
+import 'package:zlt_x28/models/sys_info.dart';
+import 'package:zlt_x28/models/sys_status.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
@@ -11,7 +11,7 @@ import 'package:zlt_x28/http/router_api_base.dart';
 class DeviceApi extends RouterApiBase {
   DeviceApi(super.client);
 
-  Future<HttpResponse<SysStatusResponse>> getSysStatus() async {
+  Future<HttpResponse<SysStatus>> getSysStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -19,7 +19,9 @@ class DeviceApi extends RouterApiBase {
     );
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
     final failure = routerFailure(response.statusCode ?? 200, json, 113);
     if (failure != null) {
@@ -28,7 +30,7 @@ class DeviceApi extends RouterApiBase {
     return HttpSuccess(parse.sysStatusResponse(json));
   }
 
-  Future<HttpResponse<SysInfoResponse>> getSysInfo() async {
+  Future<HttpResponse<SysInfo>> getSysInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -36,7 +38,9 @@ class DeviceApi extends RouterApiBase {
     );
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
     final failure = routerFailure(response.statusCode ?? 200, json, 0);
     if (failure != null) {
@@ -45,7 +49,7 @@ class DeviceApi extends RouterApiBase {
     return HttpSuccess(parse.sysInfoResponse(json));
   }
 
-  Future<HttpResponse<DeviceInfoResponse>> getDeviceInfo() async {
+  Future<HttpResponse<DeviceInfo>> getDeviceInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -53,7 +57,9 @@ class DeviceApi extends RouterApiBase {
     );
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
     final failure = routerFailure(response.statusCode ?? 200, json, 207);
     if (failure != null) {
@@ -62,7 +68,7 @@ class DeviceApi extends RouterApiBase {
     return HttpSuccess(parse.deviceInfoResponse(json));
   }
 
-  Future<HttpResponse<DeviceVersionResponse>> getDeviceVersionInfo() async {
+  Future<HttpResponse<DeviceVersion>> getDeviceVersionInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -70,7 +76,9 @@ class DeviceApi extends RouterApiBase {
     );
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
     final failure = routerFailure(response.statusCode ?? 200, json, 43);
     if (failure != null) {

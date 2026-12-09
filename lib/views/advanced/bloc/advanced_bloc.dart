@@ -7,20 +7,30 @@ part 'advanced_state.dart';
 
 class AdvancedBloc extends Bloc<AdvancedEvent, AdvancedState> {
   AdvancedBloc({required this._systemApi})
-      : super(const AdvancedState.initial()) {
+    : super(const AdvancedState.initial()) {
     on<AdvancedCommandSent>(_onSend);
     on<AdvancedMethodChanged>(_onMethodChanged);
   }
 
   final SystemApi _systemApi;
 
-  void _onMethodChanged(AdvancedMethodChanged event, Emitter<AdvancedState> emit) {
+  void _onMethodChanged(
+    AdvancedMethodChanged event,
+    Emitter<AdvancedState> emit,
+  ) {
     emit(state.copyWith(method: event.method));
   }
 
-  Future<void> _onSend(AdvancedCommandSent event, Emitter<AdvancedState> emit) async {
+  Future<void> _onSend(
+    AdvancedCommandSent event,
+    Emitter<AdvancedState> emit,
+  ) async {
     emit(state.copyWith(loading: true, clearError: true, clearResult: true));
-    final res = await _systemApi.sendCommand(cmd: event.cmd, method: state.method, extra: event.extra);
+    final res = await _systemApi.sendCommand(
+      cmd: event.cmd,
+      method: state.method,
+      extra: event.extra,
+    );
     if (res.isFailure) {
       emit(
         state.copyWith(
@@ -36,6 +46,12 @@ class AdvancedBloc extends Bloc<AdvancedEvent, AdvancedState> {
       );
       return;
     }
-    emit(state.copyWith(loading: false, result: res.data!.toJson(), clearError: true));
+    emit(
+      state.copyWith(
+        loading: false,
+        result: res.data!.toJson(),
+        clearError: true,
+      ),
+    );
   }
 }

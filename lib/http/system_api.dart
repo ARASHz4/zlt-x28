@@ -1,42 +1,42 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/custom_command_response.dart';
-import 'package:zlt_x28/models/change_passwd_response.dart';
-import 'package:zlt_x28/models/change_username_response.dart';
-import 'package:zlt_x28/models/language_change_response.dart';
-import 'package:zlt_x28/models/date_time_settings_response.dart';
-import 'package:zlt_x28/models/sync_client_time_response.dart';
-import 'package:zlt_x28/models/dst_settings_response.dart';
-import 'package:zlt_x28/models/adb_switch_response.dart';
-import 'package:zlt_x28/models/modem_log_switch_response.dart';
-import 'package:zlt_x28/models/sys_service_response.dart';
-import 'package:zlt_x28/models/ssh_settings_response.dart';
-import 'package:zlt_x28/models/comm_log_backup_response.dart';
-import 'package:zlt_x28/models/unormal_reboot_response.dart';
-import 'package:zlt_x28/models/tr069_log_switch_response.dart';
-import 'package:zlt_x28/models/restore_factory_response.dart';
-import 'package:zlt_x28/models/sfp_ipa_response.dart';
-import 'package:zlt_x28/models/lights_out_response.dart';
-import 'package:zlt_x28/models/wifi_schedule_response.dart';
-import 'package:zlt_x28/models/restart_timer_response.dart';
-import 'package:zlt_x28/models/sys_log_response.dart';
-import 'package:zlt_x28/models/log_info_response.dart';
-import 'package:zlt_x28/models/network_tools_response.dart';
-import 'package:zlt_x28/models/file_data_response.dart';
-import 'package:zlt_x28/models/remote_capture_response.dart';
-import 'package:zlt_x28/models/self_check_response.dart';
-import 'package:zlt_x28/models/auto_upgrade_response.dart';
-import 'package:zlt_x28/models/detection_version_response.dart';
-import 'package:zlt_x28/models/fota_response.dart';
-import 'package:zlt_x28/models/lte_calibration_response.dart';
-import 'package:zlt_x28/models/nr_calibration_response.dart';
-import 'package:zlt_x28/models/wcdma_calibration_response.dart';
-import 'package:zlt_x28/models/endc_info_response.dart';
-import 'package:zlt_x28/models/mount_info_response.dart';
-import 'package:zlt_x28/models/apn_info_process_response.dart';
-import 'package:zlt_x28/models/main_apn_move_response.dart';
-import 'package:zlt_x28/models/multi_apn_response.dart';
-import 'package:zlt_x28/models/reboot_device_response.dart';
+import 'package:zlt_x28/models/custom_command.dart';
+import 'package:zlt_x28/models/change_passwd.dart';
+import 'package:zlt_x28/models/change_username.dart';
+import 'package:zlt_x28/models/language_change.dart';
+import 'package:zlt_x28/models/date_time_settings.dart';
+import 'package:zlt_x28/models/sync_client_time.dart';
+import 'package:zlt_x28/models/dst_settings.dart';
+import 'package:zlt_x28/models/adb_switch.dart';
+import 'package:zlt_x28/models/modem_log_switch.dart';
+import 'package:zlt_x28/models/sys_service.dart';
+import 'package:zlt_x28/models/ssh_settings.dart';
+import 'package:zlt_x28/models/comm_log_backup.dart';
+import 'package:zlt_x28/models/unormal_reboot.dart';
+import 'package:zlt_x28/models/tr069_log_switch.dart';
+import 'package:zlt_x28/models/restore_factory.dart';
+import 'package:zlt_x28/models/sfp_ipa.dart';
+import 'package:zlt_x28/models/lights_out.dart';
+import 'package:zlt_x28/models/wifi_schedule.dart';
+import 'package:zlt_x28/models/restart_timer.dart';
+import 'package:zlt_x28/models/sys_log.dart';
+import 'package:zlt_x28/models/log_info.dart';
+import 'package:zlt_x28/models/network_tools.dart';
+import 'package:zlt_x28/models/file_data.dart';
+import 'package:zlt_x28/models/remote_capture.dart';
+import 'package:zlt_x28/models/self_check.dart';
+import 'package:zlt_x28/models/auto_upgrade.dart';
+import 'package:zlt_x28/models/detection_version.dart';
+import 'package:zlt_x28/models/fota.dart';
+import 'package:zlt_x28/models/lte_calibration.dart';
+import 'package:zlt_x28/models/nr_calibration.dart';
+import 'package:zlt_x28/models/wcdma_calibration.dart';
+import 'package:zlt_x28/models/endc_info.dart';
+import 'package:zlt_x28/models/mount_info.dart';
+import 'package:zlt_x28/models/apn_info_process.dart';
+import 'package:zlt_x28/models/main_apn_move.dart';
+import 'package:zlt_x28/models/multi_apn.dart';
+import 'package:zlt_x28/models/reboot_device.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
@@ -45,9 +45,7 @@ import 'package:zlt_x28/http/session_guard.dart';
 class SystemApi extends RouterApiBase {
   SystemApi(super.client);
 
-  Future<HttpResponse<RebootDeviceResponse>> rebootDevice({
-    int rebootType = 1,
-  }) async {
+  Future<HttpResponse<RebootDevice>> rebootDevice({int rebootType = 1}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -72,7 +70,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.rebootDeviceResponse(json));
   }
 
-  Future<HttpResponse<CustomCommandResponse>> sendCommand({
+  Future<HttpResponse<CustomCommand>> sendCommand({
     required int cmd,
     String method = 'GET',
     Map<String, dynamic> extra = const <String, dynamic>{},
@@ -97,7 +95,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.customCommandResponse(json));
   }
 
-  Future<HttpResponse<ChangePasswdResponse>> getChangePasswdInfo() async {
+  Future<HttpResponse<ChangePasswd>> getChangePasswdInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -116,7 +114,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.changePasswdResponse(json));
   }
 
-  Future<HttpResponse<ChangePasswdResponse>> setChangePasswd({
+  Future<HttpResponse<ChangePasswd>> setChangePasswd({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -139,7 +137,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.changePasswdResponse(json));
   }
 
-  Future<HttpResponse<ChangeUsernameResponse>> getChangeUsernameInfo() async {
+  Future<HttpResponse<ChangeUsername>> getChangeUsernameInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -158,7 +156,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.changeUsernameResponse(json));
   }
 
-  Future<HttpResponse<ChangeUsernameResponse>> setChangeUsername({
+  Future<HttpResponse<ChangeUsername>> setChangeUsername({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -181,7 +179,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.changeUsernameResponse(json));
   }
 
-  Future<HttpResponse<LanguageChangeResponse>> setLanguage({
+  Future<HttpResponse<LanguageChange>> setLanguage({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -204,7 +202,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.languageChangeResponse(json));
   }
 
-  Future<HttpResponse<DateTimeSettingsResponse>> getDateTime() async {
+  Future<HttpResponse<DateTimeSettings>> getDateTime() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -223,7 +221,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.dateTimeSettingsResponse(json));
   }
 
-  Future<HttpResponse<DateTimeSettingsResponse>> setDateTime({
+  Future<HttpResponse<DateTimeSettings>> setDateTime({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -246,7 +244,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.dateTimeSettingsResponse(json));
   }
 
-  Future<HttpResponse<SyncClientTimeResponse>> syncClientTime({
+  Future<HttpResponse<SyncClientTime>> syncClientTime({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -269,7 +267,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.syncClientTimeResponse(json));
   }
 
-  Future<HttpResponse<DstSettingsResponse>> getDstSettings() async {
+  Future<HttpResponse<DstSettings>> getDstSettings() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -288,7 +286,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.dstSettingsResponse(json));
   }
 
-  Future<HttpResponse<DstSettingsResponse>> setDstSettings({
+  Future<HttpResponse<DstSettings>> setDstSettings({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -311,7 +309,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.dstSettingsResponse(json));
   }
 
-  Future<HttpResponse<AdbSwitchResponse>> getAdbSwitch() async {
+  Future<HttpResponse<AdbSwitch>> getAdbSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -330,7 +328,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.adbSwitchResponse(json));
   }
 
-  Future<HttpResponse<AdbSwitchResponse>> setAdbSwitch({
+  Future<HttpResponse<AdbSwitch>> setAdbSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -353,7 +351,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.adbSwitchResponse(json));
   }
 
-  Future<HttpResponse<ModemLogSwitchResponse>> getModemLogSwitch() async {
+  Future<HttpResponse<ModemLogSwitch>> getModemLogSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -372,7 +370,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.modemLogSwitchResponse(json));
   }
 
-  Future<HttpResponse<ModemLogSwitchResponse>> setModemLogSwitch({
+  Future<HttpResponse<ModemLogSwitch>> setModemLogSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -395,7 +393,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.modemLogSwitchResponse(json));
   }
 
-  Future<HttpResponse<SysServiceResponse>> getSysService() async {
+  Future<HttpResponse<SysService>> getSysService() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -414,7 +412,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.sysServiceResponse(json));
   }
 
-  Future<HttpResponse<SysServiceResponse>> setSysService({
+  Future<HttpResponse<SysService>> setSysService({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -437,7 +435,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.sysServiceResponse(json));
   }
 
-  Future<HttpResponse<SshSettingsResponse>> getSshSettings() async {
+  Future<HttpResponse<SshSettings>> getSshSettings() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -456,7 +454,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.sshSettingsResponse(json));
   }
 
-  Future<HttpResponse<SshSettingsResponse>> setSshSettings({
+  Future<HttpResponse<SshSettings>> setSshSettings({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -479,7 +477,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.sshSettingsResponse(json));
   }
 
-  Future<HttpResponse<CommLogBackupResponse>> getCommLogBackup() async {
+  Future<HttpResponse<CommLogBackup>> getCommLogBackup() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -498,7 +496,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commLogBackupResponse(json));
   }
 
-  Future<HttpResponse<CommLogBackupResponse>> setCommLogBackup({
+  Future<HttpResponse<CommLogBackup>> setCommLogBackup({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -521,7 +519,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commLogBackupResponse(json));
   }
 
-  Future<HttpResponse<UnormalRebootResponse>> getUnormalReboot() async {
+  Future<HttpResponse<UnormalReboot>> getUnormalReboot() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -540,7 +538,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.unormalRebootResponse(json));
   }
 
-  Future<HttpResponse<UnormalRebootResponse>> setUnormalReboot({
+  Future<HttpResponse<UnormalReboot>> setUnormalReboot({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -563,7 +561,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.unormalRebootResponse(json));
   }
 
-  Future<HttpResponse<Tr069LogSwitchResponse>> getTr069LogSwitch() async {
+  Future<HttpResponse<Tr069LogSwitch>> getTr069LogSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -582,7 +580,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.tr069LogSwitchResponse(json));
   }
 
-  Future<HttpResponse<Tr069LogSwitchResponse>> setTr069LogSwitch({
+  Future<HttpResponse<Tr069LogSwitch>> setTr069LogSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -605,7 +603,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.tr069LogSwitchResponse(json));
   }
 
-  Future<HttpResponse<RestoreFactoryResponse>> restoreFactory() async {
+  Future<HttpResponse<RestoreFactory>> restoreFactory() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -624,7 +622,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.restoreFactoryResponse(json));
   }
 
-  Future<HttpResponse<SfpIpaResponse>> getSfpIpa() async {
+  Future<HttpResponse<SfpIpa>> getSfpIpa() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -643,7 +641,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.sfpIpaResponse(json));
   }
 
-  Future<HttpResponse<SfpIpaResponse>> setSfpIpa({
+  Future<HttpResponse<SfpIpa>> setSfpIpa({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -666,7 +664,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.sfpIpaResponse(json));
   }
 
-  Future<HttpResponse<LightsOutResponse>> getLightsOut() async {
+  Future<HttpResponse<LightsOut>> getLightsOut() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -685,7 +683,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.lightsOutResponse(json));
   }
 
-  Future<HttpResponse<LightsOutResponse>> setLightsOut({
+  Future<HttpResponse<LightsOut>> setLightsOut({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -708,7 +706,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.lightsOutResponse(json));
   }
 
-  Future<HttpResponse<WifiScheduleResponse>> getWifiSchedule() async {
+  Future<HttpResponse<WifiSchedule>> getWifiSchedule() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -727,7 +725,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.wifiScheduleResponse(json));
   }
 
-  Future<HttpResponse<WifiScheduleResponse>> setWifiSchedule({
+  Future<HttpResponse<WifiSchedule>> setWifiSchedule({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -750,7 +748,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.wifiScheduleResponse(json));
   }
 
-  Future<HttpResponse<RestartTimerResponse>> getRestartTimer() async {
+  Future<HttpResponse<RestartTimer>> getRestartTimer() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -769,7 +767,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.restartTimerResponse(json));
   }
 
-  Future<HttpResponse<RestartTimerResponse>> setRestartTimer({
+  Future<HttpResponse<RestartTimer>> setRestartTimer({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -792,7 +790,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.restartTimerResponse(json));
   }
 
-  Future<HttpResponse<LogInfoResponse>> getLogInfo() async {
+  Future<HttpResponse<LogInfo>> getLogInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -811,7 +809,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.logInfoResponse(json));
   }
 
-  Future<HttpResponse<LogInfoResponse>> setLogInfo({
+  Future<HttpResponse<LogInfo>> setLogInfo({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -834,7 +832,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.logInfoResponse(json));
   }
 
-  Future<HttpResponse<RemoteCaptureResponse>> getRemoteCapture() async {
+  Future<HttpResponse<RemoteCapture>> getRemoteCapture() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -853,7 +851,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.remoteCaptureResponse(json));
   }
 
-  Future<HttpResponse<RemoteCaptureResponse>> setRemoteCapture({
+  Future<HttpResponse<RemoteCapture>> setRemoteCapture({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -876,7 +874,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.remoteCaptureResponse(json));
   }
 
-  Future<HttpResponse<SelfCheckResponse>> getSelfCheck() async {
+  Future<HttpResponse<SelfCheck>> getSelfCheck() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -895,7 +893,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.selfCheckResponse(json));
   }
 
-  Future<HttpResponse<SelfCheckResponse>> runSelfCheck() async {
+  Future<HttpResponse<SelfCheck>> runSelfCheck() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -914,7 +912,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.selfCheckResponse(json));
   }
 
-  Future<HttpResponse<AutoUpgradeResponse>> getAutoUpgrade() async {
+  Future<HttpResponse<AutoUpgrade>> getAutoUpgrade() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -933,7 +931,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.autoUpgradeResponse(json));
   }
 
-  Future<HttpResponse<AutoUpgradeResponse>> setAutoUpgrade({
+  Future<HttpResponse<AutoUpgrade>> setAutoUpgrade({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -956,7 +954,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.autoUpgradeResponse(json));
   }
 
-  Future<HttpResponse<DetectionVersionResponse>> getDetectionVersion() async {
+  Future<HttpResponse<DetectionVersion>> getDetectionVersion() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -975,7 +973,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.detectionVersionResponse(json));
   }
 
-  Future<HttpResponse<FotaResponse>> getFota() async {
+  Future<HttpResponse<Fota>> getFota() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -994,7 +992,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.fotaResponse(json));
   }
 
-  Future<HttpResponse<FotaResponse>> setFota({
+  Future<HttpResponse<Fota>> setFota({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -1017,7 +1015,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.fotaResponse(json));
   }
 
-  Future<HttpResponse<LteCalibrationResponse>> getLteCalibration() async {
+  Future<HttpResponse<LteCalibration>> getLteCalibration() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1036,7 +1034,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.lteCalibrationResponse(json));
   }
 
-  Future<HttpResponse<NrCalibrationResponse>> getNrCalibration() async {
+  Future<HttpResponse<NrCalibration>> getNrCalibration() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1055,7 +1053,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.nrCalibrationResponse(json));
   }
 
-  Future<HttpResponse<WcdmaCalibrationResponse>> getWcdmaCalibration() async {
+  Future<HttpResponse<WcdmaCalibration>> getWcdmaCalibration() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1074,7 +1072,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.wcdmaCalibrationResponse(json));
   }
 
-  Future<HttpResponse<EndcInfoResponse>> getEndcInfo() async {
+  Future<HttpResponse<EndcInfo>> getEndcInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1093,7 +1091,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.endcInfoResponse(json));
   }
 
-  Future<HttpResponse<MountInfoResponse>> getMountInfo() async {
+  Future<HttpResponse<MountInfo>> getMountInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1112,7 +1110,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.mountInfoResponse(json));
   }
 
-  Future<HttpResponse<SysLogResponse>> getSysLog() async {
+  Future<HttpResponse<SysLog>> getSysLog() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1120,15 +1118,11 @@ class SystemApi extends RouterApiBase {
     );
     final text = response.data?.toString() ?? '';
     return HttpSuccess(
-      SysLogResponse(
-        raw: <String, dynamic>{'text': text},
-        success: true,
-        cmd: 17,
-      ),
+      SysLog(raw: <String, dynamic>{'text': text}, success: true, cmd: 17),
     );
   }
 
-  Future<HttpResponse<FileDataResponse>> getFileData({
+  Future<HttpResponse<FileData>> getFileData({
     required String url,
     int subcmd = 0,
   }) async {
@@ -1149,15 +1143,11 @@ class SystemApi extends RouterApiBase {
       return HttpFailure(httpErrorFromResponse(401, text));
     }
     return HttpSuccess(
-      FileDataResponse(
-        raw: <String, dynamic>{'text': text},
-        success: true,
-        cmd: 204,
-      ),
+      FileData(raw: <String, dynamic>{'text': text}, success: true, cmd: 204),
     );
   }
 
-  Future<HttpResponse<NetworkToolsResponse>> sendNetworkTool({
+  Future<HttpResponse<NetworkTools>> sendNetworkTool({
     required int subcmd,
     Map<String, dynamic> extra = const <String, dynamic>{},
     bool isPost = true,
@@ -1186,7 +1176,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.networkToolsResponse(json));
   }
 
-  Future<HttpResponse<MultiApnResponse>> getMultiApn() async {
+  Future<HttpResponse<MultiApn>> getMultiApn() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1194,7 +1184,9 @@ class SystemApi extends RouterApiBase {
     );
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
     final failure = routerFailure(response.statusCode ?? 200, json, 130);
     if (failure != null) {
@@ -1203,17 +1195,21 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.multiApnResponse(json));
   }
 
-  Future<HttpResponse<MultiApnResponse>> setMultiApn({
+  Future<HttpResponse<MultiApn>> setMultiApn({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 130, method: 'POST', extra: data)),
+      data: jsonEncode(
+        client.commandData(cmd: 130, method: 'POST', extra: data),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
     final failure = routerFailure(response.statusCode ?? 200, json, 130);
     if (failure != null) {
@@ -1222,7 +1218,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.multiApnResponse(json));
   }
 
-  Future<HttpResponse<ApnInfoProcessResponse>> getApnInfoProcess() async {
+  Future<HttpResponse<ApnInfoProcess>> getApnInfoProcess() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1230,7 +1226,9 @@ class SystemApi extends RouterApiBase {
     );
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
     final failure = routerFailure(response.statusCode ?? 200, json, 248);
     if (failure != null) {
@@ -1239,17 +1237,21 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.apnInfoProcessResponse(json));
   }
 
-  Future<HttpResponse<MainApnMoveResponse>> moveMainApn({
+  Future<HttpResponse<MainApnMove>> moveMainApn({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 437, method: 'POST', extra: data)),
+      data: jsonEncode(
+        client.commandData(cmd: 437, method: 'POST', extra: data),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
     final failure = routerFailure(response.statusCode ?? 200, json, 437);
     if (failure != null) {

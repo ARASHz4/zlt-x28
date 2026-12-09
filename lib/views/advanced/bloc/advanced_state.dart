@@ -8,7 +8,11 @@ class AdvancedState extends Equatable {
     this.errorMessage,
   });
 
-  const AdvancedState.initial() : loading = false, method = 'GET', result = null, errorMessage = null;
+  const AdvancedState.initial()
+    : loading = false,
+      method = 'GET',
+      result = null,
+      errorMessage = null;
 
   final bool loading;
   final String method;
@@ -32,5 +36,12 @@ class AdvancedState extends Equatable {
   }
 
   @override
-  List<Object?> get props { return <Object?>[loading, method, result ?? const <String, dynamic>{}, errorMessage ?? '']; }
+  List<Object?> get props {
+    return <Object?>[
+      loading,
+      method,
+      result ?? const <String, dynamic>{},
+      errorMessage ?? '',
+    ];
+  }
 }

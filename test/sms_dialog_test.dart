@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
-import 'package:zlt_x28/models/sms_list_response.dart';
+import 'package:zlt_x28/models/sms_list.dart';
 import 'package:zlt_x28/views/sms/screens/sms_list_helpers.dart';
 
 void main() {
-  testWidgets('sms message dialog opens without errors', (WidgetTester tester) async {
+  testWidgets('sms message dialog opens without errors', (
+    WidgetTester tester,
+  ) async {
     final entry = SmsEntry(
       index: '7',
       flag: '0',

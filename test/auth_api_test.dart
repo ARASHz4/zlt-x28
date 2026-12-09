@@ -36,8 +36,11 @@ void main() {
   });
 
   test('AuthApi.resetLoginTime returns refreshed token', () async {
-    if (sessionId.isEmpty) {
-      markTestSkipped('Set ZLT_SESSION_ID to run resetLoginTime test.');
+    final envToken = Platform.environment['ZLT_TOKEN'] ?? '';
+    if (sessionId.isEmpty || envToken.isEmpty) {
+      markTestSkipped(
+        'Set ZLT_SESSION_ID and ZLT_TOKEN to run resetLoginTime test.',
+      );
       return;
     }
     final dir = Directory.systemTemp.createTempSync('zlt_auth_reset_test_');
@@ -45,7 +48,7 @@ void main() {
     await Hive.openBox<dynamic>('session');
 
     final client = BaseHttpClient(host: host);
-    client.setSession(sessionId: sessionId);
+    client.setSession(sessionId: sessionId, token: envToken);
     final api = AuthApi(client);
     final res = await api.resetLoginTime();
 

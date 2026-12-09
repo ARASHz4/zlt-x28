@@ -140,6 +140,11 @@ flutter test
   ZLT_SESSION_ID=<your-session-id> ZLT_HOST=192.168.70.1 flutter test test/wifi_api_test.dart
   ```
 
+  Run the router-backed API tests **sequentially**
+  (`flutter test --concurrency=1 ...`): the device allows a single session
+  and its embedded HTTP server does not handle many concurrent connections
+  well, so parallel test files can fail spuriously.
+
   State-changing/destructive checks are **skipped by default** and only run
   when explicitly enabled, e.g. `ZLT_ALLOW_STATE_CHANGING=true`,
   `ZLT_ALLOW_REBOOT=true`, `ZLT_ALLOW_LOGOUT=true`,

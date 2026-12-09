@@ -38,7 +38,12 @@ class ApiBase {
     return HttpError.fromJson(code, data);
   }
 
-  HttpError? routerFailure(int statusCode, Map<String, dynamic> json, int cmd) {
+  HttpError? routerFailure(
+    int statusCode,
+    Map<String, dynamic> json,
+    int cmd, {
+    bool notifySessionExpired = true,
+  }) {
     final success = json['success'];
     final message = (json['message'] ?? json['error'] ?? json['msg'] ?? '')
         .toString()
@@ -59,7 +64,7 @@ class ApiBase {
       return null;
     }
 
-    if (isAuthError) {
+    if (isAuthError && notifySessionExpired) {
       SessionGuard.notifyExpired();
     }
 
@@ -84,12 +89,22 @@ class ApiBase {
   /// parsed [success] flag. Returns null on success; otherwise the
   /// [HttpError] to propagate, with the message taken from the parsed
   /// [CommandResult] when available.
-  HttpError? commandFailure(int? statusCode, dynamic data, int cmd) {
+  HttpError? commandFailure(
+    int? statusCode,
+    dynamic data,
+    int cmd, {
+    bool notifySessionExpired = true,
+  }) {
     final json = decodeMap(data);
     if (json == null) {
       return httpErrorFromResponse(statusCode, data);
     }
-    final failure = routerFailure(statusCode ?? 200, json, cmd);
+    final failure = routerFailure(
+      statusCode ?? 200,
+      json,
+      cmd,
+      notifySessionExpired: notifySessionExpired,
+    );
     if (failure != null) {
       return failure;
     }

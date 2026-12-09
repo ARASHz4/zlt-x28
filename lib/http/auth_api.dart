@@ -37,6 +37,7 @@ class AuthApi extends ApiBase {
       response.statusCode ?? 200,
       json,
       Cmd.nextLoginTime.value,
+      notifySessionExpired: false,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -63,6 +64,7 @@ class AuthApi extends ApiBase {
       response.statusCode ?? 200,
       json,
       Cmd.resetLoginTime.value,
+      notifySessionExpired: false,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -123,6 +125,7 @@ class AuthApi extends ApiBase {
       response.statusCode ?? 200,
       json,
       Cmd.login.value,
+      notifySessionExpired: false,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -172,6 +175,11 @@ class AuthApi extends ApiBase {
       ),
     );
 
-    return commandFailure(response.statusCode, response.data, Cmd.logout.value);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.logout.value,
+      notifySessionExpired: false,
+    );
   }
 }

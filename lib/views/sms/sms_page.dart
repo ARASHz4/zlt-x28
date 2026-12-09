@@ -25,6 +25,99 @@ class SmsPage extends StatelessWidget {
   }
 }
 
+class SmsMessageDialog extends StatelessWidget {
+  const SmsMessageDialog({
+    super.key,
+    required this.entry,
+    required this.isInbox,
+    required this.onReply,
+    required this.onForward,
+  });
+
+  final SmsEntry entry;
+  final bool isInbox;
+  final VoidCallback onReply;
+  final VoidCallback onForward;
+
+  Widget _dialogRow(BuildContext context, String label, String value) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value.isEmpty ? '-' : value,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(entry.phoneNumber.isEmpty ? '-' : entry.phoneNumber),
+      content: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _dialogRow(context, t.sender, entry.phoneNumber),
+            _dialogRow(
+              context,
+              t.smsTime,
+              '${entry.date} ${entry.time}'.trim(),
+            ),
+            if (isInbox)
+              _dialogRow(
+                context,
+                t.status,
+                entry.isUnread ? t.smsUnread : t.smsRead,
+              ),
+            const SizedBox(height: 12),
+            SelectableText(entry.text.isEmpty ? '-' : entry.text),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            context.navigatorPop();
+          },
+          child: Text(t.confirm),
+        ),
+        if (isInbox)
+          TextButton(
+            onPressed: () {
+              onReply();
+              context.navigatorPop();
+            },
+            child: Text(t.replySms),
+          ),
+        TextButton(
+          onPressed: () {
+            onForward();
+            context.navigatorPop();
+          },
+          child: Text(t.forwardSms),
+        ),
+      ],
+    );
+  }
+}
+
 class _SmsView extends StatefulWidget {
   const _SmsView();
 
@@ -336,58 +429,28 @@ class _SmsViewState extends State<_SmsView> {
     SmsEntry entry, {
     required bool isInbox,
   }) async {
-    final t = AppLocalizations.of(context)!;
     if (isInbox && entry.isUnread) {
       context.read<SmsBloc>().add(SmsOpened(entry.index));
+    }
+    // Let the tap gesture finish its hit-test pass before inserting the
+    // dialog route, otherwise the new route can be hit-tested before its
+    // first layout ("Cannot hit test a render box with no size").
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !context.mounted) {
+      return;
     }
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(entry.phoneNumber.isEmpty ? '-' : entry.phoneNumber),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InfoRow(label: t.sender, value: _txt(entry.phoneNumber)),
-                InfoRow(
-                  label: t.smsTime,
-                  value: _txt('${entry.date} ${entry.time}').trim(),
-                ),
-                if (isInbox)
-                  InfoRow(
-                    label: t.status,
-                    value: entry.isUnread ? t.smsUnread : t.smsRead,
-                  ),
-                const SizedBox(height: 12),
-                SelectableText(entry.text.isEmpty ? '-' : entry.text),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                dialogContext.navigatorPop();
-              },
-              child: Text(t.confirm),
-            ),
-            if (isInbox)
-              TextButton(
-                onPressed: () {
-                  _phoneController.text = entry.phoneNumber;
-                  dialogContext.navigatorPop();
-                },
-                child: Text(t.replySms),
-              ),
-            TextButton(
-              onPressed: () {
-                _messageController.text = entry.text;
-                dialogContext.navigatorPop();
-              },
-              child: Text(t.forwardSms),
-            ),
-          ],
+        return SmsMessageDialog(
+          entry: entry,
+          isInbox: isInbox,
+          onReply: () {
+            _phoneController.text = entry.phoneNumber;
+          },
+          onForward: () {
+            _messageController.text = entry.text;
+          },
         );
       },
     );

@@ -1669,6 +1669,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Limit Size'**
   String get limitSize;
+
+  /// No description provided for @authOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get authOpen;
+
+  /// No description provided for @authShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared Key (WEP)'**
+  String get authShared;
+
+  /// No description provided for @authWpaPsk.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA-PSK'**
+  String get authWpaPsk;
+
+  /// No description provided for @authWpa2Psk.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA2-PSK'**
+  String get authWpa2Psk;
+
+  /// No description provided for @authWpa3Sae.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA3-SAE'**
+  String get authWpa3Sae;
+
+  /// No description provided for @authWpa23Mixed.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA2/WPA3 Mixed'**
+  String get authWpa23Mixed;
+
+  /// No description provided for @wifiPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Password'**
+  String get wifiPassword;
+
+  /// No description provided for @cipherSuite.
+  ///
+  /// In en, this message translates to:
+  /// **'Cipher Suite'**
+  String get cipherSuite;
+
+  /// No description provided for @wirelessAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Wireless Advance'**
+  String get wirelessAdvance;
+
+  /// No description provided for @additionalSsids.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional SSIDs'**
+  String get additionalSsids;
+
+  /// No description provided for @wpsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'WPS Settings'**
+  String get wpsSettings;
+
+  /// No description provided for @wpsPin.
+  ///
+  /// In en, this message translates to:
+  /// **'WPS PIN'**
+  String get wpsPin;
+
+  /// No description provided for @generatePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate PIN'**
+  String get generatePin;
+
+  /// No description provided for @cancelPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel PIN'**
+  String get cancelPin;
+
+  /// No description provided for @applyPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply PIN'**
+  String get applyPin;
+
+  /// No description provided for @wpsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'WPS updated'**
+  String get wpsUpdated;
+
+  /// No description provided for @wpsPinSent.
+  ///
+  /// In en, this message translates to:
+  /// **'WPS PIN sent'**
+  String get wpsPinSent;
+
+  /// No description provided for @wpsPinGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated PIN'**
+  String get wpsPinGenerated;
+
+  /// No description provided for @wpsPinCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN cancelled'**
+  String get wpsPinCancelled;
+
+  /// No description provided for @invalidWpsPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid WPS PIN'**
+  String get invalidWpsPin;
+
+  /// No description provided for @macFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'MAC Filter'**
+  String get macFilter;
+
+  /// No description provided for @macFilterClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get macFilterClose;
+
+  /// No description provided for @macFilterAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get macFilterAllow;
+
+  /// No description provided for @macFilterDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get macFilterDeny;
+
+  /// No description provided for @remarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks'**
+  String get remarks;
+
+  /// No description provided for @macFilterUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'MAC filter updated'**
+  String get macFilterUpdated;
+
+  /// No description provided for @wifi5gUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi 5G settings updated'**
+  String get wifi5gUpdated;
+
+  /// No description provided for @slotUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'SSID slot updated'**
+  String get slotUpdated;
+
+  /// No description provided for @advanceUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Wireless advance updated'**
+  String get advanceUpdated;
+
+  /// No description provided for @txPower.
+  ///
+  /// In en, this message translates to:
+  /// **'TX Power'**
+  String get txPower;
+
+  /// No description provided for @countryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Country Code'**
+  String get countryCode;
+
+  /// No description provided for @bandWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Band Width'**
+  String get bandWidth;
+
+  /// No description provided for @workMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Work Mode'**
+  String get workMode;
+
+  /// No description provided for @maxClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Clients'**
+  String get maxClients;
+
+  /// No description provided for @signalThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal Threshold'**
+  String get signalThreshold;
+
+  /// No description provided for @tpcSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'TPC (Transmit Power Control)'**
+  String get tpcSwitch;
+
+  /// No description provided for @dfsSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'DFS'**
+  String get dfsSwitch;
+
+  /// No description provided for @performanceMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance Mode'**
+  String get performanceMode;
+
+  /// No description provided for @wifiPmf.
+  ///
+  /// In en, this message translates to:
+  /// **'802.11w (PMF)'**
+  String get wifiPmf;
+
+  /// No description provided for @apIsolate.
+  ///
+  /// In en, this message translates to:
+  /// **'AP Isolation'**
+  String get apIsolate;
+
+  /// No description provided for @broadcastLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast SSID'**
+  String get broadcastLabel;
 }
 
 class _AppLocalizationsDelegate

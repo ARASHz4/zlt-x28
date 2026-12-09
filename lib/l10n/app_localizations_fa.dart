@@ -800,4 +800,127 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get limitSize => 'حجم محدودیت';
+
+  @override
+  String get authOpen => 'باز (بدون رمز)';
+
+  @override
+  String get authShared => 'کلید اشتراکی (WEP)';
+
+  @override
+  String get authWpaPsk => 'WPA-PSK';
+
+  @override
+  String get authWpa2Psk => 'WPA2-PSK';
+
+  @override
+  String get authWpa3Sae => 'WPA3-SAE';
+
+  @override
+  String get authWpa23Mixed => 'ترکیبی WPA2/WPA3';
+
+  @override
+  String get wifiPassword => 'گذرواژه وای‌فای';
+
+  @override
+  String get cipherSuite => 'مجموعه رمزنگاری';
+
+  @override
+  String get wirelessAdvance => 'تنظیمات پیشرفته بی‌سیم';
+
+  @override
+  String get additionalSsids => 'SSIDهای اضافی';
+
+  @override
+  String get wpsSettings => 'تنظیمات WPS';
+
+  @override
+  String get wpsPin => 'پین WPS';
+
+  @override
+  String get generatePin => 'تولید پین';
+
+  @override
+  String get cancelPin => 'لغو پین';
+
+  @override
+  String get applyPin => 'اعمال پین';
+
+  @override
+  String get wpsUpdated => 'WPS به‌روز شد';
+
+  @override
+  String get wpsPinSent => 'پین WPS ارسال شد';
+
+  @override
+  String get wpsPinGenerated => 'پین تولیدشده';
+
+  @override
+  String get wpsPinCancelled => 'پین لغو شد';
+
+  @override
+  String get invalidWpsPin => 'پین WPS نامعتبر است';
+
+  @override
+  String get macFilter => 'فیلتر MAC';
+
+  @override
+  String get macFilterClose => 'غیرفعال';
+
+  @override
+  String get macFilterAllow => 'مجاز';
+
+  @override
+  String get macFilterDeny => 'مسدود';
+
+  @override
+  String get remarks => 'توضیحات';
+
+  @override
+  String get macFilterUpdated => 'فیلتر MAC به‌روز شد';
+
+  @override
+  String get wifi5gUpdated => 'تنظیمات Wi-Fi 5G به‌روز شد';
+
+  @override
+  String get slotUpdated => 'SSID اضافی به‌روز شد';
+
+  @override
+  String get advanceUpdated => 'تنظیمات پیشرفته بی‌سیم به‌روز شد';
+
+  @override
+  String get txPower => 'توان ارسال';
+
+  @override
+  String get countryCode => 'کد کشور';
+
+  @override
+  String get bandWidth => 'پهنای باند';
+
+  @override
+  String get workMode => 'حالت کاری';
+
+  @override
+  String get maxClients => 'بیشینه کاربر';
+
+  @override
+  String get signalThreshold => 'آستانه حذف کاربر ضعیف';
+
+  @override
+  String get tpcSwitch => 'TPC (کنترل توان ارسال)';
+
+  @override
+  String get dfsSwitch => 'DFS';
+
+  @override
+  String get performanceMode => 'حالت عملکرد';
+
+  @override
+  String get wifiPmf => '802.11w (PMF)';
+
+  @override
+  String get apIsolate => 'ایزوله‌کردن AP';
+
+  @override
+  String get broadcastLabel => 'پخش SSID';
 }

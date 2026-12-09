@@ -801,4 +801,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get limitSize => 'Limit Size';
+
+  @override
+  String get authOpen => 'Open';
+
+  @override
+  String get authShared => 'Shared Key (WEP)';
+
+  @override
+  String get authWpaPsk => 'WPA-PSK';
+
+  @override
+  String get authWpa2Psk => 'WPA2-PSK';
+
+  @override
+  String get authWpa3Sae => 'WPA3-SAE';
+
+  @override
+  String get authWpa23Mixed => 'WPA2/WPA3 Mixed';
+
+  @override
+  String get wifiPassword => 'Wi-Fi Password';
+
+  @override
+  String get cipherSuite => 'Cipher Suite';
+
+  @override
+  String get wirelessAdvance => 'Wireless Advance';
+
+  @override
+  String get additionalSsids => 'Additional SSIDs';
+
+  @override
+  String get wpsSettings => 'WPS Settings';
+
+  @override
+  String get wpsPin => 'WPS PIN';
+
+  @override
+  String get generatePin => 'Generate PIN';
+
+  @override
+  String get cancelPin => 'Cancel PIN';
+
+  @override
+  String get applyPin => 'Apply PIN';
+
+  @override
+  String get wpsUpdated => 'WPS updated';
+
+  @override
+  String get wpsPinSent => 'WPS PIN sent';
+
+  @override
+  String get wpsPinGenerated => 'Generated PIN';
+
+  @override
+  String get wpsPinCancelled => 'PIN cancelled';
+
+  @override
+  String get invalidWpsPin => 'Invalid WPS PIN';
+
+  @override
+  String get macFilter => 'MAC Filter';
+
+  @override
+  String get macFilterClose => 'Disabled';
+
+  @override
+  String get macFilterAllow => 'Allow';
+
+  @override
+  String get macFilterDeny => 'Deny';
+
+  @override
+  String get remarks => 'Remarks';
+
+  @override
+  String get macFilterUpdated => 'MAC filter updated';
+
+  @override
+  String get wifi5gUpdated => 'Wi-Fi 5G settings updated';
+
+  @override
+  String get slotUpdated => 'SSID slot updated';
+
+  @override
+  String get advanceUpdated => 'Wireless advance updated';
+
+  @override
+  String get txPower => 'TX Power';
+
+  @override
+  String get countryCode => 'Country Code';
+
+  @override
+  String get bandWidth => 'Band Width';
+
+  @override
+  String get workMode => 'Work Mode';
+
+  @override
+  String get maxClients => 'Max Clients';
+
+  @override
+  String get signalThreshold => 'Signal Threshold';
+
+  @override
+  String get tpcSwitch => 'TPC (Transmit Power Control)';
+
+  @override
+  String get dfsSwitch => 'DFS';
+
+  @override
+  String get performanceMode => 'Performance Mode';
+
+  @override
+  String get wifiPmf => '802.11w (PMF)';
+
+  @override
+  String get apIsolate => 'AP Isolation';
+
+  @override
+  String get broadcastLabel => 'Broadcast SSID';
 }

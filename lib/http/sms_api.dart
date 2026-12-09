@@ -1,12 +1,10 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/send_sms.dart';
+import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/models/send_ussd.dart';
 import 'package:zlt_x28/models/sms_info.dart';
 import 'package:zlt_x28/models/sms_list.dart';
-import 'package:zlt_x28/models/delete_phone_book.dart';
 import 'package:zlt_x28/models/phone_book.dart';
-import 'package:zlt_x28/models/set_phone_book.dart';
 import 'package:zlt_x28/models/sms_setting.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
@@ -62,7 +60,9 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.smsListResponse(json));
   }
 
-  Future<HttpResponse<SmsInfo>> markSmsRead({required String index}) async {
+  Future<HttpResponse<CommandResult?>> markSmsRead({
+    required String index,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -84,10 +84,12 @@ class SmsApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.smsInfoResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<SmsInfo>> deleteSms({required String index}) async {
+  Future<HttpResponse<CommandResult?>> deleteSms({
+    required String index,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -109,10 +111,10 @@ class SmsApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.smsInfoResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<SendSms>> sendSms({
+  Future<HttpResponse<CommandResult?>> sendSms({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -132,7 +134,7 @@ class SmsApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.sendSmsResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<SendUssd>> sendUssd({
@@ -177,7 +179,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.smsSettingResponse(json));
   }
 
-  Future<HttpResponse<SmsSetting>> setSmsSetting({
+  Future<HttpResponse<CommandResult?>> setSmsSetting({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -197,7 +199,7 @@ class SmsApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.smsSettingResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<PhoneBook>> getPhoneBook({
@@ -235,7 +237,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.phoneBookResponse(json));
   }
 
-  Future<HttpResponse<SetPhoneBook>> setPhoneBook({
+  Future<HttpResponse<CommandResult?>> setPhoneBook({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -255,10 +257,10 @@ class SmsApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.setPhoneBookResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<DeletePhoneBook>> deletePhoneBook({
+  Future<HttpResponse<CommandResult?>> deletePhoneBook({
     required String delId,
   }) async {
     final http = await client.dio();
@@ -282,6 +284,6 @@ class SmsApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.deletePhoneBookResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 }

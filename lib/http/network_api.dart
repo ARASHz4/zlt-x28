@@ -1,25 +1,21 @@
 import 'dart:convert';
 
 import 'package:zlt_x28/models/apn_config.dart';
-import 'package:zlt_x28/models/apply_filter.dart';
+import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/models/dhcp_config.dart';
 import 'package:zlt_x28/models/ip_mac_binding.dart';
 import 'package:zlt_x28/models/multi_dhcp.dart';
 import 'package:zlt_x28/models/route_table.dart';
 import 'package:zlt_x28/models/static_lease.dart';
 import 'package:zlt_x28/models/vlan_config.dart';
-import 'package:zlt_x28/models/auto_dial.dart';
 import 'package:zlt_x28/models/broadband_config.dart';
-import 'package:zlt_x28/models/flight_mode.dart';
 import 'package:zlt_x28/models/multi_wan_config.dart';
 import 'package:zlt_x28/models/network_mode_switch.dart';
 import 'package:zlt_x28/models/network_set_mode.dart';
 import 'package:zlt_x28/models/traffic_limit.dart';
 import 'package:zlt_x28/models/wan_link_detect.dart';
-import 'package:zlt_x28/models/connect_network.dart';
 import 'package:zlt_x28/models/data_roaming.dart';
 import 'package:zlt_x28/models/data_switch.dart';
-import 'package:zlt_x28/models/disconnect_network.dart';
 import 'package:zlt_x28/models/lan_info.dart';
 import 'package:zlt_x28/models/lte_status.dart';
 import 'package:zlt_x28/models/wan_info.dart';
@@ -108,7 +104,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.apnConfigResponse(json));
   }
 
-  Future<HttpResponse<ApnConfig>> setApnConfig({
+  Future<HttpResponse<CommandResult?>> setApnConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -128,7 +124,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.apnConfigResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<DataSwitch>> getDataSwitch() async {
@@ -150,7 +146,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.dataSwitchResponse(json));
   }
 
-  Future<HttpResponse<DataSwitch>> setDataSwitch({
+  Future<HttpResponse<CommandResult?>> setDataSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -170,7 +166,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.dataSwitchResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<DataRoaming>> getDataRoaming() async {
@@ -192,7 +188,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.dataRoamingResponse(json));
   }
 
-  Future<HttpResponse<DataRoaming>> setDataRoaming({
+  Future<HttpResponse<CommandResult?>> setDataRoaming({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -212,10 +208,10 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.dataRoamingResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<ConnectNetwork>> connectNetwork() async {
+  Future<HttpResponse<CommandResult?>> connectNetwork() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -231,10 +227,10 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.connectNetworkResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<DisconnectNetwork>> disconnectNetwork() async {
+  Future<HttpResponse<CommandResult?>> disconnectNetwork() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -250,7 +246,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.disconnectNetworkResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<DhcpConfig>> getDhcpConfig() async {
@@ -272,7 +268,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.dhcpConfigResponse(json));
   }
 
-  Future<HttpResponse<DhcpConfig>> setDhcpConfig({
+  Future<HttpResponse<CommandResult?>> setDhcpConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -290,7 +286,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.dhcpConfigResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<StaticLease>> getStaticLease() async {
@@ -312,7 +308,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.staticLeaseResponse(json));
   }
 
-  Future<HttpResponse<StaticLease>> setStaticLease({
+  Future<HttpResponse<CommandResult?>> setStaticLease({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -336,7 +332,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.staticLeaseResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<IpMacBinding>> getIpMacBinding() async {
@@ -364,7 +360,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.ipMacBindingResponse(json));
   }
 
-  Future<HttpResponse<IpMacBinding>> setIpMacBinding({
+  Future<HttpResponse<CommandResult?>> setIpMacBinding({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -388,10 +384,10 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.ipMacBindingResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<ApplyFilter>> applyFilter() async {
+  Future<HttpResponse<CommandResult?>> applyFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -407,7 +403,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.applyFilterResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<MultiDhcp>> getMultiDhcpConfig() async {
@@ -429,7 +425,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.multiDhcpResponse(json));
   }
 
-  Future<HttpResponse<MultiDhcp>> setMultiDhcpConfig({
+  Future<HttpResponse<CommandResult?>> setMultiDhcpConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -449,7 +445,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.multiDhcpResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<VlanConfig>> getVlanConfig() async {
@@ -471,7 +467,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.vlanConfigResponse(json));
   }
 
-  Future<HttpResponse<VlanConfig>> setVlanConfig({
+  Future<HttpResponse<CommandResult?>> setVlanConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -491,7 +487,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.vlanConfigResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<RouteTable>> getRouteTable() async {
@@ -513,7 +509,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.routeTableResponse(json));
   }
 
-  Future<HttpResponse<RouteTable>> setRouteTable({
+  Future<HttpResponse<CommandResult?>> setRouteTable({
     required List<dynamic> datas,
   }) async {
     final http = await client.dio();
@@ -537,7 +533,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.routeTableResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<NetworkSetMode>> getNetworkSetMode() async {
@@ -559,7 +555,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.networkSetModeResponse(json));
   }
 
-  Future<HttpResponse<AutoDial>> setAutoDial({
+  Future<HttpResponse<CommandResult?>> setAutoDial({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -579,10 +575,10 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.autoDialResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<FlightMode>> setFlightMode({
+  Future<HttpResponse<CommandResult?>> setFlightMode({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -602,7 +598,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.flightModeResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<TrafficLimit>> getTrafficLimit() async {
@@ -624,7 +620,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.trafficLimitResponse(json));
   }
 
-  Future<HttpResponse<TrafficLimit>> setTrafficLimit({
+  Future<HttpResponse<CommandResult?>> setTrafficLimit({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -644,7 +640,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.trafficLimitResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<BroadbandConfig>> getBroadbandConfig() async {
@@ -666,7 +662,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.broadbandConfigResponse(json));
   }
 
-  Future<HttpResponse<BroadbandConfig>> setBroadbandConfig({
+  Future<HttpResponse<CommandResult?>> setBroadbandConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -686,7 +682,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.broadbandConfigResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<MultiWanConfig>> getMultiWanConfig() async {
@@ -708,7 +704,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.multiWanConfigResponse(json));
   }
 
-  Future<HttpResponse<MultiWanConfig>> setMultiWanConfig({
+  Future<HttpResponse<CommandResult?>> setMultiWanConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -728,7 +724,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.multiWanConfigResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<NetworkModeSwitch>> getNetworkModeSwitch() async {
@@ -750,7 +746,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.networkModeSwitchResponse(json));
   }
 
-  Future<HttpResponse<NetworkModeSwitch>> setNetworkModeSwitch({
+  Future<HttpResponse<CommandResult?>> setNetworkModeSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -770,7 +766,7 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.networkModeSwitchResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<WanLinkDetect>> getWanLinkDetect() async {
@@ -792,7 +788,7 @@ class NetworkApi extends RouterApiBase {
     return HttpSuccess(parse.wanLinkDetectResponse(json));
   }
 
-  Future<HttpResponse<WanLinkDetect>> setWanLinkDetect({
+  Future<HttpResponse<CommandResult?>> setWanLinkDetect({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -812,6 +808,6 @@ class NetworkApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.wanLinkDetectResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 }

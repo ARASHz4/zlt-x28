@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:zlt_x28/models/login_result.dart';
-import 'package:zlt_x28/models/logout.dart';
+import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/models/next_login.dart';
 import 'package:zlt_x28/models/reset_login_time.dart';
 import 'package:zlt_x28/utils/crypto_utils.dart';
@@ -135,7 +135,7 @@ class AuthApi extends RouterApiBase {
     return HttpSuccess(result);
   }
 
-  Future<HttpResponse<Logout>> logout() async {
+  Future<HttpResponse<CommandResult?>> logout() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -154,6 +154,6 @@ class AuthApi extends RouterApiBase {
       return HttpFailure(failure);
     }
 
-    return HttpSuccess(parse.logoutResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 }

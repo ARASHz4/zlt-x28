@@ -1,7 +1,7 @@
+import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/models/login_result.dart';
 import 'package:zlt_x28/models/next_login.dart';
 import 'package:zlt_x28/models/reset_login_time.dart';
-import 'package:zlt_x28/models/logout.dart';
 import 'package:zlt_x28/models/sys_status.dart';
 import 'package:zlt_x28/models/sys_info.dart';
 import 'package:zlt_x28/models/device_info.dart';
@@ -14,13 +14,9 @@ import 'package:zlt_x28/models/wireless_config.dart';
 import 'package:zlt_x28/models/apn_config.dart';
 import 'package:zlt_x28/models/data_switch.dart';
 import 'package:zlt_x28/models/data_roaming.dart';
-import 'package:zlt_x28/models/connect_network.dart';
-import 'package:zlt_x28/models/disconnect_network.dart';
 import 'package:zlt_x28/models/sms_info.dart';
 import 'package:zlt_x28/models/sms_list.dart';
-import 'package:zlt_x28/models/send_sms.dart';
 import 'package:zlt_x28/models/send_ussd.dart';
-import 'package:zlt_x28/models/reboot_device.dart';
 import 'package:zlt_x28/models/custom_command.dart';
 
 import 'package:zlt_x28/models/network_mode.dart';
@@ -33,13 +29,10 @@ import 'package:zlt_x28/models/network_signal.dart';
 import 'package:zlt_x28/models/dhcp_config.dart';
 import 'package:zlt_x28/models/static_lease.dart';
 import 'package:zlt_x28/models/ip_mac_binding.dart';
-import 'package:zlt_x28/models/apply_filter.dart';
 import 'package:zlt_x28/models/multi_dhcp.dart';
 import 'package:zlt_x28/models/vlan_config.dart';
 import 'package:zlt_x28/models/route_table.dart';
 import 'package:zlt_x28/models/network_set_mode.dart';
-import 'package:zlt_x28/models/auto_dial.dart';
-import 'package:zlt_x28/models/flight_mode.dart';
 import 'package:zlt_x28/models/traffic_limit.dart';
 import 'package:zlt_x28/models/broadband_config.dart';
 import 'package:zlt_x28/models/multi_wan_config.dart';
@@ -50,7 +43,6 @@ import 'package:zlt_x28/models/wireless_advance.dart';
 import 'package:zlt_x28/models/wireless_5g_advance.dart';
 import 'package:zlt_x28/models/wlan_5g_tpc.dart';
 import 'package:zlt_x28/models/wps_config.dart';
-import 'package:zlt_x28/models/wps_pin.dart';
 import 'package:zlt_x28/models/open_random_pin.dart';
 import 'package:zlt_x28/models/mac_filter.dart';
 import 'package:zlt_x28/models/firewall_switch.dart';
@@ -73,14 +65,10 @@ import 'package:zlt_x28/models/speed_limit.dart';
 import 'package:zlt_x28/models/game_traffic.dart';
 import 'package:zlt_x28/models/sms_setting.dart';
 import 'package:zlt_x28/models/phone_book.dart';
-import 'package:zlt_x28/models/set_phone_book.dart';
-import 'package:zlt_x28/models/delete_phone_book.dart';
 import 'package:zlt_x28/models/plmn_scan.dart';
 import 'package:zlt_x28/models/plmn_lock.dart';
 import 'package:zlt_x28/models/sim_status.dart';
-import 'package:zlt_x28/models/modem_pin.dart';
 import 'package:zlt_x28/models/unlock_sim.dart';
-import 'package:zlt_x28/models/rescan_network.dart';
 import 'package:zlt_x28/models/display_solution.dart';
 import 'package:zlt_x28/models/ue_config.dart';
 import 'package:zlt_x28/models/rsrp_threshold.dart';
@@ -113,9 +101,7 @@ import 'package:zlt_x28/models/voice_basic.dart';
 import 'package:zlt_x28/models/voip_advance.dart';
 import 'package:zlt_x28/models/change_passwd.dart';
 import 'package:zlt_x28/models/change_username.dart';
-import 'package:zlt_x28/models/language_change.dart';
 import 'package:zlt_x28/models/date_time_settings.dart';
-import 'package:zlt_x28/models/sync_client_time.dart';
 import 'package:zlt_x28/models/dst_settings.dart';
 import 'package:zlt_x28/models/adb_switch.dart';
 import 'package:zlt_x28/models/modem_log_switch.dart';
@@ -124,7 +110,6 @@ import 'package:zlt_x28/models/ssh_settings.dart';
 import 'package:zlt_x28/models/comm_log_backup.dart';
 import 'package:zlt_x28/models/unormal_reboot.dart';
 import 'package:zlt_x28/models/tr069_log_switch.dart';
-import 'package:zlt_x28/models/restore_factory.dart';
 import 'package:zlt_x28/models/sfp_ipa.dart';
 import 'package:zlt_x28/models/lights_out.dart';
 import 'package:zlt_x28/models/wifi_schedule.dart';
@@ -145,11 +130,14 @@ import 'package:zlt_x28/models/endc_info.dart';
 import 'package:zlt_x28/models/mount_info.dart';
 import 'package:zlt_x28/models/multi_apn.dart';
 import 'package:zlt_x28/models/apn_info_process.dart';
-import 'package:zlt_x28/models/main_apn_move.dart';
 
 import 'dart:convert';
 
 class RouterParseJson {
+  CommandResult? commandResult(Map<String, dynamic> json) {
+    return CommandResult.fromJson(json);
+  }
+
   Map<String, dynamic>? rawMap(String body) {
     final trimmed = body.trim();
     if (trimmed.isEmpty) return null;
@@ -178,10 +166,6 @@ class RouterParseJson {
 
   LoginResult loginResult(Map<String, dynamic> json) {
     return LoginResult.fromJson(json);
-  }
-
-  Logout logoutResponse(Map<String, dynamic> json) {
-    return Logout.fromJson(json);
   }
 
   SysStatus sysStatusResponse(Map<String, dynamic> json) {
@@ -230,14 +214,6 @@ class RouterParseJson {
 
   DataRoaming dataRoamingResponse(Map<String, dynamic> json) {
     return DataRoaming.fromJson(json);
-  }
-
-  ConnectNetwork connectNetworkResponse(Map<String, dynamic> json) {
-    return ConnectNetwork.fromJson(json);
-  }
-
-  DisconnectNetwork disconnectNetworkResponse(Map<String, dynamic> json) {
-    return DisconnectNetwork.fromJson(json);
   }
 
   SmsInfo smsInfoResponse(Map<String, dynamic> json) {
@@ -333,16 +309,8 @@ class RouterParseJson {
     return entries;
   }
 
-  SendSms sendSmsResponse(Map<String, dynamic> json) {
-    return SendSms.fromJson(json);
-  }
-
   SendUssd sendUssdResponse(Map<String, dynamic> json) {
     return SendUssd.fromJson(json);
-  }
-
-  RebootDevice rebootDeviceResponse(Map<String, dynamic> json) {
-    return RebootDevice.fromJson(json);
   }
 
   CustomCommand customCommandResponse(Map<String, dynamic> json) {
@@ -389,10 +357,6 @@ class RouterParseJson {
     return IpMacBinding.fromJson(json);
   }
 
-  ApplyFilter applyFilterResponse(Map<String, dynamic> json) {
-    return ApplyFilter.fromJson(json);
-  }
-
   MultiDhcp multiDhcpResponse(Map<String, dynamic> json) {
     return MultiDhcp.fromJson(json);
   }
@@ -407,14 +371,6 @@ class RouterParseJson {
 
   NetworkSetMode networkSetModeResponse(Map<String, dynamic> json) {
     return NetworkSetMode.fromJson(json);
-  }
-
-  AutoDial autoDialResponse(Map<String, dynamic> json) {
-    return AutoDial.fromJson(json);
-  }
-
-  FlightMode flightModeResponse(Map<String, dynamic> json) {
-    return FlightMode.fromJson(json);
   }
 
   TrafficLimit trafficLimitResponse(Map<String, dynamic> json) {
@@ -455,10 +411,6 @@ class RouterParseJson {
 
   WpsConfig wpsConfigResponse(Map<String, dynamic> json) {
     return WpsConfig.fromJson(json);
-  }
-
-  WpsPin wpsPinResponse(Map<String, dynamic> json) {
-    return WpsPin.fromJson(json);
   }
 
   OpenRandomPin openRandomPinResponse(Map<String, dynamic> json) {
@@ -549,14 +501,6 @@ class RouterParseJson {
     return PhoneBook.fromJson(json);
   }
 
-  SetPhoneBook setPhoneBookResponse(Map<String, dynamic> json) {
-    return SetPhoneBook.fromJson(json);
-  }
-
-  DeletePhoneBook deletePhoneBookResponse(Map<String, dynamic> json) {
-    return DeletePhoneBook.fromJson(json);
-  }
-
   PlmnScan plmnScanResponse(Map<String, dynamic> json) {
     final entries = <PlmnEntry>[];
     final rawList = json['sccan_plmn_list']?.toString() ?? '';
@@ -591,16 +535,8 @@ class RouterParseJson {
     return SimStatus.fromJson(json);
   }
 
-  ModemPin modemPinResponse(Map<String, dynamic> json) {
-    return ModemPin.fromJson(json);
-  }
-
   UnlockSim unlockSimResponse(Map<String, dynamic> json) {
     return UnlockSim.fromJson(json);
-  }
-
-  RescanNetwork rescanNetworkResponse(Map<String, dynamic> json) {
-    return RescanNetwork.fromJson(json);
   }
 
   DisplaySolution displaySolutionResponse(Map<String, dynamic> json) {
@@ -731,16 +667,8 @@ class RouterParseJson {
     return ChangeUsername.fromJson(json);
   }
 
-  LanguageChange languageChangeResponse(Map<String, dynamic> json) {
-    return LanguageChange.fromJson(json);
-  }
-
   DateTimeSettings dateTimeSettingsResponse(Map<String, dynamic> json) {
     return DateTimeSettings.fromJson(json);
-  }
-
-  SyncClientTime syncClientTimeResponse(Map<String, dynamic> json) {
-    return SyncClientTime.fromJson(json);
   }
 
   DstSettings dstSettingsResponse(Map<String, dynamic> json) {
@@ -773,10 +701,6 @@ class RouterParseJson {
 
   Tr069LogSwitch tr069LogSwitchResponse(Map<String, dynamic> json) {
     return Tr069LogSwitch.fromJson(json);
-  }
-
-  RestoreFactory restoreFactoryResponse(Map<String, dynamic> json) {
-    return RestoreFactory.fromJson(json);
   }
 
   SfpIpa sfpIpaResponse(Map<String, dynamic> json) {
@@ -857,10 +781,6 @@ class RouterParseJson {
 
   ApnInfoProcess apnInfoProcessResponse(Map<String, dynamic> json) {
     return ApnInfoProcess.fromJson(json);
-  }
-
-  MainApnMove mainApnMoveResponse(Map<String, dynamic> json) {
-    return MainApnMove.fromJson(json);
   }
 
   ResetLoginTime resetLoginTimeResponse(Map<String, dynamic> json) {

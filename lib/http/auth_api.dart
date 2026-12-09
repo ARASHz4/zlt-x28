@@ -1,0 +1,125 @@
+import 'dart:convert';
+
+import 'package:zlt_x28/models/login_result.dart';
+import 'package:zlt_x28/models/logout_response.dart';
+import 'package:zlt_x28/models/next_login_response.dart';
+import 'package:zlt_x28/utils/crypto_utils.dart';
+import 'package:zlt_x28/http/base_http_client.dart';
+import 'package:zlt_x28/http/models/http_response.dart';
+import 'package:zlt_x28/http/router_api_base.dart';
+
+class AuthApi extends RouterApiBase {
+  AuthApi(super.client);
+
+  Future<HttpResponse<NextLoginResponse>> getNextLoginTime() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: 232,
+          method: 'GET',
+          sessionId: '',
+          language: client.language,
+        ),
+      ),
+    );
+
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+    }
+
+    final failure = routerFailure(response.statusCode ?? 200, json, 232);
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+
+    return HttpSuccess(parse.nextLoginResponse(json));
+  }
+
+  Future<HttpResponse<LoginResult>> login({
+    required String username,
+    required String password,
+    String isAutoUpgrade = '0',
+    int subcmd = 0,
+  }) async {
+    final tokenRes = await getNextLoginTime();
+    var token = '';
+    if (tokenRes.isSuccess) {
+      token = tokenRes.data?.token ?? '';
+    }
+
+    final newSessionId =
+        CryptoUtils.md5(CryptoUtils.randomHex(16)) +
+        CryptoUtils.md5(CryptoUtils.randomHex(16));
+    final passwd = CryptoUtils.sha256Hex('$token$password');
+
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: 100,
+          method: 'POST',
+          sessionId: newSessionId,
+          language: client.language,
+          extra: <String, dynamic>{
+            'username': username,
+            'passwd': passwd,
+            'isAutoUpgrade': isAutoUpgrade,
+            'subcmd': subcmd,
+            if (token.isNotEmpty) 'token': token,
+          },
+        ),
+      ),
+    );
+
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+    }
+
+    final failure = routerFailure(response.statusCode ?? 200, json, 100);
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+
+    final merged = <String, dynamic>{
+      ...json,
+      if ((json['sessionId'] == null || json['sessionId'].toString().isEmpty) &&
+          json['success'] == true)
+        'sessionId': newSessionId,
+      if (token.isNotEmpty &&
+          (json['token'] == null || json['token'].toString().isEmpty))
+        'token': token,
+    };
+
+    final result = parse.loginResult(merged);
+    if (result.success == true && (result.sessionId ?? '').isNotEmpty) {
+      client.setSession(sessionId: result.sessionId, language: client.language);
+    }
+
+    return HttpSuccess(result);
+  }
+
+  Future<HttpResponse<LogoutResponse>> logout() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(client.commandData(cmd: 101, method: 'POST')),
+    );
+
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+    }
+
+    final failure = routerFailure(response.statusCode ?? 200, json, 101);
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+
+    return HttpSuccess(parse.logoutResponse(json));
+  }
+}

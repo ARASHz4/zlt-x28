@@ -1,0 +1,1070 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fa.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fa'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ZLT X28 Manager'**
+  String get appTitle;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Router Login'**
+  String get loginTitle;
+
+  /// No description provided for @hostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Router IP / Host'**
+  String get hostLabel;
+
+  /// No description provided for @hostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'192.168.70.1'**
+  String get hostHint;
+
+  /// No description provided for @usernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get usernameLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @rememberPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember password locally'**
+  String get rememberPassword;
+
+  /// No description provided for @loginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get loginButton;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @dashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Modem Dashboard'**
+  String get dashboardTitle;
+
+  /// No description provided for @sessionUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Session / User'**
+  String get sessionUser;
+
+  /// No description provided for @modemStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Modem Status'**
+  String get modemStatus;
+
+  /// No description provided for @deviceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Info'**
+  String get deviceInfo;
+
+  /// No description provided for @wanLte.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN / LTE'**
+  String get wanLte;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get quickActions;
+
+  /// No description provided for @customApiCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom API Command (all settings/actions)'**
+  String get customApiCommand;
+
+  /// No description provided for @sendCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Command'**
+  String get sendCommand;
+
+  /// No description provided for @rawSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw Sections (debug)'**
+  String get rawSections;
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get errorTitle;
+
+  /// No description provided for @loginSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Login successful'**
+  String get loginSuccess;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Login failed'**
+  String get loginFailed;
+
+  /// No description provided for @noData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get noData;
+
+  /// No description provided for @connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connect;
+
+  /// No description provided for @disconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get disconnect;
+
+  /// No description provided for @getDataSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Data Switch'**
+  String get getDataSwitch;
+
+  /// No description provided for @getRoaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Roaming'**
+  String get getRoaming;
+
+  /// No description provided for @getApn.
+  ///
+  /// In en, this message translates to:
+  /// **'Get APN'**
+  String get getApn;
+
+  /// No description provided for @getWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Get WiFi'**
+  String get getWifi;
+
+  /// No description provided for @getSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Get SMS'**
+  String get getSms;
+
+  /// No description provided for @reboot.
+  ///
+  /// In en, this message translates to:
+  /// **'Reboot'**
+  String get reboot;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get requiredField;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @savedSessionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After login, session/user info is saved in Hive. App settings are saved in SharedPreferences.'**
+  String get savedSessionHint;
+
+  /// No description provided for @overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// No description provided for @network.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get network;
+
+  /// No description provided for @wifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi'**
+  String get wifi;
+
+  /// No description provided for @mobileData.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Data'**
+  String get mobileData;
+
+  /// No description provided for @sms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get sms;
+
+  /// No description provided for @system.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get system;
+
+  /// No description provided for @advanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advanced;
+
+  /// No description provided for @signal.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal'**
+  String get signal;
+
+  /// No description provided for @battery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get battery;
+
+  /// No description provided for @connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get connection;
+
+  /// No description provided for @connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connected;
+
+  /// No description provided for @disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get disconnected;
+
+  /// No description provided for @unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknown;
+
+  /// No description provided for @operator.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator'**
+  String get operator;
+
+  /// No description provided for @networkType.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Type'**
+  String get networkType;
+
+  /// No description provided for @roaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Roaming'**
+  String get roaming;
+
+  /// No description provided for @dataSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Switch'**
+  String get dataSwitch;
+
+  /// No description provided for @wanInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN Info'**
+  String get wanInfo;
+
+  /// No description provided for @lanInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN Info'**
+  String get lanInfo;
+
+  /// No description provided for @lteStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'LTE Status'**
+  String get lteStatus;
+
+  /// No description provided for @wifi24g.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi 2.4G'**
+  String get wifi24g;
+
+  /// No description provided for @wifi5g.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi 5G'**
+  String get wifi5g;
+
+  /// No description provided for @wirelessConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Wireless Config'**
+  String get wirelessConfig;
+
+  /// No description provided for @apnConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'APN Config'**
+  String get apnConfig;
+
+  /// No description provided for @smsInboxInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS Info'**
+  String get smsInboxInfo;
+
+  /// No description provided for @sendSmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send SMS'**
+  String get sendSmsTitle;
+
+  /// No description provided for @ussdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'USSD'**
+  String get ussdTitle;
+
+  /// No description provided for @rebootDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reboot Device'**
+  String get rebootDevice;
+
+  /// No description provided for @logoutDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout from Router'**
+  String get logoutDevice;
+
+  /// No description provided for @customCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Command'**
+  String get customCommand;
+
+  /// No description provided for @run.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get run;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @noValue.
+  ///
+  /// In en, this message translates to:
+  /// **'-'**
+  String get noValue;
+
+  /// No description provided for @on.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get on;
+
+  /// No description provided for @off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get off;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumber;
+
+  /// No description provided for @message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get message;
+
+  /// No description provided for @ussdCode.
+  ///
+  /// In en, this message translates to:
+  /// **'USSD Code'**
+  String get ussdCode;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @commandId.
+  ///
+  /// In en, this message translates to:
+  /// **'Command ID (cmd)'**
+  String get commandId;
+
+  /// No description provided for @method.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get method;
+
+  /// No description provided for @extraJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra JSON'**
+  String get extraJson;
+
+  /// No description provided for @response.
+  ///
+  /// In en, this message translates to:
+  /// **'Response'**
+  String get response;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @device.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get device;
+
+  /// No description provided for @systemInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'System Info'**
+  String get systemInfo;
+
+  /// No description provided for @deviceVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Version'**
+  String get deviceVersion;
+
+  /// No description provided for @actions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get actions;
+
+  /// No description provided for @dangerZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger Zone'**
+  String get dangerZone;
+
+  /// No description provided for @rebootConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reboot command to the router?'**
+  String get rebootConfirm;
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout from router session?'**
+  String get logoutConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @sessionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Session saved locally'**
+  String get sessionSaved;
+
+  /// No description provided for @homeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your ZLT X28 router'**
+  String get homeSubtitle;
+
+  /// No description provided for @quickOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick overview'**
+  String get quickOverview;
+
+  /// No description provided for @refreshData.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh data'**
+  String get refreshData;
+
+  /// No description provided for @lastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get lastUpdated;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @rawJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw JSON'**
+  String get rawJson;
+
+  /// No description provided for @copyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copyDone;
+
+  /// No description provided for @networkControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Control'**
+  String get networkControl;
+
+  /// No description provided for @wifiSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Settings'**
+  String get wifiSettings;
+
+  /// No description provided for @mobileSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Settings'**
+  String get mobileSettings;
+
+  /// No description provided for @smsTools.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS Tools'**
+  String get smsTools;
+
+  /// No description provided for @systemTools.
+  ///
+  /// In en, this message translates to:
+  /// **'System Tools'**
+  String get systemTools;
+
+  /// No description provided for @developerTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer Tools'**
+  String get developerTools;
+
+  /// No description provided for @ipAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'IP Address'**
+  String get ipAddress;
+
+  /// No description provided for @macAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'MAC Address'**
+  String get macAddress;
+
+  /// No description provided for @gateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway'**
+  String get gateway;
+
+  /// No description provided for @dns.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS'**
+  String get dns;
+
+  /// No description provided for @subnetMask.
+  ///
+  /// In en, this message translates to:
+  /// **'Subnet Mask'**
+  String get subnetMask;
+
+  /// No description provided for @ssid.
+  ///
+  /// In en, this message translates to:
+  /// **'SSID'**
+  String get ssid;
+
+  /// No description provided for @enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get enabled;
+
+  /// No description provided for @disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get disabled;
+
+  /// No description provided for @channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get channel;
+
+  /// No description provided for @mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get mode;
+
+  /// No description provided for @signalStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal Strength'**
+  String get signalStrength;
+
+  /// No description provided for @simStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM Status'**
+  String get simStatus;
+
+  /// No description provided for @loggedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged in as'**
+  String get loggedInAs;
+
+  /// No description provided for @host.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get host;
+
+  /// No description provided for @radio.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio'**
+  String get radio;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get light;
+
+  /// No description provided for @dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get dark;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App Language'**
+  String get appLanguage;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize app preferences'**
+  String get settingsSubtitle;
+
+  /// No description provided for @aboutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App information and version'**
+  String get aboutSubtitle;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'App name'**
+  String get appName;
+
+  /// No description provided for @packageId.
+  ///
+  /// In en, this message translates to:
+  /// **'Package ID'**
+  String get packageId;
+
+  /// No description provided for @developer.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developer;
+
+  /// No description provided for @websiteHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Default router host'**
+  String get websiteHost;
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A Flutter app for managing ZLT X28 routers. View modem status, manage network and Wi-Fi settings, send SMS/USSD, run radio diagnostics, and use advanced router commands.'**
+  String get aboutDescription;
+
+  /// No description provided for @features.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get features;
+
+  /// No description provided for @featureLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure login and session management'**
+  String get featureLogin;
+
+  /// No description provided for @featureStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Modem status and device information'**
+  String get featureStatus;
+
+  /// No description provided for @featureNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network controls and APN/data settings'**
+  String get featureNetwork;
+
+  /// No description provided for @featureWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi information and configuration access'**
+  String get featureWifi;
+
+  /// No description provided for @featureSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS and USSD tools'**
+  String get featureSms;
+
+  /// No description provided for @featureRadio.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio, band, and cell diagnostics'**
+  String get featureRadio;
+
+  /// No description provided for @featureAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced/custom API commands'**
+  String get featureAdvanced;
+
+  /// No description provided for @openSourceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Built for local router management on your network.'**
+  String get openSourceNote;
+
+  /// No description provided for @routerHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Router host'**
+  String get routerHost;
+
+  /// No description provided for @warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get warning;
+
+  /// No description provided for @applySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Settings'**
+  String get applySettings;
+
+  /// No description provided for @currentSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Settings'**
+  String get currentSettings;
+
+  /// No description provided for @authenticationType.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication Type'**
+  String get authenticationType;
+
+  /// No description provided for @masterSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Master Switch'**
+  String get masterSwitch;
+
+  /// No description provided for @sameSsid.
+  ///
+  /// In en, this message translates to:
+  /// **'Same SSID (2.4G/5G)'**
+  String get sameSsid;
+
+  /// No description provided for @wmm.
+  ///
+  /// In en, this message translates to:
+  /// **'WMM'**
+  String get wmm;
+
+  /// No description provided for @wifiApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi settings updated'**
+  String get wifiApplied;
+
+  /// No description provided for @dataSwitchApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Data switch updated'**
+  String get dataSwitchApplied;
+
+  /// No description provided for @roamingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Roaming updated'**
+  String get roamingApplied;
+
+  /// No description provided for @apnApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'APN updated'**
+  String get apnApplied;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fa'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fa':
+      return AppLocalizationsFa();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

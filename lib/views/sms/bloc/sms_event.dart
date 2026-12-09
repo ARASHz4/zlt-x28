@@ -1,0 +1,25 @@
+part of 'sms_bloc.dart';
+
+abstract class SmsEvent extends Equatable {
+  const SmsEvent();
+  @override
+  List<Object?> get props {
+    return <Object?>[];
+  }
+}
+
+class SmsStarted extends SmsEvent { const SmsStarted(); }
+class SmsRefreshed extends SmsEvent { const SmsRefreshed(); }
+class SmsSent extends SmsEvent {
+  const SmsSent({required this.number, required this.message});
+  final String number;
+  final String message;
+  @override
+  List<Object?> get props { return <Object?>[number, message]; }
+}
+class UssdSent extends SmsEvent {
+  const UssdSent(this.code);
+  final String code;
+  @override
+  List<Object?> get props { return <Object?>[code]; }
+}

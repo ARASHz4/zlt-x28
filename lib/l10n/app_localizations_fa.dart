@@ -1,0 +1,481 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Persian (`fa`).
+class AppLocalizationsFa extends AppLocalizations {
+  AppLocalizationsFa([String locale = 'fa']) : super(locale);
+
+  @override
+  String get appTitle => 'مدیریت ZLT X28';
+
+  @override
+  String get loginTitle => 'ورود به روتر';
+
+  @override
+  String get hostLabel => 'آی‌پی / آدرس روتر';
+
+  @override
+  String get hostHint => '192.168.70.1';
+
+  @override
+  String get usernameLabel => 'نام کاربری';
+
+  @override
+  String get passwordLabel => 'رمز عبور';
+
+  @override
+  String get rememberPassword => 'ذخیره رمز عبور به صورت محلی';
+
+  @override
+  String get loginButton => 'ورود';
+
+  @override
+  String get logout => 'خروج';
+
+  @override
+  String get refresh => 'بروزرسانی';
+
+  @override
+  String get dashboardTitle => 'داشبورد مودم';
+
+  @override
+  String get sessionUser => 'سشن / کاربر';
+
+  @override
+  String get modemStatus => 'وضعیت مودم';
+
+  @override
+  String get deviceInfo => 'اطلاعات دستگاه';
+
+  @override
+  String get wanLte => 'WAN / LTE';
+
+  @override
+  String get quickActions => 'عملیات سریع';
+
+  @override
+  String get customApiCommand => 'دستور API سفارشی (همه تنظیمات/عملیات)';
+
+  @override
+  String get sendCommand => 'ارسال دستور';
+
+  @override
+  String get rawSections => 'بخش‌های خام (دیباگ)';
+
+  @override
+  String get errorTitle => 'خطا';
+
+  @override
+  String get loginSuccess => 'ورود موفق';
+
+  @override
+  String get loginFailed => 'ورود ناموفق';
+
+  @override
+  String get noData => 'داده‌ای موجود نیست';
+
+  @override
+  String get connect => 'اتصال';
+
+  @override
+  String get disconnect => 'قطع اتصال';
+
+  @override
+  String get getDataSwitch => 'دریافت وضعیت دیتا';
+
+  @override
+  String get getRoaming => 'دریافت رومینگ';
+
+  @override
+  String get getApn => 'دریافت APN';
+
+  @override
+  String get getWifi => 'دریافت WiFi';
+
+  @override
+  String get getSms => 'دریافت SMS';
+
+  @override
+  String get reboot => 'ریستارت';
+
+  @override
+  String get requiredField => 'این فیلد الزامی است';
+
+  @override
+  String get language => 'زبان';
+
+  @override
+  String get savedSessionHint =>
+      'بعد از ورود، اطلاعات سشن/کاربر در Hive ذخیره می‌شود. تنظیمات برنامه در SharedPreferences ذخیره می‌شود.';
+
+  @override
+  String get overview => 'نمای کلی';
+
+  @override
+  String get network => 'شبکه';
+
+  @override
+  String get wifi => 'وای‌فای';
+
+  @override
+  String get mobileData => 'اینترنت موبایل';
+
+  @override
+  String get sms => 'پیامک';
+
+  @override
+  String get system => 'سیستم';
+
+  @override
+  String get advanced => 'پیشرفته';
+
+  @override
+  String get signal => 'سیگنال';
+
+  @override
+  String get battery => 'باتری';
+
+  @override
+  String get connection => 'اتصال';
+
+  @override
+  String get connected => 'متصل';
+
+  @override
+  String get disconnected => 'قطع';
+
+  @override
+  String get unknown => 'نامشخص';
+
+  @override
+  String get operator => 'اپراتور';
+
+  @override
+  String get networkType => 'نوع شبکه';
+
+  @override
+  String get roaming => 'رومینگ';
+
+  @override
+  String get dataSwitch => 'وضعیت دیتا';
+
+  @override
+  String get wanInfo => 'اطلاعات WAN';
+
+  @override
+  String get lanInfo => 'اطلاعات LAN';
+
+  @override
+  String get lteStatus => 'وضعیت LTE';
+
+  @override
+  String get wifi24g => 'وای‌فای ۲.۴ گیگاهرتز';
+
+  @override
+  String get wifi5g => 'وای‌فای ۵ گیگاهرتز';
+
+  @override
+  String get wirelessConfig => 'تنظیمات بی‌سیم';
+
+  @override
+  String get apnConfig => 'تنظیمات APN';
+
+  @override
+  String get smsInboxInfo => 'اطلاعات پیامک';
+
+  @override
+  String get sendSmsTitle => 'ارسال پیامک';
+
+  @override
+  String get ussdTitle => 'کد USSD';
+
+  @override
+  String get rebootDevice => 'ریستارت دستگاه';
+
+  @override
+  String get logoutDevice => 'خروج از سشن روتر';
+
+  @override
+  String get customCommand => 'دستور سفارشی';
+
+  @override
+  String get run => 'اجرا';
+
+  @override
+  String get loading => 'در حال بارگذاری...';
+
+  @override
+  String get retry => 'تلاش دوباره';
+
+  @override
+  String get noValue => '-';
+
+  @override
+  String get on => 'روشن';
+
+  @override
+  String get off => 'خاموش';
+
+  @override
+  String get yes => 'بله';
+
+  @override
+  String get no => 'خیر';
+
+  @override
+  String get phoneNumber => 'شماره تلفن';
+
+  @override
+  String get message => 'پیام';
+
+  @override
+  String get ussdCode => 'کد USSD';
+
+  @override
+  String get send => 'ارسال';
+
+  @override
+  String get commandId => 'شناسه دستور (cmd)';
+
+  @override
+  String get method => 'متد';
+
+  @override
+  String get extraJson => 'JSON اضافه';
+
+  @override
+  String get response => 'پاسخ';
+
+  @override
+  String get status => 'وضعیت';
+
+  @override
+  String get device => 'دستگاه';
+
+  @override
+  String get systemInfo => 'اطلاعات سیستم';
+
+  @override
+  String get deviceVersion => 'نسخه دستگاه';
+
+  @override
+  String get actions => 'عملیات';
+
+  @override
+  String get dangerZone => 'بخش حساس';
+
+  @override
+  String get rebootConfirm => 'دستور ریستارت به روتر ارسال شود؟';
+
+  @override
+  String get logoutConfirm => 'از سشن روتر خارج شوید؟';
+
+  @override
+  String get cancel => 'انصراف';
+
+  @override
+  String get confirm => 'تایید';
+
+  @override
+  String get saved => 'ذخیره شد';
+
+  @override
+  String get sessionSaved => 'سشن به صورت محلی ذخیره شد';
+
+  @override
+  String get homeSubtitle => 'مدیریت روتر ZLT X28';
+
+  @override
+  String get quickOverview => 'نمای کلی سریع';
+
+  @override
+  String get refreshData => 'بروزرسانی اطلاعات';
+
+  @override
+  String get lastUpdated => 'آخرین بروزرسانی';
+
+  @override
+  String get details => 'جزئیات';
+
+  @override
+  String get rawJson => 'JSON خام';
+
+  @override
+  String get copyDone => 'کپی شد';
+
+  @override
+  String get networkControl => 'کنترل شبکه';
+
+  @override
+  String get wifiSettings => 'تنظیمات وای‌فای';
+
+  @override
+  String get mobileSettings => 'تنظیمات موبایل';
+
+  @override
+  String get smsTools => 'ابزار پیامک';
+
+  @override
+  String get systemTools => 'ابزار سیستم';
+
+  @override
+  String get developerTools => 'ابزار توسعه‌دهنده';
+
+  @override
+  String get ipAddress => 'آدرس IP';
+
+  @override
+  String get macAddress => 'آدرس MAC';
+
+  @override
+  String get gateway => 'گیت‌وی';
+
+  @override
+  String get dns => 'DNS';
+
+  @override
+  String get subnetMask => 'ماسک شبکه';
+
+  @override
+  String get ssid => 'SSID';
+
+  @override
+  String get enabled => 'فعال';
+
+  @override
+  String get disabled => 'غیرفعال';
+
+  @override
+  String get channel => 'کانال';
+
+  @override
+  String get mode => 'حالت';
+
+  @override
+  String get signalStrength => 'قدرت سیگنال';
+
+  @override
+  String get simStatus => 'وضعیت سیم‌کارت';
+
+  @override
+  String get loggedInAs => 'وارد شده با';
+
+  @override
+  String get host => 'هاست';
+
+  @override
+  String get radio => 'رادیو';
+
+  @override
+  String get settings => 'تنظیمات';
+
+  @override
+  String get about => 'درباره';
+
+  @override
+  String get appearance => 'ظاهر';
+
+  @override
+  String get theme => 'تم';
+
+  @override
+  String get light => 'روشن';
+
+  @override
+  String get dark => 'تیره';
+
+  @override
+  String get appLanguage => 'زبان برنامه';
+
+  @override
+  String get settingsSubtitle => 'سفارشی‌سازی تنظیمات برنامه';
+
+  @override
+  String get aboutSubtitle => 'اطلاعات و نسخه برنامه';
+
+  @override
+  String get version => 'نسخه';
+
+  @override
+  String get appName => 'نام برنامه';
+
+  @override
+  String get packageId => 'شناسه بسته';
+
+  @override
+  String get developer => 'توسعه‌دهنده';
+
+  @override
+  String get websiteHost => 'هاست پیش‌فرض روتر';
+
+  @override
+  String get aboutDescription =>
+      'یک اپلیکیشن Flutter برای مدیریت روترهای ZLT X28. مشاهده وضعیت مودم، مدیریت شبکه و وای‌فای، ارسال پیامک/USSD، بررسی رادیو و اجرای دستورات پیشرفته روتر.';
+
+  @override
+  String get features => 'امکانات';
+
+  @override
+  String get featureLogin => 'ورود امن و مدیریت سشن';
+
+  @override
+  String get featureStatus => 'وضعیت مودم و اطلاعات دستگاه';
+
+  @override
+  String get featureNetwork => 'کنترل شبکه و تنظیمات APN/دیتا';
+
+  @override
+  String get featureWifi => 'اطلاعات وای‌فای و دسترسی به تنظیمات';
+
+  @override
+  String get featureSms => 'ابزار پیامک و USSD';
+
+  @override
+  String get featureRadio => 'عیب‌یابی رادیو، باند و سلول';
+
+  @override
+  String get featureAdvanced => 'دستورات API پیشرفته/سفارشی';
+
+  @override
+  String get openSourceNote => 'ساخته‌شده برای مدیریت محلی روتر در شبکه شما.';
+
+  @override
+  String get routerHost => 'هاست روتر';
+
+  @override
+  String get warning => 'هشدار';
+
+  @override
+  String get applySettings => 'اعمال تنظیمات';
+
+  @override
+  String get currentSettings => 'تنظیمات کنونی';
+
+  @override
+  String get authenticationType => 'نوع احراز هویت';
+
+  @override
+  String get masterSwitch => 'سوییچ اصلی وای‌فای';
+
+  @override
+  String get sameSsid => 'SSID یکسان (2.4G/5G)';
+
+  @override
+  String get wmm => 'WMM';
+
+  @override
+  String get wifiApplied => 'تنظیمات وای‌فای اعمال شد';
+
+  @override
+  String get dataSwitchApplied => 'سوییچ دیتا به‌روز شد';
+
+  @override
+  String get roamingApplied => 'رومینگ به‌روز شد';
+
+  @override
+  String get apnApplied => 'APN به‌روز شد';
+}

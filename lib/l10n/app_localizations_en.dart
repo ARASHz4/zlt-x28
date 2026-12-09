@@ -1,0 +1,482 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'ZLT X28 Manager';
+
+  @override
+  String get loginTitle => 'Router Login';
+
+  @override
+  String get hostLabel => 'Router IP / Host';
+
+  @override
+  String get hostHint => '192.168.70.1';
+
+  @override
+  String get usernameLabel => 'Username';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get rememberPassword => 'Remember password locally';
+
+  @override
+  String get loginButton => 'Login';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get dashboardTitle => 'Modem Dashboard';
+
+  @override
+  String get sessionUser => 'Session / User';
+
+  @override
+  String get modemStatus => 'Modem Status';
+
+  @override
+  String get deviceInfo => 'Device Info';
+
+  @override
+  String get wanLte => 'WAN / LTE';
+
+  @override
+  String get quickActions => 'Quick Actions';
+
+  @override
+  String get customApiCommand => 'Custom API Command (all settings/actions)';
+
+  @override
+  String get sendCommand => 'Send Command';
+
+  @override
+  String get rawSections => 'Raw Sections (debug)';
+
+  @override
+  String get errorTitle => 'Error';
+
+  @override
+  String get loginSuccess => 'Login successful';
+
+  @override
+  String get loginFailed => 'Login failed';
+
+  @override
+  String get noData => 'No data';
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String get disconnect => 'Disconnect';
+
+  @override
+  String get getDataSwitch => 'Get Data Switch';
+
+  @override
+  String get getRoaming => 'Get Roaming';
+
+  @override
+  String get getApn => 'Get APN';
+
+  @override
+  String get getWifi => 'Get WiFi';
+
+  @override
+  String get getSms => 'Get SMS';
+
+  @override
+  String get reboot => 'Reboot';
+
+  @override
+  String get requiredField => 'This field is required';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get savedSessionHint =>
+      'After login, session/user info is saved in Hive. App settings are saved in SharedPreferences.';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get network => 'Network';
+
+  @override
+  String get wifi => 'Wi-Fi';
+
+  @override
+  String get mobileData => 'Mobile Data';
+
+  @override
+  String get sms => 'SMS';
+
+  @override
+  String get system => 'System';
+
+  @override
+  String get advanced => 'Advanced';
+
+  @override
+  String get signal => 'Signal';
+
+  @override
+  String get battery => 'Battery';
+
+  @override
+  String get connection => 'Connection';
+
+  @override
+  String get connected => 'Connected';
+
+  @override
+  String get disconnected => 'Disconnected';
+
+  @override
+  String get unknown => 'Unknown';
+
+  @override
+  String get operator => 'Operator';
+
+  @override
+  String get networkType => 'Network Type';
+
+  @override
+  String get roaming => 'Roaming';
+
+  @override
+  String get dataSwitch => 'Data Switch';
+
+  @override
+  String get wanInfo => 'WAN Info';
+
+  @override
+  String get lanInfo => 'LAN Info';
+
+  @override
+  String get lteStatus => 'LTE Status';
+
+  @override
+  String get wifi24g => 'Wi-Fi 2.4G';
+
+  @override
+  String get wifi5g => 'Wi-Fi 5G';
+
+  @override
+  String get wirelessConfig => 'Wireless Config';
+
+  @override
+  String get apnConfig => 'APN Config';
+
+  @override
+  String get smsInboxInfo => 'SMS Info';
+
+  @override
+  String get sendSmsTitle => 'Send SMS';
+
+  @override
+  String get ussdTitle => 'USSD';
+
+  @override
+  String get rebootDevice => 'Reboot Device';
+
+  @override
+  String get logoutDevice => 'Logout from Router';
+
+  @override
+  String get customCommand => 'Custom Command';
+
+  @override
+  String get run => 'Run';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get noValue => '-';
+
+  @override
+  String get on => 'On';
+
+  @override
+  String get off => 'Off';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get phoneNumber => 'Phone Number';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get ussdCode => 'USSD Code';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get commandId => 'Command ID (cmd)';
+
+  @override
+  String get method => 'Method';
+
+  @override
+  String get extraJson => 'Extra JSON';
+
+  @override
+  String get response => 'Response';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get device => 'Device';
+
+  @override
+  String get systemInfo => 'System Info';
+
+  @override
+  String get deviceVersion => 'Device Version';
+
+  @override
+  String get actions => 'Actions';
+
+  @override
+  String get dangerZone => 'Danger Zone';
+
+  @override
+  String get rebootConfirm => 'Send reboot command to the router?';
+
+  @override
+  String get logoutConfirm => 'Logout from router session?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get sessionSaved => 'Session saved locally';
+
+  @override
+  String get homeSubtitle => 'Manage your ZLT X28 router';
+
+  @override
+  String get quickOverview => 'Quick overview';
+
+  @override
+  String get refreshData => 'Refresh data';
+
+  @override
+  String get lastUpdated => 'Last updated';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get rawJson => 'Raw JSON';
+
+  @override
+  String get copyDone => 'Copied';
+
+  @override
+  String get networkControl => 'Network Control';
+
+  @override
+  String get wifiSettings => 'Wi-Fi Settings';
+
+  @override
+  String get mobileSettings => 'Mobile Settings';
+
+  @override
+  String get smsTools => 'SMS Tools';
+
+  @override
+  String get systemTools => 'System Tools';
+
+  @override
+  String get developerTools => 'Developer Tools';
+
+  @override
+  String get ipAddress => 'IP Address';
+
+  @override
+  String get macAddress => 'MAC Address';
+
+  @override
+  String get gateway => 'Gateway';
+
+  @override
+  String get dns => 'DNS';
+
+  @override
+  String get subnetMask => 'Subnet Mask';
+
+  @override
+  String get ssid => 'SSID';
+
+  @override
+  String get enabled => 'Enabled';
+
+  @override
+  String get disabled => 'Disabled';
+
+  @override
+  String get channel => 'Channel';
+
+  @override
+  String get mode => 'Mode';
+
+  @override
+  String get signalStrength => 'Signal Strength';
+
+  @override
+  String get simStatus => 'SIM Status';
+
+  @override
+  String get loggedInAs => 'Logged in as';
+
+  @override
+  String get host => 'Host';
+
+  @override
+  String get radio => 'Radio';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get light => 'Light';
+
+  @override
+  String get dark => 'Dark';
+
+  @override
+  String get appLanguage => 'App Language';
+
+  @override
+  String get settingsSubtitle => 'Customize app preferences';
+
+  @override
+  String get aboutSubtitle => 'App information and version';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get appName => 'App name';
+
+  @override
+  String get packageId => 'Package ID';
+
+  @override
+  String get developer => 'Developer';
+
+  @override
+  String get websiteHost => 'Default router host';
+
+  @override
+  String get aboutDescription =>
+      'A Flutter app for managing ZLT X28 routers. View modem status, manage network and Wi-Fi settings, send SMS/USSD, run radio diagnostics, and use advanced router commands.';
+
+  @override
+  String get features => 'Features';
+
+  @override
+  String get featureLogin => 'Secure login and session management';
+
+  @override
+  String get featureStatus => 'Modem status and device information';
+
+  @override
+  String get featureNetwork => 'Network controls and APN/data settings';
+
+  @override
+  String get featureWifi => 'Wi-Fi information and configuration access';
+
+  @override
+  String get featureSms => 'SMS and USSD tools';
+
+  @override
+  String get featureRadio => 'Radio, band, and cell diagnostics';
+
+  @override
+  String get featureAdvanced => 'Advanced/custom API commands';
+
+  @override
+  String get openSourceNote =>
+      'Built for local router management on your network.';
+
+  @override
+  String get routerHost => 'Router host';
+
+  @override
+  String get warning => 'Warning';
+
+  @override
+  String get applySettings => 'Apply Settings';
+
+  @override
+  String get currentSettings => 'Current Settings';
+
+  @override
+  String get authenticationType => 'Authentication Type';
+
+  @override
+  String get masterSwitch => 'Wi-Fi Master Switch';
+
+  @override
+  String get sameSsid => 'Same SSID (2.4G/5G)';
+
+  @override
+  String get wmm => 'WMM';
+
+  @override
+  String get wifiApplied => 'Wi-Fi settings updated';
+
+  @override
+  String get dataSwitchApplied => 'Data switch updated';
+
+  @override
+  String get roamingApplied => 'Roaming updated';
+
+  @override
+  String get apnApplied => 'APN updated';
+}

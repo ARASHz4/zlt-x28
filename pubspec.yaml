@@ -1,5 +1,5 @@
 name: zlt_x28
-description: "A new Flutter project."
+description: "Flutter app for managing ZLT X28 / X28 PRO routers (status, network, Wi-Fi, radio, SMS, firewall, system settings) with EN/FA localization and dark mode."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

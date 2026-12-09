@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'ZLT X28 Manager';
 
   @override
-  String get loginTitle => 'Router Login';
+  String get loginTitle => 'Login';
 
   @override
   String get hostLabel => 'Router IP / Host';

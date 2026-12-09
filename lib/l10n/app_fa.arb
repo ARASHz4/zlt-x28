@@ -1,7 +1,7 @@
 {
   "@@locale": "fa",
   "appTitle": "مدیریت ZLT X28",
-  "loginTitle": "ورود به روتر",
+  "loginTitle": "ورود",
   "hostLabel": "آی‌پی / آدرس روتر",
   "hostHint": "192.168.70.1",
   "usernameLabel": "نام کاربری",

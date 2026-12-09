@@ -13,7 +13,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appTitle => 'مدیریت ZLT X28';
 
   @override
-  String get loginTitle => 'ورود به روتر';
+  String get loginTitle => 'ورود';
 
   @override
   String get hostLabel => 'آی‌پی / آدرس روتر';

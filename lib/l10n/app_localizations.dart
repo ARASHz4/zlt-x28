@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Router Login'**
+  /// **'Login'**
   String get loginTitle;
 
   /// No description provided for @hostLabel.

@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "ZLT X28 Manager",
-  "loginTitle": "Router Login",
+  "loginTitle": "Login",
   "hostLabel": "Router IP / Host",
   "hostHint": "192.168.70.1",
   "usernameLabel": "Username",

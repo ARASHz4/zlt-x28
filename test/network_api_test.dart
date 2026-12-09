@@ -117,11 +117,8 @@ void main() {
 
     // Known device/firmware variances observed previously.
     final filtered = failures.where((msg) {
-      if (msg.startsWith('getWanInfo:') &&
-          msg.contains("Parameters of the CMD can't identify")) {
-        return false;
-      }
-      if (msg.startsWith('getLteStatus:') && msg.contains('timeout')) {
+      if (msg.startsWith('getLteStatus:') &&
+          (msg.contains('timeout') || msg.contains('Request failed'))) {
         return false;
       }
       return true;

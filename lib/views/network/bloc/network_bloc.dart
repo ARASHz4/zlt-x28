@@ -28,6 +28,21 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
 
   final NetworkApi _networkApi;
 
+  Map<String, dynamic> _normalizeWan(Map<String, dynamic> raw) {
+    final result = Map<String, dynamic>.from(raw);
+    final dns = result['wan_dns']?.toString() ?? '';
+    if ((result['wan_dns1']?.toString() ?? '').isEmpty && dns.isNotEmpty) {
+      result['wan_dns1'] = dns;
+    }
+    if ((result['wan_status']?.toString() ?? '').isEmpty) {
+      final wiredStatus = result['wired_wan_netstatus']?.toString() ?? '';
+      if (wiredStatus.isNotEmpty) {
+        result['wan_status'] = wiredStatus;
+      }
+    }
+    return result;
+  }
+
   List<dynamic> _datasOf(Map<String, dynamic>? raw) {
     if (raw == null) {
       return const <dynamic>[];
@@ -93,7 +108,7 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     emit(
       state.copyWith(
         loading: false,
-        wan: wanRes.data?.toJson() ?? const <String, dynamic>{},
+        wan: _normalizeWan(wanRes.data?.toJson() ?? const <String, dynamic>{}),
         lan: lanRes.data?.toJson() ?? const <String, dynamic>{},
         lte: lteRes.data?.toJson() ?? const <String, dynamic>{},
         dhcp: dhcpRes.data?.toJson() ?? const <String, dynamic>{},

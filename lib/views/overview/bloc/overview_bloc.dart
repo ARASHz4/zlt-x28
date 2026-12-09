@@ -12,7 +12,7 @@ class OverviewBloc extends Bloc<OverviewEvent, OverviewState> {
     required this._deviceApi,
     required this._networkApi,
     required this._wifiApi,
-  })  : super(const OverviewState.initial()) {
+  }) : super(const OverviewState.initial()) {
     on<OverviewStarted>(_onStarted);
     on<OverviewRefreshed>(_onStarted);
   }
@@ -21,7 +21,19 @@ class OverviewBloc extends Bloc<OverviewEvent, OverviewState> {
   final NetworkApi _networkApi;
   final WifiApi _wifiApi;
 
-  Future<void> _onStarted(OverviewEvent event, Emitter<OverviewState> emit) async {
+  Map<String, dynamic> _normalizeWan(Map<String, dynamic> raw) {
+    final result = Map<String, dynamic>.from(raw);
+    final dns = result['wan_dns']?.toString() ?? '';
+    if ((result['wan_dns1']?.toString() ?? '').isEmpty && dns.isNotEmpty) {
+      result['wan_dns1'] = dns;
+    }
+    return result;
+  }
+
+  Future<void> _onStarted(
+    OverviewEvent event,
+    Emitter<OverviewState> emit,
+  ) async {
     emit(state.copyWith(loading: true, clearError: true));
     final sysRes = await _deviceApi.getSysStatus();
     final devRes = await _deviceApi.getDeviceInfo();
@@ -41,7 +53,9 @@ class OverviewBloc extends Bloc<OverviewEvent, OverviewState> {
         clearError: firstError == null,
         sysStatus: sysRes.data?.toJson() ?? const <String, dynamic>{},
         deviceInfo: devRes.data?.toJson() ?? const <String, dynamic>{},
-        wanInfo: wanRes.data?.toJson() ?? const <String, dynamic>{},
+        wanInfo: _normalizeWan(
+          wanRes.data?.toJson() ?? const <String, dynamic>{},
+        ),
         wifi24: wifi24Res.data?.toJson() ?? const <String, dynamic>{},
         wifi5: wifi5Res.data?.toJson() ?? const <String, dynamic>{},
         lastUpdated: DateTime.now(),

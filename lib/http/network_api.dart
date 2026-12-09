@@ -34,7 +34,9 @@ class NetworkApi extends RouterApiBase {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 206, method: 'GET')),
+      // Panel uses ROUTER_INFO (133) for WAN data; cmd 206 (WAN_INFO)
+      // returns "Parameters of the CMD can't identify" on this firmware.
+      data: jsonEncode(client.commandData(cmd: 133, method: 'GET')),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -42,7 +44,7 @@ class NetworkApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 206);
+    final failure = routerFailure(response.statusCode ?? 200, json, 133);
     if (failure != null) {
       return HttpFailure(failure);
     }

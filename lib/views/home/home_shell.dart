@@ -311,7 +311,12 @@ class _HomeShellView extends StatelessWidget {
             ),
           ),
           body: SafeArea(
-            child: IndexedStack(index: state.index, children: pages),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: IndexedStack(index: state.index, children: pages),
+              ),
+            ),
           ),
         );
       },

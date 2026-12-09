@@ -1,23 +1,43 @@
 import 'package:flutter/material.dart';
 
-class SectionCard extends StatelessWidget {
+class SectionCard extends StatefulWidget {
   const SectionCard({
     super.key,
     required this.title,
     required this.child,
     this.subtitle,
     this.trailing,
+    this.initiallyExpanded = true,
+    this.expandable = true,
   });
 
   final String title;
   final String? subtitle;
   final Widget child;
   final Widget? trailing;
+  final bool initiallyExpanded;
+  final bool expandable;
+
+  @override
+  State<SectionCard> createState() {
+    return _SectionCardState();
+  }
+}
+
+class _SectionCardState extends State<SectionCard> {
+  late bool _expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = widget.initiallyExpanded;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final subtitleText = subtitle?.trim();
-    final trailingWidget = trailing;
+    final subtitleText = widget.subtitle?.trim();
+    final trailingWidget = widget.trailing;
+    final showChevron = widget.expandable;
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
@@ -34,10 +54,9 @@ class SectionCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        widget.title,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       if (subtitleText != null && subtitleText.isNotEmpty)
                         Padding(
@@ -51,10 +70,40 @@ class SectionCard extends StatelessWidget {
                   ),
                 ),
                 ?trailingWidget,
+                if (showChevron)
+                  IconButton(
+                    tooltip: widget.title,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () {
+                      setState(() {
+                        _expanded = !_expanded;
+                      });
+                    },
+                    icon: AnimatedRotation(
+                      turns: _expanded ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: const Icon(Icons.keyboard_arrow_down),
+                    ),
+                  ),
               ],
             ),
-            const SizedBox(height: 12),
-            child,
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeInOut,
+              alignment: Alignment.topCenter,
+              child: _expanded || !widget.expandable
+                  ? KeyedSubtree(
+                      key: const ValueKey<bool>(true),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [const SizedBox(height: 12), widget.child],
+                      ),
+                    )
+                  : const KeyedSubtree(
+                      key: ValueKey<bool>(false),
+                      child: SizedBox(width: double.infinity),
+                    ),
+            ),
           ],
         ),
       ),
@@ -70,33 +119,59 @@ class InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 4,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 360) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                SelectableText(
+                  value.isEmpty ? '-' : value,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 4,
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-            ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 6,
+                child: SelectableText(
+                  value.isEmpty ? '-' : value,
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 6,
-            child: SelectableText(
-              value.isEmpty ? '-' : value,
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -132,9 +207,8 @@ class MetricTile extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             value,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(label, style: Theme.of(context).textTheme.bodySmall),
@@ -182,10 +256,7 @@ class LoadingBlock extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const CircularProgressIndicator(),
-            if (label != null) ...[
-              const SizedBox(height: 12),
-              Text(label!),
-            ],
+            if (label != null) ...[const SizedBox(height: 12), Text(label!)],
           ],
         ),
       ),

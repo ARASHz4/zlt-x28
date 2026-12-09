@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
-import 'package:zlt_x28/http/advance_api.dart';
-import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/advance/bloc/advance_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
@@ -271,24 +269,20 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
 ];
 
 class AdvancePage extends StatelessWidget {
-  const AdvancePage({super.key, required this.client});
+  const AdvancePage({super.key, required this.screenId});
 
-  final BaseHttpClient client;
+  final String screenId;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AdvanceBloc>(
-      create: (context) {
-        return AdvanceBloc(advanceApi: AdvanceApi(client))
-          ..add(const AdvanceStarted());
-      },
-      child: const _AdvanceView(),
-    );
+    return _AdvanceView(screenId: screenId);
   }
 }
 
 class _AdvanceView extends StatefulWidget {
-  const _AdvanceView();
+  const _AdvanceView({required this.screenId});
+
+  final String screenId;
 
   @override
   State<_AdvanceView> createState() {
@@ -317,7 +311,6 @@ class _AdvanceViewState extends State<_AdvanceView> {
   List<String> _pci5gList = <String>[];
   bool _l2tpSwitch = false;
   List<Map<String, dynamic>> _l2tpEntries = <Map<String, dynamic>>[];
-  final ScrollController _scrollController = ScrollController();
   final Map<String, GlobalKey> _sectionKeys = <String, GlobalKey>{};
   bool _seeded = false;
 
@@ -329,7 +322,6 @@ class _AdvanceViewState extends State<_AdvanceView> {
       }
     }
     _rsrpValueController.dispose();
-    _scrollController.dispose();
     _sleepCustomController.dispose();
     _ipPassMacController.dispose();
     super.dispose();
@@ -901,17 +893,826 @@ class _AdvanceViewState extends State<_AdvanceView> {
     });
   }
 
-  void _scrollToSection(String id) {
-    final keyContext = _keyFor(id).currentContext;
-    if (keyContext == null) {
-      return;
+  List<Widget> _childrenFor(
+    String screenId,
+    BuildContext context,
+    AdvanceState state,
+    AppLocalizations t,
+    bool busy,
+  ) {
+    final sleepOptions = <String>['5', '10', '30', '60', '120', 'custom', '0'];
+
+    switch (screenId) {
+      case 'general':
+        return <Widget>[
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('display'),
+            title: t.displaySolution,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: _displayValue,
+                  decoration: InputDecoration(labelText: 'buffer'),
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(value: 'A', child: Text('A')),
+                    DropdownMenuItem<String>(value: 'B', child: Text('B')),
+                    DropdownMenuItem<String>(value: 'C', child: Text('C')),
+                    DropdownMenuItem<String>(value: 'D', child: Text('D')),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _displayValue = value;
+                          });
+                        },
+                ),
+                const SizedBox(height: 12),
+                _applyButton(busy, () {
+                  context.read<AdvanceBloc>().add(
+                    DisplaySolutionApplied(_displayValue),
+                  );
+                }),
+              ],
+            ),
+          ),
+          _genericSection(
+            context,
+            spec: _specById('ueConfig'),
+            sectionKey: _keyFor('ueConfig'),
+            raw: state.ueConfig,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'ueConfig', state);
+            },
+          ),
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('rsrp'),
+            title: t.rsrpThreshold,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile(t.enabled, _rsrpOn, busy, (value) {
+                  setState(() {
+                    _rsrpOn = value;
+                  });
+                }),
+                _textField(
+                  _rsrpValueController,
+                  'rsrpThreshold',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _applyButton(busy, () {
+                  context.read<AdvanceBloc>().add(
+                    RsrpApplied(
+                      enabled: _rsrpOn,
+                      value: _rsrpValueController.text.trim(),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          _genericSection(
+            context,
+            spec: _specById('warmControl'),
+            sectionKey: _keyFor('warmControl'),
+            raw: state.warmControl,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'warmControl', state);
+            },
+          ),
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('sleep'),
+            title: t.sleepSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: sleepOptions.contains(_sleepValue)
+                      ? _sleepValue
+                      : '0',
+                  decoration: InputDecoration(labelText: 'sleepTime'),
+                  items: <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(
+                      value: '5',
+                      child: Text('5 ${t.minutesUnit}'),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '10',
+                      child: Text('10 ${t.minutesUnit}'),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '30',
+                      child: Text('30 ${t.minutesUnit}'),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '60',
+                      child: Text('1 ${t.hoursUnit}'),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '120',
+                      child: Text('2 ${t.hoursUnit}'),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: 'custom',
+                      child: Text(t.customLabel),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '0',
+                      child: Text(t.sleepNever),
+                    ),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _sleepValue = value;
+                          });
+                        },
+                ),
+                if (_sleepValue == 'custom') ...[
+                  const SizedBox(height: 12),
+                  _textField(
+                    _sleepCustomController,
+                    'sleepTime',
+                    enabled: !busy,
+                  ),
+                ],
+                const SizedBox(height: 12),
+                _applyButton(busy, () {
+                  final value = _sleepValue == 'custom'
+                      ? _sleepCustomController.text.trim()
+                      : _sleepValue;
+                  context.read<AdvanceBloc>().add(SleepApplied(value));
+                }),
+              ],
+            ),
+          ),
+        ];
+      case 'management':
+        return <Widget>[
+          _genericSection(
+            context,
+            spec: _specById('snmp'),
+            sectionKey: _keyFor('snmp'),
+            raw: state.snmp,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'snmp', state);
+            },
+          ),
+          _genericSection(
+            context,
+            spec: _specById('tr069'),
+            sectionKey: _keyFor('tr069'),
+            raw: state.tr069,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'tr069', state);
+            },
+            header: InfoRow(
+              label: 'tr069_connect_status',
+              value: _txt(state.tr069['tr069_connect_status']),
+            ),
+          ),
+          _genericSection(
+            context,
+            spec: _specById('tr369'),
+            sectionKey: _keyFor('tr369'),
+            raw: state.tr369,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'tr369', state);
+            },
+          ),
+          _genericSection(
+            context,
+            spec: _specById('portal'),
+            sectionKey: _keyFor('portal'),
+            raw: state.portal,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'portal', state);
+            },
+          ),
+        ];
+      case 'platforms':
+        return <Widget>[
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('oneNet'),
+            title: t.onenetSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile(t.onenetSettings, _oneNetOn, busy, (value) {
+                  setState(() {
+                    _oneNetOn = value;
+                  });
+                }),
+                _applyButton(busy, () {
+                  context.read<AdvanceBloc>().add(OneNetApplied(_oneNetOn));
+                }),
+              ],
+            ),
+          ),
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('dmPlatform'),
+            title: t.dmPlatformSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile(t.dmPlatformSettings, _dmOn, busy, (value) {
+                  setState(() {
+                    _dmOn = value;
+                  });
+                }),
+                _applyButton(busy, () {
+                  context.read<AdvanceBloc>().add(DmApplied(_dmOn));
+                }),
+              ],
+            ),
+          ),
+          _genericSection(
+            context,
+            spec: _specById('telecomDm'),
+            sectionKey: _keyFor('telecomDm'),
+            raw: state.telecomDm,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'telecomDm', state);
+            },
+          ),
+          _genericSection(
+            context,
+            spec: _specById('linkDm'),
+            sectionKey: _keyFor('linkDm'),
+            raw: state.linkDm,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'linkDm', state);
+            },
+          ),
+          _genericSection(
+            context,
+            spec: _specById('mqtt'),
+            sectionKey: _keyFor('mqtt'),
+            raw: state.mqtt,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'mqtt', state);
+            },
+          ),
+        ];
+      case 'passthrough':
+        return <Widget>[
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('ipPassthrough'),
+            title: t.ipPassthroughSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InfoRow(
+                  label: 'networkMode',
+                  value: _txt(state.ipPassthrough['networkMode']),
+                ),
+                Text(
+                  t.ipPassWarning,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                const SizedBox(height: 8),
+                _switchTile('ipPassSwitch', _ipPassOn, busy, (value) {
+                  setState(() {
+                    _ipPassOn = value;
+                  });
+                }),
+                _textField(_ipPassMacController, t.macAddress, enabled: !busy),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _ipPassMode,
+                  decoration: InputDecoration(labelText: 'mode'),
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(value: '0', child: Text('0')),
+                    DropdownMenuItem<String>(value: '1', child: Text('1')),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _ipPassMode = value;
+                          });
+                        },
+                ),
+                const SizedBox(height: 12),
+                _applyButton(busy, () async {
+                  final confirmed = await _confirmAction(
+                    context,
+                    t.ipPassWarning,
+                  );
+                  if (!confirmed || !context.mounted) {
+                    return;
+                  }
+                  final data = _withoutMeta(state.ipPassthrough);
+                  data['ipPassSwitch'] = _ipPassOn ? '1' : '0';
+                  data['ipPassMac'] = _ipPassMacController.text.trim();
+                  data['mode'] = _ipPassMode;
+                  if (!context.mounted) {
+                    return;
+                  }
+                  context.read<AdvanceBloc>().add(IpPassthroughApplied(data));
+                }),
+              ],
+            ),
+          ),
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('multiIpPassthrough'),
+            title: t.multiIpPassthroughSettings,
+            subtitle: t.currentSettings,
+            trailing: TextButton.icon(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      final result = await _showMultiIpDialog(context, null);
+                      if (result != null) {
+                        setState(() {
+                          _multiIpEntries.add(result);
+                        });
+                      }
+                    },
+              icon: const Icon(Icons.add),
+              label: Text(t.add),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_multiIpEntries.isEmpty)
+                  Text(t.noData)
+                else
+                  for (var i = 0; i < _multiIpEntries.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        _multiIpEntries[i]['flag'] == true
+                            ? Icons.check_circle_outline
+                            : Icons.cancel_outlined,
+                      ),
+                      title: Text(_txt(_multiIpEntries[i]['mac'])),
+                      subtitle: Text(
+                        'mode: ${_rawStr(_multiIpEntries[i]['mode'])}',
+                      ),
+                      trailing: Wrap(
+                        spacing: 4,
+                        children: [
+                          IconButton(
+                            tooltip: t.edit,
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: busy
+                                ? null
+                                : () async {
+                                    final result = await _showMultiIpDialog(
+                                      context,
+                                      _multiIpEntries[i],
+                                    );
+                                    if (result != null) {
+                                      setState(() {
+                                        _multiIpEntries[i] = result;
+                                      });
+                                    }
+                                  },
+                          ),
+                          IconButton(
+                            tooltip: t.delete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _multiIpEntries.removeAt(i);
+                                    });
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                _applyButton(busy, () {
+                  final data = _withoutMeta(state.multiIpPassthrough);
+                  data['multiPassNum'] = _multiIpEntries.length.toString();
+                  for (var i = 0; i < _multiIpEntries.length; i++) {
+                    final entry = _multiIpEntries[i];
+                    data['ipPassFlag${i + 1}'] = entry['flag'] == true
+                        ? '1'
+                        : '0';
+                    data['mode${i + 1}'] = _rawStr(entry['mode']);
+                    data['ipPassMac${i + 1}'] = _rawStr(entry['mac']);
+                  }
+                  context.read<AdvanceBloc>().add(
+                    MultiIpPassthroughApplied(data),
+                  );
+                }),
+              ],
+            ),
+          ),
+        ];
+      case 'ddnsLock':
+        return <Widget>[
+          _genericSection(
+            context,
+            spec: _specById('ddns'),
+            sectionKey: _keyFor('ddns'),
+            raw: state.ddns,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'ddns', state);
+            },
+            header: InfoRow(label: 'status', value: _txt(state.ddns['status'])),
+          ),
+          _genericSection(
+            context,
+            spec: _specById('sipAlg'),
+            sectionKey: _keyFor('sipAlg'),
+            raw: state.sipAlg,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'sipAlg', state);
+            },
+          ),
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('pciLock'),
+            title: t.pciLockSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile('pciSwitch', _pciLockOn, busy, (value) {
+                  setState(() {
+                    _pciLockOn = value;
+                  });
+                }),
+                InfoRow(label: 'lockMode', value: _txt(_pciLockMode)),
+                const SizedBox(height: 8),
+                Text('4G: ', style: Theme.of(context).textTheme.titleSmall),
+                if (_pci4gList.isEmpty)
+                  Text(t.noData)
+                else
+                  for (var i = 0; i < _pci4gList.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(_pci4gList[i]),
+                      trailing: IconButton(
+                        tooltip: t.delete,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: busy
+                            ? null
+                            : () {
+                                setState(() {
+                                  _pci4gList.removeAt(i);
+                                });
+                              },
+                      ),
+                    ),
+                const SizedBox(height: 8),
+                Text('5G: ', style: Theme.of(context).textTheme.titleSmall),
+                if (_pci5gList.isEmpty)
+                  Text(t.noData)
+                else
+                  for (var i = 0; i < _pci5gList.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(_pci5gList[i]),
+                      trailing: IconButton(
+                        tooltip: t.delete,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: busy
+                            ? null
+                            : () {
+                                setState(() {
+                                  _pci5gList.removeAt(i);
+                                });
+                              },
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          context.read<AdvanceBloc>().add(
+                            const PciScanRequested(),
+                          );
+                        },
+                  icon: const Icon(Icons.radar),
+                  label: Text(t.scanPci),
+                ),
+                if (state.pciScan.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    t.pciScanTitle,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  for (final pci in _splitCsv(state.pciScan['pcid_4g']))
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('4G PCI $pci'),
+                      trailing: TextButton(
+                        onPressed: busy
+                            ? null
+                            : () {
+                                setState(() {
+                                  if (!_pci4gList.contains(pci)) {
+                                    _pci4gList.add(pci);
+                                  }
+                                });
+                              },
+                        child: Text(t.addToLockList),
+                      ),
+                    ),
+                  for (final pci in _splitCsv(state.pciScan['pcid_5g']))
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('5G PCI $pci'),
+                      trailing: TextButton(
+                        onPressed: busy
+                            ? null
+                            : () {
+                                setState(() {
+                                  if (!_pci5gList.contains(pci)) {
+                                    _pci5gList.add(pci);
+                                  }
+                                });
+                              },
+                        child: Text(t.addToLockList),
+                      ),
+                    ),
+                ],
+                const SizedBox(height: 12),
+                _applyButton(busy, () {
+                  final data = _withoutMeta(state.pciLock);
+                  data['pciSwitch'] = _pciLockOn ? '1' : '0';
+                  data['lockMode'] = _pciLockMode;
+                  data['pci4gList'] = _pci4gList.join(',');
+                  data['pci5gList'] = _pci5gList.join(',');
+                  context.read<AdvanceBloc>().add(PciLockApplied(data));
+                }),
+              ],
+            ),
+          ),
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('antenna'),
+            title: t.antennaStatusTitle,
+            child: Column(
+              children: [
+                InfoRow(
+                  label: 'antenna_status',
+                  value: _txt(state.antenna['antenna_status']),
+                ),
+                InfoRow(
+                  label: 'manual_status',
+                  value: _txt(state.antenna['manual_status']),
+                ),
+                InfoRow(
+                  label: 'antennaMode',
+                  value: _txt(state.antenna['antennaMode']),
+                ),
+                InfoRow(
+                  label: 'antennaSw',
+                  value: _txt(state.antenna['antennaSw']),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'vpn':
+        return <Widget>[
+          _genericSection(
+            context,
+            spec: _specById('vpnGeneric'),
+            sectionKey: _keyFor('vpnGeneric'),
+            raw: state.vpnGeneric,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'vpnGeneric', state);
+            },
+            header: Column(
+              children: [
+                InfoRow(
+                  label: 'vpn_status',
+                  value: _txt(state.vpnGeneric['vpn_status']),
+                ),
+                InfoRow(
+                  label: 'vpn_ipsec_status',
+                  value: _txt(state.vpnGeneric['vpn_ipsec_status']),
+                ),
+              ],
+            ),
+          ),
+          _genericSection(
+            context,
+            spec: _specById('gre'),
+            sectionKey: _keyFor('gre'),
+            raw: state.gre,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'gre', state);
+            },
+          ),
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('l2tpv3'),
+            title: t.l2tpv3Settings,
+            subtitle: t.currentSettings,
+            trailing: TextButton.icon(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      final result = await _showL2tpDialog(context, null);
+                      if (result != null) {
+                        setState(() {
+                          _l2tpEntries.add(result);
+                        });
+                      }
+                    },
+              icon: const Icon(Icons.add),
+              label: Text(t.add),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile('l2tpv3Switch', _l2tpSwitch, busy, (value) {
+                  setState(() {
+                    _l2tpSwitch = value;
+                  });
+                }),
+                if (_l2tpEntries.isEmpty)
+                  Text(t.noData)
+                else
+                  for (var i = 0; i < _l2tpEntries.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(_txt(_l2tpEntries[i]['name'])),
+                      subtitle: Text(
+                        '${_rawStr(_l2tpEntries[i]['localIP'])} -> ${_rawStr(_l2tpEntries[i]['peerIP'])}',
+                      ),
+                      trailing: Wrap(
+                        spacing: 4,
+                        children: [
+                          IconButton(
+                            tooltip: t.edit,
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: busy
+                                ? null
+                                : () async {
+                                    final result = await _showL2tpDialog(
+                                      context,
+                                      _l2tpEntries[i],
+                                    );
+                                    if (result != null) {
+                                      setState(() {
+                                        _l2tpEntries[i] = result;
+                                      });
+                                    }
+                                  },
+                          ),
+                          IconButton(
+                            tooltip: t.delete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _l2tpEntries.removeAt(i);
+                                    });
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                _applyButton(busy, () {
+                  final data = _withoutMeta(state.l2tpv3);
+                  data['l2tpv3Switch'] = _l2tpSwitch ? '1' : '0';
+                  data['datas'] = _l2tpEntries;
+                  context.read<AdvanceBloc>().add(L2tpv3Applied(data));
+                }),
+              ],
+            ),
+          ),
+          _genericSection(
+            context,
+            spec: _specById('ipsec'),
+            sectionKey: _keyFor('ipsec'),
+            raw: state.ipsec,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'ipsec', state);
+            },
+          ),
+          SectionCard(
+            initiallyExpanded: false,
+            key: _keyFor('ipsecStatus'),
+            title: t.ipsecStatusTitle,
+            child: state.ipsecStatus.isEmpty
+                ? Text(t.noData)
+                : Column(
+                    children: [
+                      for (final entry in state.ipsecStatus.entries.take(16))
+                        if (entry.key != 'success' &&
+                            entry.key != 'cmd' &&
+                            entry.key != 'message')
+                          InfoRow(label: entry.key, value: _txt(entry.value)),
+                    ],
+                  ),
+          ),
+          _genericSection(
+            context,
+            spec: _specById('vxlan'),
+            sectionKey: _keyFor('vxlan'),
+            raw: state.vxlan,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'vxlan', state);
+            },
+          ),
+        ];
+      case 'voice':
+        return <Widget>[
+          _genericSection(
+            context,
+            spec: _specById('voiceBasic'),
+            sectionKey: _keyFor('voiceBasic'),
+            raw: state.voiceBasic,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'voiceBasic', state);
+            },
+            header: Column(
+              children: [
+                InfoRow(
+                  label: 'voipRegStatus',
+                  value: _txt(state.voiceBasic['voipRegStatus']),
+                ),
+                InfoRow(
+                  label: 'volteRegStatus',
+                  value: _txt(state.voiceBasic['volteRegStatus']),
+                ),
+                InfoRow(
+                  label: 'voipAuthStatus',
+                  value: _txt(state.voiceBasic['voipAuthStatus']),
+                ),
+              ],
+            ),
+          ),
+          _genericSection(
+            context,
+            spec: _specById('voiceAdvance'),
+            sectionKey: _keyFor('voiceAdvance'),
+            raw: state.voiceAdvance,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'voiceAdvance', state);
+            },
+          ),
+          _genericSection(
+            context,
+            spec: _specById('voipAdvance'),
+            sectionKey: _keyFor('voipAdvance'),
+            raw: state.voipAdvance,
+            busy: busy,
+            onApply: () {
+              _applyGeneric(context, 'voipAdvance', state);
+            },
+          ),
+        ];
+      default:
+        return const <Widget>[];
     }
-    Scrollable.ensureVisible(
-      keyContext,
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeInOut,
-      alignment: 0.05,
-    );
   }
 
   @override
@@ -938,940 +1739,16 @@ class _AdvanceViewState extends State<_AdvanceView> {
           return LoadingBlock(label: t.loading);
         }
         final busy = state.actionLoading;
-        final sleepOptions = <String>[
-          '5',
-          '10',
-          '30',
-          '60',
-          '120',
-          'custom',
-          '0',
-        ];
 
-        final chips = <(String, String)>[
-          ('display', t.displaySolution),
-          ('ueConfig', t.ueConfig),
-          ('rsrp', t.rsrpThreshold),
-          ('warmControl', t.warmControl),
-          ('sleep', t.sleepSettings),
-          ('snmp', t.snmpSettings),
-          ('tr069', t.tr069Settings),
-          ('tr369', t.tr369Settings),
-          ('portal', t.portalSettings),
-          ('oneNet', t.onenetSettings),
-          ('dmPlatform', t.dmPlatformSettings),
-          ('telecomDm', t.telecomDmSettings),
-          ('linkDm', t.linkDmSettings),
-          ('mqtt', t.mqttSettings),
-          ('ipPassthrough', t.ipPassthroughSettings),
-          ('multiIpPassthrough', t.multiIpPassthroughSettings),
-          ('ddns', t.ddnsSettings),
-          ('sipAlg', t.sipAlgSettings),
-          ('pciLock', t.pciLockSettings),
-          ('antenna', t.antennaStatusTitle),
-          ('vpnGeneric', t.vpnGenericSettings),
-          ('l2tpv3', t.l2tpv3Settings),
-          ('gre', t.greSettings),
-          ('ipsec', t.ipsecSettings),
-          ('ipsecStatus', t.ipsecStatusTitle),
-          ('vxlan', t.vxlanSettings),
-          ('voiceBasic', t.voiceBasicSettings),
-          ('voiceAdvance', t.voiceAdvanceSettings),
-          ('voipAdvance', t.voipAdvanceSettings),
-        ];
-
-        return Column(
-          children: [
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                children: [
-                  for (final chip in chips)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ActionChip(
-                        label: Text(chip.$2),
-                        onPressed: () {
-                          _scrollToSection(chip.$1);
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: () async {
-                  _seeded = false;
-                  context.read<AdvanceBloc>().add(const AdvanceRefreshed());
-                },
-                child: ListView(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('display'),
-                      title: t.displaySolution,
-                      subtitle: t.currentSettings,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          DropdownButtonFormField<String>(
-                            initialValue: _displayValue,
-                            decoration: InputDecoration(labelText: 'buffer'),
-                            items: const <DropdownMenuItem<String>>[
-                              DropdownMenuItem<String>(
-                                value: 'A',
-                                child: Text('A'),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: 'B',
-                                child: Text('B'),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: 'C',
-                                child: Text('C'),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: 'D',
-                                child: Text('D'),
-                              ),
-                            ],
-                            onChanged: busy
-                                ? null
-                                : (value) {
-                                    if (value == null) {
-                                      return;
-                                    }
-                                    setState(() {
-                                      _displayValue = value;
-                                    });
-                                  },
-                          ),
-                          const SizedBox(height: 12),
-                          _applyButton(busy, () {
-                            context.read<AdvanceBloc>().add(
-                              DisplaySolutionApplied(_displayValue),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('ueConfig'),
-                      sectionKey: _keyFor('ueConfig'),
-                      raw: state.ueConfig,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'ueConfig', state);
-                      },
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('rsrp'),
-                      title: t.rsrpThreshold,
-                      subtitle: t.currentSettings,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _switchTile(t.enabled, _rsrpOn, busy, (value) {
-                            setState(() {
-                              _rsrpOn = value;
-                            });
-                          }),
-                          _textField(
-                            _rsrpValueController,
-                            'rsrpThreshold',
-                            enabled: !busy,
-                          ),
-                          const SizedBox(height: 12),
-                          _applyButton(busy, () {
-                            context.read<AdvanceBloc>().add(
-                              RsrpApplied(
-                                enabled: _rsrpOn,
-                                value: _rsrpValueController.text.trim(),
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('warmControl'),
-                      sectionKey: _keyFor('warmControl'),
-                      raw: state.warmControl,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'warmControl', state);
-                      },
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('sleep'),
-                      title: t.sleepSettings,
-                      subtitle: t.currentSettings,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          DropdownButtonFormField<String>(
-                            initialValue: sleepOptions.contains(_sleepValue)
-                                ? _sleepValue
-                                : '0',
-                            decoration: InputDecoration(labelText: 'sleepTime'),
-                            items: <DropdownMenuItem<String>>[
-                              DropdownMenuItem<String>(
-                                value: '5',
-                                child: Text('5 ${t.minutesUnit}'),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: '10',
-                                child: Text('10 ${t.minutesUnit}'),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: '30',
-                                child: Text('30 ${t.minutesUnit}'),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: '60',
-                                child: Text('1 ${t.hoursUnit}'),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: '120',
-                                child: Text('2 ${t.hoursUnit}'),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: 'custom',
-                                child: Text(t.customLabel),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: '0',
-                                child: Text(t.sleepNever),
-                              ),
-                            ],
-                            onChanged: busy
-                                ? null
-                                : (value) {
-                                    if (value == null) {
-                                      return;
-                                    }
-                                    setState(() {
-                                      _sleepValue = value;
-                                    });
-                                  },
-                          ),
-                          if (_sleepValue == 'custom') ...[
-                            const SizedBox(height: 12),
-                            _textField(
-                              _sleepCustomController,
-                              'sleepTime',
-                              enabled: !busy,
-                            ),
-                          ],
-                          const SizedBox(height: 12),
-                          _applyButton(busy, () {
-                            final value = _sleepValue == 'custom'
-                                ? _sleepCustomController.text.trim()
-                                : _sleepValue;
-                            context.read<AdvanceBloc>().add(
-                              SleepApplied(value),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('snmp'),
-                      sectionKey: _keyFor('snmp'),
-                      raw: state.snmp,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'snmp', state);
-                      },
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('tr069'),
-                      sectionKey: _keyFor('tr069'),
-                      raw: state.tr069,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'tr069', state);
-                      },
-                      header: InfoRow(
-                        label: 'tr069_connect_status',
-                        value: _txt(state.tr069['tr069_connect_status']),
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('tr369'),
-                      sectionKey: _keyFor('tr369'),
-                      raw: state.tr369,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'tr369', state);
-                      },
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('portal'),
-                      sectionKey: _keyFor('portal'),
-                      raw: state.portal,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'portal', state);
-                      },
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('oneNet'),
-                      title: t.onenetSettings,
-                      subtitle: t.currentSettings,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _switchTile(t.onenetSettings, _oneNetOn, busy, (
-                            value,
-                          ) {
-                            setState(() {
-                              _oneNetOn = value;
-                            });
-                          }),
-                          _applyButton(busy, () {
-                            context.read<AdvanceBloc>().add(
-                              OneNetApplied(_oneNetOn),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('dmPlatform'),
-                      title: t.dmPlatformSettings,
-                      subtitle: t.currentSettings,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _switchTile(t.dmPlatformSettings, _dmOn, busy, (
-                            value,
-                          ) {
-                            setState(() {
-                              _dmOn = value;
-                            });
-                          }),
-                          _applyButton(busy, () {
-                            context.read<AdvanceBloc>().add(DmApplied(_dmOn));
-                          }),
-                        ],
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('telecomDm'),
-                      sectionKey: _keyFor('telecomDm'),
-                      raw: state.telecomDm,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'telecomDm', state);
-                      },
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('linkDm'),
-                      sectionKey: _keyFor('linkDm'),
-                      raw: state.linkDm,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'linkDm', state);
-                      },
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('mqtt'),
-                      sectionKey: _keyFor('mqtt'),
-                      raw: state.mqtt,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'mqtt', state);
-                      },
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('ipPassthrough'),
-                      title: t.ipPassthroughSettings,
-                      subtitle: t.currentSettings,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          InfoRow(
-                            label: 'networkMode',
-                            value: _txt(state.ipPassthrough['networkMode']),
-                          ),
-                          Text(
-                            t.ipPassWarning,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          _switchTile('ipPassSwitch', _ipPassOn, busy, (value) {
-                            setState(() {
-                              _ipPassOn = value;
-                            });
-                          }),
-                          _textField(
-                            _ipPassMacController,
-                            t.macAddress,
-                            enabled: !busy,
-                          ),
-                          const SizedBox(height: 12),
-                          DropdownButtonFormField<String>(
-                            initialValue: _ipPassMode,
-                            decoration: InputDecoration(labelText: 'mode'),
-                            items: const <DropdownMenuItem<String>>[
-                              DropdownMenuItem<String>(
-                                value: '0',
-                                child: Text('0'),
-                              ),
-                              DropdownMenuItem<String>(
-                                value: '1',
-                                child: Text('1'),
-                              ),
-                            ],
-                            onChanged: busy
-                                ? null
-                                : (value) {
-                                    if (value == null) {
-                                      return;
-                                    }
-                                    setState(() {
-                                      _ipPassMode = value;
-                                    });
-                                  },
-                          ),
-                          const SizedBox(height: 12),
-                          _applyButton(busy, () async {
-                            final confirmed = await _confirmAction(
-                              context,
-                              t.ipPassWarning,
-                            );
-                            if (!confirmed || !context.mounted) {
-                              return;
-                            }
-                            final data = _withoutMeta(state.ipPassthrough);
-                            data['ipPassSwitch'] = _ipPassOn ? '1' : '0';
-                            data['ipPassMac'] = _ipPassMacController.text
-                                .trim();
-                            data['mode'] = _ipPassMode;
-                            if (!context.mounted) {
-                              return;
-                            }
-                            context.read<AdvanceBloc>().add(
-                              IpPassthroughApplied(data),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('multiIpPassthrough'),
-                      title: t.multiIpPassthroughSettings,
-                      subtitle: t.currentSettings,
-                      trailing: TextButton.icon(
-                        onPressed: busy
-                            ? null
-                            : () async {
-                                final result = await _showMultiIpDialog(
-                                  context,
-                                  null,
-                                );
-                                if (result != null) {
-                                  setState(() {
-                                    _multiIpEntries.add(result);
-                                  });
-                                }
-                              },
-                        icon: const Icon(Icons.add),
-                        label: Text(t.add),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (_multiIpEntries.isEmpty)
-                            Text(t.noData)
-                          else
-                            for (var i = 0; i < _multiIpEntries.length; i++)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(
-                                  _multiIpEntries[i]['flag'] == true
-                                      ? Icons.check_circle_outline
-                                      : Icons.cancel_outlined,
-                                ),
-                                title: Text(_txt(_multiIpEntries[i]['mac'])),
-                                subtitle: Text(
-                                  'mode: ${_rawStr(_multiIpEntries[i]['mode'])}',
-                                ),
-                                trailing: Wrap(
-                                  spacing: 4,
-                                  children: [
-                                    IconButton(
-                                      tooltip: t.edit,
-                                      icon: const Icon(Icons.edit_outlined),
-                                      onPressed: busy
-                                          ? null
-                                          : () async {
-                                              final result =
-                                                  await _showMultiIpDialog(
-                                                    context,
-                                                    _multiIpEntries[i],
-                                                  );
-                                              if (result != null) {
-                                                setState(() {
-                                                  _multiIpEntries[i] = result;
-                                                });
-                                              }
-                                            },
-                                    ),
-                                    IconButton(
-                                      tooltip: t.delete,
-                                      icon: const Icon(Icons.delete_outline),
-                                      onPressed: busy
-                                          ? null
-                                          : () {
-                                              setState(() {
-                                                _multiIpEntries.removeAt(i);
-                                              });
-                                            },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          const SizedBox(height: 12),
-                          _applyButton(busy, () {
-                            final data = _withoutMeta(state.multiIpPassthrough);
-                            data['multiPassNum'] = _multiIpEntries.length
-                                .toString();
-                            for (var i = 0; i < _multiIpEntries.length; i++) {
-                              final entry = _multiIpEntries[i];
-                              data['ipPassFlag${i + 1}'] = entry['flag'] == true
-                                  ? '1'
-                                  : '0';
-                              data['mode${i + 1}'] = _rawStr(entry['mode']);
-                              data['ipPassMac${i + 1}'] = _rawStr(entry['mac']);
-                            }
-                            context.read<AdvanceBloc>().add(
-                              MultiIpPassthroughApplied(data),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('ddns'),
-                      sectionKey: _keyFor('ddns'),
-                      raw: state.ddns,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'ddns', state);
-                      },
-                      header: InfoRow(
-                        label: 'status',
-                        value: _txt(state.ddns['status']),
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('sipAlg'),
-                      sectionKey: _keyFor('sipAlg'),
-                      raw: state.sipAlg,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'sipAlg', state);
-                      },
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('pciLock'),
-                      title: t.pciLockSettings,
-                      subtitle: t.currentSettings,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _switchTile('pciSwitch', _pciLockOn, busy, (value) {
-                            setState(() {
-                              _pciLockOn = value;
-                            });
-                          }),
-                          InfoRow(label: 'lockMode', value: _txt(_pciLockMode)),
-                          const SizedBox(height: 8),
-                          Text(
-                            '4G: ',
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                          if (_pci4gList.isEmpty)
-                            Text(t.noData)
-                          else
-                            for (var i = 0; i < _pci4gList.length; i++)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(_pci4gList[i]),
-                                trailing: IconButton(
-                                  tooltip: t.delete,
-                                  icon: const Icon(Icons.delete_outline),
-                                  onPressed: busy
-                                      ? null
-                                      : () {
-                                          setState(() {
-                                            _pci4gList.removeAt(i);
-                                          });
-                                        },
-                                ),
-                              ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '5G: ',
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                          if (_pci5gList.isEmpty)
-                            Text(t.noData)
-                          else
-                            for (var i = 0; i < _pci5gList.length; i++)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(_pci5gList[i]),
-                                trailing: IconButton(
-                                  tooltip: t.delete,
-                                  icon: const Icon(Icons.delete_outline),
-                                  onPressed: busy
-                                      ? null
-                                      : () {
-                                          setState(() {
-                                            _pci5gList.removeAt(i);
-                                          });
-                                        },
-                                ),
-                              ),
-                          const SizedBox(height: 12),
-                          OutlinedButton.icon(
-                            onPressed: busy
-                                ? null
-                                : () {
-                                    context.read<AdvanceBloc>().add(
-                                      const PciScanRequested(),
-                                    );
-                                  },
-                            icon: const Icon(Icons.radar),
-                            label: Text(t.scanPci),
-                          ),
-                          if (state.pciScan.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              t.pciScanTitle,
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                            for (final pci in _splitCsv(
-                              state.pciScan['pcid_4g'],
-                            ))
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text('4G PCI $pci'),
-                                trailing: TextButton(
-                                  onPressed: busy
-                                      ? null
-                                      : () {
-                                          setState(() {
-                                            if (!_pci4gList.contains(pci)) {
-                                              _pci4gList.add(pci);
-                                            }
-                                          });
-                                        },
-                                  child: Text(t.addToLockList),
-                                ),
-                              ),
-                            for (final pci in _splitCsv(
-                              state.pciScan['pcid_5g'],
-                            ))
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text('5G PCI $pci'),
-                                trailing: TextButton(
-                                  onPressed: busy
-                                      ? null
-                                      : () {
-                                          setState(() {
-                                            if (!_pci5gList.contains(pci)) {
-                                              _pci5gList.add(pci);
-                                            }
-                                          });
-                                        },
-                                  child: Text(t.addToLockList),
-                                ),
-                              ),
-                          ],
-                          const SizedBox(height: 12),
-                          _applyButton(busy, () {
-                            final data = _withoutMeta(state.pciLock);
-                            data['pciSwitch'] = _pciLockOn ? '1' : '0';
-                            data['lockMode'] = _pciLockMode;
-                            data['pci4gList'] = _pci4gList.join(',');
-                            data['pci5gList'] = _pci5gList.join(',');
-                            context.read<AdvanceBloc>().add(
-                              PciLockApplied(data),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('antenna'),
-                      title: t.antennaStatusTitle,
-                      child: Column(
-                        children: [
-                          InfoRow(
-                            label: 'antenna_status',
-                            value: _txt(state.antenna['antenna_status']),
-                          ),
-                          InfoRow(
-                            label: 'manual_status',
-                            value: _txt(state.antenna['manual_status']),
-                          ),
-                          InfoRow(
-                            label: 'antennaMode',
-                            value: _txt(state.antenna['antennaMode']),
-                          ),
-                          InfoRow(
-                            label: 'antennaSw',
-                            value: _txt(state.antenna['antennaSw']),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('vpnGeneric'),
-                      sectionKey: _keyFor('vpnGeneric'),
-                      raw: state.vpnGeneric,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'vpnGeneric', state);
-                      },
-                      header: Column(
-                        children: [
-                          InfoRow(
-                            label: 'vpn_status',
-                            value: _txt(state.vpnGeneric['vpn_status']),
-                          ),
-                          InfoRow(
-                            label: 'vpn_ipsec_status',
-                            value: _txt(state.vpnGeneric['vpn_ipsec_status']),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('gre'),
-                      sectionKey: _keyFor('gre'),
-                      raw: state.gre,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'gre', state);
-                      },
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('l2tpv3'),
-                      title: t.l2tpv3Settings,
-                      subtitle: t.currentSettings,
-                      trailing: TextButton.icon(
-                        onPressed: busy
-                            ? null
-                            : () async {
-                                final result = await _showL2tpDialog(
-                                  context,
-                                  null,
-                                );
-                                if (result != null) {
-                                  setState(() {
-                                    _l2tpEntries.add(result);
-                                  });
-                                }
-                              },
-                        icon: const Icon(Icons.add),
-                        label: Text(t.add),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _switchTile('l2tpv3Switch', _l2tpSwitch, busy, (
-                            value,
-                          ) {
-                            setState(() {
-                              _l2tpSwitch = value;
-                            });
-                          }),
-                          if (_l2tpEntries.isEmpty)
-                            Text(t.noData)
-                          else
-                            for (var i = 0; i < _l2tpEntries.length; i++)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(_txt(_l2tpEntries[i]['name'])),
-                                subtitle: Text(
-                                  '${_rawStr(_l2tpEntries[i]['localIP'])} -> ${_rawStr(_l2tpEntries[i]['peerIP'])}',
-                                ),
-                                trailing: Wrap(
-                                  spacing: 4,
-                                  children: [
-                                    IconButton(
-                                      tooltip: t.edit,
-                                      icon: const Icon(Icons.edit_outlined),
-                                      onPressed: busy
-                                          ? null
-                                          : () async {
-                                              final result =
-                                                  await _showL2tpDialog(
-                                                    context,
-                                                    _l2tpEntries[i],
-                                                  );
-                                              if (result != null) {
-                                                setState(() {
-                                                  _l2tpEntries[i] = result;
-                                                });
-                                              }
-                                            },
-                                    ),
-                                    IconButton(
-                                      tooltip: t.delete,
-                                      icon: const Icon(Icons.delete_outline),
-                                      onPressed: busy
-                                          ? null
-                                          : () {
-                                              setState(() {
-                                                _l2tpEntries.removeAt(i);
-                                              });
-                                            },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          const SizedBox(height: 12),
-                          _applyButton(busy, () {
-                            final data = _withoutMeta(state.l2tpv3);
-                            data['l2tpv3Switch'] = _l2tpSwitch ? '1' : '0';
-                            data['datas'] = _l2tpEntries;
-                            context.read<AdvanceBloc>().add(
-                              L2tpv3Applied(data),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('ipsec'),
-                      sectionKey: _keyFor('ipsec'),
-                      raw: state.ipsec,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'ipsec', state);
-                      },
-                    ),
-                    SectionCard(
-                      initiallyExpanded: false,
-                      key: _keyFor('ipsecStatus'),
-                      title: t.ipsecStatusTitle,
-                      child: state.ipsecStatus.isEmpty
-                          ? Text(t.noData)
-                          : Column(
-                              children: [
-                                for (final entry
-                                    in state.ipsecStatus.entries.take(16))
-                                  if (entry.key != 'success' &&
-                                      entry.key != 'cmd' &&
-                                      entry.key != 'message')
-                                    InfoRow(
-                                      label: entry.key,
-                                      value: _txt(entry.value),
-                                    ),
-                              ],
-                            ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('vxlan'),
-                      sectionKey: _keyFor('vxlan'),
-                      raw: state.vxlan,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'vxlan', state);
-                      },
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('voiceBasic'),
-                      sectionKey: _keyFor('voiceBasic'),
-                      raw: state.voiceBasic,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'voiceBasic', state);
-                      },
-                      header: Column(
-                        children: [
-                          InfoRow(
-                            label: 'voipRegStatus',
-                            value: _txt(state.voiceBasic['voipRegStatus']),
-                          ),
-                          InfoRow(
-                            label: 'volteRegStatus',
-                            value: _txt(state.voiceBasic['volteRegStatus']),
-                          ),
-                          InfoRow(
-                            label: 'voipAuthStatus',
-                            value: _txt(state.voiceBasic['voipAuthStatus']),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('voiceAdvance'),
-                      sectionKey: _keyFor('voiceAdvance'),
-                      raw: state.voiceAdvance,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'voiceAdvance', state);
-                      },
-                    ),
-                    _genericSection(
-                      context,
-                      spec: _specById('voipAdvance'),
-                      sectionKey: _keyFor('voipAdvance'),
-                      raw: state.voipAdvance,
-                      busy: busy,
-                      onApply: () {
-                        _applyGeneric(context, 'voipAdvance', state);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+        return RefreshIndicator(
+          onRefresh: () async {
+            _seeded = false;
+            context.read<AdvanceBloc>().add(const AdvanceRefreshed());
+          },
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: _childrenFor(widget.screenId, context, state, t, busy),
+          ),
         );
       },
     );

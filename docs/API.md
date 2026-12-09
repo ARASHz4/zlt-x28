@@ -1,0 +1,340 @@
+# ZLT X28 / X28 PRO Router API Documentation
+
+Every web-panel command of the router is called through a single endpoint:
+
+```text
+POST http://<host>/cgi-bin/http.cgi
+```
+
+The request body is JSON and the command is selected by the `cmd` field (integer). Every response shares the envelope fields `success`, `cmd` and `message`; the actual payload (when present) is in the remaining keys, usually under `datas`.
+
+## General Rules
+
+- **Method:** the `method` value inside the body (`GET`/`POST`) selects read vs. write; the Method column below shows exactly that value.
+- **Authentication:** `BaseHttpClient` injects `sessionId` and `language` into every body automatically, plus the current token when the method is POST. API functions only receive their command-specific parameters.
+- **Errors:** if the router responds with `success: false` or a `NO_AUTH`/`LOGIN_TIMEOUT` message, the HTTP layer converts it to an `HttpFailure`; auth failures additionally notify the `SessionGuard`, which triggers session renewal or a redirect to the login screen.
+- **Models:** most responses use the shared `CommandResult` model (nullable, with try/catch inside `fromJson` so a parse failure can never crash the app). Dedicated models exist only where the payload is parsed into distinct fields: `LoginResult`, `NextLogin`, `ResetLoginTime`, `SmsList`, `PlmnScan`, `BandLock`, `CellLock`, `NeighborCell`, `AtCommand` and `NetworkMode` (in `lib/models/`). Parsing lives in `lib/parse_json/parse_json.dart`; all its methods are nullable and wrapped in try/catch.
+
+## Login Flow
+
+1. `cmd 232` (`getNextLoginTime`) → obtain the `token`.
+2. Hash the password as `sha256(token + password)`.
+3. `cmd 100` (`login`) with `username`, hashed `passwd`, `token` and `subcmd` → obtain `sessionId`.
+4. After every POST, renew the token with `cmd 233` (`resetLoginTime`).
+
+## Firmware Notes (live-observed on X28 PRO, firmware 8.5.4.3)
+
+- `cmd 206` (WAN_INFO) always fails with "Parameters of the CMD can't identify"; WAN info is read from `cmd 133` instead.
+- `cmd 234` (Telnet) and `cmd 409` (SSH) return `LIMITED_ACCESS` for both GET and POST on the `user` build with a level-1 account, even though the panel shows the tabs.
+- The token is critical for `cmd 233`: calling it without a valid token can invalidate the session.
+- `cmd 82` (LTE status) is slow and flaky and may time out.
+- `cmd 207` (device info) sometimes returns `NO_AUTH` on this firmware/session.
+- The router accepts a single session and its embedded HTTP server handles concurrency poorly; live tests must run sequentially (`--concurrency=1`).
+
+## AuthApi
+
+Authentication and login-session management.
+
+| Cmd | Method | API Function | Return Model | Purpose |
+|---:|---|---|---|---|
+| 232 | GET | `getNextLoginTime` | `NextLogin?` | Read login token and wait time until the next login attempt — Token fetched before login; the password is hashed as sha256(token + password). |
+| 233 | GET | `resetLoginTime` | `ResetLoginTime?` | session token renewal/reset — Renews the token after every POST (cmd 233). Calling it without a valid token can kill the session, so the current token must be set on the client first. |
+| 100 | POST | `login` | `LoginResult?` | log in to the panel and obtain a session — Uses cmd 100; the body carries username, hashed passwd, token and subcmd, and returns a sessionId. |
+| 101 | POST | `logout` | `CommandResult?` | log out of the panel — Closes the current session on the router. |
+
+## DeviceApi
+
+General device information and system status (read-only).
+
+| Cmd | Method | API Function | Return Model | Purpose |
+|---:|---|---|---|---|
+| 113 | GET | `getSysStatus` | `CommandResult?` | Read overall system status and uptime |
+| 0 | GET | `getSysInfo` | `CommandResult?` | Read system information (cmd 0) |
+| 207 | GET | `getDeviceInfo` | `CommandResult?` | Read device information (incl. device temperature) — Cmd 207; on this firmware/session it sometimes returns NO_AUTH (live observation). |
+| 43 | GET | `getDeviceVersionInfo` | `CommandResult?` | Read firmware/hardware/board version |
+
+## NetworkApi
+
+Network and internet: WAN/LAN, mobile network, DHCP, routes and traffic.
+
+| Cmd | Method | API Function | Return Model | Purpose |
+|---:|---|---|---|---|
+| 133 | GET | `getWanInfo` | `CommandResult?` | Read WAN information — Reads from cmd 133 (ROUTER_INFO); cmd 206 (WAN_INFO) always fails with "Parameters of the CMD" on this firmware. |
+| 208 | GET | `getLanInfo` | `CommandResult?` | Read LAN status |
+| 82 | GET | `getLteStatus` | `CommandResult?` | Read LTE/5G status and signal — Cmd 82 is slow and flaky and may time out. |
+| 213 | GET | `getApnConfig` | `CommandResult?` | Read main mobile APN configuration |
+| 213 | POST | `setApnConfig` | `CommandResult?` | Apply and save main mobile APN configuration |
+| 227 | GET | `getDataSwitch` | `CommandResult?` | Read mobile data switch (on/off) |
+| 227 | POST | `setDataSwitch` | `CommandResult?` | Apply and save mobile data switch (on/off) |
+| 220 | GET | `getDataRoaming` | `CommandResult?` | Read data roaming |
+| 220 | POST | `setDataRoaming` | `CommandResult?` | Apply and save data roaming |
+| 48 | POST | `connectNetwork` | `CommandResult?` | connect the mobile network |
+| 49 | POST | `disconnectNetwork` | `CommandResult?` | disconnect the mobile network |
+| 3 | GET | `getDhcpConfig` | `CommandResult?` | Read DHCP server and LAN settings |
+| 3 | POST | `setDhcpConfig` | `CommandResult?` | Apply and save DHCP server and LAN settings |
+| 115 | GET | `getStaticLease` | `CommandResult?` | Read static IP reservation (lease) |
+| 115 | POST | `setStaticLease` | `CommandResult?` | Apply and save static IP reservation (lease) |
+| 24 | GET | `getIpMacBinding` | `CommandResult?` | Read IP-to-MAC binding |
+| 24 | POST | `setIpMacBinding` | `CommandResult?` | Apply and save IP-to-MAC binding |
+| 20 | POST | `applyFilter` | `CommandResult?` | apply firewall rules |
+| 289 | GET | `getMultiDhcpConfig` | `CommandResult?` | Read multiple DHCP servers |
+| 289 | POST | `setMultiDhcpConfig` | `CommandResult?` | Apply and save multiple DHCP servers |
+| 290 | GET | `getVlanConfig` | `CommandResult?` | Read VLAN tags and port binding |
+| 290 | POST | `setVlanConfig` | `CommandResult?` | Apply and save VLAN tags and port binding |
+| 164 | GET | `getRouteTable` | `CommandResult?` | Read static route table |
+| 164 | POST | `setRouteTable` | `CommandResult?` | Apply and save static route table |
+| 218 | GET | `getNetworkSetMode` | `CommandResult?` | Read mobile network settings (auto-dial, flight mode, CA) |
+| 222 | POST | `setAutoDial` | `CommandResult?` | Apply and save mobile data auto-dial |
+| 226 | POST | `setFlightMode` | `CommandResult?` | Apply and save flight mode |
+| 337 | GET | `getTrafficLimit` | `CommandResult?` | Read traffic limit and usage cycle |
+| 337 | POST | `setTrafficLimit` | `CommandResult?` | Apply and save traffic limit and usage cycle |
+| 302 | GET | `getBroadbandConfig` | `CommandResult?` | Read broadband WAN configuration (PPPoE etc.) |
+| 302 | POST | `setBroadbandConfig` | `CommandResult?` | Apply and save broadband WAN configuration (PPPoE etc.) |
+| 496 | GET | `getMultiWanConfig` | `CommandResult?` | Read multiple WANs and priority |
+| 496 | POST | `setMultiWanConfig` | `CommandResult?` | Apply and save multiple WANs and priority |
+| 277 | GET | `getNetworkModeSwitch` | `CommandResult?` | Read WAN network mode and related switches (277) |
+| 277 | POST | `setNetworkModeSwitch` | `CommandResult?` | Apply and save WAN network mode and related switches (277) |
+| 336 | GET | `getWanLinkDetect` | `CommandResult?` | Read WAN link detection and DNS |
+| 336 | POST | `setWanLinkDetect` | `CommandResult?` | Apply and save WAN link detection and DNS |
+
+## WifiApi
+
+2.4G/5G Wi-Fi, WPS and MAC filtering.
+
+| Cmd | Method | API Function | Return Model | Purpose |
+|---:|---|---|---|---|
+| 209 | GET | `getWifiInfo` | `CommandResult?` | Read 2.4G Wi-Fi information |
+| 210 | GET | `getWifi5gInfo` | `CommandResult?` | Read 5G Wi-Fi information |
+| 2 | GET | `getWirelessConfig` | `CommandResult?` | Read 2.4G wireless settings (SSID, password, channel) |
+| 2 | POST | `setWirelessConfig` | `CommandResult?` | Apply and save 2.4G wireless settings (SSID, password, channel) |
+| 211 | GET | `getWireless5gConfig` | `CommandResult?` | Read 5G wireless settings (SSID, password, channel) |
+| 211 | POST | `setWireless5gConfig` | `CommandResult?` | Apply and save 5G wireless settings (SSID, password, channel) |
+| 230 | GET | `getWirelessAdvance` | `CommandResult?` | Read 2.4G wireless advanced settings |
+| 230 | POST | `setWirelessAdvance` | `CommandResult?` | Apply and save 2.4G wireless advanced settings |
+| 231 | GET | `getWireless5gAdvance` | `CommandResult?` | Read 5G wireless advanced settings |
+| 231 | POST | `setWireless5gAdvance` | `CommandResult?` | Apply and save 5G wireless advanced settings |
+| 242 | GET | `getWlan5gTpc` | `CommandResult?` | Read 5G transmit power control (TPC) |
+| 242 | POST | `setWlan5gTpc` | `CommandResult?` | Apply and save 5G transmit power control (TPC) |
+| 132 | GET | `getWpsConfig` | `CommandResult?` | Read WPS settings |
+| 132 | POST | `setWpsConfig` | `CommandResult?` | Apply and save WPS settings |
+| 243 | POST | `setWpsPin` | `CommandResult?` | Apply and save send WPS PIN to the device |
+| 244 | POST | `openRandomPin` | `CommandResult?` | generate a random WPS PIN and display it |
+| 278 | GET | `getMacFilter` | `CommandResult?` | Read Wi-Fi MAC filter |
+| 278 | POST | `setMacFilter` | `CommandResult?` | Apply and save Wi-Fi MAC filter |
+
+## RadioApi
+
+Mobile radio: signal, band/cell/operator lock, scans and SIM.
+
+| Cmd | Method | API Function | Return Model | Purpose |
+|---:|---|---|---|---|
+| 205 | GET | `getNetworkSignal` | `CommandResult?` | Read network signal strength |
+| 256 | GET | `getNetworkMode` | `NetworkMode?` | Read network mode (auto/LTE/5G) |
+| 256 | POST | `setNetworkMode` | `CommandResult?` | Apply and save network mode (auto/LTE/5G) |
+| 161 | GET | `getBandLock` | `BandLock?` | Read 4G/5G band lock — Provides the all_band_4g/all_band_5g support masks and the current band_4g_mask/band_5g_mask selection. |
+| 161 | POST | `setBandLock` | `CommandResult?` | Apply and save 4G/5G band lock — Band masks are BigInt (bit i = Band i+1); unknown bits outside the support mask are preserved. |
+| 160 | GET | `getCellLock` | `CellLock?` | Read LTE cell lock (frequency + PCI) |
+| 160 | POST | `setCellLock` | `CommandResult?` | Apply and save LTE cell lock (frequency + PCI) |
+| 282 | GET | `getNeighborCells` | `NeighborCell?` | Read stored neighbor cells |
+| 342 | POST | `scanNeighborCells` | `NeighborCell?` | scan neighbor cells (result displayed to the user) |
+| 270 | POST | `sendAtCommand` | `AtCommand?` | send AT command (output displayed) |
+| 228 | POST | `selectOperator` | `CommandResult?` | manual operator selection (result displayed) |
+| 228 | GET | `getPlmnScanList` | `PlmnScan?` | Read scanned PLMN list |
+| 228 | POST | `scanPlmn` | `PlmnScan?` | scan operator PLMNs (result displayed) |
+| 219 | GET | `getPlmnLock` | `CommandResult?` | Read PLMN lock (preferred operator) |
+| 219 | POST | `setPlmnLock` | `CommandResult?` | Apply and save PLMN lock (preferred operator) |
+| 134 | GET | `getSimStatus` | `CommandResult?` | Read SIM card and PIN status |
+| 51 | POST | `sendModemPin` | `CommandResult?` | SIM PIN/PUK operations (enable/change/unblock) |
+| 340 | GET | `getUnlockSim` | `CommandResult?` | Read unlock SIM with NCK/PUK code |
+| 340 | POST | `unlockSim` | `CommandResult?` | unlock SIM with NCK/PUK code |
+| 288 | POST | `rescanNetwork` | `CommandResult?` | rescan the mobile network |
+
+## SmsApi
+
+SMS, phonebook and SMS settings.
+
+| Cmd | Method | API Function | Return Model | Purpose |
+|---:|---|---|---|---|
+| 12 | GET | `getSmsInfo` | `CommandResult?` | Read SMS info (read/unread counts etc.) |
+| 12 | GET | `getSmsList` | `SmsList?` | Read SMS inbox/outbox list — The sms_list payload is a comma-separated base64 string parsed into SmsEntry items (subcmd 0=inbox, 1=outbox). |
+| 12 | POST | `markSmsRead` | `CommandResult?` | mark SMS as read (single or all) — Cmd 12 with a single index, or "READ ALL" for all messages. |
+| 14 | POST | `deleteSms` | `CommandResult?` | delete SMS message |
+| 13 | POST | `sendSms` | `CommandResult?` | send SMS (body base64-encoded) — The message text is sent base64-encoded in content. |
+| 350 | POST | `sendUssd` | `CommandResult?` | send USSD (result displayed) |
+| 16 | GET | `getSmsSetting` | `CommandResult?` | Read SMS settings (SMSC, limits, redirect) |
+| 16 | POST | `setSmsSetting` | `CommandResult?` | Apply and save SMS settings (SMSC, limits, redirect) |
+| 361 | GET | `getPhoneBook` | `CommandResult?` | Read SMS phonebook |
+| 360 | POST | `setPhoneBook` | `CommandResult?` | Apply and save SMS phonebook |
+| 362 | POST | `deletePhoneBook` | `CommandResult?` | delete phonebook contact |
+
+## FirewallApi
+
+Firewall, access rules and filters.
+
+| Cmd | Method | API Function | Return Model | Purpose |
+|---:|---|---|---|---|
+| 367 | GET | `getFirewallSwitch` | `CommandResult?` | Read master firewall switch |
+| 367 | POST | `setFirewallSwitch` | `CommandResult?` | Apply and save master firewall switch |
+| 172 | GET | `getDmz` | `CommandResult?` | Read DMZ and its IP |
+| 172 | POST | `setDmz` | `CommandResult?` | Apply and save DMZ and its IP |
+| 334 | GET | `getRemoteWebPort` | `CommandResult?` | Read remote web/HTTPS panel ports |
+| 334 | POST | `setRemoteWebPort` | `CommandResult?` | Apply and save remote web/HTTPS panel ports |
+| 333 | GET | `getUpnpStatus` | `CommandResult?` | Read UPnP |
+| 333 | POST | `setUpnpStatus` | `CommandResult?` | Apply and save UPnP |
+| 275 | GET | `getDdos` | `CommandResult?` | Read DDoS / flood protection |
+| 275 | POST | `setDdos` | `CommandResult?` | Apply and save DDoS / flood protection |
+| 345 | GET | `getSimpleAccess` | `CommandResult?` | Read simple access (ICMP and web login from LAN/WAN) |
+| 345 | POST | `setSimpleAccess` | `CommandResult?` | Apply and save simple access (ICMP and web login from LAN/WAN) |
+| 391 | GET | `getParentControl` | `CommandResult?` | Read parental control |
+| 391 | POST | `setParentControl` | `CommandResult?` | Apply and save parental control |
+| 27 | GET | `getPortForward` | `CommandResult?` | Read port forwarding |
+| 27 | POST | `setPortForward` | `CommandResult?` | Apply and save port forwarding |
+| 400 | GET | `getSystemPort` | `CommandResult?` | Read system ports for remote management |
+| 32 | GET | `getIpPortFilter` | `CommandResult?` | Read IP/port filter |
+| 32 | POST | `setIpPortFilter` | `CommandResult?` | Apply and save IP/port filter |
+| 23 | GET | `getMacFilterRules` | `CommandResult?` | Read firewall MAC filter rules |
+| 23 | POST | `setMacFilterRules` | `CommandResult?` | Apply and save firewall MAC filter rules |
+| 21 | GET | `getPortFilter` | `CommandResult?` | Read port filter |
+| 21 | POST | `setPortFilter` | `CommandResult?` | Apply and save port filter |
+| 26 | GET | `getUrlFilter` | `CommandResult?` | Read URL filter |
+| 26 | POST | `setUrlFilter` | `CommandResult?` | Apply and save URL filter |
+| 28 | GET | `getDefaultFilter` | `CommandResult?` | Read default IP/port filter policy |
+| 28 | POST | `setDefaultFilter` | `CommandResult?` | Apply and save default IP/port filter policy |
+| 30 | GET | `getMacDefaultFilter` | `CommandResult?` | Read default MAC filter policy |
+| 30 | POST | `setMacDefaultFilter` | `CommandResult?` | Apply and save default MAC filter policy |
+| 29 | GET | `getUrlDefaultFilter` | `CommandResult?` | Read default URL filter policy |
+| 29 | POST | `setUrlDefaultFilter` | `CommandResult?` | Apply and save default URL filter policy |
+| 25 | GET | `getSpeedLimit` | `CommandResult?` | Read speed limit |
+| 25 | POST | `setSpeedLimit` | `CommandResult?` | Apply and save speed limit |
+| 506 | GET | `getGameTraffic` | `CommandResult?` | Read game traffic classification |
+| 506 | POST | `setGameTraffic` | `CommandResult?` | Apply and save game traffic classification |
+| 20 | POST | `applyFilter` | `CommandResult?` | apply firewall rules |
+
+## AdvanceApi
+
+Advanced panel features: management, platforms, VPN and voice.
+
+| Cmd | Method | API Function | Return Model | Purpose |
+|---:|---|---|---|---|
+| 235 | GET | `getDisplaySolution` | `CommandResult?` | Read display solution (buffer A–D) |
+| 235 | POST | `setDisplaySolution` | `CommandResult?` | Apply and save display solution (buffer A–D) |
+| 287 | GET | `getUeConfig` | `CommandResult?` | Read UE configuration (LTE/NR/SRS switches) |
+| 287 | POST | `setUeConfig` | `CommandResult?` | Apply and save UE configuration (LTE/NR/SRS switches) |
+| 293 | GET | `getRsrpThreshold` | `CommandResult?` | Read RSRP threshold |
+| 293 | POST | `setRsrpThreshold` | `CommandResult?` | Apply and save RSRP threshold |
+| 372 | GET | `getWarmControl` | `CommandResult?` | Read temperature/fan control |
+| 372 | POST | `setWarmControl` | `CommandResult?` | Apply and save temperature/fan control |
+| 371 | GET | `getSleepSettings` | `CommandResult?` | Read device sleep/idle time |
+| 371 | POST | `setSleepSettings` | `CommandResult?` | Apply and save device sleep/idle time |
+| 344 | GET | `getSnmp` | `CommandResult?` | Read SNMP settings |
+| 344 | POST | `setSnmp` | `CommandResult?` | Apply and save SNMP settings |
+| 212 | GET | `getTr069` | `CommandResult?` | Read TR-069 (ACS) settings |
+| 212 | POST | `setTr069` | `CommandResult?` | Apply and save TR-069 (ACS) settings |
+| 482 | GET | `getTr369` | `CommandResult?` | Read TR-369 settings |
+| 482 | POST | `setTr369` | `CommandResult?` | Apply and save TR-369 settings |
+| 468 | GET | `getPortal` | `CommandResult?` | Read Portal/captive settings |
+| 468 | POST | `setPortal` | `CommandResult?` | Apply and save Portal/captive settings |
+| 252 | GET | `getOneNet` | `CommandResult?` | Read OneNet platform |
+| 252 | POST | `setOneNet` | `CommandResult?` | Apply and save OneNet platform |
+| 257 | GET | `getDmPlatform` | `CommandResult?` | Read device management (DM) platform |
+| 257 | POST | `setDmPlatform` | `CommandResult?` | Apply and save device management (DM) platform |
+| 271 | GET | `getTelecomDm` | `CommandResult?` | Read Telecom DM platform |
+| 271 | POST | `setTelecomDm` | `CommandResult?` | Apply and save Telecom DM platform |
+| 339 | GET | `getLinkDm` | `CommandResult?` | Read Link DM platform |
+| 339 | POST | `setLinkDm` | `CommandResult?` | Apply and save Link DM platform |
+| 299 | GET | `getMqttSettings` | `CommandResult?` | Read MQTT settings |
+| 299 | POST | `setMqttSettings` | `CommandResult?` | Apply and save MQTT settings |
+| 251 | GET | `getIpPassthrough` | `CommandResult?` | Read IP passthrough |
+| 251 | POST | `setIpPassthrough` | `CommandResult?` | Apply and save IP passthrough |
+| 458 | GET | `getMultiIpPassthrough` | `CommandResult?` | Read multiple IP passthroughs |
+| 458 | POST | `setMultiIpPassthrough` | `CommandResult?` | Apply and save multiple IP passthroughs |
+| 221 | GET | `getDdns` | `CommandResult?` | Read DDNS settings |
+| 221 | POST | `setDdns` | `CommandResult?` | Apply and save DDNS settings |
+| 426 | GET | `getSipAlg` | `CommandResult?` | Read SIP ALG settings |
+| 426 | POST | `setSipAlg` | `CommandResult?` | Apply and save SIP ALG settings |
+| 341 | GET | `getPciLock` | `CommandResult?` | Read PCI lock (allowed 4G/5G PCI list) |
+| 341 | POST | `setPciLock` | `CommandResult?` | Apply and save PCI lock (allowed 4G/5G PCI list) |
+| 363 | GET | `getAntennaStatus` | `CommandResult?` | Read antenna status |
+| 272 | GET | `getVpnGeneric` | `CommandResult?` | Read generic VPN (PPTP/L2TP etc.) |
+| 272 | POST | `setVpnGeneric` | `CommandResult?` | Apply and save generic VPN (PPTP/L2TP etc.) |
+| 279 | GET | `getL2tpv3` | `CommandResult?` | Read L2TPv3 tunnel and its entries |
+| 279 | POST | `setL2tpv3` | `CommandResult?` | Apply and save L2TPv3 tunnel and its entries |
+| 260 | GET | `getGre` | `CommandResult?` | Read GRE tunnel |
+| 260 | POST | `setGre` | `CommandResult?` | Apply and save GRE tunnel |
+| 332 | GET | `getVxlan` | `CommandResult?` | Read VXLAN tunnel |
+| 332 | POST | `setVxlan` | `CommandResult?` | Apply and save VXLAN tunnel |
+| 294 | GET | `getVoiceAdvance` | `CommandResult?` | Read advanced voice/VoIP settings |
+| 294 | POST | `setVoiceAdvance` | `CommandResult?` | Apply and save advanced voice/VoIP settings |
+| 295 | GET | `getVoiceBasic` | `CommandResult?` | Read basic voice/VoLTE/VoIP settings |
+| 295 | POST | `setVoiceBasic` | `CommandResult?` | Apply and save basic voice/VoLTE/VoIP settings |
+| 297 | GET | `getVoipAdvance` | `CommandResult?` | Read advanced VoIP/SIP settings |
+| 297 | POST | `setVoipAdvance` | `CommandResult?` | Apply and save advanced VoIP/SIP settings |
+| 281 | GET | `getIpsec` | `CommandResult?` | Read IPsec tunnel |
+| 281 | POST | `setIpsec` | `CommandResult?` | Apply and save IPsec tunnel |
+| 281 | GET | `getIpsecStatus` | `CommandResult?` | Read IPsec connection status |
+| 342 | POST | `scanPci` | `CommandResult?` | scan nearby PCIs (result displayed) — The result (pcid_4g/pcid_5g) is displayed on the PCI lock screen. |
+
+## SystemApi
+
+System: device info, APN, security, date/time, services, logs, network tools, upgrade and danger zone.
+
+| Cmd | Method | API Function | Return Model | Purpose |
+|---:|---|---|---|---|
+| 6 | POST | `rebootDevice` | `CommandResult?` | reboot the device — Dangerous operation; never run in live tests. |
+| * | * | `sendCommand` | `CommandResult?` | send a user-supplied custom command — No fixed cmd number; the command id and body are supplied by the user (Advanced tool). |
+| 102 | GET | `getChangePasswdInfo` | `CommandResult?` | Read change-password form info |
+| 102 | POST | `setChangePasswd` | `CommandResult?` | Apply and save change panel login password — Old/new passwords are sent base64-encoded. |
+| 98 | GET | `getChangeUsernameInfo` | `CommandResult?` | Read change-username form info |
+| 98 | POST | `setChangeUsername` | `CommandResult?` | Apply and save change panel login username |
+| 97 | POST | `setLanguage` | `CommandResult?` | Apply and save panel language in firmware |
+| 11 | GET | `getDateTime` | `CommandResult?` | Read system date/time and NTP servers |
+| 11 | POST | `setDateTime` | `CommandResult?` | Apply and save system date/time and NTP servers |
+| 321 | POST | `syncClientTime` | `CommandResult?` | sync clock with client time |
+| 351 | GET | `getDstSettings` | `CommandResult?` | Read daylight saving time (DST) |
+| 351 | POST | `setDstSettings` | `CommandResult?` | Apply and save daylight saving time (DST) |
+| 237 | GET | `getAdbSwitch` | `CommandResult?` | Read ADB on/off switch |
+| 237 | POST | `setAdbSwitch` | `CommandResult?` | Apply and save ADB on/off switch |
+| 236 | GET | `getModemLogSwitch` | `CommandResult?` | Read modem log switch and output mode |
+| 236 | POST | `setModemLogSwitch` | `CommandResult?` | Apply and save modem log switch and output mode |
+| 234 | GET | `getSysService` | `CommandResult?` | Read system services (telnet etc.) — Cmd 234 (Telnet) returns LIMITED_ACCESS on the user build with a level-1 account. |
+| 234 | POST | `setSysService` | `CommandResult?` | Apply and save system services (telnet etc.) — Cmd 234; LIMITED_ACCESS on this firmware/account (live observation). |
+| 409 | GET | `getSshSettings` | `CommandResult?` | Read SSH service — Cmd 409 (SSH) returns LIMITED_ACCESS on the user build with a level-1 account. |
+| 409 | POST | `setSshSettings` | `CommandResult?` | Apply and save SSH service — Cmd 409; LIMITED_ACCESS on this firmware/account (live observation). |
+| 262 | GET | `getCommLogBackup` | `CommandResult?` | Read communication log backup |
+| 262 | POST | `setCommLogBackup` | `CommandResult?` | Apply and save communication log backup |
+| 328 | GET | `getUnormalReboot` | `CommandResult?` | Read reboot on abnormal system state |
+| 328 | POST | `setUnormalReboot` | `CommandResult?` | Apply and save reboot on abnormal system state |
+| 268 | GET | `getTr069LogSwitch` | `CommandResult?` | Read TR-069 log switch |
+| 268 | POST | `setTr069LogSwitch` | `CommandResult?` | Apply and save TR-069 log switch |
+| 112 | POST | `restoreFactory` | `CommandResult?` | restore factory defaults — Dangerous operation; never run in live tests. |
+| 255 | GET | `getSfpIpa` | `CommandResult?` | Read SFP IPA mode |
+| 255 | POST | `setSfpIpa` | `CommandResult?` | Apply and save SFP IPA mode |
+| 378 | GET | `getLightsOut` | `CommandResult?` | Read device lights-off schedule |
+| 378 | POST | `setLightsOut` | `CommandResult?` | Apply and save device lights-off schedule |
+| 503 | GET | `getWifiSchedule` | `CommandResult?` | Read Wi-Fi on/off schedule |
+| 503 | POST | `setWifiSchedule` | `CommandResult?` | Apply and save Wi-Fi on/off schedule |
+| 263 | GET | `getRestartTimer` | `CommandResult?` | Read scheduled weekly restart |
+| 263 | POST | `setRestartTimer` | `CommandResult?` | Apply and save scheduled weekly restart |
+| 322 | GET | `getLogInfo` | `CommandResult?` | Read system log settings (level and size) |
+| 322 | POST | `setLogInfo` | `CommandResult?` | Apply and save system log settings (level and size) |
+| 245 | GET | `getRemoteCapture` | `CommandResult?` | Read remote capture (rpcapd) |
+| 245 | POST | `setRemoteCapture` | `CommandResult?` | Apply and save remote capture (rpcapd) |
+| 484 | GET | `getSelfCheck` | `CommandResult?` | Read stored self-check status |
+| 484 | POST | `runSelfCheck` | `CommandResult?` | run device self-check |
+| 240 | GET | `getAutoUpgrade` | `CommandResult?` | Read automatic firmware upgrade |
+| 240 | POST | `setAutoUpgrade` | `CommandResult?` | Apply and save automatic firmware upgrade |
+| 238 | GET | `getDetectionVersion` | `CommandResult?` | Read detected new firmware version |
+| 480 | GET | `getFota` | `CommandResult?` | Read FOTA server settings and update check |
+| 480 | POST | `setFota` | `CommandResult?` | Apply and save FOTA server settings and update check |
+| 266 | GET | `getLteCalibration` | `CommandResult?` | Read LTE calibration values |
+| 267 | GET | `getNrCalibration` | `CommandResult?` | Read NR (5G) calibration |
+| 421 | GET | `getWcdmaCalibration` | `CommandResult?` | Read WCDMA calibration |
+| 273 | GET | `getEndcInfo` | `CommandResult?` | Read ENDC info (dual LTE+5G connectivity) |
+| 274 | GET | `getMountInfo` | `CommandResult?` | Read partition/mount information |
+| 17 | GET | `getSysLog` | `CommandResult?` | Read system log text |
+| 204 | GET | `getFileData` | `CommandResult?` | Read read a system file (logs etc.) by url — Reads a text file by url; a NO_AUTH response here specifically notifies the SessionGuard. |
+| 168 | POST/GET | `sendNetworkTool` | `CommandResult?` | network tool by subcmd (ping/trace/tcpdump etc.) — The subcmd selects the tool (ping etc.); isPost decides the body method. |
+| 130 | GET | `getMultiApn` | `CommandResult?` | Read multiple mobile APNs |
+| 130 | POST | `setMultiApn` | `CommandResult?` | Apply and save multiple mobile APNs |
+| 248 | GET | `getApnInfoProcess` | `CommandResult?` | Read APN apply/process status |
+| 437 | POST | `moveMainApn` | `CommandResult?` | move the main APN |

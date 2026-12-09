@@ -20,6 +20,7 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     on<SmsSettingApplied>(_onSmsSetting);
     on<PhoneBookSaved>(_onPhoneBookSaved);
     on<PhoneBookDeleted>(_onPhoneBookDeleted);
+    on<SmsDraftSet>(_onDraftSet);
   }
 
   final SmsApi _smsApi;
@@ -326,5 +327,9 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       state.copyWith(actionLoading: false, successMessage: 'phonebook_deleted'),
     );
     add(const SmsRefreshed());
+  }
+
+  void _onDraftSet(SmsDraftSet event, Emitter<SmsState> emit) {
+    emit(state.copyWith(draftPhone: event.phone, draftMessage: event.message));
   }
 }

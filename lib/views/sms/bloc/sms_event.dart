@@ -84,3 +84,15 @@ class PhoneBookDeleted extends SmsEvent {
     return <Object?>[delId];
   }
 }
+
+class SmsDraftSet extends SmsEvent {
+  const SmsDraftSet({this.phone, this.message});
+
+  final String? phone;
+  final String? message;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[phone ?? '', message ?? ''];
+  }
+}

@@ -41,7 +41,11 @@ import 'package:zlt_x28/views/radio/screens/radio_signal_screen.dart';
 import 'package:zlt_x28/views/radio/screens/radio_sim_screen.dart';
 import 'package:zlt_x28/views/settings/settings_page.dart';
 import 'package:zlt_x28/views/sms/bloc/sms_bloc.dart';
-import 'package:zlt_x28/views/sms/sms_page.dart';
+import 'package:zlt_x28/views/sms/screens/sms_inbox_screen.dart';
+import 'package:zlt_x28/views/sms/screens/sms_outbox_screen.dart';
+import 'package:zlt_x28/views/sms/screens/sms_phonebook_screen.dart';
+import 'package:zlt_x28/views/sms/screens/sms_send_screen.dart';
+import 'package:zlt_x28/views/sms/screens/sms_settings_screen.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/views/system/system_page.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
@@ -400,10 +404,19 @@ class _HomeShellViewState extends State<_HomeShellView> {
         }
 
         Widget smsScreen(String screenId) {
-          return BlocProvider<SmsBloc>.value(
-            value: smsBloc,
-            child: SmsPage(screenId: screenId),
-          );
+          final Widget child;
+          if (screenId == 'inbox') {
+            child = const SmsInboxScreen();
+          } else if (screenId == 'outbox') {
+            child = const SmsOutboxScreen();
+          } else if (screenId == 'settings') {
+            child = const SmsSettingsScreen();
+          } else if (screenId == 'phonebook') {
+            child = const SmsPhonebookScreen();
+          } else {
+            child = const SmsSendScreen();
+          }
+          return BlocProvider<SmsBloc>.value(value: smsBloc, child: child);
         }
 
         Widget firewallScreen(String screenId) {

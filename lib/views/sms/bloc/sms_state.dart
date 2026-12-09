@@ -11,6 +11,8 @@ class SmsState extends Equatable {
     required this.smsSetting,
     required this.phoneBook,
     required this.phoneBookTotal,
+    required this.draftPhone,
+    required this.draftMessage,
     this.errorMessage,
     this.successMessage,
   });
@@ -24,6 +26,8 @@ class SmsState extends Equatable {
       smsSetting = const <String, dynamic>{},
       phoneBook = const <dynamic>[],
       phoneBookTotal = 0,
+      draftPhone = '',
+      draftMessage = '',
       errorMessage = null,
       successMessage = null;
 
@@ -36,6 +40,8 @@ class SmsState extends Equatable {
   final Map<String, dynamic> smsSetting;
   final List<dynamic> phoneBook;
   final int phoneBookTotal;
+  final String draftPhone;
+  final String draftMessage;
   final String? errorMessage;
   final String? successMessage;
 
@@ -49,6 +55,8 @@ class SmsState extends Equatable {
     Map<String, dynamic>? smsSetting,
     List<dynamic>? phoneBook,
     int? phoneBookTotal,
+    String? draftPhone,
+    String? draftMessage,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -64,6 +72,8 @@ class SmsState extends Equatable {
       smsSetting: smsSetting ?? this.smsSetting,
       phoneBook: phoneBook ?? this.phoneBook,
       phoneBookTotal: phoneBookTotal ?? this.phoneBookTotal,
+      draftPhone: draftPhone ?? this.draftPhone,
+      draftMessage: draftMessage ?? this.draftMessage,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage: clearMessage
           ? null
@@ -83,6 +93,8 @@ class SmsState extends Equatable {
       smsSetting,
       phoneBook,
       phoneBookTotal,
+      draftPhone,
+      draftMessage,
       errorMessage ?? '',
       successMessage ?? '',
     ];

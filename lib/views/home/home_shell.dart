@@ -15,7 +15,13 @@ import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/models/session_user.dart';
 import 'package:zlt_x28/views/about/about_page.dart';
 import 'package:zlt_x28/views/advanced/advanced_page.dart';
-import 'package:zlt_x28/views/advance/advance_page.dart';
+import 'package:zlt_x28/views/advance/screens/advance_ddnslock_screen.dart';
+import 'package:zlt_x28/views/advance/screens/advance_general_screen.dart';
+import 'package:zlt_x28/views/advance/screens/advance_management_screen.dart';
+import 'package:zlt_x28/views/advance/screens/advance_passthrough_screen.dart';
+import 'package:zlt_x28/views/advance/screens/advance_platforms_screen.dart';
+import 'package:zlt_x28/views/advance/screens/advance_voice_screen.dart';
+import 'package:zlt_x28/views/advance/screens/advance_vpn_screen.dart';
 import 'package:zlt_x28/views/advance/bloc/advance_bloc.dart';
 import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
 import 'package:zlt_x28/views/firewall/screens/firewall_bindingspeed_screen.dart';
@@ -443,9 +449,25 @@ class _HomeShellViewState extends State<_HomeShellView> {
         }
 
         Widget advanceScreen(String screenId) {
+          final Widget child;
+          if (screenId == 'general') {
+            child = const AdvanceGeneralScreen();
+          } else if (screenId == 'management') {
+            child = const AdvanceManagementScreen();
+          } else if (screenId == 'platforms') {
+            child = const AdvancePlatformsScreen();
+          } else if (screenId == 'passthrough') {
+            child = const AdvancePassthroughScreen();
+          } else if (screenId == 'ddnsLock') {
+            child = const AdvanceDdnsLockScreen();
+          } else if (screenId == 'vpn') {
+            child = const AdvanceVpnScreen();
+          } else {
+            child = const AdvanceVoiceScreen();
+          }
           return BlocProvider<AdvanceBloc>.value(
             value: advanceBloc,
-            child: AdvancePage(screenId: screenId),
+            child: child,
           );
         }
 

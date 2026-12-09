@@ -18,7 +18,11 @@ import 'package:zlt_x28/views/advanced/advanced_page.dart';
 import 'package:zlt_x28/views/advance/advance_page.dart';
 import 'package:zlt_x28/views/advance/bloc/advance_bloc.dart';
 import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
-import 'package:zlt_x28/views/firewall/firewall_page.dart';
+import 'package:zlt_x28/views/firewall/screens/firewall_bindingspeed_screen.dart';
+import 'package:zlt_x28/views/firewall/screens/firewall_filters_screen.dart';
+import 'package:zlt_x28/views/firewall/screens/firewall_general_screen.dart';
+import 'package:zlt_x28/views/firewall/screens/firewall_portforwarding_screen.dart';
+import 'package:zlt_x28/views/firewall/screens/firewall_protection_screen.dart';
 import 'package:zlt_x28/views/home/bloc/home_bloc.dart';
 import 'package:zlt_x28/views/login/login_page.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
@@ -420,9 +424,21 @@ class _HomeShellViewState extends State<_HomeShellView> {
         }
 
         Widget firewallScreen(String screenId) {
+          final Widget child;
+          if (screenId == 'general') {
+            child = const FirewallGeneralScreen();
+          } else if (screenId == 'protection') {
+            child = const FirewallProtectionScreen();
+          } else if (screenId == 'portForwarding') {
+            child = const FirewallPortForwardingScreen();
+          } else if (screenId == 'filters') {
+            child = const FirewallFiltersScreen();
+          } else {
+            child = const FirewallBindingSpeedScreen();
+          }
           return BlocProvider<FirewallBloc>.value(
             value: firewallBloc,
-            child: FirewallPage(screenId: screenId),
+            child: child,
           );
         }
 

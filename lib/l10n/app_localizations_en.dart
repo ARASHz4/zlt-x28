@@ -1149,4 +1149,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enterPin => 'Enter PIN';
+
+  @override
+  String get advanceSettings => 'Advance Settings';
+
+  @override
+  String get displaySolution => 'Display Solution';
+
+  @override
+  String get ueConfig => 'UE Config';
+
+  @override
+  String get rsrpThreshold => 'NR RSRP Threshold';
+
+  @override
+  String get warmControl => 'Warm Control';
+
+  @override
+  String get sleepSettings => 'Sleep Settings';
+
+  @override
+  String get snmpSettings => 'SNMP Settings';
+
+  @override
+  String get tr069Settings => 'TR-069 Settings';
+
+  @override
+  String get tr369Settings => 'TR-369 Settings';
+
+  @override
+  String get portalSettings => 'Portal Settings';
+
+  @override
+  String get onenetSettings => 'OneNET Settings';
+
+  @override
+  String get dmPlatformSettings => 'DM Platform';
+
+  @override
+  String get telecomDmSettings => 'Telecom DM';
+
+  @override
+  String get linkDmSettings => 'Link DM';
+
+  @override
+  String get mqttSettings => 'MQTT Settings';
+
+  @override
+  String get ipPassthroughSettings => 'IP Passthrough';
+
+  @override
+  String get multiIpPassthroughSettings => 'Multi IP Passthrough';
+
+  @override
+  String get ddnsSettings => 'DDNS Settings';
+
+  @override
+  String get sipAlgSettings => 'SIP ALG Settings';
+
+  @override
+  String get pciLockSettings => 'PCI / ECGI Lock';
+
+  @override
+  String get antennaStatusTitle => 'Antenna Status';
+
+  @override
+  String get vpnGenericSettings => 'VPN Settings';
+
+  @override
+  String get l2tpv3Settings => 'L2TPv3 Settings';
+
+  @override
+  String get greSettings => 'GRE Settings';
+
+  @override
+  String get ipsecSettings => 'IPSec Settings';
+
+  @override
+  String get ipsecStatusTitle => 'IPSec Status';
+
+  @override
+  String get vxlanSettings => 'VXLAN Settings';
+
+  @override
+  String get voiceBasicSettings => 'Voice Basic Settings';
+
+  @override
+  String get voiceAdvanceSettings => 'Voice Advance Settings';
+
+  @override
+  String get voipAdvanceSettings => 'VoIP Advance Settings';
+
+  @override
+  String get pciScanTitle => 'PCI Scan';
+
+  @override
+  String get scanPci => 'Scan PCI';
+
+  @override
+  String get addToLockList => 'Add to Lock List';
+
+  @override
+  String get sleepNever => 'Never';
+
+  @override
+  String get minutesUnit => 'min';
+
+  @override
+  String get hoursUnit => 'hour';
+
+  @override
+  String get customLabel => 'Custom';
+
+  @override
+  String get ipPassWarning =>
+      'Enabling IP passthrough changes WAN behavior and may disconnect internet access.';
+
+  @override
+  String get pciScanned => 'PCI scan done';
 }

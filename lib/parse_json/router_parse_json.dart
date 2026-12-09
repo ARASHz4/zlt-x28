@@ -80,6 +80,36 @@ import 'package:zlt_x28/models/sim_status_response.dart';
 import 'package:zlt_x28/models/modem_pin_response.dart';
 import 'package:zlt_x28/models/unlock_sim_response.dart';
 import 'package:zlt_x28/models/rescan_network_response.dart';
+import 'package:zlt_x28/models/display_solution_response.dart';
+import 'package:zlt_x28/models/ue_config_response.dart';
+import 'package:zlt_x28/models/rsrp_threshold_response.dart';
+import 'package:zlt_x28/models/warm_control_response.dart';
+import 'package:zlt_x28/models/sleep_settings_response.dart';
+import 'package:zlt_x28/models/snmp_response.dart';
+import 'package:zlt_x28/models/tr069_response.dart';
+import 'package:zlt_x28/models/tr369_response.dart';
+import 'package:zlt_x28/models/portal_response.dart';
+import 'package:zlt_x28/models/onenet_response.dart';
+import 'package:zlt_x28/models/dm_platform_response.dart';
+import 'package:zlt_x28/models/telecom_dm_response.dart';
+import 'package:zlt_x28/models/link_dm_response.dart';
+import 'package:zlt_x28/models/mqtt_settings_response.dart';
+import 'package:zlt_x28/models/ip_passthrough_response.dart';
+import 'package:zlt_x28/models/multi_ip_passthrough_response.dart';
+import 'package:zlt_x28/models/ddns_response.dart';
+import 'package:zlt_x28/models/sip_alg_response.dart';
+import 'package:zlt_x28/models/pci_lock_response.dart';
+import 'package:zlt_x28/models/pci_scan_response.dart';
+import 'package:zlt_x28/models/antenna_status_response.dart';
+import 'package:zlt_x28/models/vpn_generic_response.dart';
+import 'package:zlt_x28/models/l2tpv3_response.dart';
+import 'package:zlt_x28/models/gre_response.dart';
+import 'package:zlt_x28/models/ipsec_response.dart';
+import 'package:zlt_x28/models/ipsec_status_response.dart';
+import 'package:zlt_x28/models/vxlan_response.dart';
+import 'package:zlt_x28/models/voice_advance_response.dart';
+import 'package:zlt_x28/models/voice_basic_response.dart';
+import 'package:zlt_x28/models/voip_advance_response.dart';
 
 import 'dart:convert';
 
@@ -543,5 +573,127 @@ class RouterParseJson {
 
   RescanNetworkResponse rescanNetworkResponse(Map<String, dynamic> json) {
     return RescanNetworkResponse.fromJson(json);
+  }
+
+  DisplaySolutionResponse displaySolutionResponse(Map<String, dynamic> json) {
+    return DisplaySolutionResponse.fromJson(json);
+  }
+
+  UeConfigResponse ueConfigResponse(Map<String, dynamic> json) {
+    return UeConfigResponse.fromJson(json);
+  }
+
+  RsrpThresholdResponse rsrpThresholdResponse(Map<String, dynamic> json) {
+    return RsrpThresholdResponse.fromJson(json);
+  }
+
+  WarmControlResponse warmControlResponse(Map<String, dynamic> json) {
+    return WarmControlResponse.fromJson(json);
+  }
+
+  SleepSettingsResponse sleepSettingsResponse(Map<String, dynamic> json) {
+    return SleepSettingsResponse.fromJson(json);
+  }
+
+  SnmpResponse snmpResponse(Map<String, dynamic> json) {
+    return SnmpResponse.fromJson(json);
+  }
+
+  Tr069Response tr069Response(Map<String, dynamic> json) {
+    return Tr069Response.fromJson(json);
+  }
+
+  Tr369Response tr369Response(Map<String, dynamic> json) {
+    return Tr369Response.fromJson(json);
+  }
+
+  PortalResponse portalResponse(Map<String, dynamic> json) {
+    return PortalResponse.fromJson(json);
+  }
+
+  OneNetResponse oneNetResponse(Map<String, dynamic> json) {
+    return OneNetResponse.fromJson(json);
+  }
+
+  DmPlatformResponse dmPlatformResponse(Map<String, dynamic> json) {
+    return DmPlatformResponse.fromJson(json);
+  }
+
+  TelecomDmResponse telecomDmResponse(Map<String, dynamic> json) {
+    return TelecomDmResponse.fromJson(json);
+  }
+
+  LinkDmResponse linkDmResponse(Map<String, dynamic> json) {
+    return LinkDmResponse.fromJson(json);
+  }
+
+  MqttSettingsResponse mqttSettingsResponse(Map<String, dynamic> json) {
+    return MqttSettingsResponse.fromJson(json);
+  }
+
+  IpPassthroughResponse ipPassthroughResponse(Map<String, dynamic> json) {
+    return IpPassthroughResponse.fromJson(json);
+  }
+
+  MultiIpPassthroughResponse multiIpPassthroughResponse(
+    Map<String, dynamic> json,
+  ) {
+    return MultiIpPassthroughResponse.fromJson(json);
+  }
+
+  DdnsResponse ddnsResponse(Map<String, dynamic> json) {
+    return DdnsResponse.fromJson(json);
+  }
+
+  SipAlgResponse sipAlgResponse(Map<String, dynamic> json) {
+    return SipAlgResponse.fromJson(json);
+  }
+
+  PciLockResponse pciLockResponse(Map<String, dynamic> json) {
+    return PciLockResponse.fromJson(json);
+  }
+
+  PciScanResponse pciScanResponse(Map<String, dynamic> json) {
+    return PciScanResponse.fromJson(json);
+  }
+
+  AntennaStatusResponse antennaStatusResponse(Map<String, dynamic> json) {
+    return AntennaStatusResponse.fromJson(json);
+  }
+
+  VpnGenericResponse vpnGenericResponse(Map<String, dynamic> json) {
+    return VpnGenericResponse.fromJson(json);
+  }
+
+  L2tpv3Response l2tpv3Response(Map<String, dynamic> json) {
+    return L2tpv3Response.fromJson(json);
+  }
+
+  GreResponse greResponse(Map<String, dynamic> json) {
+    return GreResponse.fromJson(json);
+  }
+
+  IpsecResponse ipsecResponse(Map<String, dynamic> json) {
+    return IpsecResponse.fromJson(json);
+  }
+
+  IpsecStatusResponse ipsecStatusResponse(Map<String, dynamic> json) {
+    return IpsecStatusResponse.fromJson(json);
+  }
+
+  VxlanResponse vxlanResponse(Map<String, dynamic> json) {
+    return VxlanResponse.fromJson(json);
+  }
+
+  VoiceAdvanceResponse voiceAdvanceResponse(Map<String, dynamic> json) {
+    return VoiceAdvanceResponse.fromJson(json);
+  }
+
+  VoiceBasicResponse voiceBasicResponse(Map<String, dynamic> json) {
+    return VoiceBasicResponse.fromJson(json);
+  }
+
+  VoipAdvanceResponse voipAdvanceResponse(Map<String, dynamic> json) {
+    return VoipAdvanceResponse.fromJson(json);
   }
 }

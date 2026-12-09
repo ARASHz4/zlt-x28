@@ -2365,6 +2365,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter PIN'**
   String get enterPin;
+
+  /// No description provided for @advanceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance Settings'**
+  String get advanceSettings;
+
+  /// No description provided for @displaySolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Solution'**
+  String get displaySolution;
+
+  /// No description provided for @ueConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'UE Config'**
+  String get ueConfig;
+
+  /// No description provided for @rsrpThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'NR RSRP Threshold'**
+  String get rsrpThreshold;
+
+  /// No description provided for @warmControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm Control'**
+  String get warmControl;
+
+  /// No description provided for @sleepSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Settings'**
+  String get sleepSettings;
+
+  /// No description provided for @snmpSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'SNMP Settings'**
+  String get snmpSettings;
+
+  /// No description provided for @tr069Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'TR-069 Settings'**
+  String get tr069Settings;
+
+  /// No description provided for @tr369Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'TR-369 Settings'**
+  String get tr369Settings;
+
+  /// No description provided for @portalSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal Settings'**
+  String get portalSettings;
+
+  /// No description provided for @onenetSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'OneNET Settings'**
+  String get onenetSettings;
+
+  /// No description provided for @dmPlatformSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'DM Platform'**
+  String get dmPlatformSettings;
+
+  /// No description provided for @telecomDmSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Telecom DM'**
+  String get telecomDmSettings;
+
+  /// No description provided for @linkDmSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Link DM'**
+  String get linkDmSettings;
+
+  /// No description provided for @mqttSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'MQTT Settings'**
+  String get mqttSettings;
+
+  /// No description provided for @ipPassthroughSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'IP Passthrough'**
+  String get ipPassthroughSettings;
+
+  /// No description provided for @multiIpPassthroughSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi IP Passthrough'**
+  String get multiIpPassthroughSettings;
+
+  /// No description provided for @ddnsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'DDNS Settings'**
+  String get ddnsSettings;
+
+  /// No description provided for @sipAlgSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'SIP ALG Settings'**
+  String get sipAlgSettings;
+
+  /// No description provided for @pciLockSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'PCI / ECGI Lock'**
+  String get pciLockSettings;
+
+  /// No description provided for @antennaStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Antenna Status'**
+  String get antennaStatusTitle;
+
+  /// No description provided for @vpnGenericSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN Settings'**
+  String get vpnGenericSettings;
+
+  /// No description provided for @l2tpv3Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'L2TPv3 Settings'**
+  String get l2tpv3Settings;
+
+  /// No description provided for @greSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'GRE Settings'**
+  String get greSettings;
+
+  /// No description provided for @ipsecSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'IPSec Settings'**
+  String get ipsecSettings;
+
+  /// No description provided for @ipsecStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IPSec Status'**
+  String get ipsecStatusTitle;
+
+  /// No description provided for @vxlanSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'VXLAN Settings'**
+  String get vxlanSettings;
+
+  /// No description provided for @voiceBasicSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Basic Settings'**
+  String get voiceBasicSettings;
+
+  /// No description provided for @voiceAdvanceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Advance Settings'**
+  String get voiceAdvanceSettings;
+
+  /// No description provided for @voipAdvanceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'VoIP Advance Settings'**
+  String get voipAdvanceSettings;
+
+  /// No description provided for @pciScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PCI Scan'**
+  String get pciScanTitle;
+
+  /// No description provided for @scanPci.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan PCI'**
+  String get scanPci;
+
+  /// No description provided for @addToLockList.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Lock List'**
+  String get addToLockList;
+
+  /// No description provided for @sleepNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get sleepNever;
+
+  /// No description provided for @minutesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get minutesUnit;
+
+  /// No description provided for @hoursUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'hour'**
+  String get hoursUnit;
+
+  /// No description provided for @customLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customLabel;
+
+  /// No description provided for @ipPassWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabling IP passthrough changes WAN behavior and may disconnect internet access.'**
+  String get ipPassWarning;
+
+  /// No description provided for @pciScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'PCI scan done'**
+  String get pciScanned;
 }
 
 class _AppLocalizationsDelegate

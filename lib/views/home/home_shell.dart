@@ -7,6 +7,7 @@ import 'package:zlt_x28/models/session_user.dart';
 import 'package:zlt_x28/views/about/about_page.dart';
 import 'package:zlt_x28/views/advanced/advanced_page.dart';
 import 'package:zlt_x28/views/home/bloc/home_bloc.dart';
+import 'package:zlt_x28/views/advance/advance_page.dart';
 import 'package:zlt_x28/views/firewall/firewall_page.dart';
 import 'package:zlt_x28/views/login/login_page.dart';
 import 'package:zlt_x28/views/network/network_page.dart';
@@ -123,6 +124,7 @@ class _HomeShellView extends StatelessWidget {
           RadioPage(client: client),
           SmsPage(client: client),
           FirewallPage(client: client),
+          AdvancePage(client: client),
           SystemPage(client: client),
           AdvancedPage(client: client),
           const SettingsPage(),
@@ -136,6 +138,7 @@ class _HomeShellView extends StatelessWidget {
           t.radio,
           t.sms,
           t.firewall,
+          t.advanceSettings,
           t.system,
           t.advanced,
           t.settings,
@@ -253,6 +256,14 @@ class _HomeShellView extends StatelessWidget {
                     context: context,
                     state: state,
                     index: 6,
+                    icon: Icons.build_outlined,
+                    selectedIcon: Icons.build,
+                    label: t.advanceSettings,
+                  ),
+                  _buildDrawerItem(
+                    context: context,
+                    state: state,
+                    index: 7,
                     icon: Icons.router_outlined,
                     selectedIcon: Icons.router,
                     label: t.system,
@@ -260,7 +271,7 @@ class _HomeShellView extends StatelessWidget {
                   _buildDrawerItem(
                     context: context,
                     state: state,
-                    index: 7,
+                    index: 8,
                     icon: Icons.tune_outlined,
                     selectedIcon: Icons.tune,
                     label: t.advanced,
@@ -269,7 +280,7 @@ class _HomeShellView extends StatelessWidget {
                   _buildDrawerItem(
                     context: context,
                     state: state,
-                    index: 8,
+                    index: 9,
                     icon: Icons.settings_outlined,
                     selectedIcon: Icons.settings,
                     label: t.settings,
@@ -277,7 +288,7 @@ class _HomeShellView extends StatelessWidget {
                   _buildDrawerItem(
                     context: context,
                     state: state,
-                    index: 9,
+                    index: 10,
                     icon: Icons.info_outline,
                     selectedIcon: Icons.info,
                     label: t.about,

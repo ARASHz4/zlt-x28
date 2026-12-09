@@ -1149,4 +1149,122 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get enterPin => 'وارد کردن PIN';
+
+  @override
+  String get advanceSettings => 'تنظیمات پیشرفته';
+
+  @override
+  String get displaySolution => 'حالت نمایشگر';
+
+  @override
+  String get ueConfig => 'پیکربندی UE';
+
+  @override
+  String get rsrpThreshold => 'آستانه NR RSRP';
+
+  @override
+  String get warmControl => 'کنترل دما/فن';
+
+  @override
+  String get sleepSettings => 'تنظیمات خواب (Sleep)';
+
+  @override
+  String get snmpSettings => 'تنظیمات SNMP';
+
+  @override
+  String get tr069Settings => 'تنظیمات TR-069';
+
+  @override
+  String get tr369Settings => 'تنظیمات TR-369';
+
+  @override
+  String get portalSettings => 'تنظیمات پورتال';
+
+  @override
+  String get onenetSettings => 'تنظیمات OneNET';
+
+  @override
+  String get dmPlatformSettings => 'پلتفرم DM';
+
+  @override
+  String get telecomDmSettings => 'DM مخابراتی';
+
+  @override
+  String get linkDmSettings => 'Link DM';
+
+  @override
+  String get mqttSettings => 'تنظیمات MQTT';
+
+  @override
+  String get ipPassthroughSettings => 'عبور مستقیم IP';
+
+  @override
+  String get multiIpPassthroughSettings => 'عبور مستقیم چند IP';
+
+  @override
+  String get ddnsSettings => 'تنظیمات DDNS';
+
+  @override
+  String get sipAlgSettings => 'تنظیمات SIP ALG';
+
+  @override
+  String get pciLockSettings => 'قفل PCI / ECGI';
+
+  @override
+  String get antennaStatusTitle => 'وضعیت آنتن';
+
+  @override
+  String get vpnGenericSettings => 'تنظیمات VPN';
+
+  @override
+  String get l2tpv3Settings => 'تنظیمات L2TPv3';
+
+  @override
+  String get greSettings => 'تنظیمات GRE';
+
+  @override
+  String get ipsecSettings => 'تنظیمات IPSec';
+
+  @override
+  String get ipsecStatusTitle => 'وضعیت IPSec';
+
+  @override
+  String get vxlanSettings => 'تنظیمات VXLAN';
+
+  @override
+  String get voiceBasicSettings => 'تنظیمات پایه تماس';
+
+  @override
+  String get voiceAdvanceSettings => 'تنظیمات پیشرفته تماس';
+
+  @override
+  String get voipAdvanceSettings => 'تنظیمات پیشرفته VoIP';
+
+  @override
+  String get pciScanTitle => 'اسکن PCI';
+
+  @override
+  String get scanPci => 'اسکن PCI';
+
+  @override
+  String get addToLockList => 'افزودن به لیست قفل';
+
+  @override
+  String get sleepNever => 'هرگز';
+
+  @override
+  String get minutesUnit => 'دقیقه';
+
+  @override
+  String get hoursUnit => 'ساعت';
+
+  @override
+  String get customLabel => 'سفارشی';
+
+  @override
+  String get ipPassWarning =>
+      'فعال‌کردن عبور مستقیم IP رفتار WAN را تغییر می‌دهد و ممکن است دسترسی اینترنت قطع شود.';
+
+  @override
+  String get pciScanned => 'اسکن PCI انجام شد';
 }

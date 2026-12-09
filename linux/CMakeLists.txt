@@ -126,3 +126,10 @@ if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
   install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endif()
+
+# Desktop icons (hicolor theme)
+foreach(_icon_size 16 32 48 64 128 256 512)
+  install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/icons/hicolor/${_icon_size}x${_icon_size}/apps/zlt_x28.png"
+          DESTINATION "share/icons/hicolor/${_icon_size}x${_icon_size}/apps"
+          COMPONENT Runtime)
+endforeach()

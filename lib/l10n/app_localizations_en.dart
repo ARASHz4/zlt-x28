@@ -479,4 +479,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apnApplied => 'APN updated';
+
+  @override
+  String get radioSignal => 'Radio Signal';
+
+  @override
+  String get radioSignalSubtitle => 'Live modem/radio details (cmd 205)';
+
+  @override
+  String get networkMode => 'Network Mode';
+
+  @override
+  String get networkModeSubtitle =>
+      'Get/set mode (cmd 256). Example: 1C, 4, 40';
+
+  @override
+  String get applyMode => 'Apply Mode';
+
+  @override
+  String get bandLock => 'Band Lock';
+
+  @override
+  String get bandLockSubtitle =>
+      '4G/5G band mask lock (cmd 161). Hex mask format used by router.';
+
+  @override
+  String get applyBandLock => 'Apply Band Lock';
+
+  @override
+  String get band4Enabled => '4G Band Lock Enabled';
+
+  @override
+  String get band5Enabled => '5G Band Lock Enabled';
+
+  @override
+  String get cellLockSection => 'Cell Lock / Neighbor Cells';
+
+  @override
+  String get cellLockSubtitle =>
+      'Scan neighbors (cmd 282/342) and lock LTE cell (cmd 160)';
+
+  @override
+  String get scanNeighborCells => 'Scan Neighbor Cells';
+
+  @override
+  String get cellLockEnabled => 'LTE Cell Lock Enabled';
+
+  @override
+  String get applyCellLock => 'Apply Cell Lock';
+
+  @override
+  String get neighborCells => 'Neighbor Cells';
+
+  @override
+  String get operatorAt => 'Operator / AT';
+
+  @override
+  String get operatorAtSubtitle =>
+      'Manual operator select (cmd 228) and AT command (cmd 270)';
+
+  @override
+  String get selectOperator => 'Select Operator';
+
+  @override
+  String get atCommand => 'AT Command';
+
+  @override
+  String get runAtCommand => 'Run AT Command';
+
+  @override
+  String get networkModeUpdated => 'Network mode updated';
+
+  @override
+  String get bandLockUpdated => 'Band lock updated';
+
+  @override
+  String get cellLockUpdated => 'Cell lock updated';
+
+  @override
+  String get cellScanRequested => 'Cell scan requested';
+
+  @override
+  String get operatorSelected => 'Operator selection command sent';
+
+  @override
+  String get plmnRequired => 'PLMN is required';
+
+  @override
+  String get atCommandRequired => 'AT command is required';
+
+  @override
+  String get scanResult => 'Scan result';
 }

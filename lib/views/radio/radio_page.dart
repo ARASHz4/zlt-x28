@@ -104,33 +104,33 @@ class _RadioViewState extends State<_RadioView> {
           context.showError(message: state.errorMessage!);
         }
         if (state.successMessage == 'mode_updated') {
-          context.showSnackBar(message: 'Network mode updated');
+          context.showSnackBar(message: t.networkModeUpdated);
           _seeded = false;
         }
         if (state.successMessage == 'band_updated') {
-          context.showSnackBar(message: 'Band lock updated');
+          context.showSnackBar(message: t.bandLockUpdated);
           _seeded = false;
         }
         if (state.successMessage == 'cell_lock_updated') {
-          context.showSnackBar(message: 'Cell lock updated');
+          context.showSnackBar(message: t.cellLockUpdated);
           _seeded = false;
         }
         if (state.successMessage == 'scan_requested' &&
             state.scanResult != null) {
-          context.showSnackBar(message: 'Cell scan requested');
+          context.showSnackBar(message: t.cellScanRequested);
           UiHelpers.showJsonDialog(
             context,
-            title: 'Scan result',
+            title: t.scanResult,
             data: state.scanResult!,
           );
           _seeded = false;
         }
         if (state.successMessage == 'operator_selected' &&
             state.operatorResult != null) {
-          context.showSnackBar(message: 'Operator selection command sent');
+          context.showSnackBar(message: t.operatorSelected);
           UiHelpers.showJsonDialog(
             context,
-            title: 'Operator',
+            title: t.operator,
             data: state.operatorResult!,
           );
         }
@@ -157,14 +157,14 @@ class _RadioViewState extends State<_RadioView> {
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(
-                title: 'Radio Signal',
-                subtitle: 'Live modem/radio details (cmd 205)',
+                title: t.radioSignal,
+                subtitle: t.radioSignalSubtitle,
                 trailing: IconButton(
                   icon: const Icon(Icons.code),
                   onPressed: () {
                     UiHelpers.showJsonDialog(
                       context,
-                      title: 'Radio Signal',
+                      title: t.radioSignal,
                       data: state.signal,
                     );
                   },
@@ -194,8 +194,8 @@ class _RadioViewState extends State<_RadioView> {
                 ),
               ),
               SectionCard(
-                title: 'Network Mode',
-                subtitle: 'Get/set mode (cmd 256). Example: 1C, 4, 40',
+                title: t.networkMode,
+                subtitle: t.networkModeSubtitle,
                 child: Column(
                   children: [
                     InfoRow(
@@ -205,9 +205,9 @@ class _RadioViewState extends State<_RadioView> {
                     const SizedBox(height: 8),
                     TextField(
                       controller: _modeController,
-                      decoration: const InputDecoration(
-                        labelText: 'networkMode',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.networkMode,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -221,21 +221,21 @@ class _RadioViewState extends State<_RadioView> {
                                   RadioModeApplied(_modeController.text.trim()),
                                 );
                               },
-                        child: Text(busy ? t.loading : 'Apply Mode'),
+                        child: Text(busy ? t.loading : t.applyMode),
                       ),
                     ),
                   ],
                 ),
               ),
               SectionCard(
-                title: 'Band Lock',
-                subtitle: '4G/5G band mask lock (cmd 161). Hex mask format used by router.',
+                title: t.bandLock,
+                subtitle: t.bandLockSubtitle,
                 trailing: IconButton(
                   icon: const Icon(Icons.code),
                   onPressed: () {
                     UiHelpers.showJsonDialog(
                       context,
-                      title: 'Band Lock',
+                      title: t.bandLock,
                       data: state.band,
                     );
                   },
@@ -253,7 +253,7 @@ class _RadioViewState extends State<_RadioView> {
                     const SizedBox(height: 8),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('4G Band Lock Enabled'),
+                      title: Text(t.band4Enabled),
                       value: _band4Enabled,
                       onChanged: busy
                           ? null
@@ -273,7 +273,7 @@ class _RadioViewState extends State<_RadioView> {
                     const SizedBox(height: 12),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('5G Band Lock Enabled'),
+                      title: Text(t.band5Enabled),
                       value: _band5Enabled,
                       onChanged: busy
                           ? null
@@ -306,22 +306,21 @@ class _RadioViewState extends State<_RadioView> {
                                   }),
                                 );
                               },
-                        child: Text(busy ? t.loading : 'Apply Band Lock'),
+                        child: Text(busy ? t.loading : t.applyBandLock),
                       ),
                     ),
                   ],
                 ),
               ),
               SectionCard(
-                title: 'Cell Lock / Neighbor Cells',
-                subtitle:
-                    'Scan neighbors (cmd 282/342) and lock LTE cell (cmd 160)',
+                title: t.cellLockSection,
+                subtitle: t.cellLockSubtitle,
                 trailing: IconButton(
                   icon: const Icon(Icons.code),
                   onPressed: () {
                     UiHelpers.showJsonDialog(
                       context,
-                      title: 'Neighbor Cells',
+                      title: t.neighborCells,
                       data: state.cells,
                     );
                   },
@@ -354,13 +353,13 @@ class _RadioViewState extends State<_RadioView> {
                                 );
                               },
                         icon: const Icon(Icons.radar),
-                        label: const Text('Scan Neighbor Cells'),
+                        label: Text(t.scanNeighborCells),
                       ),
                     ),
                     const SizedBox(height: 12),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('LTE Cell Lock Enabled'),
+                      title: Text(t.cellLockEnabled),
                       value: _cellLockEnabled,
                       onChanged: busy
                           ? null
@@ -402,16 +401,15 @@ class _RadioViewState extends State<_RadioView> {
                                   }),
                                 );
                               },
-                        child: Text(busy ? t.loading : 'Apply Cell Lock'),
+                        child: Text(busy ? t.loading : t.applyCellLock),
                       ),
                     ),
                   ],
                 ),
               ),
               SectionCard(
-                title: 'Operator / AT',
-                subtitle:
-                    'Manual operator select (cmd 228) and AT command (cmd 270)',
+                title: t.operatorAt,
+                subtitle: t.operatorAtSubtitle,
                 child: Column(
                   children: [
                     TextField(
@@ -430,24 +428,22 @@ class _RadioViewState extends State<_RadioView> {
                             : () {
                                 final plmn = _plmnController.text.trim();
                                 if (plmn.isEmpty) {
-                                  context.showError(
-                                    message: 'PLMN is required',
-                                  );
+                                  context.showError(message: t.plmnRequired);
                                   return;
                                 }
                                 context.read<RadioBloc>().add(
                                   RadioOperatorSelected(plmn),
                                 );
                               },
-                        child: const Text('Select Operator'),
+                        child: Text(t.selectOperator),
                       ),
                     ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: _atController,
-                      decoration: const InputDecoration(
-                        labelText: 'AT command',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.atCommand,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -460,7 +456,7 @@ class _RadioViewState extends State<_RadioView> {
                                 final cmd = _atController.text.trim();
                                 if (cmd.isEmpty) {
                                   context.showError(
-                                    message: 'AT command is required',
+                                    message: t.atCommandRequired,
                                   );
                                   return;
                                 }
@@ -468,7 +464,7 @@ class _RadioViewState extends State<_RadioView> {
                                   RadioAtCommandSent(cmd),
                                 );
                               },
-                        child: Text(busy ? t.loading : 'Run AT Command'),
+                        child: Text(busy ? t.loading : t.runAtCommand),
                       ),
                     ),
                     const SizedBox(height: 12),

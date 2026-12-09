@@ -478,4 +478,95 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get apnApplied => 'APN به‌روز شد';
+
+  @override
+  String get radioSignal => 'سیگنال رادیویی';
+
+  @override
+  String get radioSignalSubtitle => 'جزئیات زنده مودم/رادیو (cmd 205)';
+
+  @override
+  String get networkMode => 'حالت شبکه';
+
+  @override
+  String get networkModeSubtitle =>
+      'دریافت/تنظیم حالت (cmd 256). مثال: 1C، 4، 40';
+
+  @override
+  String get applyMode => 'اعمال حالت';
+
+  @override
+  String get bandLock => 'قفل باند';
+
+  @override
+  String get bandLockSubtitle =>
+      'قفل ماسک باند 4G/5G (cmd 161). فرمت هگز مورد استفاده روتر.';
+
+  @override
+  String get applyBandLock => 'اعمال قفل باند';
+
+  @override
+  String get band4Enabled => 'فعال بودن قفل باند 4G';
+
+  @override
+  String get band5Enabled => 'فعال بودن قفل باند 5G';
+
+  @override
+  String get cellLockSection => 'قفل سلول / سلول‌های همسایه';
+
+  @override
+  String get cellLockSubtitle =>
+      'اسکن همسایه‌ها (cmd 282/342) و قفل سلول LTE (cmd 160)';
+
+  @override
+  String get scanNeighborCells => 'اسکن سلول‌های همسایه';
+
+  @override
+  String get cellLockEnabled => 'فعال بودن قفل سلول LTE';
+
+  @override
+  String get applyCellLock => 'اعمال قفل سلول';
+
+  @override
+  String get neighborCells => 'سلول‌های همسایه';
+
+  @override
+  String get operatorAt => 'اپراتور / AT';
+
+  @override
+  String get operatorAtSubtitle =>
+      'انتخاب دستی اپراتور (cmd 228) و دستور AT (cmd 270)';
+
+  @override
+  String get selectOperator => 'انتخاب اپراتور';
+
+  @override
+  String get atCommand => 'دستور AT';
+
+  @override
+  String get runAtCommand => 'اجرای دستور AT';
+
+  @override
+  String get networkModeUpdated => 'حالت شبکه به‌روز شد';
+
+  @override
+  String get bandLockUpdated => 'قفل باند به‌روز شد';
+
+  @override
+  String get cellLockUpdated => 'قفل سلول به‌روز شد';
+
+  @override
+  String get cellScanRequested => 'اسکن سلول درخواست شد';
+
+  @override
+  String get operatorSelected => 'دستور انتخاب اپراتور ارسال شد';
+
+  @override
+  String get plmnRequired => 'وارد کردن PLMN الزامی است';
+
+  @override
+  String get atCommandRequired => 'وارد کردن دستور AT الزامی است';
+
+  @override
+  String get scanResult => 'نتیجه اسکن';
 }

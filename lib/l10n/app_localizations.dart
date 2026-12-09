@@ -1033,6 +1033,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'APN updated'**
   String get apnApplied;
+
+  /// No description provided for @radioSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio Signal'**
+  String get radioSignal;
+
+  /// No description provided for @radioSignalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live modem/radio details (cmd 205)'**
+  String get radioSignalSubtitle;
+
+  /// No description provided for @networkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Mode'**
+  String get networkMode;
+
+  /// No description provided for @networkModeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get/set mode (cmd 256). Example: 1C, 4, 40'**
+  String get networkModeSubtitle;
+
+  /// No description provided for @applyMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Mode'**
+  String get applyMode;
+
+  /// No description provided for @bandLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Band Lock'**
+  String get bandLock;
+
+  /// No description provided for @bandLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'4G/5G band mask lock (cmd 161). Hex mask format used by router.'**
+  String get bandLockSubtitle;
+
+  /// No description provided for @applyBandLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Band Lock'**
+  String get applyBandLock;
+
+  /// No description provided for @band4Enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'4G Band Lock Enabled'**
+  String get band4Enabled;
+
+  /// No description provided for @band5Enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'5G Band Lock Enabled'**
+  String get band5Enabled;
+
+  /// No description provided for @cellLockSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell Lock / Neighbor Cells'**
+  String get cellLockSection;
+
+  /// No description provided for @cellLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan neighbors (cmd 282/342) and lock LTE cell (cmd 160)'**
+  String get cellLockSubtitle;
+
+  /// No description provided for @scanNeighborCells.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Neighbor Cells'**
+  String get scanNeighborCells;
+
+  /// No description provided for @cellLockEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'LTE Cell Lock Enabled'**
+  String get cellLockEnabled;
+
+  /// No description provided for @applyCellLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Cell Lock'**
+  String get applyCellLock;
+
+  /// No description provided for @neighborCells.
+  ///
+  /// In en, this message translates to:
+  /// **'Neighbor Cells'**
+  String get neighborCells;
+
+  /// No description provided for @operatorAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator / AT'**
+  String get operatorAt;
+
+  /// No description provided for @operatorAtSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual operator select (cmd 228) and AT command (cmd 270)'**
+  String get operatorAtSubtitle;
+
+  /// No description provided for @selectOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Operator'**
+  String get selectOperator;
+
+  /// No description provided for @atCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'AT Command'**
+  String get atCommand;
+
+  /// No description provided for @runAtCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Run AT Command'**
+  String get runAtCommand;
+
+  /// No description provided for @networkModeUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Network mode updated'**
+  String get networkModeUpdated;
+
+  /// No description provided for @bandLockUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Band lock updated'**
+  String get bandLockUpdated;
+
+  /// No description provided for @cellLockUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell lock updated'**
+  String get cellLockUpdated;
+
+  /// No description provided for @cellScanRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell scan requested'**
+  String get cellScanRequested;
+
+  /// No description provided for @operatorSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator selection command sent'**
+  String get operatorSelected;
+
+  /// No description provided for @plmnRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'PLMN is required'**
+  String get plmnRequired;
+
+  /// No description provided for @atCommandRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'AT command is required'**
+  String get atCommandRequired;
+
+  /// No description provided for @scanResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan result'**
+  String get scanResult;
 }
 
 class _AppLocalizationsDelegate

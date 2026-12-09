@@ -1,15 +1,6 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/wifi_info.dart';
 import 'package:zlt_x28/models/command_result.dart';
-import 'package:zlt_x28/models/mac_filter.dart';
-import 'package:zlt_x28/models/open_random_pin.dart';
-import 'package:zlt_x28/models/wireless_5g_advance.dart';
-import 'package:zlt_x28/models/wireless_5g_config.dart';
-import 'package:zlt_x28/models/wireless_advance.dart';
-import 'package:zlt_x28/models/wireless_config.dart';
-import 'package:zlt_x28/models/wlan_5g_tpc.dart';
-import 'package:zlt_x28/models/wps_config.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
@@ -17,7 +8,7 @@ import 'package:zlt_x28/http/router_api_base.dart';
 class WifiApi extends RouterApiBase {
   WifiApi(super.client);
 
-  Future<HttpResponse<WifiInfo>> getWifiInfo() async {
+  Future<HttpResponse<CommandResult?>> getWifiInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -33,10 +24,10 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.wifiInfoResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<WifiInfo>> getWifi5gInfo() async {
+  Future<HttpResponse<CommandResult?>> getWifi5gInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -52,10 +43,10 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.wifiInfoResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<WirelessConfig>> getWirelessConfig({int? subcmd}) async {
+  Future<HttpResponse<CommandResult?>> getWirelessConfig({int? subcmd}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -77,7 +68,7 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.wirelessConfigResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> setWirelessConfig({
@@ -101,7 +92,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<Wireless5gConfig>> getWireless5gConfig({
+  Future<HttpResponse<CommandResult?>> getWireless5gConfig({
     int subcmd = 0,
   }) async {
     final http = await client.dio();
@@ -125,7 +116,7 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.wireless5gConfigResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> setWireless5gConfig({
@@ -155,7 +146,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<WirelessAdvance>> getWirelessAdvance() async {
+  Future<HttpResponse<CommandResult?>> getWirelessAdvance() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -171,7 +162,7 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.wirelessAdvanceResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> setWirelessAdvance({
@@ -201,7 +192,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<Wireless5gAdvance>> getWireless5gAdvance() async {
+  Future<HttpResponse<CommandResult?>> getWireless5gAdvance() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -217,7 +208,7 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.wireless5gAdvanceResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> setWireless5gAdvance({
@@ -247,7 +238,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<Wlan5gTpc>> getWlan5gTpc() async {
+  Future<HttpResponse<CommandResult?>> getWlan5gTpc() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -263,7 +254,7 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.wlan5gTpcResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> setWlan5gTpc({
@@ -293,7 +284,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<WpsConfig>> getWpsConfig({int subcmd = 0}) async {
+  Future<HttpResponse<CommandResult?>> getWpsConfig({int subcmd = 0}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -315,7 +306,7 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.wpsConfigResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> setWpsConfig({
@@ -372,7 +363,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<OpenRandomPin>> openRandomPin() async {
+  Future<HttpResponse<CommandResult?>> openRandomPin() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -388,10 +379,12 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.openRandomPinResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<MacFilter>> getMacFilter({String subcmd = '1'}) async {
+  Future<HttpResponse<CommandResult?>> getMacFilter({
+    String subcmd = '1',
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -413,7 +406,7 @@ class WifiApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.macFilterResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> setMacFilter({

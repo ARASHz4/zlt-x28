@@ -53,10 +53,13 @@ modem's own web panel.
   cannot navigate back into the app. The guard re-arms after the next login.
 - One API function per router command, grouped by feature in
   `lib/http/*_api.dart` (`AuthApi`, `DeviceApi`, `NetworkApi`, `WifiApi`,
-  `SmsApi`, `RadioApi`, `SystemApi`, `FirewallApi`, `AdvanceApi`), each with
-  its **own response model** in `lib/models/` and parser in
-  `lib/parse_json/`. API methods call Dio directly — no per-method try/catch
-  and no generic response model.
+  `SmsApi`, `RadioApi`, `SystemApi`, `FirewallApi`, `AdvanceApi`). Most
+  responses share the envelope-only `CommandResult` model in `lib/models/`
+  (nullable, try/catch in `fromJson`); dedicated models exist only where the
+  payload is parsed into distinct fields (login, SMS list, PLMN scan, band /
+  cell lock, neighbor cells, AT command, network mode, next/reset login
+  time), with parsers in `lib/parse_json/`. API methods call Dio directly —
+  no per-method try/catch.
 
 ## Architecture & code conventions
 
@@ -68,7 +71,7 @@ lib/
   extensions.dart           # BuildContext helpers: showError/showSnackBar, navigation
   application/bloc/         # app-level Cubit (theme/locale)
   http/                     # base client, per-feature APIs, session guard, http models
-  models/                   # typed response models (fromJson/toJson)
+  models/                   # shared CommandResult envelope + models with distinct parsed payload fields
   parse_json/               # raw JSON -> model mapping helpers
   database/                 # SharedPreferences (settings) + Hive (session/user)
   views/<feature>/bloc/     # BLoC + event + state per screen (Equatable, copyWith)

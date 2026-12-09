@@ -1,9 +1,6 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/device_info.dart';
-import 'package:zlt_x28/models/device_version.dart';
-import 'package:zlt_x28/models/sys_info.dart';
-import 'package:zlt_x28/models/sys_status.dart';
+import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
@@ -11,7 +8,7 @@ import 'package:zlt_x28/http/router_api_base.dart';
 class DeviceApi extends RouterApiBase {
   DeviceApi(super.client);
 
-  Future<HttpResponse<SysStatus>> getSysStatus() async {
+  Future<HttpResponse<CommandResult?>> getSysStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -27,10 +24,10 @@ class DeviceApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.sysStatusResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<SysInfo>> getSysInfo() async {
+  Future<HttpResponse<CommandResult?>> getSysInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -46,10 +43,10 @@ class DeviceApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.sysInfoResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<DeviceInfo>> getDeviceInfo() async {
+  Future<HttpResponse<CommandResult?>> getDeviceInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -65,10 +62,10 @@ class DeviceApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.deviceInfoResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<DeviceVersion>> getDeviceVersionInfo() async {
+  Future<HttpResponse<CommandResult?>> getDeviceVersionInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -84,6 +81,6 @@ class DeviceApi extends RouterApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    return HttpSuccess(parse.deviceVersionResponse(json));
+    return HttpSuccess(parse.commandResult(json));
   }
 }

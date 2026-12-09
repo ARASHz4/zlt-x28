@@ -22,7 +22,15 @@ import 'package:zlt_x28/views/firewall/firewall_page.dart';
 import 'package:zlt_x28/views/home/bloc/home_bloc.dart';
 import 'package:zlt_x28/views/login/login_page.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
-import 'package:zlt_x28/views/network/network_page.dart';
+import 'package:zlt_x28/views/network/screens/network_broadband_screen.dart';
+import 'package:zlt_x28/views/network/screens/network_dhcp_screen.dart';
+import 'package:zlt_x28/views/network/screens/network_mobile_screen.dart';
+import 'package:zlt_x28/views/network/screens/network_multiwan_screen.dart';
+import 'package:zlt_x28/views/network/screens/network_routes_screen.dart';
+import 'package:zlt_x28/views/network/screens/network_status_screen.dart';
+import 'package:zlt_x28/views/network/screens/network_traffic_screen.dart';
+import 'package:zlt_x28/views/network/screens/network_wanlink_screen.dart';
+import 'package:zlt_x28/views/network/screens/network_wanmode_screen.dart';
 import 'package:zlt_x28/views/overview/overview_page.dart';
 import 'package:zlt_x28/views/radio/bloc/radio_bloc.dart';
 import 'package:zlt_x28/views/radio/radio_page.dart';
@@ -32,7 +40,13 @@ import 'package:zlt_x28/views/sms/sms_page.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/views/system/system_page.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
-import 'package:zlt_x28/views/wifi/wifi_page.dart';
+import 'package:zlt_x28/views/wifi/screens/wifi_advance_screen.dart';
+import 'package:zlt_x28/views/wifi/screens/wifi_macfilter_screen.dart';
+import 'package:zlt_x28/views/wifi/screens/wifi_ssids_screen.dart';
+import 'package:zlt_x28/views/wifi/screens/wifi_status_screen.dart';
+import 'package:zlt_x28/views/wifi/screens/wifi_wireless5g_screen.dart';
+import 'package:zlt_x28/views/wifi/screens/wifi_wireless_screen.dart';
+import 'package:zlt_x28/views/wifi/screens/wifi_wps_screen.dart';
 
 class _ScreenDef {
   const _ScreenDef({
@@ -316,17 +330,50 @@ class _HomeShellViewState extends State<_HomeShellView> {
         }
 
         Widget networkScreen(String screenId) {
+          final Widget child;
+          if (screenId == 'status') {
+            child = const NetworkStatusScreen();
+          } else if (screenId == 'dhcp') {
+            child = const NetworkDhcpScreen();
+          } else if (screenId == 'routes') {
+            child = const NetworkRoutesScreen();
+          } else if (screenId == 'mobile') {
+            child = const NetworkMobileScreen();
+          } else if (screenId == 'traffic') {
+            child = const NetworkTrafficScreen();
+          } else if (screenId == 'broadband') {
+            child = const NetworkBroadbandScreen();
+          } else if (screenId == 'multiwan') {
+            child = const NetworkMultiWanScreen();
+          } else if (screenId == 'wanmode') {
+            child = const NetworkWanModeScreen();
+          } else {
+            child = const NetworkWanLinkScreen();
+          }
           return BlocProvider<NetworkBloc>.value(
             value: networkBloc,
-            child: NetworkPage(screenId: screenId),
+            child: child,
           );
         }
 
         Widget wifiScreen(String screenId) {
-          return BlocProvider<WifiBloc>.value(
-            value: wifiBloc,
-            child: WifiPage(screenId: screenId),
-          );
+          final Widget child;
+          if (screenId == 'status') {
+            child = const WifiStatusScreen();
+          } else if (screenId == 'wireless') {
+            child = const WifiWirelessScreen();
+          } else if (screenId == 'wireless5g') {
+            child = const WifiWireless5gScreen();
+          } else if (screenId == 'ssids') {
+            child = const WifiSsidsScreen();
+          } else if (screenId == 'advance') {
+            child = const WifiAdvanceScreen();
+          } else if (screenId == 'wps') {
+            child = const WifiWpsScreen();
+          } else {
+            child = const WifiMacFilterScreen();
+          }
+          return BlocProvider<WifiBloc>.value(value: wifiBloc, child: child);
         }
 
         Widget radioScreen(String screenId) {

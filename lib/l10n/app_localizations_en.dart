@@ -1451,4 +1451,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidePassword => 'Hide password';
+
+  @override
+  String get uptime => 'Uptime';
 }

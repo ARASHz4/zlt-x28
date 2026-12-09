@@ -477,5 +477,6 @@
   "pppUsername": "PPP Username",
   "pppPassword": "PPP Password",
   "viewPassword": "Show password",
-  "hidePassword": "Hide password"
+  "hidePassword": "Hide password",
+  "uptime": "Uptime"
 }

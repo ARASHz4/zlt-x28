@@ -1451,4 +1451,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get hidePassword => 'پنهان‌کردن گذرواژه';
+
+  @override
+  String get uptime => 'مدت روشن بودن';
 }

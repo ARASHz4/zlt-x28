@@ -477,5 +477,6 @@
   "pppUsername": "نام کاربری PPP",
   "pppPassword": "گذرواژه PPP",
   "viewPassword": "نمایش گذرواژه",
-  "hidePassword": "پنهان‌کردن گذرواژه"
+  "hidePassword": "پنهان‌کردن گذرواژه",
+  "uptime": "مدت روشن بودن"
 }

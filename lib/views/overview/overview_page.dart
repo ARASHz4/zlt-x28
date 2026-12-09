@@ -48,6 +48,19 @@ class _OverviewView extends StatelessWidget {
     return text;
   }
 
+  String _formatUptime(dynamic value) {
+    final seconds = int.tryParse(value?.toString().trim() ?? '');
+    if (seconds == null || seconds <= 0) {
+      return '-';
+    }
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+    if (hours > 0) {
+      return '${hours}h ${minutes}m';
+    }
+    return '${minutes}m';
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -135,9 +148,9 @@ class _OverviewView extends StatelessWidget {
                         icon: Icons.cell_tower,
                       ),
                       MetricTile(
-                        label: t.battery,
-                        value: '${_txt(state.sysStatus['batteryLevel'])}%',
-                        icon: Icons.battery_charging_full,
+                        label: t.uptime,
+                        value: _formatUptime(state.sysStatus['uptime']),
+                        icon: Icons.timer_outlined,
                       ),
                       MetricTile(
                         label: t.connection,

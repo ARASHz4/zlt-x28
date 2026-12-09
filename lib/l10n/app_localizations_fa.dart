@@ -1502,4 +1502,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get mobileApnSettings => 'موبایل و APN';
+
+  @override
+  String get selectBandRequired => 'حداقل یک باند را انتخاب کنید';
 }

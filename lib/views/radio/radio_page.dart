@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
+import 'package:zlt_x28/utils/band_mask.dart';
 import 'package:zlt_x28/views/radio/bloc/radio_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
@@ -32,8 +33,10 @@ class _RadioView extends StatefulWidget {
 
 class _RadioViewState extends State<_RadioView> {
   final TextEditingController _modeController = TextEditingController();
-  final TextEditingController _band4Controller = TextEditingController();
-  final TextEditingController _band5Controller = TextEditingController();
+  Set<int> _band4Selected = <int>{};
+  Set<int> _band5Selected = <int>{};
+  Set<int> _band4Support = <int>{};
+  Set<int> _band5Support = <int>{};
   final TextEditingController _cellFreqController = TextEditingController();
   final TextEditingController _cellPciController = TextEditingController();
   final TextEditingController _plmnController = TextEditingController();
@@ -51,8 +54,6 @@ class _RadioViewState extends State<_RadioView> {
   @override
   void dispose() {
     _modeController.dispose();
-    _band4Controller.dispose();
-    _band5Controller.dispose();
     _cellFreqController.dispose();
     _cellPciController.dispose();
     _plmnController.dispose();
@@ -79,6 +80,56 @@ class _RadioViewState extends State<_RadioView> {
     return value.toString().trim();
   }
 
+  String _maskOf(Map<String, dynamic> band, String maskKey, String legacyKey) {
+    final value = _txtRaw(band[maskKey]);
+    if (value.isNotEmpty) {
+      return value;
+    }
+    return _txtRaw(band[legacyKey]);
+  }
+
+  String _bandSummary(Set<int> selected, String prefix) {
+    if (selected.isEmpty) {
+      return '-';
+    }
+    final sorted = selected.toList()..sort();
+    return sorted
+        .map((index) {
+          return '$prefix${index + 1}';
+        })
+        .join(', ');
+  }
+
+  Widget _bandChips({
+    required String prefix,
+    required Set<int> support,
+    required Set<int> selected,
+    required bool busy,
+    required void Function(int, bool) onToggle,
+  }) {
+    final indexes = support.isEmpty ? selected : support;
+    if (indexes.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final sorted = indexes.toList()..sort();
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final index in sorted)
+          FilterChip(
+            label: Text('$prefix${index + 1}'),
+            selected: selected.contains(index),
+            onSelected: busy
+                ? null
+                : (value) {
+                    onToggle(index, value);
+                  },
+          ),
+      ],
+    );
+  }
+
   void _seedFromState(RadioState state) {
     if (_seeded || state.loading) {
       return;
@@ -86,8 +137,14 @@ class _RadioViewState extends State<_RadioView> {
     _modeController.text = _txtRaw(state.mode['networkMode']);
     _band4Enabled = _txtRaw(state.band['band_4g_switch']) == '1';
     _band5Enabled = _txtRaw(state.band['band_5g_switch']) == '1';
-    _band4Controller.text = _txtRaw(state.band['lock_band_4g']);
-    _band5Controller.text = _txtRaw(state.band['lock_band_5g']);
+    _band4Support = bandIndexesFromMask(_txtRaw(state.band['all_band_4g']));
+    _band5Support = bandIndexesFromMask(_txtRaw(state.band['all_band_5g']));
+    _band4Selected = bandIndexesFromMask(
+      _maskOf(state.band, 'band_4g_mask', 'lock_band_4g'),
+    );
+    _band5Selected = bandIndexesFromMask(
+      _maskOf(state.band, 'band_5g_mask', 'lock_band_5g'),
+    );
     _cellLockEnabled = _txtRaw(state.cellLock['lte_lock_sw']) == '1';
     _cellFreqController.text = _txtRaw(state.cellLock['lte_lock_freq']);
     _cellPciController.text = _txtRaw(state.cellLock['lte_lock_pci']);
@@ -437,11 +494,11 @@ class _RadioViewState extends State<_RadioView> {
               children: [
                 InfoRow(
                   label: '${t.currentSettings} (4G)',
-                  value: _txt(state.band['lock_band_4g']),
+                  value: _bandSummary(_band4Selected, 'Band'),
                 ),
                 InfoRow(
                   label: '${t.currentSettings} (5G)',
-                  value: _txt(state.band['lock_band_5g']),
+                  value: _bandSummary(_band5Selected, 'N'),
                 ),
                 const SizedBox(height: 8),
                 SwitchListTile(
@@ -456,11 +513,20 @@ class _RadioViewState extends State<_RadioView> {
                           });
                         },
                 ),
-                TextField(
-                  controller: _band4Controller,
-                  decoration: const InputDecoration(
-                    labelText: 'lock4gBand (hex)',
-                  ),
+                _bandChips(
+                  prefix: 'Band',
+                  support: _band4Support,
+                  selected: _band4Selected,
+                  busy: busy,
+                  onToggle: (index, value) {
+                    setState(() {
+                      if (value) {
+                        _band4Selected.add(index);
+                      } else {
+                        _band4Selected.remove(index);
+                      }
+                    });
+                  },
                 ),
                 const SizedBox(height: 12),
                 SwitchListTile(
@@ -475,11 +541,20 @@ class _RadioViewState extends State<_RadioView> {
                           });
                         },
                 ),
-                TextField(
-                  controller: _band5Controller,
-                  decoration: const InputDecoration(
-                    labelText: 'lock5gBand (hex)',
-                  ),
+                _bandChips(
+                  prefix: 'N',
+                  support: _band5Support,
+                  selected: _band5Selected,
+                  busy: busy,
+                  onToggle: (index, value) {
+                    setState(() {
+                      if (value) {
+                        _band5Selected.add(index);
+                      } else {
+                        _band5Selected.remove(index);
+                      }
+                    });
+                  },
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
@@ -488,12 +563,37 @@ class _RadioViewState extends State<_RadioView> {
                     onPressed: busy
                         ? null
                         : () {
+                            if ((_band4Enabled && _band4Selected.isEmpty) ||
+                                (_band5Enabled && _band5Selected.isEmpty)) {
+                              context.showError(message: t.selectBandRequired);
+                              return;
+                            }
                             context.read<RadioBloc>().add(
                               RadioBandLockApplied(<String, dynamic>{
                                 'band4gRadio': _band4Enabled ? '1' : '0',
-                                'lock4gBand': _band4Controller.text.trim(),
+                                'lock4gBand': bandMaskFromIndexes(
+                                  _band4Selected,
+                                  preserveHex: _maskOf(
+                                    state.band,
+                                    'band_4g_mask',
+                                    'lock_band_4g',
+                                  ),
+                                  supportHex: _txtRaw(
+                                    state.band['all_band_4g'],
+                                  ),
+                                ),
                                 'band5gRadio': _band5Enabled ? '1' : '0',
-                                'lock5gBand': _band5Controller.text.trim(),
+                                'lock5gBand': bandMaskFromIndexes(
+                                  _band5Selected,
+                                  preserveHex: _maskOf(
+                                    state.band,
+                                    'band_5g_mask',
+                                    'lock_band_5g',
+                                  ),
+                                  supportHex: _txtRaw(
+                                    state.band['all_band_5g'],
+                                  ),
+                                ),
                               }),
                             );
                           },

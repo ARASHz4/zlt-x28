@@ -494,5 +494,6 @@
   "voiceGroup": "تماس صوتی",
   "intelligentSettings": "هوشمند",
   "logsGroup": "لاگ‌ها",
-  "mobileApnSettings": "موبایل و APN"
+  "mobileApnSettings": "موبایل و APN",
+  "selectBandRequired": "حداقل یک باند را انتخاب کنید"
 }

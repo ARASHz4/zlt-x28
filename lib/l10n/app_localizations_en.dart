@@ -1502,4 +1502,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mobileApnSettings => 'Mobile & APN';
+
+  @override
+  String get selectBandRequired => 'Please select at least one band';
 }

@@ -3067,6 +3067,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mobile & APN'**
   String get mobileApnSettings;
+
+  /// No description provided for @selectBandRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select at least one band'**
+  String get selectBandRequired;
 }
 
 class _AppLocalizationsDelegate

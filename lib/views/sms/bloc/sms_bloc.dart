@@ -1,48 +1,207 @@
+import 'dart:convert';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/sms_api.dart';
+import 'package:zlt_x28/models/sms_list_response.dart';
 
 part 'sms_event.dart';
 part 'sms_state.dart';
 
 class SmsBloc extends Bloc<SmsEvent, SmsState> {
-  SmsBloc({required this._smsApi})
-      : super(const SmsState.initial()) {
+  SmsBloc({required this._smsApi}) : super(const SmsState.initial()) {
     on<SmsStarted>(_onLoad);
     on<SmsRefreshed>(_onLoad);
     on<SmsSent>(_onSendSms);
     on<UssdSent>(_onSendUssd);
+    on<SmsOpened>(_onOpened);
+    on<SmsAllReadRequested>(_onAllRead);
+    on<SmsDeleted>(_onDeleted);
   }
 
   final SmsApi _smsApi;
 
+  Future<List<SmsEntry>> _fetchAllSms(int subcmd) async {
+    final all = <SmsEntry>[];
+    var page = 1;
+    while (true) {
+      final res = await _smsApi.getSmsList(pageNum: page, subcmd: subcmd);
+      if (res.isFailure || res.data == null) {
+        break;
+      }
+      final entries = res.data!.entries;
+      if (entries.isEmpty) {
+        break;
+      }
+      all.addAll(entries);
+      final total = res.data!.smsTotal;
+      if (total > 0 && all.length >= total) {
+        break;
+      }
+      if (page >= 20) {
+        break;
+      }
+      page++;
+    }
+    return all;
+  }
+
   Future<void> _onLoad(SmsEvent event, Emitter<SmsState> emit) async {
     emit(state.copyWith(loading: true, clearError: true, clearMessage: true));
     final res = await _smsApi.getSmsInfo();
+    final inbox = await _fetchAllSms(0);
+    final outbox = await _fetchAllSms(1);
+
+    String? errorMessage;
+    Map<String, dynamic> info = const <String, dynamic>{};
     if (res.isFailure) {
-      emit(state.copyWith(loading: false, errorMessage: res.error?.displayMessage() ?? 'Error'));
-      return;
+      errorMessage = res.error?.displayMessage() ?? 'Error';
+    } else {
+      info = res.data!.toJson();
     }
-    emit(state.copyWith(loading: false, smsInfo: res.data!.toJson(), clearError: true));
+
+    emit(
+      state.copyWith(
+        loading: false,
+        smsInfo: info,
+        inbox: inbox,
+        outbox: outbox,
+        errorMessage: errorMessage,
+        clearError: errorMessage == null,
+      ),
+    );
   }
 
   Future<void> _onSendSms(SmsSent event, Emitter<SmsState> emit) async {
-    emit(state.copyWith(actionLoading: true, clearError: true, clearMessage: true));
-    final res = await _smsApi.sendSms(data: <String, dynamic>{'number': event.number, 'smsContent': event.message});
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _smsApi.sendSms(
+      data: <String, dynamic>{
+        'phoneNo': event.number,
+        'content': base64Encode(utf8.encode(event.message)),
+      },
+    );
     if (res.isFailure) {
-      emit(state.copyWith(actionLoading: false, errorMessage: res.error?.displayMessage() ?? 'Error'));
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
       return;
     }
-    emit(state.copyWith(actionLoading: false, successMessage: 'sms_sent', clearError: true));
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'sms_sent',
+        clearError: true,
+      ),
+    );
+    add(const SmsRefreshed());
   }
 
   Future<void> _onSendUssd(UssdSent event, Emitter<SmsState> emit) async {
-    emit(state.copyWith(actionLoading: true, clearError: true, clearMessage: true));
-    final res = await _smsApi.sendUssd(data: <String, dynamic>{'ussdCode': event.code});
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _smsApi.sendUssd(
+      data: <String, dynamic>{'ussdCode': event.code},
+    );
     if (res.isFailure) {
-      emit(state.copyWith(actionLoading: false, errorMessage: res.error?.displayMessage() ?? 'Error'));
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
       return;
     }
-    emit(state.copyWith(actionLoading: false, successMessage: 'ussd_sent', ussdResult: res.data!.toJson(), clearError: true));
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'ussd_sent',
+        ussdResult: res.data!.toJson(),
+        clearError: true,
+      ),
+    );
+  }
+
+  Future<void> _onOpened(SmsOpened event, Emitter<SmsState> emit) async {
+    SmsEntry? entry;
+    for (final item in state.inbox) {
+      if (item.index == event.index) {
+        entry = item;
+      }
+    }
+    if (entry == null || !entry.isUnread) {
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _smsApi.markSmsRead(index: event.index);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(actionLoading: false, clearError: true));
+    add(const SmsRefreshed());
+  }
+
+  Future<void> _onAllRead(
+    SmsAllReadRequested event,
+    Emitter<SmsState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _smsApi.markSmsRead(index: 'READ ALL');
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'sms_read_all',
+        clearError: true,
+      ),
+    );
+    add(const SmsRefreshed());
+  }
+
+  Future<void> _onDeleted(SmsDeleted event, Emitter<SmsState> emit) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _smsApi.deleteSms(index: event.index);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'sms_deleted',
+        clearError: true,
+      ),
+    );
+    add(const SmsRefreshed());
   }
 }

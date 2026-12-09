@@ -184,5 +184,19 @@
   "operatorSelected": "دستور انتخاب اپراتور ارسال شد",
   "plmnRequired": "وارد کردن PLMN الزامی است",
   "atCommandRequired": "وارد کردن دستور AT الزامی است",
-  "scanResult": "نتیجه اسکن"
+  "scanResult": "نتیجه اسکن",
+  "smsInbox": "صندوق ورودی",
+  "smsOutbox": "صندوق خروجی",
+  "sender": "فرستنده",
+  "smsTime": "زمان",
+  "smsUnread": "خوانده نشده",
+  "markAllRead": "خواندن همه",
+  "deleteMessage": "حذف پیامک",
+  "deleteMessageConfirm": "این پیامک حذف شود؟",
+  "replySms": "پاسخ",
+  "forwardSms": "بازارسال",
+  "smsDeleted": "پیامک حذف شد",
+  "smsMarkedRead": "همه پیامک‌ها خوانده‌شده شدند",
+  "noSms": "پیامکی وجود ندارد",
+  "smsRead": "خوانده شده"
 }

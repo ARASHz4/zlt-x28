@@ -6,21 +6,27 @@ class SmsState extends Equatable {
     required this.actionLoading,
     required this.smsInfo,
     required this.ussdResult,
+    required this.inbox,
+    required this.outbox,
     this.errorMessage,
     this.successMessage,
   });
   const SmsState.initial()
-      : loading = true,
-        actionLoading = false,
-        smsInfo = const <String, dynamic>{},
-        ussdResult = const <String, dynamic>{},
-        errorMessage = null,
-        successMessage = null;
+    : loading = true,
+      actionLoading = false,
+      smsInfo = const <String, dynamic>{},
+      ussdResult = const <String, dynamic>{},
+      inbox = const <SmsEntry>[],
+      outbox = const <SmsEntry>[],
+      errorMessage = null,
+      successMessage = null;
 
   final bool loading;
   final bool actionLoading;
   final Map<String, dynamic> smsInfo;
   final Map<String, dynamic> ussdResult;
+  final List<SmsEntry> inbox;
+  final List<SmsEntry> outbox;
   final String? errorMessage;
   final String? successMessage;
 
@@ -29,6 +35,8 @@ class SmsState extends Equatable {
     bool? actionLoading,
     Map<String, dynamic>? smsInfo,
     Map<String, dynamic>? ussdResult,
+    List<SmsEntry>? inbox,
+    List<SmsEntry>? outbox,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -39,13 +47,26 @@ class SmsState extends Equatable {
       actionLoading: actionLoading ?? this.actionLoading,
       smsInfo: smsInfo ?? this.smsInfo,
       ussdResult: ussdResult ?? this.ussdResult,
+      inbox: inbox ?? this.inbox,
+      outbox: outbox ?? this.outbox,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      successMessage: clearMessage ? null : (successMessage ?? this.successMessage),
+      successMessage: clearMessage
+          ? null
+          : (successMessage ?? this.successMessage),
     );
   }
 
   @override
   List<Object?> get props {
-    return <Object?>[loading, actionLoading, smsInfo, ussdResult, errorMessage ?? '', successMessage ?? ''];
+    return <Object?>[
+      loading,
+      actionLoading,
+      smsInfo,
+      ussdResult,
+      inbox,
+      outbox,
+      errorMessage ?? '',
+      successMessage ?? '',
+    ];
   }
 }

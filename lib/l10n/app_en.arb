@@ -184,5 +184,19 @@
   "operatorSelected": "Operator selection command sent",
   "plmnRequired": "PLMN is required",
   "atCommandRequired": "AT command is required",
-  "scanResult": "Scan result"
+  "scanResult": "Scan result",
+  "smsInbox": "Inbox",
+  "smsOutbox": "Outbox",
+  "sender": "Sender",
+  "smsTime": "Time",
+  "smsUnread": "Unread",
+  "markAllRead": "Mark all as read",
+  "deleteMessage": "Delete message",
+  "deleteMessageConfirm": "Delete this message?",
+  "replySms": "Reply",
+  "forwardSms": "Forward",
+  "smsDeleted": "Message deleted",
+  "smsMarkedRead": "All messages marked as read",
+  "noSms": "No messages",
+  "smsRead": "Read"
 }

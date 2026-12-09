@@ -16,6 +16,7 @@ import 'package:zlt_x28/models/data_roaming_response.dart';
 import 'package:zlt_x28/models/connect_network_response.dart';
 import 'package:zlt_x28/models/disconnect_network_response.dart';
 import 'package:zlt_x28/models/sms_info_response.dart';
+import 'package:zlt_x28/models/sms_list_response.dart';
 import 'package:zlt_x28/models/send_sms_response.dart';
 import 'package:zlt_x28/models/send_ussd_response.dart';
 import 'package:zlt_x28/models/reboot_device_response.dart';
@@ -126,6 +127,95 @@ class RouterParseJson {
 
   SmsInfoResponse smsInfoResponse(Map<String, dynamic> json) {
     return SmsInfoResponse.fromJson(json);
+  }
+
+  SmsListResponse smsListResponse(Map<String, dynamic> json) {
+    return SmsListResponse.fromJson(json, entries: _smsEntries(json));
+  }
+
+  String _decodeSmsToken(String token) {
+    var value = token.trim();
+    if (value.isEmpty) {
+      return '';
+    }
+    final remainder = value.length % 4;
+    if (remainder != 0) {
+      value = value.padRight(value.length + (4 - remainder), '=');
+    }
+    try {
+      return utf8.decode(base64Decode(value), allowMalformed: true);
+    } catch (_) {
+      return token;
+    }
+  }
+
+  SmsEntry? _smsEntryFromToken(String token) {
+    final decoded = _decodeSmsToken(token);
+    if (decoded.trim().isEmpty) {
+      return null;
+    }
+    final parts = decoded.split(' ');
+    if (parts.length < 3) {
+      return null;
+    }
+    var text = '';
+    if (parts.length > 5) {
+      text = parts.sublist(5).join(' ');
+    }
+    return SmsEntry(
+      index: parts[0],
+      flag: parts[1],
+      phoneNumber: parts[2].replaceAll(r'$', ' '),
+      date: parts.length > 3 ? parts[3] : '',
+      time: parts.length > 4 ? parts[4] : '',
+      text: text,
+    );
+  }
+
+  List<SmsEntry> _smsEntries(Map<String, dynamic> json) {
+    final entries = <SmsEntry>[];
+    final rawList = json['sms_list'];
+    if (rawList is String) {
+      if (rawList.trim().isEmpty) {
+        return entries;
+      }
+      for (final token in rawList.split(',')) {
+        if (token.trim().isEmpty) {
+          continue;
+        }
+        final entry = _smsEntryFromToken(token);
+        if (entry != null) {
+          entries.add(entry);
+        }
+      }
+      return entries;
+    }
+    if (rawList is List) {
+      for (final item in rawList) {
+        if (item is String) {
+          final entry = _smsEntryFromToken(item);
+          if (entry != null) {
+            entries.add(entry);
+          }
+        } else if (item is Map) {
+          final map = Map<String, dynamic>.from(item);
+          entries.add(
+            SmsEntry(
+              index: map['index']?.toString() ?? '',
+              flag: map['flag']?.toString() ?? '',
+              phoneNumber: (map['phone_number']?.toString() ?? '').replaceAll(
+                r'$',
+                ' ',
+              ),
+              date: map['date']?.toString() ?? '',
+              time: map['time']?.toString() ?? '',
+              text: map['text']?.toString() ?? '',
+            ),
+          );
+        }
+      }
+    }
+    return entries;
   }
 
   SendSmsResponse sendSmsResponse(Map<String, dynamic> json) {

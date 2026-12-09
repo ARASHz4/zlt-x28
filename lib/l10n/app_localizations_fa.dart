@@ -569,4 +569,46 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get scanResult => 'نتیجه اسکن';
+
+  @override
+  String get smsInbox => 'صندوق ورودی';
+
+  @override
+  String get smsOutbox => 'صندوق خروجی';
+
+  @override
+  String get sender => 'فرستنده';
+
+  @override
+  String get smsTime => 'زمان';
+
+  @override
+  String get smsUnread => 'خوانده نشده';
+
+  @override
+  String get markAllRead => 'خواندن همه';
+
+  @override
+  String get deleteMessage => 'حذف پیامک';
+
+  @override
+  String get deleteMessageConfirm => 'این پیامک حذف شود؟';
+
+  @override
+  String get replySms => 'پاسخ';
+
+  @override
+  String get forwardSms => 'بازارسال';
+
+  @override
+  String get smsDeleted => 'پیامک حذف شد';
+
+  @override
+  String get smsMarkedRead => 'همه پیامک‌ها خوانده‌شده شدند';
+
+  @override
+  String get noSms => 'پیامکی وجود ندارد';
+
+  @override
+  String get smsRead => 'خوانده شده';
 }

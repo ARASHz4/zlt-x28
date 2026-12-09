@@ -570,4 +570,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanResult => 'Scan result';
+
+  @override
+  String get smsInbox => 'Inbox';
+
+  @override
+  String get smsOutbox => 'Outbox';
+
+  @override
+  String get sender => 'Sender';
+
+  @override
+  String get smsTime => 'Time';
+
+  @override
+  String get smsUnread => 'Unread';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get deleteMessage => 'Delete message';
+
+  @override
+  String get deleteMessageConfirm => 'Delete this message?';
+
+  @override
+  String get replySms => 'Reply';
+
+  @override
+  String get forwardSms => 'Forward';
+
+  @override
+  String get smsDeleted => 'Message deleted';
+
+  @override
+  String get smsMarkedRead => 'All messages marked as read';
+
+  @override
+  String get noSms => 'No messages';
+
+  @override
+  String get smsRead => 'Read';
 }

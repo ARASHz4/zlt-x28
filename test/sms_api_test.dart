@@ -34,6 +34,12 @@ void main() {
       'getSmsInfo': () {
         return api.getSmsInfo();
       },
+      'getSmsList(inbox)': () {
+        return api.getSmsList(pageNum: 1, subcmd: 0);
+      },
+      'getSmsList(outbox)': () {
+        return api.getSmsList(pageNum: 1, subcmd: 1);
+      },
     };
 
     final failures = <String>[];

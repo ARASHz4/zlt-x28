@@ -1207,6 +1207,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan result'**
   String get scanResult;
+
+  /// No description provided for @smsInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get smsInbox;
+
+  /// No description provided for @smsOutbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbox'**
+  String get smsOutbox;
+
+  /// No description provided for @sender.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender'**
+  String get sender;
+
+  /// No description provided for @smsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get smsTime;
+
+  /// No description provided for @smsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get smsUnread;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllRead;
+
+  /// No description provided for @deleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete message'**
+  String get deleteMessage;
+
+  /// No description provided for @deleteMessageConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this message?'**
+  String get deleteMessageConfirm;
+
+  /// No description provided for @replySms.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get replySms;
+
+  /// No description provided for @forwardSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get forwardSms;
+
+  /// No description provided for @smsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Message deleted'**
+  String get smsDeleted;
+
+  /// No description provided for @smsMarkedRead.
+  ///
+  /// In en, this message translates to:
+  /// **'All messages marked as read'**
+  String get smsMarkedRead;
+
+  /// No description provided for @noSms.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages'**
+  String get noSms;
+
+  /// No description provided for @smsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get smsRead;
 }
 
 class _AppLocalizationsDelegate

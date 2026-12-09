@@ -8,18 +8,51 @@ abstract class SmsEvent extends Equatable {
   }
 }
 
-class SmsStarted extends SmsEvent { const SmsStarted(); }
-class SmsRefreshed extends SmsEvent { const SmsRefreshed(); }
+class SmsStarted extends SmsEvent {
+  const SmsStarted();
+}
+
+class SmsRefreshed extends SmsEvent {
+  const SmsRefreshed();
+}
+
 class SmsSent extends SmsEvent {
   const SmsSent({required this.number, required this.message});
   final String number;
   final String message;
   @override
-  List<Object?> get props { return <Object?>[number, message]; }
+  List<Object?> get props {
+    return <Object?>[number, message];
+  }
 }
+
 class UssdSent extends SmsEvent {
   const UssdSent(this.code);
   final String code;
   @override
-  List<Object?> get props { return <Object?>[code]; }
+  List<Object?> get props {
+    return <Object?>[code];
+  }
+}
+
+class SmsOpened extends SmsEvent {
+  const SmsOpened(this.index);
+  final String index;
+  @override
+  List<Object?> get props {
+    return <Object?>[index];
+  }
+}
+
+class SmsDeleted extends SmsEvent {
+  const SmsDeleted(this.index);
+  final String index;
+  @override
+  List<Object?> get props {
+    return <Object?>[index];
+  }
+}
+
+class SmsAllReadRequested extends SmsEvent {
+  const SmsAllReadRequested();
 }

@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/database/session_storage.dart';
 import 'package:zlt_x28/extensions.dart';
+import 'package:zlt_x28/http/advance_api.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/device_api.dart';
-import 'package:zlt_x28/http/network_api.dart';
-import 'package:zlt_x28/http/system_api.dart';
-import 'package:zlt_x28/http/radio_api.dart';
-import 'package:zlt_x28/http/advance_api.dart';
 import 'package:zlt_x28/http/firewall_api.dart';
+import 'package:zlt_x28/http/network_api.dart';
+import 'package:zlt_x28/http/radio_api.dart';
 import 'package:zlt_x28/http/sms_api.dart';
+import 'package:zlt_x28/http/system_api.dart';
 import 'package:zlt_x28/http/wifi_api.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/models/session_user.dart';
 import 'package:zlt_x28/views/about/about_page.dart';
 import 'package:zlt_x28/views/advanced/advanced_page.dart';
-import 'package:zlt_x28/views/advance/bloc/advance_bloc.dart';
 import 'package:zlt_x28/views/advance/advance_page.dart';
+import 'package:zlt_x28/views/advance/bloc/advance_bloc.dart';
 import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
 import 'package:zlt_x28/views/firewall/firewall_page.dart';
 import 'package:zlt_x28/views/home/bloc/home_bloc.dart';
@@ -107,17 +107,24 @@ class _HomeShellViewState extends State<_HomeShellView> {
     super.dispose();
   }
 
-  SystemBloc _ensureSystemBloc(BaseHttpClient client) {
-    return _systemBloc ??= SystemBloc(
-      deviceApi: DeviceApi(client),
-      networkApi: NetworkApi(client),
-      systemApi: SystemApi(client),
-    )..add(const SystemStarted());
+  NetworkBloc _ensureNetworkBloc(BaseHttpClient client) {
+    return _networkBloc ??= NetworkBloc(networkApi: NetworkApi(client))
+      ..add(const NetworkStarted());
   }
 
-  AdvanceBloc _ensureAdvanceBloc(BaseHttpClient client) {
-    return _advanceBloc ??= AdvanceBloc(advanceApi: AdvanceApi(client))
-      ..add(const AdvanceStarted());
+  WifiBloc _ensureWifiBloc(BaseHttpClient client) {
+    return _wifiBloc ??= WifiBloc(wifiApi: WifiApi(client))
+      ..add(const WifiStarted());
+  }
+
+  RadioBloc _ensureRadioBloc(BaseHttpClient client) {
+    return _radioBloc ??= RadioBloc(radioApi: RadioApi(client))
+      ..add(const RadioStarted());
+  }
+
+  SmsBloc _ensureSmsBloc(BaseHttpClient client) {
+    return _smsBloc ??= SmsBloc(smsApi: SmsApi(client))
+      ..add(const SmsStarted());
   }
 
   FirewallBloc _ensureFirewallBloc(BaseHttpClient client) {
@@ -127,24 +134,17 @@ class _HomeShellViewState extends State<_HomeShellView> {
     )..add(const FirewallStarted());
   }
 
-  SmsBloc _ensureSmsBloc(BaseHttpClient client) {
-    return _smsBloc ??= SmsBloc(smsApi: SmsApi(client))
-      ..add(const SmsStarted());
+  AdvanceBloc _ensureAdvanceBloc(BaseHttpClient client) {
+    return _advanceBloc ??= AdvanceBloc(advanceApi: AdvanceApi(client))
+      ..add(const AdvanceStarted());
   }
 
-  RadioBloc _ensureRadioBloc(BaseHttpClient client) {
-    return _radioBloc ??= RadioBloc(radioApi: RadioApi(client))
-      ..add(const RadioStarted());
-  }
-
-  WifiBloc _ensureWifiBloc(BaseHttpClient client) {
-    return _wifiBloc ??= WifiBloc(wifiApi: WifiApi(client))
-      ..add(const WifiStarted());
-  }
-
-  NetworkBloc _ensureNetworkBloc(BaseHttpClient client) {
-    return _networkBloc ??= NetworkBloc(networkApi: NetworkApi(client))
-      ..add(const NetworkStarted());
+  SystemBloc _ensureSystemBloc(BaseHttpClient client) {
+    return _systemBloc ??= SystemBloc(
+      deviceApi: DeviceApi(client),
+      networkApi: NetworkApi(client),
+      systemApi: SystemApi(client),
+    )..add(const SystemStarted());
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
@@ -223,252 +223,8 @@ class _HomeShellViewState extends State<_HomeShellView> {
         final systemBloc = _ensureSystemBloc(client);
 
         var nextIndex = 0;
-        _ScreenDef def(IconData icon, IconData selectedIcon, String label) {
-          final def = _ScreenDef(
-            index: nextIndex,
-            icon: icon,
-            selectedIcon: selectedIcon,
-            label: label,
-          );
-          nextIndex++;
-          return def;
-        }
-
-        final overviewDef = def(
-          Icons.dashboard_outlined,
-          Icons.dashboard,
-          t.overview,
-        );
-        final networkItems = <_ScreenDef>[
-          def(Icons.cell_tower_outlined, Icons.cell_tower, t.statusScreen),
-          def(Icons.lan_outlined, Icons.lan, t.dhcpSettings),
-          def(Icons.route_outlined, Icons.route, t.staticRoutes),
-          def(
-            Icons.phone_android_outlined,
-            Icons.phone_android,
-            t.mobileNetworkSettings,
-          ),
-          def(Icons.speed_outlined, Icons.speed, t.trafficLimit),
-          def(Icons.public_outlined, Icons.public, t.broadbandWan),
-          def(Icons.hub_outlined, Icons.hub, t.multiWanSettings),
-          def(Icons.swap_horiz_outlined, Icons.swap_horiz, t.wanPriority),
-          def(Icons.link_outlined, Icons.link, t.wanLinkDetect),
-        ];
-        const networkScreenIds = <String>[
-          'status',
-          'dhcp',
-          'routes',
-          'mobile',
-          'traffic',
-          'broadband',
-          'multiwan',
-          'wanmode',
-          'wanlink',
-        ];
-        final wifiItems = <_ScreenDef>[
-          def(
-            Icons.wifi_tethering_outlined,
-            Icons.wifi_tethering,
-            t.statusScreen,
-          ),
-          def(Icons.wifi_outlined, Icons.wifi, t.wirelessConfig),
-          def(Icons.wifi_2_bar_outlined, Icons.wifi_2_bar, t.wifi5g),
-          def(
-            Icons.settings_ethernet_outlined,
-            Icons.settings_ethernet,
-            t.additionalSsids,
-          ),
-          def(Icons.tune_outlined, Icons.tune, t.wirelessAdvance),
-          def(Icons.cast_outlined, Icons.cast, t.wpsSettings),
-          def(Icons.filter_alt_outlined, Icons.filter_alt, t.macFilter),
-        ];
-        const wifiScreenIds = <String>[
-          'status',
-          'wireless',
-          'wireless5g',
-          'ssids',
-          'advance',
-          'wps',
-          'macfilter',
-        ];
-        final radioItems = <_ScreenDef>[
-          def(Icons.cell_tower_outlined, Icons.cell_tower, t.radioSignal),
-          def(
-            Icons.settings_input_antenna_outlined,
-            Icons.settings_input_antenna,
-            t.networkMode,
-          ),
-          def(Icons.lock_outlined, Icons.lock, t.bandCellLock),
-          def(Icons.swap_horiz_outlined, Icons.swap_horiz, t.operatorAt),
-          def(Icons.pin_outlined, Icons.pin, t.simPinSettings),
-          def(Icons.radar_outlined, Icons.radar, t.plmnScan),
-        ];
-        const radioScreenIds = <String>[
-          'signal',
-          'mode',
-          'lock',
-          'operator',
-          'sim',
-          'plmn',
-        ];
-        final smsItems = <_ScreenDef>[
-          def(Icons.inbox_outlined, Icons.inbox, t.smsInbox),
-          def(Icons.outbox_outlined, Icons.outbox, t.smsOutbox),
-          def(Icons.send_outlined, Icons.send, t.sendSmsTitle),
-          def(Icons.contacts_outlined, Icons.contacts, t.phoneBook),
-          def(Icons.settings_outlined, Icons.settings, t.smsSettings),
-        ];
-        const smsScreenIds = <String>[
-          'inbox',
-          'outbox',
-          'send',
-          'phonebook',
-          'settings',
-        ];
-        final firewallItems = <_ScreenDef>[
-          def(Icons.shield_outlined, Icons.shield, t.generalSettings),
-          def(Icons.security_outlined, Icons.security, t.protectionSettings),
-          def(Icons.swap_horiz_outlined, Icons.swap_horiz, t.portForwarding),
-          def(Icons.filter_alt_outlined, Icons.filter_alt, t.filtersSettings),
-          def(Icons.speed_outlined, Icons.speed, t.bindingSpeedSettings),
-        ];
-        const firewallScreenIds = <String>[
-          'general',
-          'protection',
-          'portForwarding',
-          'filters',
-          'bindingSpeed',
-        ];
-        final advanceItems = <_ScreenDef>[
-          def(Icons.tune_outlined, Icons.tune, t.generalSettings),
-          def(
-            Icons.manage_accounts_outlined,
-            Icons.manage_accounts,
-            t.managementSettings,
-          ),
-          def(Icons.cloud_outlined, Icons.cloud, t.platformSettings),
-          def(
-            Icons.swap_horiz_outlined,
-            Icons.swap_horiz,
-            t.ipPassthroughSettings,
-          ),
-          def(Icons.lock_outlined, Icons.lock, t.ddnsAlgLock),
-          def(Icons.vpn_key_outlined, Icons.vpn_key, t.vpnGroup),
-          def(Icons.phone_outlined, Icons.phone, t.voiceGroup),
-        ];
-        const advanceScreenIds = <String>[
-          'general',
-          'management',
-          'platforms',
-          'passthrough',
-          'ddnsLock',
-          'vpn',
-          'voice',
-        ];
-        final systemItems = <_ScreenDef>[
-          def(Icons.router_outlined, Icons.router, t.deviceInfo),
-          def(
-            Icons.phone_android_outlined,
-            Icons.phone_android,
-            t.mobileApnSettings,
-          ),
-          def(Icons.lock_outlined, Icons.lock, t.securitySettings),
-          def(
-            Icons.access_time_outlined,
-            Icons.access_time,
-            t.dateTimeSettings,
-          ),
-          def(
-            Icons.miscellaneous_services_outlined,
-            Icons.miscellaneous_services,
-            t.systemServices,
-          ),
-          def(Icons.lightbulb_outlined, Icons.lightbulb, t.intelligentSettings),
-          def(Icons.article_outlined, Icons.article, t.logsGroup),
-          def(Icons.construction_outlined, Icons.construction, t.networkTools),
-          def(
-            Icons.system_update_outlined,
-            Icons.system_update,
-            t.upgradeSettings,
-          ),
-          def(Icons.warning_amber_outlined, Icons.warning_amber, t.dangerZone),
-        ];
-        const systemScreenIds = <String>[
-          'device',
-          'mobileApn',
-          'security',
-          'datetime',
-          'services',
-          'intelligent',
-          'logs',
-          'tools',
-          'upgrade',
-          'danger',
-        ];
-        final advancedDef = def(Icons.tune_outlined, Icons.tune, t.advanced);
-        final settingsDef = def(
-          Icons.settings_outlined,
-          Icons.settings,
-          t.settings,
-        );
-        final aboutDef = def(Icons.info_outline, Icons.info, t.about);
-
-        final pages = <Widget>[
-          OverviewPage(client: client, session: state.session),
-          for (final screenId in networkScreenIds)
-            BlocProvider<NetworkBloc>.value(
-              value: networkBloc,
-              child: NetworkPage(screenId: screenId),
-            ),
-          for (final screenId in wifiScreenIds)
-            BlocProvider<WifiBloc>.value(
-              value: wifiBloc,
-              child: WifiPage(screenId: screenId),
-            ),
-          for (final screenId in radioScreenIds)
-            BlocProvider<RadioBloc>.value(
-              value: radioBloc,
-              child: RadioPage(screenId: screenId),
-            ),
-          for (final screenId in smsScreenIds)
-            BlocProvider<SmsBloc>.value(
-              value: smsBloc,
-              child: SmsPage(screenId: screenId),
-            ),
-          for (final screenId in firewallScreenIds)
-            BlocProvider<FirewallBloc>.value(
-              value: firewallBloc,
-              child: FirewallPage(screenId: screenId),
-            ),
-          for (final screenId in advanceScreenIds)
-            BlocProvider<AdvanceBloc>.value(
-              value: advanceBloc,
-              child: AdvancePage(screenId: screenId),
-            ),
-          for (final screenId in systemScreenIds)
-            BlocProvider<SystemBloc>.value(
-              value: systemBloc,
-              child: SystemPage(screenId: screenId),
-            ),
-          AdvancedPage(client: client),
-          const SettingsPage(),
-          const AboutPage(),
-        ];
-
-        final titles = <String>[
-          overviewDef.label,
-          for (final item in networkItems) item.label,
-          for (final item in wifiItems) item.label,
-          for (final item in radioItems) item.label,
-          for (final item in smsItems) item.label,
-          for (final item in firewallItems) item.label,
-          for (final item in advanceItems) item.label,
-          for (final item in systemItems) item.label,
-          advancedDef.label,
-          settingsDef.label,
-          aboutDef.label,
-        ];
-
+        final pages = <Widget>[];
+        final titles = <String>[];
         final drawerChildren = <Widget>[
           DrawerHeader(
             margin: const EdgeInsets.only(bottom: 8),
@@ -503,89 +259,449 @@ class _HomeShellViewState extends State<_HomeShellView> {
               ],
             ),
           ),
-          _buildDrawerItem(context: context, state: state, def: overviewDef),
-          ExpansionTile(
-            initiallyExpanded: networkItems.any((item) {
-              return item.index == state.index;
-            }),
-            leading: const Icon(Icons.cell_tower_outlined),
-            title: Text(t.network),
-            children: [
-              for (final item in networkItems)
-                _buildDrawerItem(context: context, state: state, def: item),
-            ],
+        ];
+
+        _ScreenDef register(
+          IconData icon,
+          IconData selectedIcon,
+          String label,
+          Widget page,
+        ) {
+          final def = _ScreenDef(
+            index: nextIndex,
+            icon: icon,
+            selectedIcon: selectedIcon,
+            label: label,
+          );
+          nextIndex++;
+          pages.add(page);
+          titles.add(label);
+          return def;
+        }
+
+        void addSingle(
+          IconData icon,
+          IconData selectedIcon,
+          String label,
+          Widget page,
+        ) {
+          final def = register(icon, selectedIcon, label, page);
+          drawerChildren.add(
+            _buildDrawerItem(context: context, state: state, def: def),
+          );
+        }
+
+        void addGroup(
+          String title,
+          IconData groupIcon,
+          List<(IconData, IconData, String, Widget)> items,
+        ) {
+          final defs = <_ScreenDef>[];
+          for (final item in items) {
+            defs.add(register(item.$1, item.$2, item.$3, item.$4));
+          }
+          drawerChildren.add(
+            ExpansionTile(
+              initiallyExpanded: defs.any((item) {
+                return item.index == state.index;
+              }),
+              leading: Icon(groupIcon),
+              title: Text(title),
+              children: [
+                for (final def in defs)
+                  _buildDrawerItem(context: context, state: state, def: def),
+              ],
+            ),
+          );
+        }
+
+        Widget networkScreen(String screenId) {
+          return BlocProvider<NetworkBloc>.value(
+            value: networkBloc,
+            child: NetworkPage(screenId: screenId),
+          );
+        }
+
+        Widget wifiScreen(String screenId) {
+          return BlocProvider<WifiBloc>.value(
+            value: wifiBloc,
+            child: WifiPage(screenId: screenId),
+          );
+        }
+
+        Widget radioScreen(String screenId) {
+          return BlocProvider<RadioBloc>.value(
+            value: radioBloc,
+            child: RadioPage(screenId: screenId),
+          );
+        }
+
+        Widget smsScreen(String screenId) {
+          return BlocProvider<SmsBloc>.value(
+            value: smsBloc,
+            child: SmsPage(screenId: screenId),
+          );
+        }
+
+        Widget firewallScreen(String screenId) {
+          return BlocProvider<FirewallBloc>.value(
+            value: firewallBloc,
+            child: FirewallPage(screenId: screenId),
+          );
+        }
+
+        Widget advanceScreen(String screenId) {
+          return BlocProvider<AdvanceBloc>.value(
+            value: advanceBloc,
+            child: AdvancePage(screenId: screenId),
+          );
+        }
+
+        Widget systemScreen(String screenId) {
+          return BlocProvider<SystemBloc>.value(
+            value: systemBloc,
+            child: SystemPage(screenId: screenId),
+          );
+        }
+
+        // Order mirrors the modem panel: info, WAN, Wi-Fi, device/advance,
+        // radio features, SMS, firewall, system/manage, then app screens.
+        addSingle(
+          Icons.dashboard_outlined,
+          Icons.dashboard,
+          t.overview,
+          OverviewPage(client: client, session: state.session),
+        );
+        addGroup(
+          t.network,
+          Icons.cell_tower_outlined,
+          <(IconData, IconData, String, Widget)>[
+            (
+              Icons.cell_tower_outlined,
+              Icons.cell_tower,
+              t.statusScreen,
+              networkScreen('status'),
+            ),
+            (
+              Icons.phone_android_outlined,
+              Icons.phone_android,
+              t.mobileNetworkSettings,
+              networkScreen('mobile'),
+            ),
+            (
+              Icons.public_outlined,
+              Icons.public,
+              t.broadbandWan,
+              networkScreen('broadband'),
+            ),
+            (
+              Icons.hub_outlined,
+              Icons.hub,
+              t.multiWanSettings,
+              networkScreen('multiwan'),
+            ),
+            (
+              Icons.swap_horiz_outlined,
+              Icons.swap_horiz,
+              t.wanPriority,
+              networkScreen('wanmode'),
+            ),
+            (
+              Icons.link_outlined,
+              Icons.link,
+              t.wanLinkDetect,
+              networkScreen('wanlink'),
+            ),
+            (
+              Icons.speed_outlined,
+              Icons.speed,
+              t.trafficLimit,
+              networkScreen('traffic'),
+            ),
+          ],
+        );
+        addGroup(
+          t.wifi,
+          Icons.wifi_outlined,
+          <(IconData, IconData, String, Widget)>[
+            (
+              Icons.wifi_tethering_outlined,
+              Icons.wifi_tethering,
+              t.statusScreen,
+              wifiScreen('status'),
+            ),
+            (
+              Icons.wifi_outlined,
+              Icons.wifi,
+              t.wirelessConfig,
+              wifiScreen('wireless'),
+            ),
+            (
+              Icons.wifi_2_bar_outlined,
+              Icons.wifi_2_bar,
+              t.wifi5g,
+              wifiScreen('wireless5g'),
+            ),
+            (
+              Icons.settings_ethernet_outlined,
+              Icons.settings_ethernet,
+              t.additionalSsids,
+              wifiScreen('ssids'),
+            ),
+            (
+              Icons.tune_outlined,
+              Icons.tune,
+              t.wirelessAdvance,
+              wifiScreen('advance'),
+            ),
+            (Icons.cast_outlined, Icons.cast, t.wpsSettings, wifiScreen('wps')),
+            (
+              Icons.filter_alt_outlined,
+              Icons.filter_alt,
+              t.macFilter,
+              wifiScreen('macfilter'),
+            ),
+          ],
+        );
+        addGroup(
+          t.advanceSettings,
+          Icons.build_outlined,
+          <(IconData, IconData, String, Widget)>[
+            (
+              Icons.lan_outlined,
+              Icons.lan,
+              t.dhcpSettings,
+              networkScreen('dhcp'),
+            ),
+            (
+              Icons.route_outlined,
+              Icons.route,
+              t.staticRoutes,
+              networkScreen('routes'),
+            ),
+            (
+              Icons.tune_outlined,
+              Icons.tune,
+              t.generalSettings,
+              advanceScreen('general'),
+            ),
+            (
+              Icons.vpn_key_outlined,
+              Icons.vpn_key,
+              t.vpnGroup,
+              advanceScreen('vpn'),
+            ),
+            (
+              Icons.phone_outlined,
+              Icons.phone,
+              t.voiceGroup,
+              advanceScreen('voice'),
+            ),
+            (
+              Icons.manage_accounts_outlined,
+              Icons.manage_accounts,
+              t.managementSettings,
+              advanceScreen('management'),
+            ),
+            (
+              Icons.cloud_outlined,
+              Icons.cloud,
+              t.platformSettings,
+              advanceScreen('platforms'),
+            ),
+            (
+              Icons.swap_horiz_outlined,
+              Icons.swap_horiz,
+              t.ipPassthroughSettings,
+              advanceScreen('passthrough'),
+            ),
+            (
+              Icons.lock_outlined,
+              Icons.lock,
+              t.ddnsAlgLock,
+              advanceScreen('ddnsLock'),
+            ),
+          ],
+        );
+        addGroup(t.radio, Icons.settings_input_antenna_outlined, <
+          (IconData, IconData, String, Widget)
+        >[
+          (
+            Icons.cell_tower_outlined,
+            Icons.cell_tower,
+            t.radioSignal,
+            radioScreen('signal'),
           ),
-          ExpansionTile(
-            initiallyExpanded: wifiItems.any((item) {
-              return item.index == state.index;
-            }),
-            leading: const Icon(Icons.wifi_outlined),
-            title: Text(t.wifi),
-            children: [
-              for (final item in wifiItems)
-                _buildDrawerItem(context: context, state: state, def: item),
-            ],
+          (
+            Icons.settings_input_antenna_outlined,
+            Icons.settings_input_antenna,
+            t.networkMode,
+            radioScreen('mode'),
           ),
-          ExpansionTile(
-            initiallyExpanded: radioItems.any((item) {
-              return item.index == state.index;
-            }),
-            leading: const Icon(Icons.settings_input_antenna_outlined),
-            title: Text(t.radio),
-            children: [
-              for (final item in radioItems)
-                _buildDrawerItem(context: context, state: state, def: item),
-            ],
+          (
+            Icons.lock_outlined,
+            Icons.lock,
+            t.bandCellLock,
+            radioScreen('lock'),
           ),
-          ExpansionTile(
-            initiallyExpanded: smsItems.any((item) {
-              return item.index == state.index;
-            }),
-            leading: const Icon(Icons.sms_outlined),
-            title: Text(t.sms),
-            children: [
-              for (final item in smsItems)
-                _buildDrawerItem(context: context, state: state, def: item),
-            ],
+          (
+            Icons.swap_horiz_outlined,
+            Icons.swap_horiz,
+            t.operatorAt,
+            radioScreen('operator'),
           ),
-          ExpansionTile(
-            initiallyExpanded: firewallItems.any((item) {
-              return item.index == state.index;
-            }),
-            leading: const Icon(Icons.shield_outlined),
-            title: Text(t.firewall),
-            children: [
-              for (final item in firewallItems)
-                _buildDrawerItem(context: context, state: state, def: item),
-            ],
-          ),
-          ExpansionTile(
-            initiallyExpanded: advanceItems.any((item) {
-              return item.index == state.index;
-            }),
-            leading: const Icon(Icons.build_outlined),
-            title: Text(t.advanceSettings),
-            children: [
-              for (final item in advanceItems)
-                _buildDrawerItem(context: context, state: state, def: item),
-            ],
-          ),
-          ExpansionTile(
-            initiallyExpanded: systemItems.any((item) {
-              return item.index == state.index;
-            }),
-            leading: const Icon(Icons.router_outlined),
-            title: Text(t.system),
-            children: [
-              for (final item in systemItems)
-                _buildDrawerItem(context: context, state: state, def: item),
-            ],
-          ),
-          _buildDrawerItem(context: context, state: state, def: advancedDef),
-          const Divider(height: 20),
-          _buildDrawerItem(context: context, state: state, def: settingsDef),
-          _buildDrawerItem(context: context, state: state, def: aboutDef),
-          const Divider(height: 20),
+          (Icons.pin_outlined, Icons.pin, t.simPinSettings, radioScreen('sim')),
+          (Icons.radar_outlined, Icons.radar, t.plmnScan, radioScreen('plmn')),
+        ]);
+        addGroup(
+          t.sms,
+          Icons.sms_outlined,
+          <(IconData, IconData, String, Widget)>[
+            (Icons.inbox_outlined, Icons.inbox, t.smsInbox, smsScreen('inbox')),
+            (
+              Icons.outbox_outlined,
+              Icons.outbox,
+              t.smsOutbox,
+              smsScreen('outbox'),
+            ),
+            (
+              Icons.settings_outlined,
+              Icons.settings,
+              t.smsSettings,
+              smsScreen('settings'),
+            ),
+            (
+              Icons.contacts_outlined,
+              Icons.contacts,
+              t.phoneBook,
+              smsScreen('phonebook'),
+            ),
+            (
+              Icons.send_outlined,
+              Icons.send,
+              t.sendSmsTitle,
+              smsScreen('send'),
+            ),
+          ],
+        );
+        addGroup(
+          t.firewall,
+          Icons.shield_outlined,
+          <(IconData, IconData, String, Widget)>[
+            (
+              Icons.shield_outlined,
+              Icons.shield,
+              t.generalSettings,
+              firewallScreen('general'),
+            ),
+            (
+              Icons.security_outlined,
+              Icons.security,
+              t.protectionSettings,
+              firewallScreen('protection'),
+            ),
+            (
+              Icons.swap_horiz_outlined,
+              Icons.swap_horiz,
+              t.portForwarding,
+              firewallScreen('portForwarding'),
+            ),
+            (
+              Icons.filter_alt_outlined,
+              Icons.filter_alt,
+              t.filtersSettings,
+              firewallScreen('filters'),
+            ),
+            (
+              Icons.speed_outlined,
+              Icons.speed,
+              t.bindingSpeedSettings,
+              firewallScreen('bindingSpeed'),
+            ),
+          ],
+        );
+        addGroup(
+          t.system,
+          Icons.router_outlined,
+          <(IconData, IconData, String, Widget)>[
+            (
+              Icons.router_outlined,
+              Icons.router,
+              t.deviceInfo,
+              systemScreen('device'),
+            ),
+            (
+              Icons.phone_android_outlined,
+              Icons.phone_android,
+              t.mobileApnSettings,
+              systemScreen('mobileApn'),
+            ),
+            (
+              Icons.lock_outlined,
+              Icons.lock,
+              t.securitySettings,
+              systemScreen('security'),
+            ),
+            (
+              Icons.access_time_outlined,
+              Icons.access_time,
+              t.dateTimeSettings,
+              systemScreen('datetime'),
+            ),
+            (
+              Icons.miscellaneous_services_outlined,
+              Icons.miscellaneous_services,
+              t.systemServices,
+              systemScreen('services'),
+            ),
+            (
+              Icons.lightbulb_outlined,
+              Icons.lightbulb,
+              t.intelligentSettings,
+              systemScreen('intelligent'),
+            ),
+            (
+              Icons.article_outlined,
+              Icons.article,
+              t.logsGroup,
+              systemScreen('logs'),
+            ),
+            (
+              Icons.system_update_outlined,
+              Icons.system_update,
+              t.upgradeSettings,
+              systemScreen('upgrade'),
+            ),
+            (
+              Icons.construction_outlined,
+              Icons.construction,
+              t.networkTools,
+              systemScreen('tools'),
+            ),
+            (
+              Icons.warning_amber_outlined,
+              Icons.warning_amber,
+              t.dangerZone,
+              systemScreen('danger'),
+            ),
+          ],
+        );
+        addSingle(
+          Icons.tune_outlined,
+          Icons.tune,
+          t.advanced,
+          AdvancedPage(client: client),
+        );
+        drawerChildren.add(const Divider(height: 20));
+        addSingle(
+          Icons.settings_outlined,
+          Icons.settings,
+          t.settings,
+          const SettingsPage(),
+        );
+        addSingle(Icons.info_outline, Icons.info, t.about, const AboutPage());
+        drawerChildren.add(const Divider(height: 20));
+        drawerChildren.add(
           ListTile(
             leading: const Icon(Icons.logout),
             title: Text(t.logout),
@@ -598,7 +714,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-        ];
+        );
 
         return Scaffold(
           appBar: AppBar(

@@ -125,31 +125,6 @@ class _MyAppViewState extends State<_MyAppView> {
         await storage.save(updated);
         return updated;
       }
-      if (saved.password.isNotEmpty && saved.username.isNotEmpty) {
-        final loginRes = await authApi.login(
-          username: saved.username,
-          password: saved.password,
-        );
-        final result = loginRes.data;
-        if (loginRes.isSuccess &&
-            result != null &&
-            (result.sessionId ?? '').isNotEmpty) {
-          final updated = SessionUser(
-            host: saved.host,
-            username: saved.username,
-            password: saved.password,
-            sessionId: result.sessionId ?? saved.sessionId,
-            token: result.token ?? '',
-            auth: result.auth ?? saved.auth,
-            userLevel: result.userLevel ?? saved.userLevel,
-            language: saved.language,
-            rawLoginResponse: result.raw,
-            updatedAtIso: DateTime.now().toIso8601String(),
-          );
-          await storage.save(updated);
-          return updated;
-        }
-      }
     } catch (_) {
       // Silent renewal is best-effort; fall back to the login screen below.
     }

@@ -6,7 +6,6 @@
   "hostHint": "192.168.70.1",
   "usernameLabel": "نام کاربری",
   "passwordLabel": "رمز عبور",
-  "rememberPassword": "ذخیره رمز عبور به صورت محلی",
   "loginButton": "ورود",
   "logout": "خروج",
   "refresh": "بروزرسانی",

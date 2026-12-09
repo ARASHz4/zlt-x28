@@ -78,7 +78,7 @@ Use the same general structure/pattern style as the local reference Flutter proj
   - Do not regress to plain `HttpClient` unless this is handled.
 
 ## Storage Rules
-- **SharedPreferences**: app settings (last host/username, language, theme mode, remember-password flag).
+- **SharedPreferences**: app settings (last host/username, language, theme mode). The router password must never be persisted anywhere (no remember-password feature); it is used only transiently for login.
 - **Hive**: user/session data (sessionId, token, auth, user level, raw login response, etc.).
 - Do not store secrets in the wrong place.
 

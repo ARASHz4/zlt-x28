@@ -134,12 +134,6 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get passwordLabel;
 
-  /// No description provided for @rememberPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Remember password locally'**
-  String get rememberPassword;
-
   /// No description provided for @loginButton.
   ///
   /// In en, this message translates to:

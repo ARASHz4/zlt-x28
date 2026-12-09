@@ -20,7 +20,7 @@ modem's own web panel.
 
 | Screen | What it covers |
 | --- | --- |
-| **Login** | Router host/username/password, remember-password, EN/FA switch, keyboard focus chain, auto-login from saved session |
+| **Login** | Router host/username/password (never stored), EN/FA switch, keyboard focus chain, auto-login from saved session |
 | **Overview** | Signal, network type, battery, connection, device/WAN/Wi‑Fi summaries |
 | **Network** | Connect/disconnect, WAN/LAN/LTE status, DHCP server + port binding, static IP reservations, multi-DHCP, VLAN, static routes, mobile network (auto-dial, flight mode, LTE/NR carrier aggregation), traffic limit + flow reset, broadband PPPoE WAN, multi-WAN, WAN mode/priority, WAN link detection |
 | **Wi-Fi** | 2.4G/5G status, wireless config (master switch, SSIDs, password, auth/cipher, channel), 5G main config, additional SSID slots for both bands, wireless advance (230/231), 5G TPC, WPS (switch + PIN flows), MAC filter |
@@ -94,9 +94,10 @@ lib/
 ## Storage
 
 - **SharedPreferences** — app settings: last host/username, language, theme
-  mode, remember-password flag.
+  mode. The password is **never** saved anywhere (no remember-password
+  feature); it is only used transiently for the login request.
 - **Hive** — session/user data: sessionId, token, auth level, raw login
-  response (and the password only when “remember password” is enabled).
+  response.
 
 ## Requirements
 

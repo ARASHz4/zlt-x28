@@ -28,9 +28,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get passwordLabel => 'رمز عبور';
 
   @override
-  String get rememberPassword => 'ذخیره رمز عبور به صورت محلی';
-
-  @override
   String get loginButton => 'ورود';
 
   @override

@@ -2,7 +2,6 @@ class SessionUser {
   const SessionUser({
     required this.host,
     required this.username,
-    this.password = '',
     this.sessionId = '',
     this.token = '',
     this.auth = '',
@@ -14,7 +13,6 @@ class SessionUser {
 
   final String host;
   final String username;
-  final String password;
   final String sessionId;
   final String token;
   final String auth;
@@ -26,7 +24,6 @@ class SessionUser {
   SessionUser copyWith({
     String? host,
     String? username,
-    String? password,
     String? sessionId,
     String? token,
     String? auth,
@@ -38,7 +35,6 @@ class SessionUser {
     return SessionUser(
       host: host ?? this.host,
       username: username ?? this.username,
-      password: password ?? this.password,
       sessionId: sessionId ?? this.sessionId,
       token: token ?? this.token,
       auth: auth ?? this.auth,
@@ -53,7 +49,6 @@ class SessionUser {
     return <String, dynamic>{
       'host': host,
       'username': username,
-      'password': password,
       'sessionId': sessionId,
       'token': token,
       'auth': auth,
@@ -69,7 +64,6 @@ class SessionUser {
     return SessionUser(
       host: json['host']?.toString() ?? '',
       username: json['username']?.toString() ?? '',
-      password: json['password']?.toString() ?? '',
       sessionId: json['sessionId']?.toString() ?? '',
       token: json['token']?.toString() ?? '',
       auth: json['auth']?.toString() ?? json['AUTH']?.toString() ?? '',

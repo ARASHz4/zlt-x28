@@ -29,19 +29,17 @@ class LoginSubmitted extends LoginEvent {
     required this.host,
     required this.username,
     required this.password,
-    required this.rememberPassword,
     required this.languageCode,
   });
 
   final String host;
   final String username;
   final String password;
-  final bool rememberPassword;
   final String languageCode;
 
   @override
   List<Object?> get props {
-    return <Object?>[host, username, password, rememberPassword, languageCode];
+    return <Object?>[host, username, password, languageCode];
   }
 }
 

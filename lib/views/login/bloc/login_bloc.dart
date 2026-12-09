@@ -33,20 +33,12 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     final username = (savedSession?.username.isNotEmpty ?? false)
         ? savedSession!.username
         : settings.username;
-    final password =
-        (settings.rememberPassword &&
-            (savedSession?.password.isNotEmpty ?? false))
-        ? savedSession!.password
-        : '';
-
     emit(
       state.copyWith(
         loading: false,
         host: host,
         username: username,
-        password: password,
         languageCode: settings.language,
-        rememberPassword: settings.rememberPassword,
         savedSession: savedSession,
         clearSavedSession: savedSession == null,
         autoNavigateToHome:
@@ -98,13 +90,11 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     final result = res.data!;
     await _settingsStorage.saveLastHost(event.host);
     await _settingsStorage.saveLastUsername(event.username);
-    await _settingsStorage.saveRememberPassword(event.rememberPassword);
     await _settingsStorage.saveLanguage(event.languageCode);
 
     final session = SessionUser(
       host: event.host,
       username: event.username,
-      password: event.rememberPassword ? event.password : '',
       sessionId: result.sessionId ?? '',
       token: result.token ?? '',
       auth: result.auth ?? '',
@@ -121,8 +111,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         loading: false,
         host: event.host,
         username: event.username,
-        password: event.rememberPassword ? event.password : '',
-        rememberPassword: event.rememberPassword,
         languageCode: event.languageCode,
         savedSession: session,
         result: result,

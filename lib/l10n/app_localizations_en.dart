@@ -28,9 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordLabel => 'Password';
 
   @override
-  String get rememberPassword => 'Remember password locally';
-
-  @override
   String get loginButton => 'Login';
 
   @override

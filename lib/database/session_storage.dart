@@ -11,6 +11,15 @@ class SessionStorage {
     if (!Hive.isBoxOpen(boxName)) {
       await Hive.openBox<dynamic>(boxName);
     }
+    final storage = SessionStorage();
+    final saved = storage.read();
+    if (saved == null) {
+      return;
+    }
+    // Rewriting without the removed password field and compacting purges
+    // the legacy password bytes from older box frames.
+    await storage.save(saved);
+    await Hive.box<dynamic>(boxName).compact();
   }
 
   Box<dynamic> get _box {

@@ -49,7 +49,6 @@ class _LoginViewState extends State<_LoginView> {
   final TextEditingController _userController = TextEditingController();
   final TextEditingController _passController = TextEditingController();
   bool _obscure = true;
-  bool _rememberPassword = false;
   final FocusNode _userFocus = FocusNode();
   final FocusNode _passFocus = FocusNode();
   bool _didSyncControllers = false;
@@ -70,8 +69,6 @@ class _LoginViewState extends State<_LoginView> {
     }
     _ipController.text = state.host;
     _userController.text = state.username;
-    _passController.text = state.password;
-    _rememberPassword = state.rememberPassword;
     _didSyncControllers = true;
   }
 
@@ -85,7 +82,6 @@ class _LoginViewState extends State<_LoginView> {
         host: _ipController.text.trim(),
         username: _userController.text.trim(),
         password: _passController.text,
-        rememberPassword: _rememberPassword,
         languageCode: state.languageCode,
       ),
     );
@@ -331,19 +327,6 @@ class _LoginViewState extends State<_LoginView> {
                                     },
                                   ),
                                   const SizedBox(height: 4),
-                                  CheckboxListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    visualDensity: VisualDensity.compact,
-                                    value: _rememberPassword,
-                                    onChanged: (v) {
-                                      setState(() {
-                                        _rememberPassword = v ?? false;
-                                      });
-                                    },
-                                    title: Text(t.rememberPassword),
-                                    controlAffinity:
-                                        ListTileControlAffinity.leading,
-                                  ),
                                   const SizedBox(height: 12),
                                   FilledButton.icon(
                                     style: FilledButton.styleFrom(

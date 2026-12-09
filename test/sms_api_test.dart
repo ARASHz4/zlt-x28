@@ -15,6 +15,7 @@ void main() {
   final host = envHost.isNotEmpty
       ? envHost
       : (Platform.environment['ZLT_HOST'] ?? '192.168.70.1');
+  final envToken = Platform.environment['ZLT_TOKEN'] ?? '';
   final allowSmsSend = Platform.environment['ZLT_ALLOW_SMS_SEND'] == 'true';
   final smsNumber = Platform.environment['ZLT_SMS_NUMBER'] ?? '';
   final smsText = Platform.environment['ZLT_SMS_TEXT'] ?? '';
@@ -27,7 +28,7 @@ void main() {
     await Hive.openBox<dynamic>('session');
 
     final client = BaseHttpClient(host: host);
-    client.setSession(sessionId: sessionId, language: 'EN');
+    client.setSession(sessionId: sessionId, language: 'EN', token: envToken);
     final api = SmsApi(client);
 
     final checks = <String, Future<HttpResponse<dynamic>> Function()>{
@@ -72,7 +73,7 @@ void main() {
       await Hive.openBox<dynamic>('session');
 
       final client = BaseHttpClient(host: host);
-      client.setSession(sessionId: sessionId, language: 'EN');
+      client.setSession(sessionId: sessionId, language: 'EN', token: envToken);
       final api = SmsApi(client);
 
       final res = await api.sendSms(
@@ -100,7 +101,7 @@ void main() {
       await Hive.openBox<dynamic>('session');
 
       final client = BaseHttpClient(host: host);
-      client.setSession(sessionId: sessionId, language: 'EN');
+      client.setSession(sessionId: sessionId, language: 'EN', token: envToken);
       final api = SmsApi(client);
 
       final res = await api.sendUssd(

@@ -15,6 +15,7 @@ void main() {
   final host = envHost.isNotEmpty
       ? envHost
       : (Platform.environment['ZLT_HOST'] ?? '192.168.70.1');
+  final envToken = Platform.environment['ZLT_TOKEN'] ?? '';
 
   test('DeviceApi read endpoints', () async {
     final dir = Directory.systemTemp.createTempSync('zlt_device_api_test_');
@@ -22,7 +23,7 @@ void main() {
     await Hive.openBox<dynamic>('session');
 
     final client = BaseHttpClient(host: host);
-    client.setSession(sessionId: sessionId, language: 'EN');
+    client.setSession(sessionId: sessionId, language: 'EN', token: envToken);
     final api = DeviceApi(client);
 
     final checks = <String, Future<HttpResponse<dynamic>> Function()>{

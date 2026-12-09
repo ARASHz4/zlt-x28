@@ -15,6 +15,7 @@ void main() {
   final host = envHost.isNotEmpty
       ? envHost
       : (Platform.environment['ZLT_HOST'] ?? '192.168.70.1');
+  final envToken = Platform.environment['ZLT_TOKEN'] ?? '';
   final allowStateChanging = Platform.environment['ZLT_ALLOW_STATE_CHANGING'] == 'true';
 
   test('RadioApi read endpoints', () async {
@@ -23,7 +24,7 @@ void main() {
     await Hive.openBox<dynamic>('session');
 
     final client = BaseHttpClient(host: host);
-    client.setSession(sessionId: sessionId, language: 'EN');
+    client.setSession(sessionId: sessionId, language: 'EN', token: envToken);
     final api = RadioApi(client);
 
     final checks = <String, Future<HttpResponse<dynamic>> Function()>{
@@ -80,7 +81,7 @@ void main() {
       await Hive.openBox<dynamic>('session');
 
       final client = BaseHttpClient(host: host);
-      client.setSession(sessionId: sessionId, language: 'EN');
+      client.setSession(sessionId: sessionId, language: 'EN', token: envToken);
       final api = RadioApi(client);
 
       // Intentionally conservative: only AT command query by default.

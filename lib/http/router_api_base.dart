@@ -1,5 +1,6 @@
 import 'package:zlt_x28/parse_json/router_parse_json.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
+import 'package:zlt_x28/http/session_guard.dart';
 import 'package:zlt_x28/http/models/http_error.dart';
 
 class RouterApiBase {
@@ -55,6 +56,10 @@ class RouterApiBase {
 
     if (!isExplicitFailure && !isAuthError && !isHttpFailure) {
       return null;
+    }
+
+    if (isAuthError) {
+      SessionGuard.notifyExpired();
     }
 
     return HttpError.fromJson(

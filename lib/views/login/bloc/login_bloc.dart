@@ -4,16 +4,15 @@ import 'package:zlt_x28/database/session_storage.dart';
 import 'package:zlt_x28/database/settings_storage.dart';
 import 'package:zlt_x28/http/auth_api.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
+import 'package:zlt_x28/http/session_guard.dart';
 import 'package:zlt_x28/models/session_user.dart';
 
 part 'login_event.dart';
 part 'login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  LoginBloc({
-    required this._settingsStorage,
-    required this._sessionStorage,
-  })  : super(const LoginState.initial()) {
+  LoginBloc({required this._settingsStorage, required this._sessionStorage})
+    : super(const LoginState.initial()) {
     on<LoginStarted>(_onStarted);
     on<LoginLanguageChanged>(_onLanguageChanged);
     on<LoginSubmitted>(_onSubmitted);
@@ -28,9 +27,15 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     final settings = await _settingsStorage.load();
     final savedSession = _sessionStorage.read();
 
-    final host = (savedSession?.host.isNotEmpty ?? false) ? savedSession!.host : settings.host;
-    final username = (savedSession?.username.isNotEmpty ?? false) ? savedSession!.username : settings.username;
-    final password = (settings.rememberPassword && (savedSession?.password.isNotEmpty ?? false))
+    final host = (savedSession?.host.isNotEmpty ?? false)
+        ? savedSession!.host
+        : settings.host;
+    final username = (savedSession?.username.isNotEmpty ?? false)
+        ? savedSession!.username
+        : settings.username;
+    final password =
+        (settings.rememberPassword &&
+            (savedSession?.password.isNotEmpty ?? false))
         ? savedSession!.password
         : '';
 
@@ -44,24 +49,41 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         rememberPassword: settings.rememberPassword,
         savedSession: savedSession,
         clearSavedSession: savedSession == null,
-        autoNavigateToHome: savedSession != null && savedSession.sessionId.isNotEmpty,
+        autoNavigateToHome:
+            savedSession != null && savedSession.sessionId.isNotEmpty,
         clearError: true,
       ),
     );
   }
 
-  Future<void> _onLanguageChanged(LoginLanguageChanged event, Emitter<LoginState> emit) async {
+  Future<void> _onLanguageChanged(
+    LoginLanguageChanged event,
+    Emitter<LoginState> emit,
+  ) async {
     await _settingsStorage.saveLanguage(event.languageCode);
     emit(state.copyWith(languageCode: event.languageCode));
   }
 
-  Future<void> _onSubmitted(LoginSubmitted event, Emitter<LoginState> emit) async {
-    emit(state.copyWith(loading: true, clearError: true, clearResult: true, autoNavigateToHome: false));
+  Future<void> _onSubmitted(
+    LoginSubmitted event,
+    Emitter<LoginState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        loading: true,
+        clearError: true,
+        clearResult: true,
+        autoNavigateToHome: false,
+      ),
+    );
 
     final client = BaseHttpClient(host: event.host);
     client.setSession(language: event.languageCode.toUpperCase());
     final authApi = AuthApi(client);
-    final res = await authApi.login(username: event.username, password: event.password);
+    final res = await authApi.login(
+      username: event.username,
+      password: event.password,
+    );
 
     if (res.isFailure) {
       emit(
@@ -92,6 +114,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       updatedAtIso: DateTime.now().toIso8601String(),
     );
     await _sessionStorage.save(session);
+    SessionGuard.reset();
 
     emit(
       state.copyWith(
@@ -109,7 +132,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     );
   }
 
-  void _onAutoNavigationConsumed(LoginAutoNavigationConsumed event, Emitter<LoginState> emit) {
+  void _onAutoNavigationConsumed(
+    LoginAutoNavigationConsumed event,
+    Emitter<LoginState> emit,
+  ) {
     emit(state.copyWith(autoNavigateToHome: false));
   }
 }

@@ -40,6 +40,7 @@ import 'package:zlt_x28/models/reboot_device_response.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
+import 'package:zlt_x28/http/session_guard.dart';
 
 class SystemApi extends RouterApiBase {
   SystemApi(super.client);
@@ -1144,6 +1145,7 @@ class SystemApi extends RouterApiBase {
     );
     final text = response.data?.toString() ?? '';
     if (text.contains('"message":"NO_AUTH"')) {
+      SessionGuard.notifyExpired();
       return HttpFailure(httpErrorFromResponse(401, text));
     }
     return HttpSuccess(

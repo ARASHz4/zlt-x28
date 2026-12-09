@@ -116,9 +116,11 @@ class _MyAppViewState extends State<_MyAppView> {
         token: saved.token,
       );
       final authApi = AuthApi(client);
-      final resetRes = await authApi.resetLoginTime();
-      final resetToken = resetRes.data?.token ?? '';
-      if (resetRes.isSuccess && resetToken.isNotEmpty) {
+      final resetRes = saved.token.isEmpty
+          ? null
+          : await authApi.resetLoginTime();
+      final resetToken = resetRes?.data?.token ?? '';
+      if (resetRes != null && resetRes.isSuccess && resetToken.isNotEmpty) {
         final updated = saved.copyWith(token: resetToken);
         await storage.save(updated);
         return updated;

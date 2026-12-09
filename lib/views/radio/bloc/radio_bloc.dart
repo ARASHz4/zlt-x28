@@ -48,6 +48,22 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     String? err;
     if (signalRes.isFailure) {
       err = signalRes.error?.displayMessage();
+    } else if (modeRes.isFailure) {
+      err = modeRes.error?.displayMessage();
+    } else if (bandRes.isFailure) {
+      err = bandRes.error?.displayMessage();
+    } else if (cellsRes.isFailure) {
+      err = cellsRes.error?.displayMessage();
+    } else if (cellLockRes.isFailure) {
+      err = cellLockRes.error?.displayMessage();
+    } else if (plmnScanRes.isFailure) {
+      err = plmnScanRes.error?.displayMessage();
+    } else if (plmnLockRes.isFailure) {
+      err = plmnLockRes.error?.displayMessage();
+    } else if (simStatusRes.isFailure) {
+      err = simStatusRes.error?.displayMessage();
+    } else if (unlockSimRes.isFailure) {
+      err = unlockSimRes.error?.displayMessage();
     }
 
     emit(

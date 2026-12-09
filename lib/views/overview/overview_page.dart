@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/device_api.dart';
 import 'package:zlt_x28/http/network_api.dart';
@@ -52,7 +53,12 @@ class _OverviewView extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    return BlocBuilder<OverviewBloc, OverviewState>(
+    return BlocConsumer<OverviewBloc, OverviewState>(
+      listener: (context, state) {
+        if (state.errorMessage != null && !state.loading) {
+          context.showError(message: state.errorMessage!);
+        }
+      },
       builder: (context, state) {
         if (state.loading) {
           return LoadingBlock(label: t.loading);
@@ -91,13 +97,6 @@ class _OverviewView extends StatelessWidget {
                     if (state.lastUpdated != null) ...[
                       const SizedBox(height: 6),
                       Text('${t.lastUpdated}: ${state.lastUpdated!.toLocal()}'),
-                    ],
-                    if (state.errorMessage != null) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        state.errorMessage!,
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
                     ],
                     const SizedBox(height: 12),
                     FilledButton.icon(

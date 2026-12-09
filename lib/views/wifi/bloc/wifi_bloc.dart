@@ -49,14 +49,21 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     final wifi5 = await _wifiApi.getWifi5gInfo();
     final wireless = await _wifiApi.getWirelessConfig();
     final wifi5gMain = await _wifiApi.getWireless5gConfig(subcmd: 0);
+    String? slotError;
     final slots24 = <Map<String, dynamic>>[];
     for (final subcmd in <int>[1, 2, 3]) {
       final res = await _wifiApi.getWirelessConfig(subcmd: subcmd);
+      if (res.isFailure && slotError == null) {
+        slotError = res.error?.displayMessage();
+      }
       slots24.add(res.data?.toJson() ?? const <String, dynamic>{});
     }
     final slots5g = <Map<String, dynamic>>[];
     for (final subcmd in <int>[1, 2, 3]) {
       final res = await _wifiApi.getWireless5gConfig(subcmd: subcmd);
+      if (res.isFailure && slotError == null) {
+        slotError = res.error?.displayMessage();
+      }
       slots5g.add(res.data?.toJson() ?? const <String, dynamic>{});
     }
     final advance24 = await _wifiApi.getWirelessAdvance();
@@ -75,6 +82,20 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       err = wireless.error?.displayMessage();
     } else if (wifi5gMain.isFailure) {
       err = wifi5gMain.error?.displayMessage();
+    } else if (advance24.isFailure) {
+      err = advance24.error?.displayMessage();
+    } else if (advance5g.isFailure) {
+      err = advance5g.error?.displayMessage();
+    } else if (tpc.isFailure) {
+      err = tpc.error?.displayMessage();
+    } else if (wps.isFailure) {
+      err = wps.error?.displayMessage();
+    } else if (mac24.isFailure) {
+      err = mac24.error?.displayMessage();
+    } else if (mac5.isFailure) {
+      err = mac5.error?.displayMessage();
+    } else if (slotError != null) {
+      err = slotError;
     }
 
     emit(

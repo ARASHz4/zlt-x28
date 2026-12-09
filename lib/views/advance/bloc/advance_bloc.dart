@@ -73,6 +73,67 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     final voipAdvanceRes = await _advanceApi.getVoipAdvance();
     final antennaRes = await _advanceApi.getAntennaStatus();
     final ipsecStatusRes = await _advanceApi.getIpsecStatus();
+
+    String? err;
+    if (displaySolutionRes.isFailure) {
+      err = displaySolutionRes.error?.displayMessage();
+    } else if (ueConfigRes.isFailure) {
+      err = ueConfigRes.error?.displayMessage();
+    } else if (rsrpThresholdRes.isFailure) {
+      err = rsrpThresholdRes.error?.displayMessage();
+    } else if (warmControlRes.isFailure) {
+      err = warmControlRes.error?.displayMessage();
+    } else if (sleepRes.isFailure) {
+      err = sleepRes.error?.displayMessage();
+    } else if (snmpRes.isFailure) {
+      err = snmpRes.error?.displayMessage();
+    } else if (tr069Res.isFailure) {
+      err = tr069Res.error?.displayMessage();
+    } else if (tr369Res.isFailure) {
+      err = tr369Res.error?.displayMessage();
+    } else if (portalRes.isFailure) {
+      err = portalRes.error?.displayMessage();
+    } else if (oneNetRes.isFailure) {
+      err = oneNetRes.error?.displayMessage();
+    } else if (dmPlatformRes.isFailure) {
+      err = dmPlatformRes.error?.displayMessage();
+    } else if (telecomDmRes.isFailure) {
+      err = telecomDmRes.error?.displayMessage();
+    } else if (linkDmRes.isFailure) {
+      err = linkDmRes.error?.displayMessage();
+    } else if (mqttRes.isFailure) {
+      err = mqttRes.error?.displayMessage();
+    } else if (ipPassthroughRes.isFailure) {
+      err = ipPassthroughRes.error?.displayMessage();
+    } else if (multiIpPassthroughRes.isFailure) {
+      err = multiIpPassthroughRes.error?.displayMessage();
+    } else if (ddnsRes.isFailure) {
+      err = ddnsRes.error?.displayMessage();
+    } else if (sipAlgRes.isFailure) {
+      err = sipAlgRes.error?.displayMessage();
+    } else if (pciLockRes.isFailure) {
+      err = pciLockRes.error?.displayMessage();
+    } else if (vpnGenericRes.isFailure) {
+      err = vpnGenericRes.error?.displayMessage();
+    } else if (l2tpv3Res.isFailure) {
+      err = l2tpv3Res.error?.displayMessage();
+    } else if (greRes.isFailure) {
+      err = greRes.error?.displayMessage();
+    } else if (ipsecRes.isFailure) {
+      err = ipsecRes.error?.displayMessage();
+    } else if (vxlanRes.isFailure) {
+      err = vxlanRes.error?.displayMessage();
+    } else if (voiceAdvanceRes.isFailure) {
+      err = voiceAdvanceRes.error?.displayMessage();
+    } else if (voiceBasicRes.isFailure) {
+      err = voiceBasicRes.error?.displayMessage();
+    } else if (voipAdvanceRes.isFailure) {
+      err = voipAdvanceRes.error?.displayMessage();
+    } else if (antennaRes.isFailure) {
+      err = antennaRes.error?.displayMessage();
+    } else if (ipsecStatusRes.isFailure) {
+      err = ipsecStatusRes.error?.displayMessage();
+    }
     emit(
       state.copyWith(
         loading: false,
@@ -110,7 +171,8 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
         voipAdvance: voipAdvanceRes.data?.toJson() ?? const <String, dynamic>{},
         antenna: antennaRes.data?.toJson() ?? const <String, dynamic>{},
         ipsecStatus: ipsecStatusRes.data?.toJson() ?? const <String, dynamic>{},
-        clearError: true,
+        errorMessage: err,
+        clearError: err == null,
       ),
     );
   }

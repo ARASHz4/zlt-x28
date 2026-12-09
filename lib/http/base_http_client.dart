@@ -160,7 +160,7 @@ class BaseHttpClient {
   }
 
   Future<void> refreshToken() async {
-    if (_refreshingToken || sessionId.isEmpty) {
+    if (_refreshingToken || sessionId.isEmpty || token.isEmpty) {
       return;
     }
     _refreshingToken = true;

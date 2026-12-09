@@ -71,6 +71,40 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
       err = fwSwitchRes.error?.displayMessage();
     } else if (dmzRes.isFailure) {
       err = dmzRes.error?.displayMessage();
+    } else if (remoteRes.isFailure) {
+      err = remoteRes.error?.displayMessage();
+    } else if (upnpRes.isFailure) {
+      err = upnpRes.error?.displayMessage();
+    } else if (ddosRes.isFailure) {
+      err = ddosRes.error?.displayMessage();
+    } else if (simpleRes.isFailure) {
+      err = simpleRes.error?.displayMessage();
+    } else if (parentRes.isFailure) {
+      err = parentRes.error?.displayMessage();
+    } else if (portForwardRes.isFailure) {
+      err = portForwardRes.error?.displayMessage();
+    } else if (systemPortRes.isFailure) {
+      err = systemPortRes.error?.displayMessage();
+    } else if (ipPortRes.isFailure) {
+      err = ipPortRes.error?.displayMessage();
+    } else if (macFilterRes.isFailure) {
+      err = macFilterRes.error?.displayMessage();
+    } else if (portFilterRes.isFailure) {
+      err = portFilterRes.error?.displayMessage();
+    } else if (urlFilterRes.isFailure) {
+      err = urlFilterRes.error?.displayMessage();
+    } else if (bindingRes.isFailure) {
+      err = bindingRes.error?.displayMessage();
+    } else if (speedRes.isFailure) {
+      err = speedRes.error?.displayMessage();
+    } else if (gameRes.isFailure) {
+      err = gameRes.error?.displayMessage();
+    } else if (defaultRes.isFailure) {
+      err = defaultRes.error?.displayMessage();
+    } else if (macDefaultRes.isFailure) {
+      err = macDefaultRes.error?.displayMessage();
+    } else if (urlDefaultRes.isFailure) {
+      err = urlDefaultRes.error?.displayMessage();
     }
 
     emit(

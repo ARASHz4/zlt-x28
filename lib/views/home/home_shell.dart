@@ -106,6 +106,9 @@ class _HomeShellView extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     return BlocConsumer<HomeBloc, HomeState>(
       listener: (context, state) {
+        if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
+          context.showError(message: state.errorMessage!);
+        }
         if (state.loggedOut) {
           context.navigatorPushAndRemoveUntil(
             screen: LoginPage(

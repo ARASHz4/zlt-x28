@@ -66,6 +66,28 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       err = lteRes.error?.displayMessage();
     } else if (dhcpRes.isFailure) {
       err = dhcpRes.error?.displayMessage();
+    } else if (multiRes.isFailure) {
+      err = multiRes.error?.displayMessage();
+    } else if (vlanRes.isFailure) {
+      err = vlanRes.error?.displayMessage();
+    } else if (leaseRes.isFailure) {
+      err = leaseRes.error?.displayMessage();
+    } else if (bindingRes.isFailure) {
+      err = bindingRes.error?.displayMessage();
+    } else if (routeRes.isFailure) {
+      err = routeRes.error?.displayMessage();
+    } else if (networkSetRes.isFailure) {
+      err = networkSetRes.error?.displayMessage();
+    } else if (trafficRes.isFailure) {
+      err = trafficRes.error?.displayMessage();
+    } else if (broadbandRes.isFailure) {
+      err = broadbandRes.error?.displayMessage();
+    } else if (multiWanRes.isFailure) {
+      err = multiWanRes.error?.displayMessage();
+    } else if (netModeRes.isFailure) {
+      err = netModeRes.error?.displayMessage();
+    } else if (wanLinkRes.isFailure) {
+      err = wanLinkRes.error?.displayMessage();
     }
 
     emit(

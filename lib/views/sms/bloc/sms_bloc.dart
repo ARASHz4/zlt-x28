@@ -24,12 +24,16 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
 
   final SmsApi _smsApi;
 
-  Future<List<SmsEntry>> _fetchAllSms(int subcmd) async {
+  Future<(List<SmsEntry>, String?)> _fetchAllSms(int subcmd) async {
     final all = <SmsEntry>[];
     var page = 1;
+    String? failure;
     while (true) {
       final res = await _smsApi.getSmsList(pageNum: page, subcmd: subcmd);
       if (res.isFailure || res.data == null) {
+        if (page == 1) {
+          failure = res.error?.displayMessage() ?? 'Error';
+        }
         break;
       }
       final entries = res.data!.entries;
@@ -46,14 +50,16 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       }
       page++;
     }
-    return all;
+    return (all, failure);
   }
 
   Future<void> _onLoad(SmsEvent event, Emitter<SmsState> emit) async {
     emit(state.copyWith(loading: true, clearError: true, clearMessage: true));
     final res = await _smsApi.getSmsInfo();
-    final inbox = await _fetchAllSms(0);
-    final outbox = await _fetchAllSms(1);
+    final inboxResult = await _fetchAllSms(0);
+    final inbox = inboxResult.$1;
+    final outboxResult = await _fetchAllSms(1);
+    final outbox = outboxResult.$1;
     final settingRes = await _smsApi.getSmsSetting();
     final phoneBook = await _fetchPhoneBook();
 
@@ -64,6 +70,9 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     } else {
       info = res.data!.toJson();
     }
+    errorMessage ??= inboxResult.$2;
+    errorMessage ??= outboxResult.$2;
+    errorMessage ??= phoneBook.$3;
 
     emit(
       state.copyWith(
@@ -213,13 +222,17 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     add(const SmsRefreshed());
   }
 
-  Future<(List<dynamic>, int)> _fetchPhoneBook() async {
+  Future<(List<dynamic>, int, String?)> _fetchPhoneBook() async {
     final all = <dynamic>[];
     var page = 1;
     var total = 0;
+    String? failure;
     while (true) {
       final res = await _smsApi.getPhoneBook(pageNum: page, perPage: 10);
       if (res.isFailure || res.data == null) {
+        if (page == 1) {
+          failure = res.error?.displayMessage() ?? 'Error';
+        }
         break;
       }
       final raw = res.data!.toJson();
@@ -239,7 +252,7 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       }
       page++;
     }
-    return (all, total);
+    return (all, total, failure);
   }
 
   Future<void> _onSmsSetting(

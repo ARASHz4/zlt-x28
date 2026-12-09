@@ -6,24 +6,31 @@ class HomeState extends Equatable {
     required this.index,
     required this.loggingOut,
     this.loggedOut = false,
+    this.errorMessage,
+    this.clearError = false,
   });
 
   final SessionUser session;
   final int index;
   final bool loggingOut;
   final bool loggedOut;
+  final String? errorMessage;
+  final bool clearError;
 
   HomeState copyWith({
     SessionUser? session,
     int? index,
     bool? loggingOut,
     bool? loggedOut,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return HomeState(
       session: session ?? this.session,
       index: index ?? this.index,
       loggingOut: loggingOut ?? this.loggingOut,
       loggedOut: loggedOut ?? this.loggedOut,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -37,6 +44,7 @@ class HomeState extends Equatable {
       index,
       loggingOut,
       loggedOut,
+      errorMessage ?? '',
     ];
   }
 }

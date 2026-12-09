@@ -97,6 +97,58 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     String? err;
     if (sys.isFailure) {
       err = sys.error?.displayMessage();
+    } else if (dev.isFailure) {
+      err = dev.error?.displayMessage();
+    } else if (ver.isFailure) {
+      err = ver.error?.displayMessage();
+    } else if (data.isFailure) {
+      err = data.error?.displayMessage();
+    } else if (roam.isFailure) {
+      err = roam.error?.displayMessage();
+    } else if (apn.isFailure) {
+      err = apn.error?.displayMessage();
+    } else if (dateTimeRes.isFailure) {
+      err = dateTimeRes.error?.displayMessage();
+    } else if (dstRes.isFailure) {
+      err = dstRes.error?.displayMessage();
+    } else if (adbRes.isFailure) {
+      err = adbRes.error?.displayMessage();
+    } else if (modemLogRes.isFailure) {
+      err = modemLogRes.error?.displayMessage();
+    } else if (serviceRes.isFailure) {
+      err = serviceRes.error?.displayMessage();
+    } else if (sshRes.isFailure) {
+      err = sshRes.error?.displayMessage();
+    } else if (commLogRes.isFailure) {
+      err = commLogRes.error?.displayMessage();
+    } else if (unormalRes.isFailure) {
+      err = unormalRes.error?.displayMessage();
+    } else if (tr069LogRes.isFailure) {
+      err = tr069LogRes.error?.displayMessage();
+    } else if (sfpRes.isFailure) {
+      err = sfpRes.error?.displayMessage();
+    } else if (lightsRes.isFailure) {
+      err = lightsRes.error?.displayMessage();
+    } else if (wifiSchedRes.isFailure) {
+      err = wifiSchedRes.error?.displayMessage();
+    } else if (restartRes.isFailure) {
+      err = restartRes.error?.displayMessage();
+    } else if (logInfoRes.isFailure) {
+      err = logInfoRes.error?.displayMessage();
+    } else if (remoteCapRes.isFailure) {
+      err = remoteCapRes.error?.displayMessage();
+    } else if (selfCheckRes.isFailure) {
+      err = selfCheckRes.error?.displayMessage();
+    } else if (autoUpgradeRes.isFailure) {
+      err = autoUpgradeRes.error?.displayMessage();
+    } else if (detectionRes.isFailure) {
+      err = detectionRes.error?.displayMessage();
+    } else if (fotaRes.isFailure) {
+      err = fotaRes.error?.displayMessage();
+    } else if (multiApnRes.isFailure) {
+      err = multiApnRes.error?.displayMessage();
+    } else if (apnProcessRes.isFailure) {
+      err = apnProcessRes.error?.displayMessage();
     }
 
     emit(

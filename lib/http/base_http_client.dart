@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:hive/hive.dart';
 
@@ -55,6 +56,12 @@ class BaseHttpClient {
       );
 
       _dio!.httpClientAdapter = RawSocketAdapter();
+
+      if (kDebugMode) {
+        _dio!.interceptors.add(
+          LogInterceptor(requestBody: true, responseBody: true),
+        );
+      }
 
       _dio!.interceptors.add(
         InterceptorsWrapper(

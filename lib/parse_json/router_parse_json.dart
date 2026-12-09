@@ -44,6 +44,14 @@ import 'package:zlt_x28/models/broadband_config_response.dart';
 import 'package:zlt_x28/models/multi_wan_config_response.dart';
 import 'package:zlt_x28/models/network_mode_switch_response.dart';
 import 'package:zlt_x28/models/wan_link_detect_response.dart';
+import 'package:zlt_x28/models/wireless_5g_config_response.dart';
+import 'package:zlt_x28/models/wireless_advance_response.dart';
+import 'package:zlt_x28/models/wireless_5g_advance_response.dart';
+import 'package:zlt_x28/models/wlan_5g_tpc_response.dart';
+import 'package:zlt_x28/models/wps_config_response.dart';
+import 'package:zlt_x28/models/wps_pin_response.dart';
+import 'package:zlt_x28/models/open_random_pin_response.dart';
+import 'package:zlt_x28/models/mac_filter_response.dart';
 
 import 'dart:convert';
 
@@ -337,5 +345,37 @@ class RouterParseJson {
 
   WanLinkDetectResponse wanLinkDetectResponse(Map<String, dynamic> json) {
     return WanLinkDetectResponse.fromJson(json);
+  }
+
+  Wireless5gConfigResponse wireless5gConfigResponse(Map<String, dynamic> json) {
+    return Wireless5gConfigResponse.fromJson(json);
+  }
+
+  WirelessAdvanceResponse wirelessAdvanceResponse(Map<String, dynamic> json) {
+    return WirelessAdvanceResponse.fromJson(json);
+  }
+
+  Wireless5gAdvanceResponse wireless5gAdvanceResponse(Map<String, dynamic> json) {
+    return Wireless5gAdvanceResponse.fromJson(json);
+  }
+
+  Wlan5gTpcResponse wlan5gTpcResponse(Map<String, dynamic> json) {
+    return Wlan5gTpcResponse.fromJson(json);
+  }
+
+  WpsConfigResponse wpsConfigResponse(Map<String, dynamic> json) {
+    return WpsConfigResponse.fromJson(json);
+  }
+
+  WpsPinResponse wpsPinResponse(Map<String, dynamic> json) {
+    return WpsPinResponse.fromJson(json);
+  }
+
+  OpenRandomPinResponse openRandomPinResponse(Map<String, dynamic> json) {
+    return OpenRandomPinResponse.fromJson(json);
+  }
+
+  MacFilterResponse macFilterResponse(Map<String, dynamic> json) {
+    return MacFilterResponse.fromJson(json);
   }
 }

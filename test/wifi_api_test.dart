@@ -35,6 +35,33 @@ void main() {
       'getWirelessConfig': () {
         return api.getWirelessConfig();
       },
+      'getWirelessConfig(subcmd:1)': () {
+        return api.getWirelessConfig(subcmd: 1);
+      },
+      'getWireless5gConfig(subcmd:0)': () {
+        return api.getWireless5gConfig(subcmd: 0);
+      },
+      'getWireless5gConfig(subcmd:1)': () {
+        return api.getWireless5gConfig(subcmd: 1);
+      },
+      'getWirelessAdvance': () {
+        return api.getWirelessAdvance();
+      },
+      'getWireless5gAdvance': () {
+        return api.getWireless5gAdvance();
+      },
+      'getWlan5gTpc': () {
+        return api.getWlan5gTpc();
+      },
+      'getWpsConfig': () {
+        return api.getWpsConfig(subcmd: 0);
+      },
+      'getMacFilter(2.4G)': () {
+        return api.getMacFilter(subcmd: '1');
+      },
+      'getMacFilter(5G)': () {
+        return api.getMacFilter(subcmd: '0');
+      },
     };
 
     final failures = <String>[];

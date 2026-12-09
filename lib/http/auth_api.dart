@@ -125,15 +125,26 @@ class AuthApi extends RouterApiBase {
     };
 
     final result = parse.loginResult(merged);
-    if (result != null &&
+    final loggedIn =
+        result != null &&
         result.success == true &&
-        (result.sessionId ?? '').isNotEmpty) {
-      client.setSession(
-        sessionId: result.sessionId,
-        language: client.language,
-        token: result.token,
+        (result.sessionId ?? '').isNotEmpty &&
+        result.loginFail != '1' &&
+        result.loginFail2 != '1';
+    if (!loggedIn) {
+      final message = result?.message ?? '';
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode ?? 200, <String, dynamic>{
+          ...json,
+          'message': message.isNotEmpty ? message : 'Login failed',
+        }),
       );
     }
+    client.setSession(
+      sessionId: result.sessionId,
+      language: client.language,
+      token: result.token,
+    );
 
     return HttpSuccess(result);
   }

@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/database/session_storage.dart';
@@ -11,8 +13,12 @@ part 'login_event.dart';
 part 'login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  LoginBloc({required this._settingsStorage, required this._sessionStorage})
-    : super(const LoginState.initial()) {
+  LoginBloc({
+    required this._settingsStorage,
+    required this._sessionStorage,
+    AuthApi Function(BaseHttpClient client)? authApiFactory,
+  }) : _authApiFactory = authApiFactory,
+       super(const LoginState.initial()) {
     on<LoginStarted>(_onStarted);
     on<LoginLanguageChanged>(_onLanguageChanged);
     on<LoginSubmitted>(_onSubmitted);
@@ -21,6 +27,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
   final SettingsStorage _settingsStorage;
   final SessionStorage _sessionStorage;
+  final AuthApi Function(BaseHttpClient client)? _authApiFactory;
 
   Future<void> _onStarted(LoginStarted event, Emitter<LoginState> emit) async {
     emit(state.copyWith(loading: true, clearError: true, clearResult: true));
@@ -71,7 +78,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
     final client = BaseHttpClient(host: event.host);
     client.setSession(language: event.languageCode.toUpperCase());
-    final authApi = AuthApi(client);
+    final authApi = _authApiFactory?.call(client) ?? AuthApi(client);
     final res = await authApi.login(
       username: event.username,
       password: event.password,
@@ -88,6 +95,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     }
 
     final result = res.data!;
+    if (result.success != true || (result.sessionId ?? '').isEmpty) {
+      emit(state.copyWith(loading: false, errorMessage: 'Login failed'));
+      return;
+    }
     await _settingsStorage.saveLastHost(event.host);
     await _settingsStorage.saveLastUsername(event.username);
     await _settingsStorage.saveLanguage(event.languageCode);

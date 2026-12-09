@@ -1,0 +1,263 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zlt_x28/extensions.dart';
+import 'package:zlt_x28/l10n/app_localizations.dart';
+import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
+import 'package:zlt_x28/widgets/common/info_widgets.dart';
+
+const List<String> _broadbandFields = <String>[
+  'LinkMode',
+  'IpVersion',
+  'IpMode',
+  'IpAddr4',
+  'Submask4',
+  'Gateway4',
+  'FirstDns4',
+  'SecDns4',
+  'backupDns1',
+  'backupDns2',
+  'backupGateway',
+  'backupNetmask',
+  'IpAddr6',
+  'IpAddr6Len',
+  'Gateway6',
+  'FirstDns6',
+  'SecDns6',
+  'Dhcpv6Mode',
+  'MTU',
+  'MRU',
+  'UserName',
+  'PassWd',
+  'MacClone',
+  'vlanId',
+  'NatEnable',
+  'dhcpSw',
+];
+
+class NetworkBroadbandScreen extends StatefulWidget {
+  const NetworkBroadbandScreen({super.key});
+
+  @override
+  State<NetworkBroadbandScreen> createState() {
+    return _NetworkBroadbandScreenState();
+  }
+}
+
+class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
+  bool _bbNatEnable = true;
+  bool _bbDhcpSw = false;
+  final Map<String, TextEditingController> _bbControllers =
+      <String, TextEditingController>{};
+  bool _seeded = false;
+
+  @override
+  void dispose() {
+    for (final controller in _bbControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  String _txt(dynamic value) {
+    if (value == null) {
+      return '-';
+    }
+    final text = value.toString().trim();
+    if (text.isEmpty) {
+      return '-';
+    }
+    return text;
+  }
+
+  String _rawStr(dynamic value) {
+    if (value == null) {
+      return '';
+    }
+    return value.toString().trim();
+  }
+
+  bool _isOn(dynamic value) {
+    if (value == true || value == 1) {
+      return true;
+    }
+    final text = _rawStr(value).toLowerCase();
+    return text == '1' || text == 'true' || text == 'on' || text == 'yes';
+  }
+
+  Map<String, dynamic> _withoutMeta(Map<String, dynamic> data) {
+    final result = <String, dynamic>{};
+    for (final entry in data.entries) {
+      if (entry.key == 'success' ||
+          entry.key == 'cmd' ||
+          entry.key == 'message') {
+        continue;
+      }
+      result[entry.key] = entry.value;
+    }
+    return result;
+  }
+
+  void _seedGenControllers(
+    Map<String, TextEditingController> target,
+    Map<String, dynamic> raw,
+    List<String> fields,
+  ) {
+    for (final controller in target.values) {
+      controller.dispose();
+    }
+    target.clear();
+    for (final field in fields) {
+      target[field] = TextEditingController(text: _rawStr(raw[field]));
+    }
+  }
+
+  Widget _genericConfigSection(
+    BuildContext context, {
+    required String title,
+    required Map<String, TextEditingController> controllers,
+    required List<String> fields,
+    required Map<String, bool> switches,
+    required void Function(String, bool) onSwitch,
+    required VoidCallback onApply,
+    required bool busy,
+    Widget? header,
+  }) {
+    final t = AppLocalizations.of(context)!;
+    return SectionCard(
+      title: title,
+      subtitle: t.currentSettings,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (header != null) ...[header, const SizedBox(height: 12)],
+          for (final field in fields) ...[
+            if (switches.containsKey(field))
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(field),
+                value: switches[field] ?? false,
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        onSwitch(field, value);
+                      },
+              )
+            else
+              TextField(
+                controller: controllers[field],
+                enabled: !busy,
+                obscureText: field.toLowerCase().contains('passwd'),
+                decoration: InputDecoration(labelText: field),
+              ),
+            const SizedBox(height: 12),
+          ],
+          FilledButton.icon(
+            onPressed: busy ? null : onApply,
+            icon: const Icon(Icons.save_outlined),
+            label: Text(busy ? t.loading : t.applySettings),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _applyBroadband(BuildContext context, NetworkState state) {
+    final data = _withoutMeta(state.broadband);
+    for (final entry in _bbControllers.entries) {
+      data[entry.key] = entry.value.text.trim();
+    }
+    data['NatEnable'] = _bbNatEnable ? '1' : '0';
+    data['dhcpSw'] = _bbDhcpSw ? '1' : '0';
+    context.read<NetworkBloc>().add(BroadbandApplied(data));
+  }
+
+  void _seedFromState(NetworkState state) {
+    if (_seeded || state.loading) {
+      return;
+    }
+    _bbNatEnable = _isOn(state.broadband['NatEnable']);
+    _bbDhcpSw = _isOn(state.broadband['dhcpSw']);
+    _seedGenControllers(_bbControllers, state.broadband, _broadbandFields);
+    _seeded = true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return BlocConsumer<NetworkBloc, NetworkState>(
+      listener: (context, state) {
+        if (state.errorMessage != null && !state.loading) {
+          context.showError(message: state.errorMessage!);
+        }
+        if (state.successMessage == 'broadband_updated') {
+          context.showSnackBar(message: t.broadbandUpdated);
+          _seeded = false;
+        }
+        if (!state.loading) {
+          _seedFromState(state);
+        }
+      },
+      builder: (context, state) {
+        if (state.loading) {
+          return LoadingBlock(label: t.loading);
+        }
+        final busy = state.actionLoading;
+
+        return RefreshIndicator(
+          onRefresh: () async {
+            _seeded = false;
+            context.read<NetworkBloc>().add(const NetworkRefreshed());
+          },
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _genericConfigSection(
+                context,
+                title: t.broadbandWan,
+                controllers: _bbControllers,
+                fields: _broadbandFields,
+                switches: <String, bool>{
+                  'NatEnable': _bbNatEnable,
+                  'dhcpSw': _bbDhcpSw,
+                },
+                onSwitch: (key, value) {
+                  setState(() {
+                    if (key == 'NatEnable') {
+                      _bbNatEnable = value;
+                    } else {
+                      _bbDhcpSw = value;
+                    }
+                  });
+                },
+                onApply: () {
+                  _applyBroadband(context, state);
+                },
+                busy: busy,
+                header: Column(
+                  children: [
+                    InfoRow(
+                      label: 'dhcpAutoGateway',
+                      value: _txt(state.broadband['dhcpAutoGateway']),
+                    ),
+                    InfoRow(
+                      label: 'dhcpAutoNetmask',
+                      value: _txt(state.broadband['dhcpAutoNetmask']),
+                    ),
+                    InfoRow(
+                      label: 'dhcpAutoDns1',
+                      value: _txt(state.broadband['dhcpAutoDns1']),
+                    ),
+                    InfoRow(
+                      label: 'dhcpAutoDns2',
+                      value: _txt(state.broadband['dhcpAutoDns2']),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

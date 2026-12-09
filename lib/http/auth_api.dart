@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:zlt_x28/models/login_result.dart';
 import 'package:zlt_x28/models/logout_response.dart';
 import 'package:zlt_x28/models/next_login_response.dart';
+import 'package:zlt_x28/models/reset_login_time_response.dart';
 import 'package:zlt_x28/utils/crypto_utils.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
@@ -27,7 +28,9 @@ class AuthApi extends RouterApiBase {
 
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
 
     final failure = routerFailure(response.statusCode ?? 200, json, 232);
@@ -36,6 +39,29 @@ class AuthApi extends RouterApiBase {
     }
 
     return HttpSuccess(parse.nextLoginResponse(json));
+  }
+
+  Future<HttpResponse<ResetLoginTimeResponse>> resetLoginTime() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(client.commandData(cmd: 233, method: 'GET')),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(response.statusCode ?? 200, json, 233);
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    final result = parse.resetLoginTimeResponse(json);
+    if ((result.token ?? '').isNotEmpty) {
+      client.setSession(token: result.token);
+    }
+    return HttpSuccess(result);
   }
 
   Future<HttpResponse<LoginResult>> login({
@@ -77,7 +103,9 @@ class AuthApi extends RouterApiBase {
 
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
 
     final failure = routerFailure(response.statusCode ?? 200, json, 100);
@@ -97,7 +125,11 @@ class AuthApi extends RouterApiBase {
 
     final result = parse.loginResult(merged);
     if (result.success == true && (result.sessionId ?? '').isNotEmpty) {
-      client.setSession(sessionId: result.sessionId, language: client.language);
+      client.setSession(
+        sessionId: result.sessionId,
+        language: client.language,
+        token: result.token,
+      );
     }
 
     return HttpSuccess(result);
@@ -112,7 +144,9 @@ class AuthApi extends RouterApiBase {
 
     final json = decodeMap(response.data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
     }
 
     final failure = routerFailure(response.statusCode ?? 200, json, 101);

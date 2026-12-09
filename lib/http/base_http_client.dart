@@ -22,11 +22,13 @@ class BaseHttpClient {
 
     final sameHost = saved != null && _normalizeHost(saved.host) == this.host;
     sessionId = sameHost ? saved.sessionId : '';
+    token = sameHost ? saved.token : '';
     language = sameHost ? saved.language : (saved?.language ?? 'EN');
   }
 
   late final String host;
   String sessionId = '';
+  String token = '';
   String language = 'EN';
   Dio? _dio;
 
@@ -56,6 +58,10 @@ class BaseHttpClient {
 
       _dio!.interceptors.add(
         InterceptorsWrapper(
+          onResponse: (response, handler) {
+            handler.next(response);
+            _maybeRefreshToken(response.requestOptions);
+          },
           onError: (error, handler) async {
             if (error.response != null) {
               handler.resolve(error.response!);
@@ -112,12 +118,92 @@ class BaseHttpClient {
     return _dio!;
   }
 
-  void setSession({String? sessionId, String? language}) {
+  void setSession({String? sessionId, String? language, String? token}) {
     if (sessionId != null) {
       this.sessionId = sessionId;
     }
     if (language != null) {
       this.language = language;
+    }
+    if (token != null) {
+      this.token = token;
+    }
+  }
+
+  bool _refreshingToken = false;
+
+  void _maybeRefreshToken(RequestOptions options) {
+    final data = options.data;
+    if (data is! String) {
+      return;
+    }
+    try {
+      final decoded = jsonDecode(data);
+      if (decoded is! Map) {
+        return;
+      }
+      final methodValue = decoded['method']?.toString() ?? '';
+      if (methodValue != 'POST') {
+        return;
+      }
+      final cmdValue = decoded['cmd'];
+      final cmd = cmdValue is int
+          ? cmdValue
+          : int.tryParse(cmdValue?.toString() ?? '');
+      if (cmd == 269 || cmd == 100 || cmd == 101 || cmd == 97) {
+        return;
+      }
+    } catch (_) {
+      return;
+    }
+    unawaited(refreshToken());
+  }
+
+  Future<void> refreshToken() async {
+    if (_refreshingToken || sessionId.isEmpty) {
+      return;
+    }
+    _refreshingToken = true;
+    try {
+      final http = await dio();
+      final response = await http.post(
+        cgi,
+        data: jsonEncode(commandData(cmd: 233, method: 'GET')),
+      );
+      final data = response.data;
+      Map<String, dynamic>? map;
+      if (data is Map<String, dynamic>) {
+        map = data;
+      } else if (data is Map) {
+        map = Map<String, dynamic>.from(data);
+      } else if (data is String) {
+        try {
+          final decoded = jsonDecode(data);
+          if (decoded is Map) {
+            map = Map<String, dynamic>.from(decoded);
+          }
+        } catch (_) {
+          map = null;
+        }
+      }
+      final newToken = map?['token']?.toString() ?? '';
+      if (newToken.isNotEmpty) {
+        token = newToken;
+        try {
+          if (Hive.isBoxOpen(SessionStorage.boxName)) {
+            final saved = SessionStorage().read();
+            if (saved != null && _normalizeHost(saved.host) == host) {
+              await SessionStorage().save(saved.copyWith(token: newToken));
+            }
+          }
+        } catch (_) {
+          // Persisting the refreshed token is best-effort.
+        }
+      }
+    } catch (_) {
+      // Token refresh is best-effort; session expiry handling covers failures.
+    } finally {
+      _refreshingToken = false;
     }
   }
 
@@ -133,6 +219,7 @@ class BaseHttpClient {
       'method': method,
       'sessionId': sessionId ?? this.sessionId,
       'language': language ?? this.language,
+      if (method == 'POST' && token.isNotEmpty) 'token': token,
       ...extra,
     };
   }
@@ -264,7 +351,8 @@ class RawSocketAdapter implements HttpClientAdapter {
         final lines = asText.split(RegExp(r'\r?\n'));
         var statusCode = 200;
         if (lines.isNotEmpty) {
-          final m = RegExp(r'^HTTP/\d\.\d\s+(\d+)').firstMatch(lines.first.trim());
+          final m = RegExp(r'^HTTP/\d\.\d\s+(\d+)')
+              .firstMatch(lines.first.trim());
           if (m != null) {
             statusCode = int.tryParse(m.group(1) ?? '') ?? 200;
           }
@@ -280,11 +368,17 @@ class RawSocketAdapter implements HttpClientAdapter {
           if (name.isEmpty) {
             continue;
           }
-          headers.putIfAbsent(name, () {
-            return <String>[];
-          }).add(value);
+          headers
+              .putIfAbsent(name, () {
+                return <String>[];
+              })
+              .add(value);
         }
-        return _RawHttpResponse(statusCode: statusCode, headers: headers, body: '');
+        return _RawHttpResponse(
+          statusCode: statusCode,
+          headers: headers,
+          body: '',
+        );
       }
       return _RawHttpResponse(
         statusCode: 200,
@@ -293,7 +387,10 @@ class RawSocketAdapter implements HttpClientAdapter {
       );
     }
 
-    final headerText = utf8.decode(bytes.sublist(0, headerEnd), allowMalformed: true);
+    final headerText = utf8.decode(
+      bytes.sublist(0, headerEnd),
+      allowMalformed: true,
+    );
     final bodyBytes = bytes.sublist(headerEnd + separatorLength);
     final lines = headerText.split(RegExp(r'\r?\n'));
     var statusCode = 200;
@@ -315,9 +412,11 @@ class RawSocketAdapter implements HttpClientAdapter {
       if (name.isEmpty) {
         continue;
       }
-      headers.putIfAbsent(name, () {
-        return <String>[];
-      }).add(value);
+      headers
+          .putIfAbsent(name, () {
+            return <String>[];
+          })
+          .add(value);
     }
 
     return _RawHttpResponse(
@@ -327,7 +426,8 @@ class RawSocketAdapter implements HttpClientAdapter {
     );
   }
 
-  @override  @override
+  @override
+  @override
   void close({bool force = false}) {}
 }
 

@@ -35,6 +35,28 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
+  test('AuthApi.resetLoginTime returns refreshed token', () async {
+    if (sessionId.isEmpty) {
+      markTestSkipped('Set ZLT_SESSION_ID to run resetLoginTime test.');
+      return;
+    }
+    final dir = Directory.systemTemp.createTempSync('zlt_auth_reset_test_');
+    Hive.init(dir.path);
+    await Hive.openBox<dynamic>('session');
+
+    final client = BaseHttpClient(host: host);
+    client.setSession(sessionId: sessionId);
+    final api = AuthApi(client);
+    final res = await api.resetLoginTime();
+
+    expect(res.isSuccess, isTrue, reason: res.error?.displayMessage());
+    expect((res.data?.token ?? '').isNotEmpty, isTrue);
+    expect(client.token, res.data!.token);
+
+    await Hive.close();
+    dir.deleteSync(recursive: true);
+  });
+
   test(
     'AuthApi.login works with provided credentials',
     () async {

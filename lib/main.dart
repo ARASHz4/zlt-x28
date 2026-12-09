@@ -6,7 +6,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:zlt_x28/application/bloc/application_cubit.dart';
 import 'package:zlt_x28/database/session_storage.dart';
 import 'package:zlt_x28/database/settings_storage.dart';
+import 'package:zlt_x28/http/auth_api.dart';
+import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/session_guard.dart';
+import 'package:zlt_x28/models/session_user.dart';
+import 'package:zlt_x28/views/home/home_shell.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/login/login_page.dart';
 
@@ -58,10 +62,93 @@ class _MyAppViewState extends State<_MyAppView> {
     super.dispose();
   }
 
+  Future<SessionUser?> _tryRenewSession() async {
+    try {
+      final storage = SessionStorage();
+      final saved = storage.read();
+      if (saved == null || saved.sessionId.isEmpty) {
+        return null;
+      }
+      final client = BaseHttpClient(host: saved.host);
+      client.setSession(
+        sessionId: saved.sessionId,
+        language: saved.language,
+        token: saved.token,
+      );
+      final authApi = AuthApi(client);
+      final resetRes = await authApi.resetLoginTime();
+      final resetToken = resetRes.data?.token ?? '';
+      if (resetRes.isSuccess && resetToken.isNotEmpty) {
+        final updated = saved.copyWith(token: resetToken);
+        await storage.save(updated);
+        return updated;
+      }
+      if (saved.password.isNotEmpty && saved.username.isNotEmpty) {
+        final loginRes = await authApi.login(
+          username: saved.username,
+          password: saved.password,
+        );
+        final result = loginRes.data;
+        if (loginRes.isSuccess &&
+            result != null &&
+            (result.sessionId ?? '').isNotEmpty) {
+          final updated = SessionUser(
+            host: saved.host,
+            username: saved.username,
+            password: saved.password,
+            sessionId: result.sessionId ?? saved.sessionId,
+            token: result.token ?? '',
+            auth: result.auth ?? saved.auth,
+            userLevel: result.userLevel ?? saved.userLevel,
+            language: saved.language,
+            rawLoginResponse: result.raw,
+            updatedAtIso: DateTime.now().toIso8601String(),
+          );
+          await storage.save(updated);
+          return updated;
+        }
+      }
+    } catch (_) {
+      // Silent renewal is best-effort; fall back to the login screen below.
+    }
+    return null;
+  }
+
   Future<void> _handleSessionExpired() async {
-    await SessionStorage().clear();
+    final renewed = await _tryRenewSession();
+    if (!mounted) {
+      return;
+    }
     final navigator = appNavigatorKey.currentState;
-    if (navigator == null || !mounted) {
+    if (navigator == null) {
+      return;
+    }
+    if (renewed != null) {
+      SessionGuard.reset();
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (context) {
+            return HomeShell(
+              sessionUser: renewed,
+              onLocaleChanged: (locale) {
+                context.read<ApplicationCubit>().changeLanguage(
+                  locale.languageCode,
+                );
+              },
+              onThemeModeChanged: (mode) {
+                context.read<ApplicationCubit>().changeTheme(mode);
+              },
+            );
+          },
+        ),
+        (route) {
+          return false;
+        },
+      );
+      return;
+    }
+    await SessionStorage().clear();
+    if (!mounted) {
       return;
     }
     navigator.pushAndRemoveUntil(

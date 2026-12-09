@@ -1,5 +1,6 @@
 import 'package:zlt_x28/models/login_result.dart';
 import 'package:zlt_x28/models/next_login_response.dart';
+import 'package:zlt_x28/models/reset_login_time_response.dart';
 import 'package:zlt_x28/models/logout_response.dart';
 import 'package:zlt_x28/models/sys_status_response.dart';
 import 'package:zlt_x28/models/sys_info_response.dart';
@@ -870,5 +871,9 @@ class RouterParseJson {
 
   MainApnMoveResponse mainApnMoveResponse(Map<String, dynamic> json) {
     return MainApnMoveResponse.fromJson(json);
+  }
+
+  ResetLoginTimeResponse resetLoginTimeResponse(Map<String, dynamic> json) {
+    return ResetLoginTimeResponse.fromJson(json);
   }
 }

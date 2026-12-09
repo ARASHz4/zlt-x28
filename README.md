@@ -72,6 +72,7 @@ lib/
   parse_json/               # raw JSON -> model mapping helpers
   database/                 # SharedPreferences (settings) + Hive (session/user)
   views/<feature>/bloc/     # BLoC + event + state per screen (Equatable, copyWith)
+  views/<feature>/screens/  # one widget file per sub-screen; shared feature BLoC provided by HomeShell
   widgets/                  # shared UI (SectionCard, InfoRow, MetricTile, dialogs)
   l10n/                     # EN/FA .arb files + generated localizations
 ```
@@ -85,8 +86,8 @@ lib/
   `context.navigatorPush(...)` / `navigatorPushReplacement(...)` /
   `navigatorPushAndRemoveUntil(...)` / `navigatorPop(...)`.
 - Mobile-first UI: responsive stacking info rows, collapsible section cards,
-  sticky quick-jump chips on the long Advance screen, content centered with a
-  max width on large screens.
+  one screen per feature section (drawer sub-screens mirroring the modem
+  panel menu), content centered with a max width on large screens.
 - Style rules enforced project-wide (see `AGENTS.md`): no arrow functions
   (block bodies everywhere), full `package:zlt_x28/...` imports only.
 

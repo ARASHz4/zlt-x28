@@ -63,6 +63,24 @@ void main() {
       'getRouteTable': () {
         return api.getRouteTable();
       },
+      'getNetworkSetMode': () {
+        return api.getNetworkSetMode();
+      },
+      'getTrafficLimit': () {
+        return api.getTrafficLimit();
+      },
+      'getBroadbandConfig': () {
+        return api.getBroadbandConfig();
+      },
+      'getMultiWanConfig': () {
+        return api.getMultiWanConfig();
+      },
+      'getNetworkModeSwitch': () {
+        return api.getNetworkModeSwitch();
+      },
+      'getWanLinkDetect': () {
+        return api.getWanLinkDetect();
+      },
     };
 
     final failures = <String>[];

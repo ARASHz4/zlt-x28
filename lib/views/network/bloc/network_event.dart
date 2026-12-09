@@ -80,3 +80,88 @@ class LeaseApplied extends NetworkEvent {
     return <Object?>[reserveDatas, bindingDatas];
   }
 }
+
+class MobileNetworkApplied extends NetworkEvent {
+  const MobileNetworkApplied({
+    required this.dialMode,
+    required this.flightMode,
+    required this.lteCA,
+    required this.nrCA,
+  });
+
+  final String dialMode;
+  final String flightMode;
+  final String lteCA;
+  final String nrCA;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[dialMode, flightMode, lteCA, nrCA];
+  }
+}
+
+class TrafficLimitApplied extends NetworkEvent {
+  const TrafficLimitApplied(this.data);
+
+  final Map<String, dynamic> data;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class TrafficResetApplied extends NetworkEvent {
+  const TrafficResetApplied(this.data);
+
+  final Map<String, dynamic> data;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class BroadbandApplied extends NetworkEvent {
+  const BroadbandApplied(this.data);
+
+  final Map<String, dynamic> data;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class MultiWanApplied extends NetworkEvent {
+  const MultiWanApplied(this.data);
+
+  final Map<String, dynamic> data;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class NetModeSwitchApplied extends NetworkEvent {
+  const NetModeSwitchApplied(this.data);
+
+  final Map<String, dynamic> data;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class WanLinkDetectApplied extends NetworkEvent {
+  const WanLinkDetectApplied(this.data);
+
+  final Map<String, dynamic> data;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}

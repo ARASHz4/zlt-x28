@@ -713,4 +713,91 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get leaseUpdated => 'رزروهای IP به‌روز شدند';
+
+  @override
+  String get mobileNetworkSettings => 'تنظیمات شبکه موبایل';
+
+  @override
+  String get autoDial => 'اتصال خودکار';
+
+  @override
+  String get flightMode => 'حالت پرواز';
+
+  @override
+  String get lteCarrierAggregation => 'تجمیع حامل LTE';
+
+  @override
+  String get nrCarrierAggregation => 'تجمیع حامل NR';
+
+  @override
+  String get trafficLimit => 'محدودیت ترافیک';
+
+  @override
+  String get resetFlow => 'صفر کردن مصرف ثبت‌شده';
+
+  @override
+  String get broadbandWan => 'اینترنت پهن‌باند (PPPoE)';
+
+  @override
+  String get multiWanSettings => 'تنظیمات چند WAN';
+
+  @override
+  String get wanPriority => 'حالت و اولویت WAN';
+
+  @override
+  String get wanLinkDetect => 'تشخیص لینک WAN';
+
+  @override
+  String get mobileMode => 'حالت موبایل';
+
+  @override
+  String get wiredMode => 'حالت سیمی';
+
+  @override
+  String get wlan2gMode => 'WLAN 2.4G';
+
+  @override
+  String get wlan5gMode => 'WLAN 5G';
+
+  @override
+  String get multiWanMode => 'حالت چند WAN';
+
+  @override
+  String get mobileBridgeMode => 'بریج موبایل';
+
+  @override
+  String get mobileNetworkUpdated => 'تنظیمات شبکه موبایل به‌روز شد';
+
+  @override
+  String get trafficUpdated => 'محدودیت ترافیک به‌روز شد';
+
+  @override
+  String get trafficResetDone => 'مصرف ثبت‌شده صفر شد';
+
+  @override
+  String get broadbandUpdated => 'اینترنت پهن‌باند به‌روز شد';
+
+  @override
+  String get multiWanUpdated => 'چند WAN به‌روز شد';
+
+  @override
+  String get netModeUpdated => 'حالت WAN به‌روز شد';
+
+  @override
+  String get wanLinkUpdated => 'تشخیص لینک WAN به‌روز شد';
+
+  @override
+  String get usedFlow => 'حجم مصرف‌شده';
+
+  @override
+  String get monthDownloadFlow => 'دانلود این ماه';
+
+  @override
+  String get monthUploadFlow => 'آپلود این ماه';
+
+  @override
+  String get warnPercentage => 'درصد هشدار';
+
+  @override
+  String get limitSize => 'حجم محدودیت';
 }

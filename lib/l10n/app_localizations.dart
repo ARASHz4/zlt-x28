@@ -1495,6 +1495,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'IP reservations updated'**
   String get leaseUpdated;
+
+  /// No description provided for @mobileNetworkSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Network Settings'**
+  String get mobileNetworkSettings;
+
+  /// No description provided for @autoDial.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Dial'**
+  String get autoDial;
+
+  /// No description provided for @flightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight Mode'**
+  String get flightMode;
+
+  /// No description provided for @lteCarrierAggregation.
+  ///
+  /// In en, this message translates to:
+  /// **'LTE Carrier Aggregation'**
+  String get lteCarrierAggregation;
+
+  /// No description provided for @nrCarrierAggregation.
+  ///
+  /// In en, this message translates to:
+  /// **'NR Carrier Aggregation'**
+  String get nrCarrierAggregation;
+
+  /// No description provided for @trafficLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic Limit'**
+  String get trafficLimit;
+
+  /// No description provided for @resetFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Used Flow'**
+  String get resetFlow;
+
+  /// No description provided for @broadbandWan.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadband WAN (PPPoE)'**
+  String get broadbandWan;
+
+  /// No description provided for @multiWanSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-WAN Settings'**
+  String get multiWanSettings;
+
+  /// No description provided for @wanPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN Mode / Priority'**
+  String get wanPriority;
+
+  /// No description provided for @wanLinkDetect.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN Link Detection'**
+  String get wanLinkDetect;
+
+  /// No description provided for @mobileMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Mode'**
+  String get mobileMode;
+
+  /// No description provided for @wiredMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Wired Mode'**
+  String get wiredMode;
+
+  /// No description provided for @wlan2gMode.
+  ///
+  /// In en, this message translates to:
+  /// **'WLAN 2.4G'**
+  String get wlan2gMode;
+
+  /// No description provided for @wlan5gMode.
+  ///
+  /// In en, this message translates to:
+  /// **'WLAN 5G'**
+  String get wlan5gMode;
+
+  /// No description provided for @multiWanMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-WAN Mode'**
+  String get multiWanMode;
+
+  /// No description provided for @mobileBridgeMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Bridge'**
+  String get mobileBridgeMode;
+
+  /// No description provided for @mobileNetworkUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile network settings updated'**
+  String get mobileNetworkUpdated;
+
+  /// No description provided for @trafficUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic limit updated'**
+  String get trafficUpdated;
+
+  /// No description provided for @trafficResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Used flow reset'**
+  String get trafficResetDone;
+
+  /// No description provided for @broadbandUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadband WAN updated'**
+  String get broadbandUpdated;
+
+  /// No description provided for @multiWanUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-WAN updated'**
+  String get multiWanUpdated;
+
+  /// No description provided for @netModeUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN mode updated'**
+  String get netModeUpdated;
+
+  /// No description provided for @wanLinkUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN link detection updated'**
+  String get wanLinkUpdated;
+
+  /// No description provided for @usedFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Used Flow'**
+  String get usedFlow;
+
+  /// No description provided for @monthDownloadFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Month Download Flow'**
+  String get monthDownloadFlow;
+
+  /// No description provided for @monthUploadFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Month Upload Flow'**
+  String get monthUploadFlow;
+
+  /// No description provided for @warnPercentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn Percentage'**
+  String get warnPercentage;
+
+  /// No description provided for @limitSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit Size'**
+  String get limitSize;
 }
 
 class _AppLocalizationsDelegate

@@ -36,6 +36,14 @@ import 'package:zlt_x28/models/apply_filter_response.dart';
 import 'package:zlt_x28/models/multi_dhcp_response.dart';
 import 'package:zlt_x28/models/vlan_config_response.dart';
 import 'package:zlt_x28/models/route_table_response.dart';
+import 'package:zlt_x28/models/network_set_mode_response.dart';
+import 'package:zlt_x28/models/auto_dial_response.dart';
+import 'package:zlt_x28/models/flight_mode_response.dart';
+import 'package:zlt_x28/models/traffic_limit_response.dart';
+import 'package:zlt_x28/models/broadband_config_response.dart';
+import 'package:zlt_x28/models/multi_wan_config_response.dart';
+import 'package:zlt_x28/models/network_mode_switch_response.dart';
+import 'package:zlt_x28/models/wan_link_detect_response.dart';
 
 import 'dart:convert';
 
@@ -295,5 +303,39 @@ class RouterParseJson {
 
   RouteTableResponse routeTableResponse(Map<String, dynamic> json) {
     return RouteTableResponse.fromJson(json);
+  }
+
+  NetworkSetModeResponse networkSetModeResponse(Map<String, dynamic> json) {
+    return NetworkSetModeResponse.fromJson(json);
+  }
+
+  AutoDialResponse autoDialResponse(Map<String, dynamic> json) {
+    return AutoDialResponse.fromJson(json);
+  }
+
+  FlightModeResponse flightModeResponse(Map<String, dynamic> json) {
+    return FlightModeResponse.fromJson(json);
+  }
+
+  TrafficLimitResponse trafficLimitResponse(Map<String, dynamic> json) {
+    return TrafficLimitResponse.fromJson(json);
+  }
+
+  BroadbandConfigResponse broadbandConfigResponse(Map<String, dynamic> json) {
+    return BroadbandConfigResponse.fromJson(json);
+  }
+
+  MultiWanConfigResponse multiWanConfigResponse(Map<String, dynamic> json) {
+    return MultiWanConfigResponse.fromJson(json);
+  }
+
+  NetworkModeSwitchResponse networkModeSwitchResponse(
+    Map<String, dynamic> json,
+  ) {
+    return NetworkModeSwitchResponse.fromJson(json);
+  }
+
+  WanLinkDetectResponse wanLinkDetectResponse(Map<String, dynamic> json) {
+    return WanLinkDetectResponse.fromJson(json);
   }
 }

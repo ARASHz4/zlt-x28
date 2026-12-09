@@ -17,6 +17,13 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     on<VlanApplied>(_onVlanApplied);
     on<RouteTableApplied>(_onRouteTableApplied);
     on<LeaseApplied>(_onLeaseApplied);
+    on<MobileNetworkApplied>(_onMobileNetworkApplied);
+    on<TrafficLimitApplied>(_onTrafficLimitApplied);
+    on<TrafficResetApplied>(_onTrafficResetApplied);
+    on<BroadbandApplied>(_onBroadbandApplied);
+    on<MultiWanApplied>(_onMultiWanApplied);
+    on<NetModeSwitchApplied>(_onNetModeSwitchApplied);
+    on<WanLinkDetectApplied>(_onWanLinkDetectApplied);
   }
 
   final NetworkApi _networkApi;
@@ -43,6 +50,12 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     final leaseRes = await _networkApi.getStaticLease();
     final bindingRes = await _networkApi.getIpMacBinding();
     final routeRes = await _networkApi.getRouteTable();
+    final networkSetRes = await _networkApi.getNetworkSetMode();
+    final trafficRes = await _networkApi.getTrafficLimit();
+    final broadbandRes = await _networkApi.getBroadbandConfig();
+    final multiWanRes = await _networkApi.getMultiWanConfig();
+    final netModeRes = await _networkApi.getNetworkModeSwitch();
+    final wanLinkRes = await _networkApi.getWanLinkDetect();
 
     String? err;
     if (wanRes.isFailure) {
@@ -67,6 +80,12 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
         staticLease: _datasOf(leaseRes.data?.toJson()),
         ipMacBinding: _datasOf(bindingRes.data?.toJson()),
         routeTable: _datasOf(routeRes.data?.toJson()),
+        networkSet: networkSetRes.data?.toJson() ?? const <String, dynamic>{},
+        trafficLimit: trafficRes.data?.toJson() ?? const <String, dynamic>{},
+        broadband: broadbandRes.data?.toJson() ?? const <String, dynamic>{},
+        multiWan: multiWanRes.data?.toJson() ?? const <String, dynamic>{},
+        netModeSwitch: netModeRes.data?.toJson() ?? const <String, dynamic>{},
+        wanLinkDetect: wanLinkRes.data?.toJson() ?? const <String, dynamic>{},
         errorMessage: err,
         clearError: err == null,
       ),
@@ -258,6 +277,206 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       return;
     }
     emit(state.copyWith(actionLoading: false, successMessage: 'lease_updated'));
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onMobileNetworkApplied(
+    MobileNetworkApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final dialRes = await _networkApi.setAutoDial(
+      data: <String, dynamic>{'dialMode': event.dialMode},
+    );
+    if (dialRes.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: dialRes.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final flightRes = await _networkApi.setFlightMode(
+      data: <String, dynamic>{'flightMode': event.flightMode},
+    );
+    if (flightRes.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: flightRes.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final lteCaRes = await _networkApi.setFlightMode(
+      data: <String, dynamic>{'lteCA': event.lteCA},
+    );
+    if (lteCaRes.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: lteCaRes.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final nrCaRes = await _networkApi.setFlightMode(
+      data: <String, dynamic>{'nrCA': event.nrCA},
+    );
+    if (nrCaRes.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: nrCaRes.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'mobile_network_updated',
+      ),
+    );
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onTrafficLimitApplied(
+    TrafficLimitApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.setTrafficLimit(data: event.data);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: false, successMessage: 'traffic_updated'),
+    );
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onTrafficResetApplied(
+    TrafficResetApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.setTrafficLimit(data: event.data);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(actionLoading: false, successMessage: 'traffic_reset'));
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onBroadbandApplied(
+    BroadbandApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.setBroadbandConfig(data: event.data);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: false, successMessage: 'broadband_updated'),
+    );
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onMultiWanApplied(
+    MultiWanApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.setMultiWanConfig(data: event.data);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: false, successMessage: 'multiwan_updated'),
+    );
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onNetModeSwitchApplied(
+    NetModeSwitchApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.setNetworkModeSwitch(data: event.data);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: false, successMessage: 'netmode_updated'),
+    );
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onWanLinkDetectApplied(
+    WanLinkDetectApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.setWanLinkDetect(data: event.data);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: false, successMessage: 'wanlink_updated'),
+    );
     add(const NetworkRefreshed());
   }
 }

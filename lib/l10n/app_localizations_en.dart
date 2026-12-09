@@ -714,4 +714,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaseUpdated => 'IP reservations updated';
+
+  @override
+  String get mobileNetworkSettings => 'Mobile Network Settings';
+
+  @override
+  String get autoDial => 'Auto Dial';
+
+  @override
+  String get flightMode => 'Flight Mode';
+
+  @override
+  String get lteCarrierAggregation => 'LTE Carrier Aggregation';
+
+  @override
+  String get nrCarrierAggregation => 'NR Carrier Aggregation';
+
+  @override
+  String get trafficLimit => 'Traffic Limit';
+
+  @override
+  String get resetFlow => 'Reset Used Flow';
+
+  @override
+  String get broadbandWan => 'Broadband WAN (PPPoE)';
+
+  @override
+  String get multiWanSettings => 'Multi-WAN Settings';
+
+  @override
+  String get wanPriority => 'WAN Mode / Priority';
+
+  @override
+  String get wanLinkDetect => 'WAN Link Detection';
+
+  @override
+  String get mobileMode => 'Mobile Mode';
+
+  @override
+  String get wiredMode => 'Wired Mode';
+
+  @override
+  String get wlan2gMode => 'WLAN 2.4G';
+
+  @override
+  String get wlan5gMode => 'WLAN 5G';
+
+  @override
+  String get multiWanMode => 'Multi-WAN Mode';
+
+  @override
+  String get mobileBridgeMode => 'Mobile Bridge';
+
+  @override
+  String get mobileNetworkUpdated => 'Mobile network settings updated';
+
+  @override
+  String get trafficUpdated => 'Traffic limit updated';
+
+  @override
+  String get trafficResetDone => 'Used flow reset';
+
+  @override
+  String get broadbandUpdated => 'Broadband WAN updated';
+
+  @override
+  String get multiWanUpdated => 'Multi-WAN updated';
+
+  @override
+  String get netModeUpdated => 'WAN mode updated';
+
+  @override
+  String get wanLinkUpdated => 'WAN link detection updated';
+
+  @override
+  String get usedFlow => 'Used Flow';
+
+  @override
+  String get monthDownloadFlow => 'Month Download Flow';
+
+  @override
+  String get monthUploadFlow => 'Month Upload Flow';
+
+  @override
+  String get warnPercentage => 'Warn Percentage';
+
+  @override
+  String get limitSize => 'Limit Size';
 }

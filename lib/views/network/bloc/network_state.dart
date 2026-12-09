@@ -13,6 +13,12 @@ class NetworkState extends Equatable {
     required this.staticLease,
     required this.ipMacBinding,
     required this.routeTable,
+    required this.networkSet,
+    required this.trafficLimit,
+    required this.broadband,
+    required this.multiWan,
+    required this.netModeSwitch,
+    required this.wanLinkDetect,
     this.errorMessage,
     this.successMessage,
   });
@@ -29,6 +35,12 @@ class NetworkState extends Equatable {
       staticLease = const <dynamic>[],
       ipMacBinding = const <dynamic>[],
       routeTable = const <dynamic>[],
+      networkSet = const <String, dynamic>{},
+      trafficLimit = const <String, dynamic>{},
+      broadband = const <String, dynamic>{},
+      multiWan = const <String, dynamic>{},
+      netModeSwitch = const <String, dynamic>{},
+      wanLinkDetect = const <String, dynamic>{},
       errorMessage = null,
       successMessage = null;
 
@@ -43,6 +55,12 @@ class NetworkState extends Equatable {
   final List<dynamic> staticLease;
   final List<dynamic> ipMacBinding;
   final List<dynamic> routeTable;
+  final Map<String, dynamic> networkSet;
+  final Map<String, dynamic> trafficLimit;
+  final Map<String, dynamic> broadband;
+  final Map<String, dynamic> multiWan;
+  final Map<String, dynamic> netModeSwitch;
+  final Map<String, dynamic> wanLinkDetect;
   final String? errorMessage;
   final String? successMessage;
 
@@ -58,6 +76,12 @@ class NetworkState extends Equatable {
     List<dynamic>? staticLease,
     List<dynamic>? ipMacBinding,
     List<dynamic>? routeTable,
+    Map<String, dynamic>? networkSet,
+    Map<String, dynamic>? trafficLimit,
+    Map<String, dynamic>? broadband,
+    Map<String, dynamic>? multiWan,
+    Map<String, dynamic>? netModeSwitch,
+    Map<String, dynamic>? wanLinkDetect,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -75,6 +99,12 @@ class NetworkState extends Equatable {
       staticLease: staticLease ?? this.staticLease,
       ipMacBinding: ipMacBinding ?? this.ipMacBinding,
       routeTable: routeTable ?? this.routeTable,
+      networkSet: networkSet ?? this.networkSet,
+      trafficLimit: trafficLimit ?? this.trafficLimit,
+      broadband: broadband ?? this.broadband,
+      multiWan: multiWan ?? this.multiWan,
+      netModeSwitch: netModeSwitch ?? this.netModeSwitch,
+      wanLinkDetect: wanLinkDetect ?? this.wanLinkDetect,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage: clearMessage
           ? null
@@ -96,6 +126,12 @@ class NetworkState extends Equatable {
       staticLease,
       ipMacBinding,
       routeTable,
+      networkSet,
+      trafficLimit,
+      broadband,
+      multiWan,
+      netModeSwitch,
+      wanLinkDetect,
       errorMessage ?? '',
       successMessage ?? '',
     ];

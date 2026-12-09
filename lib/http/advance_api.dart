@@ -4,6 +4,7 @@ import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/http/router_api_base.dart';
+import 'package:zlt_x28/http/router_cmd.dart';
 
 class AdvanceApi extends RouterApiBase {
   AdvanceApi(super.client);
@@ -12,7 +13,9 @@ class AdvanceApi extends RouterApiBase {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 235, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.displaySolution.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -20,7 +23,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 235);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.displaySolution.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -35,20 +42,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 235,
+          cmd: RouterCmd.displaySolution.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 235);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.displaySolution.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getUeConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 287, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.ueConfig.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -56,7 +69,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 287);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.ueConfig.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -69,20 +86,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 287,
+          cmd: RouterCmd.ueConfig.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 287);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.ueConfig.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getRsrpThreshold() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 293, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.rsrpThreshold.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -90,7 +113,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 293);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.rsrpThreshold.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -105,20 +132,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 293,
+          cmd: RouterCmd.rsrpThreshold.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 293);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.rsrpThreshold.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getWarmControl() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 372, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.warmControl.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -126,7 +159,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 372);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.warmControl.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -141,20 +178,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 372,
+          cmd: RouterCmd.warmControl.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 372);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.warmControl.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getSleepSettings() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 371, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.sleepSettings.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -162,7 +205,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 371);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.sleepSettings.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -177,20 +224,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 371,
+          cmd: RouterCmd.sleepSettings.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 371);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.sleepSettings.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getSnmp() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 344, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.snmp.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -198,7 +251,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 344);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.snmp.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -211,20 +268,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 344,
+          cmd: RouterCmd.snmp.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 344);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.snmp.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getTr069() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 212, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.tr069.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -232,7 +295,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 212);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.tr069.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -245,20 +312,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 212,
+          cmd: RouterCmd.tr069.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 212);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.tr069.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getTr369() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 482, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.tr369.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -266,7 +339,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 482);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.tr369.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -279,20 +356,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 482,
+          cmd: RouterCmd.tr369.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 482);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.tr369.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getPortal() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 468, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.portal.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -300,7 +383,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 468);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.portal.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -313,20 +400,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 468,
+          cmd: RouterCmd.portal.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 468);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.portal.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getOneNet() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 252, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.oneNet.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -334,7 +427,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 252);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.oneNet.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -347,20 +444,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 252,
+          cmd: RouterCmd.oneNet.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 252);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.oneNet.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getDmPlatform() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 257, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.dmPlatform.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -368,7 +471,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 257);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.dmPlatform.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -381,20 +488,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 257,
+          cmd: RouterCmd.dmPlatform.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 257);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.dmPlatform.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getTelecomDm() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 271, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.telecomDm.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -402,7 +515,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 271);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.telecomDm.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -415,20 +532,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 271,
+          cmd: RouterCmd.telecomDm.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 271);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.telecomDm.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getLinkDm() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 339, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.linkDm.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -436,7 +559,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 339);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.linkDm.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -449,20 +576,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 339,
+          cmd: RouterCmd.linkDm.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 339);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.linkDm.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getMqttSettings() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 299, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.mqttSettings.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -470,7 +603,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 299);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.mqttSettings.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -485,20 +622,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 299,
+          cmd: RouterCmd.mqttSettings.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 299);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.mqttSettings.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getIpPassthrough() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 251, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.ipPassthrough.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -506,7 +649,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 251);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.ipPassthrough.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -521,20 +668,29 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 251,
+          cmd: RouterCmd.ipPassthrough.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 251);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.ipPassthrough.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getMultiIpPassthrough() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 458, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(
+          cmd: RouterCmd.multiIpPassthrough.value,
+          method: 'GET',
+        ),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -542,7 +698,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 458);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.multiIpPassthrough.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -557,20 +717,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 458,
+          cmd: RouterCmd.multiIpPassthrough.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 458);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.multiIpPassthrough.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getDdns() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 221, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.ddns.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -578,7 +744,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 221);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.ddns.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -591,20 +761,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 221,
+          cmd: RouterCmd.ddns.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 221);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.ddns.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getSipAlg() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 426, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.sipAlg.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -612,7 +788,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 426);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.sipAlg.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -625,20 +805,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 426,
+          cmd: RouterCmd.sipAlg.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 426);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.sipAlg.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getPciLock() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 341, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.pciLock.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -646,7 +832,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 341);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.pciLock.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -659,20 +849,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 341,
+          cmd: RouterCmd.pciLock.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 341);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.pciLock.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getAntennaStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 363, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.antennaStatus.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -680,7 +876,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 363);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.antennaStatus.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -691,7 +891,9 @@ class AdvanceApi extends RouterApiBase {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 272, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.vpnGeneric.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -699,7 +901,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 272);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.vpnGeneric.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -712,20 +918,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 272,
+          cmd: RouterCmd.vpnGeneric.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 272);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.vpnGeneric.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getL2tpv3() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 279, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.l2tpv3.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -733,7 +945,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 279);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.l2tpv3.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -746,20 +962,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 279,
+          cmd: RouterCmd.l2tpv3.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 279);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.l2tpv3.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getGre() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 260, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.gre.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -767,7 +989,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 260);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.gre.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -780,20 +1006,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 260,
+          cmd: RouterCmd.gre.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 260);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.gre.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getVxlan() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 332, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.vxlan.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -801,7 +1033,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 332);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.vxlan.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -814,20 +1050,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 332,
+          cmd: RouterCmd.vxlan.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 332);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.vxlan.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getVoiceAdvance() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 294, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.voiceAdvance.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -835,7 +1077,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 294);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.voiceAdvance.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -850,20 +1096,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 294,
+          cmd: RouterCmd.voiceAdvance.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 294);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.voiceAdvance.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getVoiceBasic() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 295, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.voiceBasic.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -871,7 +1123,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 295);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.voiceBasic.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -884,20 +1140,26 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 295,
+          cmd: RouterCmd.voiceBasic.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 295);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.voiceBasic.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getVoipAdvance() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(client.commandData(cmd: 297, method: 'GET')),
+      data: jsonEncode(
+        client.commandData(cmd: RouterCmd.voipAdvance.value, method: 'GET'),
+      ),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -905,7 +1167,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 297);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.voipAdvance.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -920,13 +1186,17 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 297,
+          cmd: RouterCmd.voipAdvance.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 297);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.voipAdvance.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getIpsec() async {
@@ -935,7 +1205,7 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 281,
+          cmd: RouterCmd.ipsec.value,
           method: 'GET',
           extra: <String, dynamic>{'subcmd': 0},
         ),
@@ -947,7 +1217,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 281);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.ipsec.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -960,13 +1234,17 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 281,
+          cmd: RouterCmd.ipsec.value,
           method: 'POST',
           extra: <String, dynamic>{...data, 'subcmd': 0},
         ),
       ),
     );
-    return commandFailure(response.statusCode, response.data, 281);
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      RouterCmd.ipsec.value,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getIpsecStatus() async {
@@ -975,7 +1253,7 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 281,
+          cmd: RouterCmd.ipsec.value,
           method: 'GET',
           extra: <String, dynamic>{'subcmd': 1},
         ),
@@ -987,7 +1265,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 281);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.ipsec.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -1000,7 +1282,7 @@ class AdvanceApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: 342,
+          cmd: RouterCmd.cellScan.value,
           method: 'POST',
           extra: <String, dynamic>{'sccan_pci': '1'},
         ),
@@ -1012,7 +1294,11 @@ class AdvanceApi extends RouterApiBase {
         httpErrorFromResponse(response.statusCode, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode ?? 200, json, 342);
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
+      RouterCmd.cellScan.value,
+    );
     if (failure != null) {
       return HttpFailure(failure);
     }

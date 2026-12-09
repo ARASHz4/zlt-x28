@@ -10,6 +10,7 @@ import 'package:hive/hive.dart';
 
 import 'package:zlt_x28/database/session_storage.dart';
 import 'package:zlt_x28/models/session_user.dart';
+import 'package:zlt_x28/http/router_cmd.dart';
 
 class BaseHttpClient {
   BaseHttpClient({String? host}) {
@@ -157,7 +158,10 @@ class BaseHttpClient {
       final cmd = cmdValue is int
           ? cmdValue
           : int.tryParse(cmdValue?.toString() ?? '');
-      if (cmd == 269 || cmd == 100 || cmd == 101 || cmd == 97) {
+      if (cmd == RouterCmd.telecomDmAuth.value ||
+          cmd == RouterCmd.login.value ||
+          cmd == RouterCmd.logout.value ||
+          cmd == RouterCmd.language.value) {
         return;
       }
     } catch (_) {
@@ -175,7 +179,9 @@ class BaseHttpClient {
       final http = await dio();
       final response = await http.post(
         cgi,
-        data: jsonEncode(commandData(cmd: 233, method: 'GET')),
+        data: jsonEncode(
+          commandData(cmd: RouterCmd.resetLoginTime.value, method: 'GET'),
+        ),
       );
       final data = response.data;
       Map<String, dynamic>? map;

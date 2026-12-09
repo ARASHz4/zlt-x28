@@ -1445,4 +1445,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get pppPassword => 'گذرواژه PPP';
+
+  @override
+  String get viewPassword => 'نمایش گذرواژه';
+
+  @override
+  String get hidePassword => 'پنهان‌کردن گذرواژه';
 }

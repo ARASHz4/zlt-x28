@@ -1445,4 +1445,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pppPassword => 'PPP Password';
+
+  @override
+  String get viewPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
 }

@@ -2953,6 +2953,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PPP Password'**
   String get pppPassword;
+
+  /// No description provided for @viewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get viewPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
 }
 
 class _AppLocalizationsDelegate

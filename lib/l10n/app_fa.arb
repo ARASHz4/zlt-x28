@@ -475,5 +475,7 @@
   "apnProfileName": "نام پروفایل",
   "moveToMulti": "انتقال به چند APN",
   "pppUsername": "نام کاربری PPP",
-  "pppPassword": "گذرواژه PPP"
+  "pppPassword": "گذرواژه PPP",
+  "viewPassword": "نمایش گذرواژه",
+  "hidePassword": "پنهان‌کردن گذرواژه"
 }

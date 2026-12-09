@@ -475,5 +475,7 @@
   "apnProfileName": "Profile Name",
   "moveToMulti": "Move to Multi-APN",
   "pppUsername": "PPP Username",
-  "pppPassword": "PPP Password"
+  "pppPassword": "PPP Password",
+  "viewPassword": "Show password",
+  "hidePassword": "Hide password"
 }

@@ -5,6 +5,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/http/radio_api.dart';
+import 'package:zlt_x28/http/firewall_api.dart';
 import 'package:zlt_x28/http/sms_api.dart';
 import 'package:zlt_x28/http/wifi_api.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
@@ -12,6 +13,7 @@ import 'package:zlt_x28/models/session_user.dart';
 import 'package:zlt_x28/views/about/about_page.dart';
 import 'package:zlt_x28/views/advanced/advanced_page.dart';
 import 'package:zlt_x28/views/advance/advance_page.dart';
+import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
 import 'package:zlt_x28/views/firewall/firewall_page.dart';
 import 'package:zlt_x28/views/home/bloc/home_bloc.dart';
 import 'package:zlt_x28/views/login/login_page.dart';
@@ -84,6 +86,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
   WifiBloc? _wifiBloc;
   RadioBloc? _radioBloc;
   SmsBloc? _smsBloc;
+  FirewallBloc? _firewallBloc;
 
   @override
   void dispose() {
@@ -91,7 +94,15 @@ class _HomeShellViewState extends State<_HomeShellView> {
     _wifiBloc?.close();
     _radioBloc?.close();
     _smsBloc?.close();
+    _firewallBloc?.close();
     super.dispose();
+  }
+
+  FirewallBloc _ensureFirewallBloc(BaseHttpClient client) {
+    return _firewallBloc ??= FirewallBloc(
+      firewallApi: FirewallApi(client),
+      networkApi: NetworkApi(client),
+    )..add(const FirewallStarted());
   }
 
   SmsBloc _ensureSmsBloc(BaseHttpClient client) {
@@ -185,6 +196,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
         final wifiBloc = _ensureWifiBloc(client);
         final radioBloc = _ensureRadioBloc(client);
         final smsBloc = _ensureSmsBloc(client);
+        final firewallBloc = _ensureFirewallBloc(client);
 
         var nextIndex = 0;
         _ScreenDef def(IconData icon, IconData selectedIcon, String label) {
@@ -289,11 +301,20 @@ class _HomeShellViewState extends State<_HomeShellView> {
           'phonebook',
           'settings',
         ];
-        final firewallDef = def(
-          Icons.shield_outlined,
-          Icons.shield,
-          t.firewall,
-        );
+        final firewallItems = <_ScreenDef>[
+          def(Icons.shield_outlined, Icons.shield, t.generalSettings),
+          def(Icons.security_outlined, Icons.security, t.protectionSettings),
+          def(Icons.swap_horiz_outlined, Icons.swap_horiz, t.portForwarding),
+          def(Icons.filter_alt_outlined, Icons.filter_alt, t.filtersSettings),
+          def(Icons.speed_outlined, Icons.speed, t.bindingSpeedSettings),
+        ];
+        const firewallScreenIds = <String>[
+          'general',
+          'protection',
+          'portForwarding',
+          'filters',
+          'bindingSpeed',
+        ];
         final advanceDef = def(
           Icons.build_outlined,
           Icons.build,
@@ -330,7 +351,11 @@ class _HomeShellViewState extends State<_HomeShellView> {
               value: smsBloc,
               child: SmsPage(screenId: screenId),
             ),
-          FirewallPage(client: client),
+          for (final screenId in firewallScreenIds)
+            BlocProvider<FirewallBloc>.value(
+              value: firewallBloc,
+              child: FirewallPage(screenId: screenId),
+            ),
           AdvancePage(client: client),
           SystemPage(client: client),
           AdvancedPage(client: client),
@@ -344,7 +369,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
           for (final item in wifiItems) item.label,
           for (final item in radioItems) item.label,
           for (final item in smsItems) item.label,
-          firewallDef.label,
+          for (final item in firewallItems) item.label,
           advanceDef.label,
           systemDef.label,
           advancedDef.label,
@@ -431,7 +456,17 @@ class _HomeShellViewState extends State<_HomeShellView> {
                 _buildDrawerItem(context: context, state: state, def: item),
             ],
           ),
-          _buildDrawerItem(context: context, state: state, def: firewallDef),
+          ExpansionTile(
+            initiallyExpanded: firewallItems.any((item) {
+              return item.index == state.index;
+            }),
+            leading: const Icon(Icons.shield_outlined),
+            title: Text(t.firewall),
+            children: [
+              for (final item in firewallItems)
+                _buildDrawerItem(context: context, state: state, def: item),
+            ],
+          ),
           _buildDrawerItem(context: context, state: state, def: advanceDef),
           _buildDrawerItem(context: context, state: state, def: systemDef),
           _buildDrawerItem(context: context, state: state, def: advancedDef),

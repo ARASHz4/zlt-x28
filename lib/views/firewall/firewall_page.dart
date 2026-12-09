@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
-import 'package:zlt_x28/http/base_http_client.dart';
-import 'package:zlt_x28/http/firewall_api.dart';
-import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
@@ -24,26 +21,20 @@ class _FwSwitchSpec {
 }
 
 class FirewallPage extends StatelessWidget {
-  const FirewallPage({super.key, required this.client});
+  const FirewallPage({super.key, required this.screenId});
 
-  final BaseHttpClient client;
+  final String screenId;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<FirewallBloc>(
-      create: (context) {
-        return FirewallBloc(
-          firewallApi: FirewallApi(client),
-          networkApi: NetworkApi(client),
-        )..add(const FirewallStarted());
-      },
-      child: const _FirewallView(),
-    );
+    return _FirewallView(screenId: screenId);
   }
 }
 
 class _FirewallView extends StatefulWidget {
-  const _FirewallView();
+  const _FirewallView({required this.screenId});
+
+  final String screenId;
 
   @override
   State<_FirewallView> createState() {
@@ -852,6 +843,461 @@ class _FirewallViewState extends State<_FirewallView> {
     });
   }
 
+  List<Widget> _childrenFor(
+    String screenId,
+    BuildContext context,
+    FirewallState state,
+    AppLocalizations t,
+    bool busy,
+  ) {
+    switch (screenId) {
+      case 'general':
+        return <Widget>[
+          SectionCard(
+            title: t.fwMasterSwitch,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile(t.fwMasterSwitch, _fwOn, busy, (value) {
+                  setState(() {
+                    _fwOn = value;
+                  });
+                }),
+                _applyButton(busy, () {
+                  context.read<FirewallBloc>().add(FwSwitchApplied(_fwOn));
+                }),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.dmzSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile(t.enabled, _dmzOn, busy, (value) {
+                  setState(() {
+                    _dmzOn = value;
+                  });
+                }),
+                _textField(_dmzIpController, t.ipAddress, enabled: !busy),
+                const SizedBox(height: 12),
+                _applyButton(busy, () {
+                  context.read<FirewallBloc>().add(
+                    DmzApplied(<String, dynamic>{
+                      'enabled': _dmzOn ? '1' : '0',
+                      'ip': _dmzIpController.text.trim(),
+                    }),
+                  );
+                }),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.remoteWebPort,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _textField(_httpTypeController, 'http_type', enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_remotePortController, 'remotePort', enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(
+                  _remoteHttpsPortController,
+                  'remoteHttpsPort',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _applyButton(busy, () {
+                  final data = Map<String, dynamic>.from(state.remoteWebPort)
+                    ..remove('success')
+                    ..remove('cmd')
+                    ..remove('message');
+                  data['http_type'] = _httpTypeController.text.trim();
+                  data['remotePort'] = _remotePortController.text.trim();
+                  data['remoteHttpsPort'] = _remoteHttpsPortController.text
+                      .trim();
+                  context.read<FirewallBloc>().add(RemoteWebPortApplied(data));
+                }),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.upnpSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile(t.upnpSettings, _upnpOn, busy, (value) {
+                  setState(() {
+                    _upnpOn = value;
+                  });
+                }),
+                _applyButton(busy, () {
+                  context.read<FirewallBloc>().add(UpnpApplied(_upnpOn));
+                }),
+              ],
+            ),
+          ),
+        ];
+      case 'protection':
+        return <Widget>[
+          SectionCard(
+            title: t.ddosProtection,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile('ddosSwich', _ddosOn, busy, (value) {
+                  setState(() {
+                    _ddosOn = value;
+                  });
+                }),
+                _switchTile('ackFloodSwich', _ackFloodOn, busy, (value) {
+                  setState(() {
+                    _ackFloodOn = value;
+                  });
+                }),
+                _applyButton(busy, () {
+                  context.read<FirewallBloc>().add(
+                    DdosApplied(<String, dynamic>{
+                      'ddosSwich': _ddosOn ? '1' : '0',
+                      'ackFloodSwich': _ackFloodOn ? '1' : '0',
+                    }),
+                  );
+                }),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.simpleAccess,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final key in _saSwitchKeys)
+                  _switchTile(key, _saSwitches[key] ?? false, busy, (value) {
+                    setState(() {
+                      _saSwitches[key] = value;
+                    });
+                  }),
+                for (final prefix in _saIpPrefixes)
+                  for (var i = 0; i < 5; i++) ...[
+                    _textField(
+                      _saControllers['${prefix}_$i']!,
+                      '${prefix}_$i',
+                      enabled: !busy,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                _applyButton(busy, () {
+                  final data = <String, dynamic>{};
+                  for (final entry in _saSwitches.entries) {
+                    data[entry.key] = entry.value ? '1' : '0';
+                  }
+                  for (final entry in _saControllers.entries) {
+                    data[entry.key] = entry.value.text.trim();
+                  }
+                  context.read<FirewallBloc>().add(SimpleAccessApplied(data));
+                }),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.parentControl,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile(t.parentControl, _parentOn, busy, (value) {
+                  setState(() {
+                    _parentOn = value;
+                  });
+                }),
+                _applyButton(busy, () {
+                  context.read<FirewallBloc>().add(ParentApplied(_parentOn));
+                }),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.defaultPolicy,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                RadioGroup<bool>(
+                  groupValue: _defaultAccept,
+                  onChanged: (value) {
+                    if (busy || value == null) {
+                      return;
+                    }
+                    setState(() {
+                      _defaultAccept = value;
+                    });
+                  },
+                  child: Column(
+                    children: [
+                      RadioListTile<bool>(
+                        contentPadding: EdgeInsets.zero,
+                        value: true,
+                        title: Text(t.acceptAllLabel),
+                      ),
+                      RadioListTile<bool>(
+                        contentPadding: EdgeInsets.zero,
+                        value: false,
+                        title: Text(t.denyAllLabel),
+                      ),
+                    ],
+                  ),
+                ),
+                _applyButton(busy, () {
+                  context.read<FirewallBloc>().add(
+                    DefaultPolicyApplied(
+                      acceptAll: _defaultAccept,
+                      isUrl: false,
+                    ),
+                  );
+                }),
+                const SizedBox(height: 16),
+                const Divider(height: 1),
+                const SizedBox(height: 8),
+                RadioGroup<bool>(
+                  groupValue: _urlDefaultAccept,
+                  onChanged: (value) {
+                    if (busy || value == null) {
+                      return;
+                    }
+                    setState(() {
+                      _urlDefaultAccept = value;
+                    });
+                  },
+                  child: Column(
+                    children: [
+                      RadioListTile<bool>(
+                        contentPadding: EdgeInsets.zero,
+                        value: true,
+                        title: Text('URL: ${t.acceptAllLabel}'),
+                      ),
+                      RadioListTile<bool>(
+                        contentPadding: EdgeInsets.zero,
+                        value: false,
+                        title: Text('URL: ${t.denyAllLabel}'),
+                      ),
+                    ],
+                  ),
+                ),
+                _applyButton(busy, () {
+                  context.read<FirewallBloc>().add(
+                    DefaultPolicyApplied(
+                      acceptAll: _urlDefaultAccept,
+                      isUrl: true,
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+        ];
+      case 'portForwarding':
+        return <Widget>[
+          _ruleSection(
+            context,
+            title: t.portForwarding,
+            entries: _portForward,
+            titleOf: (entry) {
+              return '${_txt(entry['port'])} -> ${_txt(entry['mappingIpPort'])}';
+            },
+            subtitleOf: (entry) {
+              return '${_rawStr(entry['protocol'])} ${_rawStr(entry['ifName'])} ${_rawStr(entry['remark'])}';
+            },
+            onAdd: () {
+              _editPortForward(context, state, null);
+            },
+            onEdit: (index) {
+              _editPortForward(context, state, index);
+            },
+            onApply: () {
+              context.read<FirewallBloc>().add(
+                PortForwardApplied(List<dynamic>.from(_portForward)),
+              );
+            },
+            busy: busy,
+          ),
+        ];
+      case 'filters':
+        return <Widget>[
+          _ruleSection(
+            context,
+            title: t.ipPortFilter,
+            entries: _ipPortFilter,
+            titleOf: (entry) {
+              return '${_txt(entry['ip'])} -> ${_txt(entry['destIp'])}';
+            },
+            subtitleOf: (entry) {
+              return '${_rawStr(entry['protocol'])} ${_rawStr(entry['srcPort'])}:${_rawStr(entry['destPort'])} ${_rawStr(entry['remark'])}';
+            },
+            onAdd: () {
+              _editIpPortFilter(context, null);
+            },
+            onEdit: (index) {
+              _editIpPortFilter(context, index);
+            },
+            onApply: () {
+              context.read<FirewallBloc>().add(
+                IpPortFilterApplied(List<dynamic>.from(_ipPortFilter)),
+              );
+            },
+            busy: busy,
+          ),
+          _ruleSection(
+            context,
+            title: t.macFilter,
+            entries: _macFilterRules,
+            titleOf: (entry) {
+              return _txt(entry['mac']);
+            },
+            subtitleOf: (entry) {
+              return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+            },
+            onAdd: () {
+              _editMacRule(context, null);
+            },
+            onEdit: (index) {
+              _editMacRule(context, index);
+            },
+            onApply: () {
+              context.read<FirewallBloc>().add(
+                MacFilterRulesApplied(List<dynamic>.from(_macFilterRules)),
+              );
+            },
+            busy: busy,
+          ),
+          _ruleSection(
+            context,
+            title: t.portFilter,
+            entries: _portFilter,
+            titleOf: (entry) {
+              return _txt(entry['port']);
+            },
+            subtitleOf: (entry) {
+              return '${_rawStr(entry['protocol'])} ${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+            },
+            onAdd: () {
+              _editPortRule(context, null);
+            },
+            onEdit: (index) {
+              _editPortRule(context, index);
+            },
+            onApply: () {
+              context.read<FirewallBloc>().add(
+                PortFilterApplied(List<dynamic>.from(_portFilter)),
+              );
+            },
+            busy: busy,
+          ),
+          _ruleSection(
+            context,
+            title: t.urlFilter,
+            entries: _urlFilter,
+            titleOf: (entry) {
+              return _txt(entry['url']);
+            },
+            subtitleOf: (entry) {
+              return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+            },
+            onAdd: () {
+              _editUrlRule(context, null);
+            },
+            onEdit: (index) {
+              _editUrlRule(context, index);
+            },
+            onApply: () {
+              context.read<FirewallBloc>().add(
+                UrlFilterApplied(List<dynamic>.from(_urlFilter)),
+              );
+            },
+            busy: busy,
+          ),
+        ];
+      case 'bindingSpeed':
+        return <Widget>[
+          _ruleSection(
+            context,
+            title: t.ipMacBindingFw,
+            entries: _bindings,
+            titleOf: (entry) {
+              return '${_txt(entry['ip'])} -> ${_txt(entry['mac'])}';
+            },
+            subtitleOf: (entry) {
+              return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+            },
+            onAdd: () {
+              _editBinding(context, null);
+            },
+            onEdit: (index) {
+              _editBinding(context, index);
+            },
+            onApply: () {
+              context.read<FirewallBloc>().add(
+                BindingApplied(List<dynamic>.from(_bindings)),
+              );
+            },
+            busy: busy,
+          ),
+          _ruleSection(
+            context,
+            title: t.speedLimitSettings,
+            entries: _speedLimit,
+            titleOf: (entry) {
+              return _txt(entry['ip']);
+            },
+            subtitleOf: (entry) {
+              return '${_rawStr(entry['maxSpeed'])} ${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+            },
+            onAdd: () {
+              _editSpeedRule(context, null);
+            },
+            onEdit: (index) {
+              _editSpeedRule(context, index);
+            },
+            onApply: () {
+              context.read<FirewallBloc>().add(
+                SpeedLimitApplied(List<dynamic>.from(_speedLimit)),
+              );
+            },
+            busy: busy,
+          ),
+          _ruleSection(
+            context,
+            title: t.gameTrafficSettings,
+            entries: _gameTraffic,
+            titleOf: (entry) {
+              return _txt(entry['destIp']);
+            },
+            subtitleOf: (entry) {
+              return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+            },
+            onAdd: () {
+              _editGameRule(context, null);
+            },
+            onEdit: (index) {
+              _editGameRule(context, index);
+            },
+            onApply: () {
+              context.read<FirewallBloc>().add(
+                GameTrafficApplied(List<dynamic>.from(_gameTraffic)),
+              );
+            },
+            busy: busy,
+          ),
+        ];
+      default:
+        return const <Widget>[];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -881,452 +1327,7 @@ class _FirewallViewState extends State<_FirewallView> {
           },
           child: ListView(
             padding: const EdgeInsets.all(16),
-            children: [
-              SectionCard(
-                title: t.fwMasterSwitch,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _switchTile(t.fwMasterSwitch, _fwOn, busy, (value) {
-                      setState(() {
-                        _fwOn = value;
-                      });
-                    }),
-                    _applyButton(busy, () {
-                      context.read<FirewallBloc>().add(FwSwitchApplied(_fwOn));
-                    }),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.dmzSettings,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _switchTile(t.enabled, _dmzOn, busy, (value) {
-                      setState(() {
-                        _dmzOn = value;
-                      });
-                    }),
-                    _textField(_dmzIpController, t.ipAddress, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _applyButton(busy, () {
-                      context.read<FirewallBloc>().add(
-                        DmzApplied(<String, dynamic>{
-                          'enabled': _dmzOn ? '1' : '0',
-                          'ip': _dmzIpController.text.trim(),
-                        }),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.remoteWebPort,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _textField(
-                      _httpTypeController,
-                      'http_type',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _remotePortController,
-                      'remotePort',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _remoteHttpsPortController,
-                      'remoteHttpsPort',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _applyButton(busy, () {
-                      final data =
-                          Map<String, dynamic>.from(state.remoteWebPort)
-                            ..remove('success')
-                            ..remove('cmd')
-                            ..remove('message');
-                      data['http_type'] = _httpTypeController.text.trim();
-                      data['remotePort'] = _remotePortController.text.trim();
-                      data['remoteHttpsPort'] = _remoteHttpsPortController.text
-                          .trim();
-                      context.read<FirewallBloc>().add(
-                        RemoteWebPortApplied(data),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.upnpSettings,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _switchTile(t.upnpSettings, _upnpOn, busy, (value) {
-                      setState(() {
-                        _upnpOn = value;
-                      });
-                    }),
-                    _applyButton(busy, () {
-                      context.read<FirewallBloc>().add(UpnpApplied(_upnpOn));
-                    }),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.ddosProtection,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _switchTile('ddosSwich', _ddosOn, busy, (value) {
-                      setState(() {
-                        _ddosOn = value;
-                      });
-                    }),
-                    _switchTile('ackFloodSwich', _ackFloodOn, busy, (value) {
-                      setState(() {
-                        _ackFloodOn = value;
-                      });
-                    }),
-                    _applyButton(busy, () {
-                      context.read<FirewallBloc>().add(
-                        DdosApplied(<String, dynamic>{
-                          'ddosSwich': _ddosOn ? '1' : '0',
-                          'ackFloodSwich': _ackFloodOn ? '1' : '0',
-                        }),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.simpleAccess,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final key in _saSwitchKeys)
-                      _switchTile(key, _saSwitches[key] ?? false, busy, (
-                        value,
-                      ) {
-                        setState(() {
-                          _saSwitches[key] = value;
-                        });
-                      }),
-                    for (final prefix in _saIpPrefixes)
-                      for (var i = 0; i < 5; i++) ...[
-                        _textField(
-                          _saControllers['${prefix}_$i']!,
-                          '${prefix}_$i',
-                          enabled: !busy,
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    _applyButton(busy, () {
-                      final data = <String, dynamic>{};
-                      for (final entry in _saSwitches.entries) {
-                        data[entry.key] = entry.value ? '1' : '0';
-                      }
-                      for (final entry in _saControllers.entries) {
-                        data[entry.key] = entry.value.text.trim();
-                      }
-                      context.read<FirewallBloc>().add(
-                        SimpleAccessApplied(data),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.parentControl,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _switchTile(t.parentControl, _parentOn, busy, (value) {
-                      setState(() {
-                        _parentOn = value;
-                      });
-                    }),
-                    _applyButton(busy, () {
-                      context.read<FirewallBloc>().add(
-                        ParentApplied(_parentOn),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.defaultPolicy,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    RadioGroup<bool>(
-                      groupValue: _defaultAccept,
-                      onChanged: (value) {
-                        if (busy || value == null) {
-                          return;
-                        }
-                        setState(() {
-                          _defaultAccept = value;
-                        });
-                      },
-                      child: Column(
-                        children: [
-                          RadioListTile<bool>(
-                            contentPadding: EdgeInsets.zero,
-                            value: true,
-                            title: Text(t.acceptAllLabel),
-                          ),
-                          RadioListTile<bool>(
-                            contentPadding: EdgeInsets.zero,
-                            value: false,
-                            title: Text(t.denyAllLabel),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _applyButton(busy, () {
-                      context.read<FirewallBloc>().add(
-                        DefaultPolicyApplied(
-                          acceptAll: _defaultAccept,
-                          isUrl: false,
-                        ),
-                      );
-                    }),
-                    const SizedBox(height: 16),
-                    const Divider(height: 1),
-                    const SizedBox(height: 8),
-                    RadioGroup<bool>(
-                      groupValue: _urlDefaultAccept,
-                      onChanged: (value) {
-                        if (busy || value == null) {
-                          return;
-                        }
-                        setState(() {
-                          _urlDefaultAccept = value;
-                        });
-                      },
-                      child: Column(
-                        children: [
-                          RadioListTile<bool>(
-                            contentPadding: EdgeInsets.zero,
-                            value: true,
-                            title: Text('URL: ${t.acceptAllLabel}'),
-                          ),
-                          RadioListTile<bool>(
-                            contentPadding: EdgeInsets.zero,
-                            value: false,
-                            title: Text('URL: ${t.denyAllLabel}'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _applyButton(busy, () {
-                      context.read<FirewallBloc>().add(
-                        DefaultPolicyApplied(
-                          acceptAll: _urlDefaultAccept,
-                          isUrl: true,
-                        ),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-              _ruleSection(
-                context,
-                title: t.portForwarding,
-                entries: _portForward,
-                titleOf: (entry) {
-                  return '${_txt(entry['port'])} -> ${_txt(entry['mappingIpPort'])}';
-                },
-                subtitleOf: (entry) {
-                  return '${_rawStr(entry['protocol'])} ${_rawStr(entry['ifName'])} ${_rawStr(entry['remark'])}';
-                },
-                onAdd: () {
-                  _editPortForward(context, state, null);
-                },
-                onEdit: (index) {
-                  _editPortForward(context, state, index);
-                },
-                onApply: () {
-                  context.read<FirewallBloc>().add(
-                    PortForwardApplied(List<dynamic>.from(_portForward)),
-                  );
-                },
-                busy: busy,
-              ),
-              _ruleSection(
-                context,
-                title: t.ipPortFilter,
-                entries: _ipPortFilter,
-                titleOf: (entry) {
-                  return '${_txt(entry['ip'])} -> ${_txt(entry['destIp'])}';
-                },
-                subtitleOf: (entry) {
-                  return '${_rawStr(entry['protocol'])} ${_rawStr(entry['srcPort'])}:${_rawStr(entry['destPort'])} ${_rawStr(entry['remark'])}';
-                },
-                onAdd: () {
-                  _editIpPortFilter(context, null);
-                },
-                onEdit: (index) {
-                  _editIpPortFilter(context, index);
-                },
-                onApply: () {
-                  context.read<FirewallBloc>().add(
-                    IpPortFilterApplied(List<dynamic>.from(_ipPortFilter)),
-                  );
-                },
-                busy: busy,
-              ),
-              _ruleSection(
-                context,
-                title: t.macFilter,
-                entries: _macFilterRules,
-                titleOf: (entry) {
-                  return _txt(entry['mac']);
-                },
-                subtitleOf: (entry) {
-                  return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
-                },
-                onAdd: () {
-                  _editMacRule(context, null);
-                },
-                onEdit: (index) {
-                  _editMacRule(context, index);
-                },
-                onApply: () {
-                  context.read<FirewallBloc>().add(
-                    MacFilterRulesApplied(List<dynamic>.from(_macFilterRules)),
-                  );
-                },
-                busy: busy,
-              ),
-              _ruleSection(
-                context,
-                title: t.portFilter,
-                entries: _portFilter,
-                titleOf: (entry) {
-                  return _txt(entry['port']);
-                },
-                subtitleOf: (entry) {
-                  return '${_rawStr(entry['protocol'])} ${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
-                },
-                onAdd: () {
-                  _editPortRule(context, null);
-                },
-                onEdit: (index) {
-                  _editPortRule(context, index);
-                },
-                onApply: () {
-                  context.read<FirewallBloc>().add(
-                    PortFilterApplied(List<dynamic>.from(_portFilter)),
-                  );
-                },
-                busy: busy,
-              ),
-              _ruleSection(
-                context,
-                title: t.urlFilter,
-                entries: _urlFilter,
-                titleOf: (entry) {
-                  return _txt(entry['url']);
-                },
-                subtitleOf: (entry) {
-                  return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
-                },
-                onAdd: () {
-                  _editUrlRule(context, null);
-                },
-                onEdit: (index) {
-                  _editUrlRule(context, index);
-                },
-                onApply: () {
-                  context.read<FirewallBloc>().add(
-                    UrlFilterApplied(List<dynamic>.from(_urlFilter)),
-                  );
-                },
-                busy: busy,
-              ),
-              _ruleSection(
-                context,
-                title: t.ipMacBindingFw,
-                entries: _bindings,
-                titleOf: (entry) {
-                  return '${_txt(entry['ip'])} -> ${_txt(entry['mac'])}';
-                },
-                subtitleOf: (entry) {
-                  return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
-                },
-                onAdd: () {
-                  _editBinding(context, null);
-                },
-                onEdit: (index) {
-                  _editBinding(context, index);
-                },
-                onApply: () {
-                  context.read<FirewallBloc>().add(
-                    BindingApplied(List<dynamic>.from(_bindings)),
-                  );
-                },
-                busy: busy,
-              ),
-              _ruleSection(
-                context,
-                title: t.speedLimitSettings,
-                entries: _speedLimit,
-                titleOf: (entry) {
-                  return _txt(entry['ip']);
-                },
-                subtitleOf: (entry) {
-                  return '${_rawStr(entry['maxSpeed'])} ${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
-                },
-                onAdd: () {
-                  _editSpeedRule(context, null);
-                },
-                onEdit: (index) {
-                  _editSpeedRule(context, index);
-                },
-                onApply: () {
-                  context.read<FirewallBloc>().add(
-                    SpeedLimitApplied(List<dynamic>.from(_speedLimit)),
-                  );
-                },
-                busy: busy,
-              ),
-              _ruleSection(
-                context,
-                title: t.gameTrafficSettings,
-                entries: _gameTraffic,
-                titleOf: (entry) {
-                  return _txt(entry['destIp']);
-                },
-                subtitleOf: (entry) {
-                  return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
-                },
-                onAdd: () {
-                  _editGameRule(context, null);
-                },
-                onEdit: (index) {
-                  _editGameRule(context, index);
-                },
-                onApply: () {
-                  context.read<FirewallBloc>().add(
-                    GameTrafficApplied(List<dynamic>.from(_gameTraffic)),
-                  );
-                },
-                busy: busy,
-              ),
-            ],
+            children: _childrenFor(widget.screenId, context, state, t, busy),
           ),
         );
       },

@@ -2923,6 +2923,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart Time'**
   String get restartTimeLabel;
+
+  /// No description provided for @multiApn.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-APN'**
+  String get multiApn;
+
+  /// No description provided for @apnProfileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Name'**
+  String get apnProfileName;
+
+  /// No description provided for @moveToMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Multi-APN'**
+  String get moveToMulti;
+
+  /// No description provided for @pppUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'PPP Username'**
+  String get pppUsername;
+
+  /// No description provided for @pppPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'PPP Password'**
+  String get pppPassword;
 }
 
 class _AppLocalizationsDelegate

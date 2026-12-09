@@ -470,5 +470,10 @@
   "restartWeek": "Restart Week (CSV)",
   "startTimeLabel": "Start Time",
   "endTimeLabel": "End Time",
-  "restartTimeLabel": "Restart Time"
+  "restartTimeLabel": "Restart Time",
+  "multiApn": "Multi-APN",
+  "apnProfileName": "Profile Name",
+  "moveToMulti": "Move to Multi-APN",
+  "pppUsername": "PPP Username",
+  "pppPassword": "PPP Password"
 }

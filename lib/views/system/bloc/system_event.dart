@@ -292,3 +292,21 @@ class FotaApplied extends SystemEvent {
     return <Object?>[data];
   }
 }
+
+class MultiApnApplied extends SystemEvent {
+  const MultiApnApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class MainApnMoveRequested extends SystemEvent {
+  const MainApnMoveRequested(this.apnNo);
+  final String apnNo;
+  @override
+  List<Object?> get props {
+    return <Object?>[apnNo];
+  }
+}

@@ -1430,4 +1430,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restartTimeLabel => 'Restart Time';
+
+  @override
+  String get multiApn => 'Multi-APN';
+
+  @override
+  String get apnProfileName => 'Profile Name';
+
+  @override
+  String get moveToMulti => 'Move to Multi-APN';
+
+  @override
+  String get pppUsername => 'PPP Username';
+
+  @override
+  String get pppPassword => 'PPP Password';
 }

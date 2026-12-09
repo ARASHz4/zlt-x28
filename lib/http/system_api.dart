@@ -33,6 +33,9 @@ import 'package:zlt_x28/models/nr_calibration_response.dart';
 import 'package:zlt_x28/models/wcdma_calibration_response.dart';
 import 'package:zlt_x28/models/endc_info_response.dart';
 import 'package:zlt_x28/models/mount_info_response.dart';
+import 'package:zlt_x28/models/apn_info_process_response.dart';
+import 'package:zlt_x28/models/main_apn_move_response.dart';
+import 'package:zlt_x28/models/multi_apn_response.dart';
 import 'package:zlt_x28/models/reboot_device_response.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
@@ -1179,5 +1182,77 @@ class SystemApi extends RouterApiBase {
       return HttpFailure(failure);
     }
     return HttpSuccess(parse.networkToolsResponse(json));
+  }
+
+  Future<HttpResponse<MultiApnResponse>> getMultiApn() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(client.commandData(cmd: 130, method: 'GET')),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+    }
+    final failure = routerFailure(response.statusCode ?? 200, json, 130);
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.multiApnResponse(json));
+  }
+
+  Future<HttpResponse<MultiApnResponse>> setMultiApn({
+    required Map<String, dynamic> data,
+  }) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(client.commandData(cmd: 130, method: 'POST', extra: data)),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+    }
+    final failure = routerFailure(response.statusCode ?? 200, json, 130);
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.multiApnResponse(json));
+  }
+
+  Future<HttpResponse<ApnInfoProcessResponse>> getApnInfoProcess() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(client.commandData(cmd: 248, method: 'GET')),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+    }
+    final failure = routerFailure(response.statusCode ?? 200, json, 248);
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.apnInfoProcessResponse(json));
+  }
+
+  Future<HttpResponse<MainApnMoveResponse>> moveMainApn({
+    required Map<String, dynamic> data,
+  }) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(client.commandData(cmd: 437, method: 'POST', extra: data)),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(httpErrorFromResponse(response.statusCode, response.data));
+    }
+    final failure = routerFailure(response.statusCode ?? 200, json, 437);
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.mainApnMoveResponse(json));
   }
 }

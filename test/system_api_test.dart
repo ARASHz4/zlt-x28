@@ -84,6 +84,12 @@ void main() {
       'getSysLog': () {
         return api.getSysLog();
       },
+      'getMultiApn': () {
+        return api.getMultiApn();
+      },
+      'getApnInfoProcess': () {
+        return api.getApnInfoProcess();
+      },
     };
 
     final failures = <String>[];

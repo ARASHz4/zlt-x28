@@ -470,5 +470,10 @@
   "restartWeek": "روزهای ریبوت (CSV)",
   "startTimeLabel": "زمان شروع",
   "endTimeLabel": "زمان پایان",
-  "restartTimeLabel": "زمان ریبوت"
+  "restartTimeLabel": "زمان ریبوت",
+  "multiApn": "چند APN",
+  "apnProfileName": "نام پروفایل",
+  "moveToMulti": "انتقال به چند APN",
+  "pppUsername": "نام کاربری PPP",
+  "pppPassword": "گذرواژه PPP"
 }

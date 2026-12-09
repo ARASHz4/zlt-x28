@@ -38,6 +38,8 @@ class SystemState extends Equatable {
     required this.wcdmaCal,
     required this.endcInfo,
     required this.mountInfo,
+    required this.multiApn,
+    required this.apnProcess,
     this.errorMessage,
     this.successMessage,
   });
@@ -79,6 +81,8 @@ class SystemState extends Equatable {
       wcdmaCal = '',
       endcInfo = '',
       mountInfo = '',
+      multiApn = const <String, dynamic>{},
+      apnProcess = const <String, dynamic>{},
       errorMessage = null,
       successMessage = null;
 
@@ -118,6 +122,8 @@ class SystemState extends Equatable {
   final String wcdmaCal;
   final String endcInfo;
   final String mountInfo;
+  final Map<String, dynamic> multiApn;
+  final Map<String, dynamic> apnProcess;
   final String? errorMessage;
   final String? successMessage;
 
@@ -158,6 +164,8 @@ class SystemState extends Equatable {
     String? wcdmaCal,
     String? endcInfo,
     String? mountInfo,
+    Map<String, dynamic>? multiApn,
+    Map<String, dynamic>? apnProcess,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -200,6 +208,8 @@ class SystemState extends Equatable {
       wcdmaCal: wcdmaCal ?? this.wcdmaCal,
       endcInfo: endcInfo ?? this.endcInfo,
       mountInfo: mountInfo ?? this.mountInfo,
+      multiApn: multiApn ?? this.multiApn,
+      apnProcess: apnProcess ?? this.apnProcess,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage: clearMessage
           ? null
@@ -246,6 +256,8 @@ class SystemState extends Equatable {
       wcdmaCal,
       endcInfo,
       mountInfo,
+      multiApn,
+      apnProcess,
       errorMessage ?? '',
       successMessage ?? '',
     ];

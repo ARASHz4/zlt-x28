@@ -81,6 +81,7 @@ class _SystemViewState extends State<_SystemView> {
   bool _remoteCapOn = false;
   final TextEditingController _remoteCapPortController =
       TextEditingController();
+  List<Map<String, dynamic>> _multiApnEntries = <Map<String, dynamic>>[];
 
   void _disposeGenControllers() {
     for (final section in _genControllers.values) {
@@ -348,6 +349,155 @@ class _SystemViewState extends State<_SystemView> {
     );
   }
 
+  Future<Map<String, dynamic>?> _showMultiApnDialog(
+    BuildContext context,
+    Map<String, dynamic>? initial,
+  ) async {
+    final t = AppLocalizations.of(context)!;
+    final profileController = TextEditingController(
+      text: _rawStrData(initial?['apnProfileName']),
+    );
+    final apnNameController = TextEditingController(
+      text: _rawStrData(initial?['apnName']),
+    );
+    final mtuController = TextEditingController(
+      text: _rawStrData(initial?['apnMTU']),
+    );
+    final pppTypeController = TextEditingController(
+      text: _rawStrData(initial?['pppType']),
+    );
+    final authTypeController = TextEditingController(
+      text: _rawStrData(initial?['authType']),
+    );
+    final usernameController = TextEditingController(
+      text: _rawStrData(initial?['pppUsername']),
+    );
+    final passwordController = TextEditingController(
+      text: _rawStrData(initial?['pppPasswd']),
+    );
+    var switchOn = initial?['apnSwitch'] == true;
+    var natOn = initial?['apnNat'] == true;
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context2, setDialogState) {
+            return AlertDialog(
+              title: Text(t.edit),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('apnSwitch'),
+                      value: switchOn,
+                      onChanged: (value) {
+                        setDialogState(() {
+                          switchOn = value;
+                        });
+                      },
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('apnNat'),
+                      value: natOn,
+                      onChanged: (value) {
+                        setDialogState(() {
+                          natOn = value;
+                        });
+                      },
+                    ),
+                    _textField(profileController, t.apnProfileName),
+                    const SizedBox(height: 12),
+                    _textField(apnNameController, 'apnName'),
+                    const SizedBox(height: 12),
+                    _textField(mtuController, 'apnMTU'),
+                    const SizedBox(height: 12),
+                    _textField(pppTypeController, 'pppType'),
+                    const SizedBox(height: 12),
+                    _textField(authTypeController, 'authType'),
+                    const SizedBox(height: 12),
+                    _textField(usernameController, t.pppUsername),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: passwordController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: t.pppPassword,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    dialogContext.navigatorPop();
+                  },
+                  child: Text(t.cancel),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    dialogContext.navigatorPop(<String, dynamic>{
+                      'apnSwitch': switchOn,
+                      'apnNat': natOn,
+                      'apnProfileName': profileController.text.trim(),
+                      'apnName': apnNameController.text.trim(),
+                      'apnMTU': mtuController.text.trim(),
+                      'pppType': pppTypeController.text.trim(),
+                      'authType': authTypeController.text.trim(),
+                      'pppUsername': usernameController.text.trim(),
+                      'pppPasswd': passwordController.text.trim(),
+                    });
+                  },
+                  child: Text(t.confirm),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    profileController.dispose();
+    apnNameController.dispose();
+    mtuController.dispose();
+    pppTypeController.dispose();
+    authTypeController.dispose();
+    usernameController.dispose();
+    passwordController.dispose();
+    return result;
+  }
+
+  Future<bool> _confirmAction(BuildContext context, String message) async {
+    final t = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () {
+                dialogContext.navigatorPop(false);
+              },
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                dialogContext.navigatorPop(true);
+              },
+              child: Text(t.confirm),
+            ),
+          ],
+        );
+      },
+    );
+    return confirm == true;
+  }
+
   Widget _resultBox(String text) {
     return Container(
       width: double.infinity,
@@ -545,6 +695,22 @@ class _SystemViewState extends State<_SystemView> {
     _remoteCapPortController.text = _rawStrData(
       state.remoteCapture['rpcapd_port'],
     );
+    _multiApnEntries = <Map<String, dynamic>>[];
+    final multiApnNum =
+        int.tryParse(_rawStrData(state.multiApn['multiApnNum'])) ?? 0;
+    for (var i = 1; i <= multiApnNum; i++) {
+      _multiApnEntries.add(<String, dynamic>{
+        'apnSwitch': _isOn(state.multiApn['apnSwitch$i']),
+        'apnProfileName': _rawStrData(state.multiApn['apnProfileName$i']),
+        'apnNat': _isOn(state.multiApn['apnNat$i']),
+        'apnName': _rawStrData(state.multiApn['apnName$i']),
+        'apnMTU': _rawStrData(state.multiApn['apnMTU$i']),
+        'pppType': _rawStrData(state.multiApn['pppType$i']),
+        'authType': _rawStrData(state.multiApn['authType$i']),
+        'pppUsername': _rawStrData(state.multiApn['pppUsername$i']),
+        'pppPasswd': _rawStrData(state.multiApn['pppPasswd$i']),
+      });
+    }
     _seeded = true;
   }
 
@@ -868,6 +1034,166 @@ class _SystemViewState extends State<_SystemView> {
                           ),
                         ],
                       ),
+              ),
+              SectionCard(
+                title: t.multiApn,
+                subtitle: t.currentSettings,
+                trailing: TextButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          final result = await _showMultiApnDialog(
+                            context,
+                            null,
+                          );
+                          if (result != null) {
+                            setState(() {
+                              _multiApnEntries.add(result);
+                            });
+                          }
+                        },
+                  icon: const Icon(Icons.add),
+                  label: Text(t.add),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_multiApnEntries.isEmpty)
+                      Text(t.noData)
+                    else
+                      for (var i = 0; i < _multiApnEntries.length; i++)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            _multiApnEntries[i]['apnSwitch'] == true
+                                ? Icons.check_circle_outline
+                                : Icons.cancel_outlined,
+                          ),
+                          title: Text(
+                            _txt(_multiApnEntries[i]['apnProfileName']),
+                          ),
+                          subtitle: Text(
+                            _rawStrData(_multiApnEntries[i]['apnName']),
+                          ),
+                          trailing: Wrap(
+                            spacing: 4,
+                            children: [
+                              IconButton(
+                                tooltip: t.edit,
+                                icon: const Icon(Icons.edit_outlined),
+                                onPressed: busy
+                                    ? null
+                                    : () async {
+                                        final result =
+                                            await _showMultiApnDialog(
+                                              context,
+                                              _multiApnEntries[i],
+                                            );
+                                        if (result != null) {
+                                          setState(() {
+                                            _multiApnEntries[i] = result;
+                                          });
+                                        }
+                                      },
+                              ),
+                              IconButton(
+                                tooltip: t.delete,
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: busy
+                                    ? null
+                                    : () {
+                                        setState(() {
+                                          _multiApnEntries.removeAt(i);
+                                        });
+                                      },
+                              ),
+                            ],
+                          ),
+                        ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              final data = _withoutMeta(state.multiApn);
+                              data['multiApnNum'] = _multiApnEntries.length
+                                  .toString();
+                              for (
+                                var i = 0;
+                                i < _multiApnEntries.length;
+                                i++
+                              ) {
+                                final entry = _multiApnEntries[i];
+                                final index = i + 1;
+                                data['apnSwitch$index'] =
+                                    entry['apnSwitch'] == true ? '1' : '0';
+                                data['apnProfileName$index'] = _rawStrData(
+                                  entry['apnProfileName'],
+                                );
+                                data['apnNat$index'] = entry['apnNat'] == true
+                                    ? '1'
+                                    : '0';
+                                data['apnName$index'] = _rawStrData(
+                                  entry['apnName'],
+                                );
+                                data['apnMTU$index'] = _rawStrData(
+                                  entry['apnMTU'],
+                                );
+                                data['pppType$index'] = _rawStrData(
+                                  entry['pppType'],
+                                );
+                                data['authType$index'] = _rawStrData(
+                                  entry['authType'],
+                                );
+                                data['pppUsername$index'] = _rawStrData(
+                                  entry['pppUsername'],
+                                );
+                                data['pppPasswd$index'] = _rawStrData(
+                                  entry['pppPasswd'],
+                                );
+                              }
+                              context.read<SystemBloc>().add(
+                                MultiApnApplied(data),
+                              );
+                            },
+                      icon: const Icon(Icons.save_outlined),
+                      label: Text(busy ? t.loading : t.applySettings),
+                    ),
+                    if (state.apnProcess['apn_list'] is List &&
+                        (state.apnProcess['apn_list'] as List).isNotEmpty) ...[
+                      const Divider(height: 24),
+                      for (final item in (state.apnProcess['apn_list'] as List))
+                        if (item is Map)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              _rawStrData(item['apnProfileName']).isNotEmpty
+                                  ? _rawStrData(item['apnProfileName'])
+                                  : _rawStrData(item['apnName']),
+                            ),
+                            subtitle: Text(_rawStrData(item['apnNo'])),
+                            trailing: TextButton(
+                              onPressed: busy
+                                  ? null
+                                  : () async {
+                                      final confirmed = await _confirmAction(
+                                        context,
+                                        t.moveToMulti,
+                                      );
+                                      if (confirmed && context.mounted) {
+                                        context.read<SystemBloc>().add(
+                                          MainApnMoveRequested(
+                                            _rawStrData(item['apnNo']),
+                                          ),
+                                        );
+                                      }
+                                    },
+                              child: Text(t.moveToMulti),
+                            ),
+                          ),
+                    ],
+                  ],
+                ),
               ),
               SectionCard(
                 title: t.securitySettings,

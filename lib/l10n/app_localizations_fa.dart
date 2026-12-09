@@ -1430,4 +1430,19 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get restartTimeLabel => 'زمان ریبوت';
+
+  @override
+  String get multiApn => 'چند APN';
+
+  @override
+  String get apnProfileName => 'نام پروفایل';
+
+  @override
+  String get moveToMulti => 'انتقال به چند APN';
+
+  @override
+  String get pppUsername => 'نام کاربری PPP';
+
+  @override
+  String get pppPassword => 'گذرواژه PPP';
 }

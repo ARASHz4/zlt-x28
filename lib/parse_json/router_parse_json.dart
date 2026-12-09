@@ -142,6 +142,9 @@ import 'package:zlt_x28/models/nr_calibration_response.dart';
 import 'package:zlt_x28/models/wcdma_calibration_response.dart';
 import 'package:zlt_x28/models/endc_info_response.dart';
 import 'package:zlt_x28/models/mount_info_response.dart';
+import 'package:zlt_x28/models/multi_apn_response.dart';
+import 'package:zlt_x28/models/apn_info_process_response.dart';
+import 'package:zlt_x28/models/main_apn_move_response.dart';
 
 import 'dart:convert';
 
@@ -855,5 +858,17 @@ class RouterParseJson {
 
   MountInfoResponse mountInfoResponse(Map<String, dynamic> json) {
     return MountInfoResponse.fromJson(json);
+  }
+
+  MultiApnResponse multiApnResponse(Map<String, dynamic> json) {
+    return MultiApnResponse.fromJson(json);
+  }
+
+  ApnInfoProcessResponse apnInfoProcessResponse(Map<String, dynamic> json) {
+    return ApnInfoProcessResponse.fromJson(json);
+  }
+
+  MainApnMoveResponse mainApnMoveResponse(Map<String, dynamic> json) {
+    return MainApnMoveResponse.fromJson(json);
   }
 }

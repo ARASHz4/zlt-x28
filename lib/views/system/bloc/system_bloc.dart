@@ -50,6 +50,8 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     on<SelfCheckRunRequested>(_onSelfCheckRun);
     on<AutoUpgradeApplied>(_onAutoUpgradeApplied);
     on<FotaApplied>(_onFotaApplied);
+    on<MultiApnApplied>(_onMultiApnApplied);
+    on<MainApnMoveRequested>(_onMainApnMoveRequested);
   }
 
   final DeviceApi _deviceApi;
@@ -89,6 +91,8 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     final endcRes = await _systemApi.getEndcInfo();
     final mountRes = await _systemApi.getMountInfo();
     final sysLogRes = await _systemApi.getSysLog();
+    final multiApnRes = await _systemApi.getMultiApn();
+    final apnProcessRes = await _systemApi.getApnInfoProcess();
 
     String? err;
     if (sys.isFailure) {
@@ -140,6 +144,8 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
             : (endcRes.error?.displayMessage() ?? ''),
         mountInfo: mountRes.data?.toJson()['mount_info']?.toString() ?? '',
         sysLogText: sysLogRes.data?.toJson()['text']?.toString() ?? '',
+        multiApn: multiApnRes.data?.toJson() ?? const <String, dynamic>{},
+        apnProcess: apnProcessRes.data?.toJson() ?? const <String, dynamic>{},
       ),
     );
   }
@@ -768,6 +774,30 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _systemApi.setFota(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onMultiApnApplied(
+    MultiApnApplied event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.setMultiApn(data: event.data);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onMainApnMoveRequested(
+    MainApnMoveRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.moveMainApn(
+      data: <String, dynamic>{'apnNo': event.apnNo},
+    );
     await _finishSaved(emit, res);
   }
 }

@@ -48,6 +48,9 @@ class _RadioViewState extends State<_RadioView> {
   bool _band4Enabled = false;
   bool _band5Enabled = false;
   bool _cellLockEnabled = false;
+  bool _plmnLockOn = false;
+  List<String> _plmnLockList = <String>[];
+  final TextEditingController _unlockCodeController = TextEditingController();
   bool _seeded = false;
 
   @override
@@ -59,6 +62,7 @@ class _RadioViewState extends State<_RadioView> {
     _cellPciController.dispose();
     _plmnController.dispose();
     _atController.dispose();
+    _unlockCodeController.dispose();
     super.dispose();
   }
 
@@ -92,7 +96,252 @@ class _RadioViewState extends State<_RadioView> {
     _cellLockEnabled = _txtRaw(state.cellLock['lte_lock_sw']) == '1';
     _cellFreqController.text = _txtRaw(state.cellLock['lte_lock_freq']);
     _cellPciController.text = _txtRaw(state.cellLock['lte_lock_pci']);
+    _plmnLockOn = _txtRaw(state.plmnLock['lockPlmn']) == '1';
+    final lockListRaw = _txtRaw(state.plmnLock['lockPlmnList']);
+    _plmnLockList = lockListRaw.isEmpty
+        ? <String>[]
+        : lockListRaw
+              .split(',')
+              .map((value) {
+                return value.trim();
+              })
+              .where((value) {
+                return value.isNotEmpty;
+              })
+              .toList();
     _seeded = true;
+  }
+
+  bool _isOnValue(dynamic value) {
+    if (value == true || value == 1) {
+      return true;
+    }
+    final text = _txtRaw(value).toLowerCase();
+    return text == '1' || text == 'true' || text == 'on' || text == 'yes';
+  }
+
+  Future<bool> _confirmAction(BuildContext context, String message) async {
+    final t = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () {
+                dialogContext.navigatorPop(false);
+              },
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                dialogContext.navigatorPop(true);
+              },
+              child: Text(t.confirm),
+            ),
+          ],
+        );
+      },
+    );
+    return confirm == true;
+  }
+
+  Future<Map<String, String>?> _showPinDialog(
+    BuildContext context, {
+    required String title,
+    required List<String> labels,
+  }) async {
+    final t = AppLocalizations.of(context)!;
+    final controllers = <String, TextEditingController>{};
+    for (final key in labels) {
+      controllers[key] = TextEditingController();
+    }
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(title),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(t.pinWarning),
+                const SizedBox(height: 12),
+                for (final key in labels) ...[
+                  TextField(
+                    controller: controllers[key],
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: key,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                dialogContext.navigatorPop();
+              },
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                final values = <String, String>{};
+                for (final entry in controllers.entries) {
+                  values[entry.key] = entry.value.text.trim();
+                }
+                dialogContext.navigatorPop(values);
+              },
+              child: Text(t.confirm),
+            ),
+          ],
+        );
+      },
+    );
+    for (final controller in controllers.values) {
+      controller.dispose();
+    }
+    return result;
+  }
+
+  Future<void> _togglePin(BuildContext context, RadioState state) async {
+    final t = AppLocalizations.of(context)!;
+    final currentlyOn = _isOnValue(state.simStatus['lock_pin_switch']);
+    final values = await _showPinDialog(
+      context,
+      title: t.enterPin,
+      labels: <String>[t.currentPin],
+    );
+    if (values == null || !mounted || !context.mounted) {
+      return;
+    }
+    final pin = values[t.currentPin] ?? '';
+    if (pin.isEmpty) {
+      return;
+    }
+    context.read<RadioBloc>().add(
+      SimPinApplied(<String, dynamic>{
+        'pin': pin,
+        'enable': currentlyOn ? '0' : '1',
+        'subcmd': '1',
+      }),
+    );
+  }
+
+  Future<void> _changePin(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+    final values = await _showPinDialog(
+      context,
+      title: t.changePin,
+      labels: <String>[t.currentPin, t.newPinLabel, t.confirmNewPin],
+    );
+    if (values == null || !mounted || !context.mounted) {
+      return;
+    }
+    final current = values[t.currentPin] ?? '';
+    final next = values[t.newPinLabel] ?? '';
+    final confirm = values[t.confirmNewPin] ?? '';
+    if (current.isEmpty || next.isEmpty || next != confirm) {
+      context.showError(message: t.invalidWpsPin);
+      return;
+    }
+    context.read<RadioBloc>().add(
+      SimPinApplied(<String, dynamic>{
+        'pin': current,
+        'pinPasswordChange': next,
+        'enable': '2',
+        'subcmd': '4',
+      }),
+    );
+  }
+
+  Future<void> _verifyPin(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+    final values = await _showPinDialog(
+      context,
+      title: t.enterPin,
+      labels: <String>[t.currentPin],
+    );
+    if (values == null || !mounted || !context.mounted) {
+      return;
+    }
+    final pin = values[t.currentPin] ?? '';
+    if (pin.isEmpty) {
+      return;
+    }
+    context.read<RadioBloc>().add(
+      SimPinApplied(<String, dynamic>{'pin': pin, 'subcmd': '2'}),
+    );
+  }
+
+  Future<void> _pukUnlock(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+    final values = await _showPinDialog(
+      context,
+      title: t.pukUnlock,
+      labels: <String>[t.pukCode, t.newPinLabel, t.confirmNewPin],
+    );
+    if (values == null || !mounted || !context.mounted) {
+      return;
+    }
+    final puk = values[t.pukCode] ?? '';
+    final next = values[t.newPinLabel] ?? '';
+    final confirm = values[t.confirmNewPin] ?? '';
+    if (puk.isEmpty || next.isEmpty || next != confirm) {
+      context.showError(message: t.invalidWpsPin);
+      return;
+    }
+    context.read<RadioBloc>().add(
+      SimPinApplied(<String, dynamic>{'puk': puk, 'pin': next, 'subcmd': '3'}),
+    );
+  }
+
+  Future<void> _addPlmn(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+    final controller = TextEditingController();
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(t.addPlmn),
+          content: TextField(
+            controller: controller,
+            decoration: InputDecoration(
+              labelText: 'PLMN',
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                dialogContext.navigatorPop();
+              },
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                dialogContext.navigatorPop(controller.text.trim());
+              },
+              child: Text(t.confirm),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    if (result == null || result.isEmpty || !mounted) {
+      return;
+    }
+    setState(() {
+      _plmnLockList.add(result);
+    });
   }
 
   @override
@@ -124,6 +373,24 @@ class _RadioViewState extends State<_RadioView> {
             data: state.scanResult!,
           );
           _seeded = false;
+        }
+        if (state.successMessage == 'plmn_scanned') {
+          context.showSnackBar(message: t.plmnScanned);
+        }
+        if (state.successMessage == 'plmn_lock_updated') {
+          context.showSnackBar(message: t.plmnLockUpdated);
+          _seeded = false;
+        }
+        if (state.successMessage == 'sim_pin_done') {
+          context.showSnackBar(message: t.simPinDone);
+          _seeded = false;
+        }
+        if (state.successMessage == 'unlock_done') {
+          context.showSnackBar(message: t.unlockDone);
+          _seeded = false;
+        }
+        if (state.successMessage == 'rescan_done') {
+          context.showSnackBar(message: t.rescanDone);
         }
         if (state.successMessage == 'operator_selected' &&
             state.operatorResult != null) {
@@ -481,6 +748,292 @@ class _RadioViewState extends State<_RadioView> {
                       child: SelectableText(
                         atResult.isEmpty ? t.noData : atResult,
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              SectionCard(
+                title: t.simPinSettings,
+                subtitle: t.currentSettings,
+                child: Builder(
+                  builder: (context) {
+                    final sim = state.simStatus;
+                    final pinSwitchOn = _isOnValue(sim['lock_pin_switch']);
+                    final pinLocked = _txtRaw(sim['lock_pin_flag']) == '1';
+                    final pukLocked = _txtRaw(sim['lock_puk_flag']) == '1';
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        InfoRow(
+                          label: t.pinLockedLabel,
+                          value: pinLocked ? t.yes : t.no,
+                        ),
+                        InfoRow(
+                          label: t.pukLockedLabel,
+                          value: pukLocked ? t.yes : t.no,
+                        ),
+                        InfoRow(
+                          label: t.pinAttemptsLeft,
+                          value: _txt(sim['pin_left_times']),
+                        ),
+                        InfoRow(
+                          label: t.pukAttemptsLeft,
+                          value: _txt(sim['puk_left_times']),
+                        ),
+                        const SizedBox(height: 12),
+                        if (pukLocked)
+                          FilledButton.icon(
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    _pukUnlock(context);
+                                  },
+                            icon: const Icon(Icons.lock_open_outlined),
+                            label: Text(t.pukUnlock),
+                          )
+                        else if (pinLocked)
+                          FilledButton.icon(
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    _verifyPin(context);
+                                  },
+                            icon: const Icon(Icons.pin_outlined),
+                            label: Text(t.enterPin),
+                          )
+                        else ...[
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              FilledButton.icon(
+                                onPressed: busy
+                                    ? null
+                                    : () {
+                                        _togglePin(context, state);
+                                      },
+                                icon: const Icon(Icons.lock_outline),
+                                label: Text(
+                                  pinSwitchOn ? t.disablePin : t.enablePin,
+                                ),
+                              ),
+                              if (pinSwitchOn)
+                                OutlinedButton.icon(
+                                  onPressed: busy
+                                      ? null
+                                      : () {
+                                          _changePin(context);
+                                        },
+                                  icon: const Icon(Icons.vpn_key_outlined),
+                                  label: Text(t.changePin),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+              ),
+              SectionCard(
+                title: t.plmnScan,
+                trailing: Wrap(
+                  spacing: 8,
+                  children: [
+                    IconButton(
+                      tooltip: t.rescanNetwork,
+                      icon: const Icon(Icons.refresh),
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              final confirmed = await _confirmAction(
+                                context,
+                                t.rescanNetwork,
+                              );
+                              if (confirmed && context.mounted) {
+                                context.read<RadioBloc>().add(
+                                  const RescanRequested(),
+                                );
+                              }
+                            },
+                    ),
+                    TextButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<RadioBloc>().add(
+                                const PlmnScanRequested(),
+                              );
+                            },
+                      icon: const Icon(Icons.radar),
+                      label: Text(t.scanNetworks),
+                    ),
+                  ],
+                ),
+                child: state.plmnEntries.isEmpty
+                    ? Text(t.noData)
+                    : Column(
+                        children: [
+                          for (final entry in state.plmnEntries)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                entry.status == '2'
+                                    ? Icons.check_circle_outline
+                                    : entry.status == '1'
+                                    ? Icons.signal_cellular_alt
+                                    : Icons
+                                          .signal_cellular_connected_no_internet_4_bar_outlined,
+                              ),
+                              title: Text(
+                                entry.name.isEmpty ? entry.plmn : entry.name,
+                              ),
+                              subtitle: Text(
+                                '${entry.plmn} - ${entry.ratLabel} - '
+                                '${entry.status == '2'
+                                    ? t.plmnCurrent
+                                    : entry.status == '1'
+                                    ? t.plmnAvailable
+                                    : t.plmnUnavailable}',
+                              ),
+                              trailing: TextButton(
+                                onPressed: busy
+                                    ? null
+                                    : () async {
+                                        final confirmed = await _confirmAction(
+                                          context,
+                                          '${entry.name.isEmpty ? entry.plmn : entry.name} (${entry.plmn})',
+                                        );
+                                        if (confirmed && context.mounted) {
+                                          context.read<RadioBloc>().add(
+                                            PlmnSelected(
+                                              plmn: entry.plmn,
+                                              act: entry.act,
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Text(t.selectNetwork),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+              SectionCard(
+                title: t.plmnLock,
+                subtitle: t.currentSettings,
+                trailing: TextButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _addPlmn(context);
+                        },
+                  icon: const Icon(Icons.add),
+                  label: Text(t.addPlmn),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(t.plmnLock),
+                      value: _plmnLockOn,
+                      onChanged: busy
+                          ? null
+                          : (value) {
+                              setState(() {
+                                _plmnLockOn = value;
+                              });
+                            },
+                    ),
+                    if (_plmnLockList.isEmpty)
+                      Text(t.noData)
+                    else
+                      for (var i = 0; i < _plmnLockList.length; i++)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.lock_outline),
+                          title: Text(_plmnLockList[i]),
+                          trailing: IconButton(
+                            tooltip: t.delete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _plmnLockList.removeAt(i);
+                                    });
+                                  },
+                          ),
+                        ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<RadioBloc>().add(
+                                PlmnLockApplied(
+                                  enabled: _plmnLockOn,
+                                  entries: List<String>.from(_plmnLockList),
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.save_outlined),
+                      label: Text(busy ? t.loading : t.applySettings),
+                    ),
+                  ],
+                ),
+              ),
+              SectionCard(
+                title: t.networkUnlock,
+                subtitle: t.currentSettings,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    InfoRow(
+                      label: t.remainAttempts,
+                      value: _txt(state.unlockSim['remainCount']),
+                    ),
+                    InfoRow(
+                      label: t.featureEnabled,
+                      value: _isOnValue(state.unlockSim['functionSwitch'])
+                          ? t.yes
+                          : t.no,
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _unlockCodeController,
+                      enabled: !busy,
+                      decoration: InputDecoration(
+                        labelText: t.unlockCode,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed:
+                          busy ||
+                              _txtRaw(state.unlockSim['functionSwitch']) ==
+                                  '0' ||
+                              _txtRaw(state.unlockSim['remainCount']) == '0'
+                          ? null
+                          : () async {
+                              final code = _unlockCodeController.text.trim();
+                              if (code.isEmpty) {
+                                return;
+                              }
+                              final confirmed = await _confirmAction(
+                                context,
+                                t.pinWarning,
+                              );
+                              if (confirmed && context.mounted) {
+                                context.read<RadioBloc>().add(
+                                  UnlockSimApplied(code),
+                                );
+                              }
+                            },
+                      icon: const Icon(Icons.lock_open_outlined),
+                      label: Text(t.networkUnlock),
                     ),
                   ],
                 ),

@@ -39,6 +39,18 @@ void main() {
       'getCellLock': () {
         return api.getCellLock();
       },
+      'getPlmnScanList': () {
+        return api.getPlmnScanList();
+      },
+      'getPlmnLock': () {
+        return api.getPlmnLock();
+      },
+      'getSimStatus': () {
+        return api.getSimStatus();
+      },
+      'getUnlockSim': () {
+        return api.getUnlockSim();
+      },
       'getNeighborCells': () {
         return api.getNeighborCells();
       },

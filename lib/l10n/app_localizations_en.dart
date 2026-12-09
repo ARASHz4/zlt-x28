@@ -1050,4 +1050,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailLabel => 'Email';
+
+  @override
+  String get simPinSettings => 'SIM PIN Settings';
+
+  @override
+  String get pinLockedLabel => 'PIN Locked';
+
+  @override
+  String get pukLockedLabel => 'PUK Locked';
+
+  @override
+  String get pinAttemptsLeft => 'PIN Attempts Left';
+
+  @override
+  String get pukAttemptsLeft => 'PUK Attempts Left';
+
+  @override
+  String get disablePin => 'Disable PIN';
+
+  @override
+  String get enablePin => 'Enable PIN';
+
+  @override
+  String get changePin => 'Change PIN';
+
+  @override
+  String get currentPin => 'Current PIN';
+
+  @override
+  String get newPinLabel => 'New PIN';
+
+  @override
+  String get confirmNewPin => 'Confirm New PIN';
+
+  @override
+  String get pukCode => 'PUK Code';
+
+  @override
+  String get pukUnlock => 'PUK Unlock';
+
+  @override
+  String get networkUnlock => 'Network Unlock (NCK)';
+
+  @override
+  String get unlockCode => 'Unlock Code';
+
+  @override
+  String get remainAttempts => 'Remaining Attempts';
+
+  @override
+  String get featureEnabled => 'Feature Enabled';
+
+  @override
+  String get plmnScan => 'PLMN Scan';
+
+  @override
+  String get scanNetworks => 'Scan Networks';
+
+  @override
+  String get selectNetwork => 'Select';
+
+  @override
+  String get plmnAvailable => 'Available';
+
+  @override
+  String get plmnCurrent => 'Current';
+
+  @override
+  String get plmnUnavailable => 'Unavailable';
+
+  @override
+  String get plmnLock => 'PLMN Lock';
+
+  @override
+  String get addPlmn => 'Add PLMN';
+
+  @override
+  String get rescanNetwork => 'Rescan Network';
+
+  @override
+  String get plmnScanned => 'Networks scanned';
+
+  @override
+  String get plmnLockUpdated => 'PLMN lock updated';
+
+  @override
+  String get simPinDone => 'SIM PIN operation done';
+
+  @override
+  String get unlockDone => 'Unlock code sent';
+
+  @override
+  String get rescanDone => 'Network rescan started';
+
+  @override
+  String get pinWarning => 'Wrong PIN attempts may lock the SIM card.';
+
+  @override
+  String get enterPin => 'Enter PIN';
 }

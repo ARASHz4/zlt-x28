@@ -2167,6 +2167,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email'**
   String get emailLabel;
+
+  /// No description provided for @simPinSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM PIN Settings'**
+  String get simPinSettings;
+
+  /// No description provided for @pinLockedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN Locked'**
+  String get pinLockedLabel;
+
+  /// No description provided for @pukLockedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PUK Locked'**
+  String get pukLockedLabel;
+
+  /// No description provided for @pinAttemptsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN Attempts Left'**
+  String get pinAttemptsLeft;
+
+  /// No description provided for @pukAttemptsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'PUK Attempts Left'**
+  String get pukAttemptsLeft;
+
+  /// No description provided for @disablePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable PIN'**
+  String get disablePin;
+
+  /// No description provided for @enablePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable PIN'**
+  String get enablePin;
+
+  /// No description provided for @changePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get changePin;
+
+  /// No description provided for @currentPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Current PIN'**
+  String get currentPin;
+
+  /// No description provided for @newPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New PIN'**
+  String get newPinLabel;
+
+  /// No description provided for @confirmNewPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New PIN'**
+  String get confirmNewPin;
+
+  /// No description provided for @pukCode.
+  ///
+  /// In en, this message translates to:
+  /// **'PUK Code'**
+  String get pukCode;
+
+  /// No description provided for @pukUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'PUK Unlock'**
+  String get pukUnlock;
+
+  /// No description provided for @networkUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Unlock (NCK)'**
+  String get networkUnlock;
+
+  /// No description provided for @unlockCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Code'**
+  String get unlockCode;
+
+  /// No description provided for @remainAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Attempts'**
+  String get remainAttempts;
+
+  /// No description provided for @featureEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature Enabled'**
+  String get featureEnabled;
+
+  /// No description provided for @plmnScan.
+  ///
+  /// In en, this message translates to:
+  /// **'PLMN Scan'**
+  String get plmnScan;
+
+  /// No description provided for @scanNetworks.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Networks'**
+  String get scanNetworks;
+
+  /// No description provided for @selectNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectNetwork;
+
+  /// No description provided for @plmnAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get plmnAvailable;
+
+  /// No description provided for @plmnCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get plmnCurrent;
+
+  /// No description provided for @plmnUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get plmnUnavailable;
+
+  /// No description provided for @plmnLock.
+  ///
+  /// In en, this message translates to:
+  /// **'PLMN Lock'**
+  String get plmnLock;
+
+  /// No description provided for @addPlmn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add PLMN'**
+  String get addPlmn;
+
+  /// No description provided for @rescanNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan Network'**
+  String get rescanNetwork;
+
+  /// No description provided for @plmnScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Networks scanned'**
+  String get plmnScanned;
+
+  /// No description provided for @plmnLockUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'PLMN lock updated'**
+  String get plmnLockUpdated;
+
+  /// No description provided for @simPinDone.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM PIN operation done'**
+  String get simPinDone;
+
+  /// No description provided for @unlockDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock code sent'**
+  String get unlockDone;
+
+  /// No description provided for @rescanDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Network rescan started'**
+  String get rescanDone;
+
+  /// No description provided for @pinWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN attempts may lock the SIM card.'**
+  String get pinWarning;
+
+  /// No description provided for @enterPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN'**
+  String get enterPin;
 }
 
 class _AppLocalizationsDelegate

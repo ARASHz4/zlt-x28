@@ -1050,4 +1050,103 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get emailLabel => 'ایمیل';
+
+  @override
+  String get simPinSettings => 'تنظیمات PIN سیم‌کارت';
+
+  @override
+  String get pinLockedLabel => 'PIN قفل است';
+
+  @override
+  String get pukLockedLabel => 'PUK قفل است';
+
+  @override
+  String get pinAttemptsLeft => 'تلاش‌های PIN باقی‌مانده';
+
+  @override
+  String get pukAttemptsLeft => 'تلاش‌های PUK باقی‌مانده';
+
+  @override
+  String get disablePin => 'غیرفعال‌کردن PIN';
+
+  @override
+  String get enablePin => 'فعال‌کردن PIN';
+
+  @override
+  String get changePin => 'تغییر PIN';
+
+  @override
+  String get currentPin => 'PIN کنونی';
+
+  @override
+  String get newPinLabel => 'PIN جدید';
+
+  @override
+  String get confirmNewPin => 'تکرار PIN جدید';
+
+  @override
+  String get pukCode => 'کد PUK';
+
+  @override
+  String get pukUnlock => 'آنلاک با PUK';
+
+  @override
+  String get networkUnlock => 'آنلاک شبکه (NCK)';
+
+  @override
+  String get unlockCode => 'کد آنلاک';
+
+  @override
+  String get remainAttempts => 'تلاش‌های باقی‌مانده';
+
+  @override
+  String get featureEnabled => 'قابلیت فعال است';
+
+  @override
+  String get plmnScan => 'اسکن شبکه‌های موبایل';
+
+  @override
+  String get scanNetworks => 'اسکن شبکه‌ها';
+
+  @override
+  String get selectNetwork => 'انتخاب';
+
+  @override
+  String get plmnAvailable => 'قابل دسترس';
+
+  @override
+  String get plmnCurrent => 'فعلی';
+
+  @override
+  String get plmnUnavailable => 'غیرقابل دسترس';
+
+  @override
+  String get plmnLock => 'قفل PLMN';
+
+  @override
+  String get addPlmn => 'افزودن PLMN';
+
+  @override
+  String get rescanNetwork => 'اسکن مجدد شبکه';
+
+  @override
+  String get plmnScanned => 'شبکه‌ها اسکن شدند';
+
+  @override
+  String get plmnLockUpdated => 'قفل PLMN به‌روز شد';
+
+  @override
+  String get simPinDone => 'عملیات PIN سیم‌کارت انجام شد';
+
+  @override
+  String get unlockDone => 'کد آنلاک ارسال شد';
+
+  @override
+  String get rescanDone => 'اسکن مجدد شبکه شروع شد';
+
+  @override
+  String get pinWarning => 'تلاش با PIN اشتباه ممکن است سیم‌کارت را قفل کند.';
+
+  @override
+  String get enterPin => 'وارد کردن PIN';
 }

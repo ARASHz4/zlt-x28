@@ -74,6 +74,12 @@ import 'package:zlt_x28/models/sms_setting_response.dart';
 import 'package:zlt_x28/models/phone_book_response.dart';
 import 'package:zlt_x28/models/set_phone_book_response.dart';
 import 'package:zlt_x28/models/delete_phone_book_response.dart';
+import 'package:zlt_x28/models/plmn_scan_response.dart';
+import 'package:zlt_x28/models/plmn_lock_response.dart';
+import 'package:zlt_x28/models/sim_status_response.dart';
+import 'package:zlt_x28/models/modem_pin_response.dart';
+import 'package:zlt_x28/models/unlock_sim_response.dart';
+import 'package:zlt_x28/models/rescan_network_response.dart';
 
 import 'dart:convert';
 
@@ -491,5 +497,51 @@ class RouterParseJson {
 
   DeletePhoneBookResponse deletePhoneBookResponse(Map<String, dynamic> json) {
     return DeletePhoneBookResponse.fromJson(json);
+  }
+
+  PlmnScanResponse plmnScanResponse(Map<String, dynamic> json) {
+    final entries = <PlmnEntry>[];
+    final rawList = json['sccan_plmn_list']?.toString() ?? '';
+    if (rawList.isNotEmpty) {
+      for (final token in rawList.split('|')) {
+        if (token.trim().isEmpty) {
+          continue;
+        }
+        final parts = token.split(',');
+        if (parts.length < 2) {
+          continue;
+        }
+        entries.add(
+          PlmnEntry(
+            status: parts.isNotEmpty ? parts[0].trim() : '',
+            name: parts.length > 1 ? parts[1].trim() : '',
+            field2: parts.length > 2 ? parts[2].trim() : '',
+            plmn: parts.length > 3 ? parts[3].trim() : '',
+            act: parts.length > 4 ? parts[4].trim() : '',
+          ),
+        );
+      }
+    }
+    return PlmnScanResponse.fromJson(json, entries: entries);
+  }
+
+  PlmnLockResponse plmnLockResponse(Map<String, dynamic> json) {
+    return PlmnLockResponse.fromJson(json);
+  }
+
+  SimStatusResponse simStatusResponse(Map<String, dynamic> json) {
+    return SimStatusResponse.fromJson(json);
+  }
+
+  ModemPinResponse modemPinResponse(Map<String, dynamic> json) {
+    return ModemPinResponse.fromJson(json);
+  }
+
+  UnlockSimResponse unlockSimResponse(Map<String, dynamic> json) {
+    return UnlockSimResponse.fromJson(json);
+  }
+
+  RescanNetworkResponse rescanNetworkResponse(Map<String, dynamic> json) {
+    return RescanNetworkResponse.fromJson(json);
   }
 }

@@ -600,10 +600,7 @@ class _AdvanceViewState extends State<_AdvanceView> {
       controller: controller,
       enabled: enabled,
       obscureText: obscure,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-      ),
+      decoration: InputDecoration(labelText: label),
     );
   }
 
@@ -1027,10 +1024,7 @@ class _AdvanceViewState extends State<_AdvanceView> {
                         children: [
                           DropdownButtonFormField<String>(
                             initialValue: _displayValue,
-                            decoration: InputDecoration(
-                              labelText: 'buffer',
-                              border: const OutlineInputBorder(),
-                            ),
+                            decoration: InputDecoration(labelText: 'buffer'),
                             items: const <DropdownMenuItem<String>>[
                               DropdownMenuItem<String>(
                                 value: 'A',
@@ -1131,10 +1125,7 @@ class _AdvanceViewState extends State<_AdvanceView> {
                             initialValue: sleepOptions.contains(_sleepValue)
                                 ? _sleepValue
                                 : '0',
-                            decoration: InputDecoration(
-                              labelText: 'sleepTime',
-                              border: const OutlineInputBorder(),
-                            ),
+                            decoration: InputDecoration(labelText: 'sleepTime'),
                             items: <DropdownMenuItem<String>>[
                               DropdownMenuItem<String>(
                                 value: '5',
@@ -1346,10 +1337,7 @@ class _AdvanceViewState extends State<_AdvanceView> {
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
                             initialValue: _ipPassMode,
-                            decoration: InputDecoration(
-                              labelText: 'mode',
-                              border: const OutlineInputBorder(),
-                            ),
+                            decoration: InputDecoration(labelText: 'mode'),
                             items: const <DropdownMenuItem<String>>[
                               DropdownMenuItem<String>(
                                 value: '0',

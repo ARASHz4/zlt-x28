@@ -68,7 +68,7 @@ class _OverviewView extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(16),
                   gradient: LinearGradient(
                     colors: [
                       theme.colorScheme.primaryContainer,
@@ -94,12 +94,17 @@ class _OverviewView extends StatelessWidget {
                     ],
                     if (state.errorMessage != null) ...[
                       const SizedBox(height: 10),
-                      Text(state.errorMessage!, style: TextStyle(color: theme.colorScheme.error)),
+                      Text(
+                        state.errorMessage!,
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
                     ],
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: () {
-                        context.read<OverviewBloc>().add(const OverviewRefreshed());
+                        context.read<OverviewBloc>().add(
+                          const OverviewRefreshed(),
+                        );
                       },
                       icon: const Icon(Icons.refresh),
                       label: Text(t.refreshData),
@@ -153,7 +158,11 @@ class _OverviewView extends StatelessWidget {
                 trailing: IconButton(
                   icon: const Icon(Icons.code),
                   onPressed: () {
-                    UiHelpers.showJsonDialog(context, title: t.deviceInfo, data: state.deviceInfo);
+                    UiHelpers.showJsonDialog(
+                      context,
+                      title: t.deviceInfo,
+                      data: state.deviceInfo,
+                    );
                   },
                 ),
                 child: Column(
@@ -164,10 +173,22 @@ class _OverviewView extends StatelessWidget {
                           ? _txt(state.deviceInfo['idu_dev_type'])
                           : _txt(state.sysStatus['idu_dev_type']),
                     ),
-                    InfoRow(label: 'IMEI', value: _txt(state.deviceInfo['module_imei'])),
-                    InfoRow(label: 'Firmware', value: _txt(state.deviceInfo['real_fwversion'])),
-                    InfoRow(label: 'SIM', value: _txt(state.sysStatus['sim_status'])),
-                    InfoRow(label: t.operator, value: _txt(state.sysStatus['network_operator'])),
+                    InfoRow(
+                      label: 'IMEI',
+                      value: _txt(state.deviceInfo['module_imei']),
+                    ),
+                    InfoRow(
+                      label: 'Firmware',
+                      value: _txt(state.deviceInfo['real_fwversion']),
+                    ),
+                    InfoRow(
+                      label: 'SIM',
+                      value: _txt(state.sysStatus['sim_status']),
+                    ),
+                    InfoRow(
+                      label: t.operator,
+                      value: _txt(state.sysStatus['network_operator']),
+                    ),
                   ],
                 ),
               ),
@@ -177,16 +198,35 @@ class _OverviewView extends StatelessWidget {
                 trailing: IconButton(
                   icon: const Icon(Icons.code),
                   onPressed: () {
-                    UiHelpers.showJsonDialog(context, title: t.network, data: state.wanInfo);
+                    UiHelpers.showJsonDialog(
+                      context,
+                      title: t.network,
+                      data: state.wanInfo,
+                    );
                   },
                 ),
                 child: Column(
                   children: [
-                    InfoRow(label: 'WAN IP', value: _txt(state.wanInfo['wan_ip'])),
-                    InfoRow(label: t.gateway, value: _txt(state.wanInfo['wan_gateway'])),
-                    InfoRow(label: t.dns, value: _txt(state.wanInfo['wan_dns1'])),
-                    InfoRow(label: t.roaming, value: _txt(state.sysStatus['roam_status'])),
-                    InfoRow(label: t.dataSwitch, value: _txt(state.sysStatus['data_switch'])),
+                    InfoRow(
+                      label: 'WAN IP',
+                      value: _txt(state.wanInfo['wan_ip']),
+                    ),
+                    InfoRow(
+                      label: t.gateway,
+                      value: _txt(state.wanInfo['wan_gateway']),
+                    ),
+                    InfoRow(
+                      label: t.dns,
+                      value: _txt(state.wanInfo['wan_dns1']),
+                    ),
+                    InfoRow(
+                      label: t.roaming,
+                      value: _txt(state.sysStatus['roam_status']),
+                    ),
+                    InfoRow(
+                      label: t.dataSwitch,
+                      value: _txt(state.sysStatus['data_switch']),
+                    ),
                   ],
                 ),
               ),
@@ -199,16 +239,31 @@ class _OverviewView extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.wifi,
-                      data: <String, dynamic>{'wifi24': state.wifi24, 'wifi5': state.wifi5},
+                      data: <String, dynamic>{
+                        'wifi24': state.wifi24,
+                        'wifi5': state.wifi5,
+                      },
                     );
                   },
                 ),
                 child: Column(
                   children: [
-                    InfoRow(label: '${t.wifi24g} ${t.ssid}', value: _txt(state.wifi24['wifi_ssid'])),
-                    InfoRow(label: '${t.wifi24g} ${t.status}', value: _txt(state.wifi24['wifi_enable'])),
-                    InfoRow(label: '${t.wifi5g} ${t.ssid}', value: _txt(state.wifi5['wifi_ssid'])),
-                    InfoRow(label: '${t.wifi5g} ${t.status}', value: _txt(state.wifi5['wifi_enable'])),
+                    InfoRow(
+                      label: '${t.wifi24g} ${t.ssid}',
+                      value: _txt(state.wifi24['wifi_ssid']),
+                    ),
+                    InfoRow(
+                      label: '${t.wifi24g} ${t.status}',
+                      value: _txt(state.wifi24['wifi_enable']),
+                    ),
+                    InfoRow(
+                      label: '${t.wifi5g} ${t.ssid}',
+                      value: _txt(state.wifi5['wifi_ssid']),
+                    ),
+                    InfoRow(
+                      label: '${t.wifi5g} ${t.status}',
+                      value: _txt(state.wifi5['wifi_enable']),
+                    ),
                   ],
                 ),
               ),

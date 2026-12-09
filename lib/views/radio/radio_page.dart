@@ -174,10 +174,7 @@ class _RadioViewState extends State<_RadioView> {
                     controller: controllers[key],
                     obscureText: true,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: key,
-                      border: const OutlineInputBorder(),
-                    ),
+                    decoration: InputDecoration(labelText: key),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -313,10 +310,7 @@ class _RadioViewState extends State<_RadioView> {
           title: Text(t.addPlmn),
           content: TextField(
             controller: controller,
-            decoration: InputDecoration(
-              labelText: 'PLMN',
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: 'PLMN'),
           ),
           actions: [
             TextButton(
@@ -472,10 +466,7 @@ class _RadioViewState extends State<_RadioView> {
                     const SizedBox(height: 8),
                     TextField(
                       controller: _modeController,
-                      decoration: InputDecoration(
-                        labelText: t.networkMode,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.networkMode),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
@@ -534,7 +525,6 @@ class _RadioViewState extends State<_RadioView> {
                       controller: _band4Controller,
                       decoration: const InputDecoration(
                         labelText: 'lock4gBand (hex)',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -554,7 +544,6 @@ class _RadioViewState extends State<_RadioView> {
                       controller: _band5Controller,
                       decoration: const InputDecoration(
                         labelText: 'lock5gBand (hex)',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -640,7 +629,6 @@ class _RadioViewState extends State<_RadioView> {
                       controller: _cellFreqController,
                       decoration: const InputDecoration(
                         labelText: 'lte_lock_freq (comma separated)',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -648,7 +636,6 @@ class _RadioViewState extends State<_RadioView> {
                       controller: _cellPciController,
                       decoration: const InputDecoration(
                         labelText: 'lte_lock_pci (comma separated)',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -683,7 +670,6 @@ class _RadioViewState extends State<_RadioView> {
                       controller: _plmnController,
                       decoration: const InputDecoration(
                         labelText: 'PLMN (e.g. 43220)',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -708,10 +694,7 @@ class _RadioViewState extends State<_RadioView> {
                     const SizedBox(height: 16),
                     TextField(
                       controller: _atController,
-                      decoration: InputDecoration(
-                        labelText: t.atCommand,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.atCommand),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
@@ -1004,10 +987,7 @@ class _RadioViewState extends State<_RadioView> {
                     TextField(
                       controller: _unlockCodeController,
                       enabled: !busy,
-                      decoration: InputDecoration(
-                        labelText: t.unlockCode,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.unlockCode),
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(

@@ -552,10 +552,7 @@ class _NetworkViewState extends State<_NetworkView> {
     return TextField(
       controller: controller,
       enabled: enabled,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-      ),
+      decoration: InputDecoration(labelText: label),
     );
   }
 
@@ -563,10 +560,7 @@ class _NetworkViewState extends State<_NetworkView> {
     final t = AppLocalizations.of(context)!;
     return DropdownButtonFormField<String>(
       initialValue: value,
-      decoration: InputDecoration(
-        labelText: t.ipv6Mode,
-        border: const OutlineInputBorder(),
-      ),
+      decoration: InputDecoration(labelText: t.ipv6Mode),
       items: <DropdownMenuItem<String>>[
         DropdownMenuItem<String>(value: '0', child: Text(t.statelessIpv6)),
         DropdownMenuItem<String>(value: '1', child: Text(t.statefulIpv6)),
@@ -1188,10 +1182,7 @@ class _NetworkViewState extends State<_NetworkView> {
                 controller: controllers[field],
                 enabled: !busy,
                 obscureText: field.toLowerCase().contains('passwd'),
-                decoration: InputDecoration(
-                  labelText: field,
-                  border: const OutlineInputBorder(),
-                ),
+                decoration: InputDecoration(labelText: field),
               ),
             const SizedBox(height: 12),
           ],
@@ -1263,10 +1254,7 @@ class _NetworkViewState extends State<_NetworkView> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     initialValue: unit,
-                    decoration: InputDecoration(
-                      labelText: t.limitSize,
-                      border: const OutlineInputBorder(),
-                    ),
+                    decoration: InputDecoration(labelText: t.limitSize),
                     items: const <DropdownMenuItem<String>>[
                       DropdownMenuItem<String>(value: '1', child: Text('MB')),
                       DropdownMenuItem<String>(value: '2', child: Text('GB')),
@@ -2103,10 +2091,7 @@ class _NetworkViewState extends State<_NetworkView> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _flowUnit,
-                      decoration: InputDecoration(
-                        labelText: t.limitSize,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.limitSize),
                       items: const <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(value: '0', child: Text('MB')),
                         DropdownMenuItem<String>(value: '1', child: Text('GB')),
@@ -2320,10 +2305,7 @@ class _NetworkViewState extends State<_NetworkView> {
                   children: [
                     DropdownButtonFormField<String>(
                       initialValue: _netMode277,
-                      decoration: InputDecoration(
-                        labelText: t.wanPriority,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.wanPriority),
                       items: <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(
                           value: '1',

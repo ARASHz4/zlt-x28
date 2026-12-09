@@ -239,10 +239,7 @@ class _FirewallViewState extends State<_FirewallView> {
     return TextField(
       controller: controller,
       enabled: enabled,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-      ),
+      decoration: InputDecoration(labelText: label),
     );
   }
 

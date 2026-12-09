@@ -100,28 +100,6 @@ class _LoginViewState extends State<_LoginView> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      filled: true,
-      fillColor: Theme.of(context).colorScheme.surfaceContainerHighest
-          .withValues(alpha: 0.45),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: Theme.of(context).colorScheme.primary,
-          width: 1.5,
-        ),
-      ),
       prefixIcon: Icon(icon),
       suffixIcon: suffix,
     );

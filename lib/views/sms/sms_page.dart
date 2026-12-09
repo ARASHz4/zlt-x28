@@ -106,10 +106,7 @@ class _SmsViewState extends State<_SmsView> {
     return TextField(
       controller: controller,
       enabled: enabled,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-      ),
+      decoration: InputDecoration(labelText: label),
     );
   }
 
@@ -170,10 +167,7 @@ class _SmsViewState extends State<_SmsView> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: groupValue,
-                      decoration: InputDecoration(
-                        labelText: 'group',
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: 'group'),
                       items: <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(
                           value: 'common',
@@ -204,10 +198,7 @@ class _SmsViewState extends State<_SmsView> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: locationValue,
-                      decoration: InputDecoration(
-                        labelText: 'location',
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: 'location'),
                       items: <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(
                           value: '1',
@@ -750,10 +741,7 @@ class _SmsViewState extends State<_SmsView> {
                   children: [
                     TextField(
                       controller: _phoneController,
-                      decoration: InputDecoration(
-                        labelText: t.phoneNumber,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.phoneNumber),
                       keyboardType: TextInputType.phone,
                     ),
                     const SizedBox(height: 12),
@@ -761,10 +749,7 @@ class _SmsViewState extends State<_SmsView> {
                       controller: _messageController,
                       minLines: 3,
                       maxLines: 5,
-                      decoration: InputDecoration(
-                        labelText: t.message,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.message),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
@@ -798,10 +783,7 @@ class _SmsViewState extends State<_SmsView> {
                   children: [
                     TextField(
                       controller: _ussdController,
-                      decoration: InputDecoration(
-                        labelText: t.ussdCode,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.ussdCode),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(

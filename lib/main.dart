@@ -22,6 +22,46 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
+ThemeData _buildAppTheme(ColorScheme scheme) {
+  final cardShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(16),
+  );
+  final fieldShape = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: scheme.outlineVariant),
+  );
+  return ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    cardTheme: CardThemeData(shape: cardShape, elevation: 0),
+    dialogTheme: DialogThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+      border: fieldShape,
+      enabledBorder: fieldShape,
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: scheme.primary, width: 1.5),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+  );
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -184,16 +224,12 @@ class _MyAppViewState extends State<_MyAppView> {
           debugShowCheckedModeBanner: false,
           locale: state.locale,
           themeMode: state.themeMode,
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-            useMaterial3: true,
-          ),
-          darkTheme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
+          theme: _buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.teal)),
+          darkTheme: _buildAppTheme(
+            ColorScheme.fromSeed(
               seedColor: Colors.teal,
               brightness: Brightness.dark,
             ),
-            useMaterial3: true,
           ),
           localizationsDelegates: const [
             AppLocalizations.delegate,

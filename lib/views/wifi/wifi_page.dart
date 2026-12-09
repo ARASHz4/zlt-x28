@@ -414,10 +414,7 @@ class _WifiViewState extends State<_WifiView> {
     final selected = options.contains(value) ? value : options.first;
     return DropdownButtonFormField<String>(
       initialValue: selected,
-      decoration: InputDecoration(
-        labelText: t.authenticationType,
-        border: const OutlineInputBorder(),
-      ),
+      decoration: InputDecoration(labelText: t.authenticationType),
       items: options.map((code) {
         return DropdownMenuItem<String>(
           value: code,
@@ -463,10 +460,7 @@ class _WifiViewState extends State<_WifiView> {
       controller: controller,
       enabled: enabled,
       obscureText: obscure,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-      ),
+      decoration: InputDecoration(labelText: label),
     );
   }
 
@@ -678,10 +672,7 @@ class _WifiViewState extends State<_WifiView> {
         children: [
           DropdownButtonFormField<String>(
             initialValue: mode,
-            decoration: InputDecoration(
-              labelText: t.macFilter,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: t.macFilter),
             items: <DropdownMenuItem<String>>[
               DropdownMenuItem<String>(
                 value: 'close',
@@ -994,10 +985,7 @@ class _WifiViewState extends State<_WifiView> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _cipherSuite,
-                      decoration: InputDecoration(
-                        labelText: t.cipherSuite,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.cipherSuite),
                       items: const <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(
                           value: '0',

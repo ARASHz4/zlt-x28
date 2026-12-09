@@ -36,8 +36,12 @@ class _AdvancedView extends StatefulWidget {
 }
 
 class _AdvancedViewState extends State<_AdvancedView> {
-  final TextEditingController _cmdController = TextEditingController(text: '113');
-  final TextEditingController _extraController = TextEditingController(text: '{}');
+  final TextEditingController _cmdController = TextEditingController(
+    text: '113',
+  );
+  final TextEditingController _extraController = TextEditingController(
+    text: '{}',
+  );
 
   @override
   void dispose() {
@@ -72,7 +76,9 @@ class _AdvancedViewState extends State<_AdvancedView> {
       }
     }
 
-    context.read<AdvancedBloc>().add(AdvancedCommandSent(cmd: cmd, extra: extra));
+    context.read<AdvancedBloc>().add(
+      AdvancedCommandSent(cmd: cmd, extra: extra),
+    );
   }
 
   @override
@@ -85,7 +91,9 @@ class _AdvancedViewState extends State<_AdvancedView> {
         }
       },
       builder: (context, state) {
-        final resultText = state.result == null ? '' : UiHelpers.prettyJson(state.result!);
+        final resultText = state.result == null
+            ? ''
+            : UiHelpers.prettyJson(state.result!);
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -100,10 +108,7 @@ class _AdvancedViewState extends State<_AdvancedView> {
                         child: TextField(
                           controller: _cmdController,
                           keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: t.commandId,
-                            border: const OutlineInputBorder(),
-                          ),
+                          decoration: InputDecoration(labelText: t.commandId),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -111,19 +116,24 @@ class _AdvancedViewState extends State<_AdvancedView> {
                         width: 140,
                         child: DropdownButtonFormField<String>(
                           initialValue: state.method,
-                          decoration: InputDecoration(
-                            labelText: t.method,
-                            border: const OutlineInputBorder(),
-                          ),
+                          decoration: InputDecoration(labelText: t.method),
                           items: const [
-                            DropdownMenuItem<String>(value: 'GET', child: Text('GET')),
-                            DropdownMenuItem<String>(value: 'POST', child: Text('POST')),
+                            DropdownMenuItem<String>(
+                              value: 'GET',
+                              child: Text('GET'),
+                            ),
+                            DropdownMenuItem<String>(
+                              value: 'POST',
+                              child: Text('POST'),
+                            ),
                           ],
                           onChanged: (value) {
                             if (value == null) {
                               return;
                             }
-                            context.read<AdvancedBloc>().add(AdvancedMethodChanged(value));
+                            context.read<AdvancedBloc>().add(
+                              AdvancedMethodChanged(value),
+                            );
                           },
                         ),
                       ),
@@ -137,7 +147,6 @@ class _AdvancedViewState extends State<_AdvancedView> {
                     decoration: InputDecoration(
                       labelText: t.extraJson,
                       hintText: '{"apnId":1}',
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -163,7 +172,8 @@ class _AdvancedViewState extends State<_AdvancedView> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest
+                      .withValues(alpha: 0.35),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: SelectableText(

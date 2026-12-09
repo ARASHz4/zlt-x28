@@ -159,10 +159,7 @@ class _SystemViewState extends State<_SystemView> {
               controller: section[field],
               enabled: !busy,
               obscureText: field.toLowerCase().contains('pass'),
-              decoration: InputDecoration(
-                labelText: field,
-                border: const OutlineInputBorder(),
-              ),
+              decoration: InputDecoration(labelText: field),
             ),
             const SizedBox(height: 12),
           ],
@@ -203,10 +200,7 @@ class _SystemViewState extends State<_SystemView> {
                         key.contains(t.oldPassword) ||
                         key.contains(t.newPassword) ||
                         key.contains(t.confirmPassword),
-                    decoration: InputDecoration(
-                      labelText: key,
-                      border: const OutlineInputBorder(),
-                    ),
+                    decoration: InputDecoration(labelText: key),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -342,10 +336,7 @@ class _SystemViewState extends State<_SystemView> {
     return TextField(
       controller: controller,
       enabled: enabled,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-      ),
+      decoration: InputDecoration(labelText: label),
     );
   }
 
@@ -424,10 +415,7 @@ class _SystemViewState extends State<_SystemView> {
                     TextField(
                       controller: passwordController,
                       obscureText: true,
-                      decoration: InputDecoration(
-                        labelText: t.pppPassword,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.pppPassword),
                     ),
                   ],
                 ),
@@ -1006,10 +994,7 @@ class _SystemViewState extends State<_SystemView> {
                             TextField(
                               controller: entry.value,
                               enabled: !busy,
-                              decoration: InputDecoration(
-                                labelText: entry.key,
-                                border: const OutlineInputBorder(),
-                              ),
+                              decoration: InputDecoration(labelText: entry.key),
                             ),
                             const SizedBox(height: 12),
                           ],
@@ -1223,10 +1208,7 @@ class _SystemViewState extends State<_SystemView> {
                     DropdownButtonFormField<String>(
                       initialValue: Localizations.localeOf(context)
                           .languageCode,
-                      decoration: InputDecoration(
-                        labelText: t.appLanguage,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.appLanguage),
                       items: const <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(
                           value: 'en',
@@ -1345,7 +1327,6 @@ class _SystemViewState extends State<_SystemView> {
                       initialValue: _modemLogOutput,
                       decoration: const InputDecoration(
                         labelText: 'outputMode',
-                        border: OutlineInputBorder(),
                       ),
                       items: const <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(value: '0', child: Text('0')),
@@ -1457,7 +1438,6 @@ class _SystemViewState extends State<_SystemView> {
                       initialValue: _sfpValue,
                       decoration: const InputDecoration(
                         labelText: 'sfpIpaSwitch',
-                        border: OutlineInputBorder(),
                       ),
                       items: const <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(value: '0', child: Text('0')),

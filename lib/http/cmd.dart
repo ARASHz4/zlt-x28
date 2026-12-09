@@ -1,8 +1,8 @@
 /// Router command ids for `POST /cgi-bin/http.cgi`.
 ///
-/// API functions must reference these entries (`RouterCmd.x.value`)
+/// API functions must reference these entries (`Cmd.x.value`)
 /// instead of raw command numbers.
-enum RouterCmd {
+enum Cmd {
   sysInfo(0),
   wirelessConfig(2),
   dhcpConfig(3),
@@ -152,7 +152,7 @@ enum RouterCmd {
   wifiSchedule(503),
   gameTraffic(506);
 
-  const RouterCmd(this.value);
+  const Cmd(this.value);
 
   final int value;
 }

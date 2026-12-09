@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
-import 'package:zlt_x28/http/router_api_base.dart';
-import 'package:zlt_x28/http/router_cmd.dart';
+import 'package:zlt_x28/http/api_base.dart';
+import 'package:zlt_x28/http/cmd.dart';
 
-class NetworkApi extends RouterApiBase {
+class NetworkApi extends ApiBase {
   NetworkApi(super.client);
 
   Future<HttpResponse<CommandResult?>> getWanInfo() async {
@@ -16,7 +16,7 @@ class NetworkApi extends RouterApiBase {
       // Panel uses ROUTER_INFO (133) for WAN data; cmd 206 (WAN_INFO)
       // returns "Parameters of the CMD can't identify" on this firmware.
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.wanInfo.value, method: 'GET'),
+        client.commandData(cmd: Cmd.wanInfo.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -28,7 +28,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wanInfo.value,
+      Cmd.wanInfo.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -41,7 +41,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.lanInfo.value, method: 'GET'),
+        client.commandData(cmd: Cmd.lanInfo.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -53,7 +53,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.lanInfo.value,
+      Cmd.lanInfo.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -66,7 +66,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.lteStatus.value, method: 'GET'),
+        client.commandData(cmd: Cmd.lteStatus.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -78,7 +78,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.lteStatus.value,
+      Cmd.lteStatus.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -91,7 +91,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.apnConfig.value, method: 'GET'),
+        client.commandData(cmd: Cmd.apnConfig.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -103,7 +103,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.apnConfig.value,
+      Cmd.apnConfig.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -117,7 +117,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.apnConfig.value,
+          cmd: Cmd.apnConfig.value,
           method: 'POST',
           extra: data,
         ),
@@ -126,7 +126,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.apnConfig.value,
+      Cmd.apnConfig.value,
     );
   }
 
@@ -135,7 +135,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.dataSwitch.value, method: 'GET'),
+        client.commandData(cmd: Cmd.dataSwitch.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -147,7 +147,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.dataSwitch.value,
+      Cmd.dataSwitch.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -161,7 +161,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.dataSwitch.value,
+          cmd: Cmd.dataSwitch.value,
           method: 'POST',
           extra: data,
         ),
@@ -170,7 +170,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.dataSwitch.value,
+      Cmd.dataSwitch.value,
     );
   }
 
@@ -179,7 +179,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.dataRoaming.value, method: 'GET'),
+        client.commandData(cmd: Cmd.dataRoaming.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -191,7 +191,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.dataRoaming.value,
+      Cmd.dataRoaming.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -207,7 +207,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.dataRoaming.value,
+          cmd: Cmd.dataRoaming.value,
           method: 'POST',
           extra: data,
         ),
@@ -216,7 +216,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.dataRoaming.value,
+      Cmd.dataRoaming.value,
     );
   }
 
@@ -225,13 +225,13 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.connectNetwork.value, method: 'POST'),
+        client.commandData(cmd: Cmd.connectNetwork.value, method: 'POST'),
       ),
     );
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.connectNetwork.value,
+      Cmd.connectNetwork.value,
     );
   }
 
@@ -240,16 +240,13 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(
-          cmd: RouterCmd.disconnectNetwork.value,
-          method: 'POST',
-        ),
+        client.commandData(cmd: Cmd.disconnectNetwork.value, method: 'POST'),
       ),
     );
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.disconnectNetwork.value,
+      Cmd.disconnectNetwork.value,
     );
   }
 
@@ -258,7 +255,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.dhcpConfig.value, method: 'GET'),
+        client.commandData(cmd: Cmd.dhcpConfig.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -270,7 +267,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.dhcpConfig.value,
+      Cmd.dhcpConfig.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -284,7 +281,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.dhcpConfig.value,
+          cmd: Cmd.dhcpConfig.value,
           method: 'POST',
           extra: data,
         ),
@@ -293,7 +290,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.dhcpConfig.value,
+      Cmd.dhcpConfig.value,
     );
   }
 
@@ -302,7 +299,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.staticLease.value, method: 'GET'),
+        client.commandData(cmd: Cmd.staticLease.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -314,7 +311,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.staticLease.value,
+      Cmd.staticLease.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -328,7 +325,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.staticLease.value,
+          cmd: Cmd.staticLease.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -337,7 +334,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.staticLease.value,
+      Cmd.staticLease.value,
     );
   }
 
@@ -347,7 +344,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.ipMacBinding.value,
+          cmd: Cmd.ipMacBinding.value,
           method: 'GET',
           extra: <String, dynamic>{'getfun': true},
         ),
@@ -362,7 +359,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.ipMacBinding.value,
+      Cmd.ipMacBinding.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -376,7 +373,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.ipMacBinding.value,
+          cmd: Cmd.ipMacBinding.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -385,7 +382,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.ipMacBinding.value,
+      Cmd.ipMacBinding.value,
     );
   }
 
@@ -394,13 +391,13 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.applyFilter.value, method: 'POST'),
+        client.commandData(cmd: Cmd.applyFilter.value, method: 'POST'),
       ),
     );
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.applyFilter.value,
+      Cmd.applyFilter.value,
     );
   }
 
@@ -409,7 +406,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.multiDhcpConfig.value, method: 'GET'),
+        client.commandData(cmd: Cmd.multiDhcpConfig.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -421,7 +418,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.multiDhcpConfig.value,
+      Cmd.multiDhcpConfig.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -437,7 +434,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.multiDhcpConfig.value,
+          cmd: Cmd.multiDhcpConfig.value,
           method: 'POST',
           extra: data,
         ),
@@ -446,7 +443,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.multiDhcpConfig.value,
+      Cmd.multiDhcpConfig.value,
     );
   }
 
@@ -455,7 +452,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.vlanConfig.value, method: 'GET'),
+        client.commandData(cmd: Cmd.vlanConfig.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -467,7 +464,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.vlanConfig.value,
+      Cmd.vlanConfig.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -481,7 +478,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.vlanConfig.value,
+          cmd: Cmd.vlanConfig.value,
           method: 'POST',
           extra: data,
         ),
@@ -490,7 +487,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.vlanConfig.value,
+      Cmd.vlanConfig.value,
     );
   }
 
@@ -499,7 +496,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.routeTable.value, method: 'GET'),
+        client.commandData(cmd: Cmd.routeTable.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -511,7 +508,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.routeTable.value,
+      Cmd.routeTable.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -525,7 +522,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.routeTable.value,
+          cmd: Cmd.routeTable.value,
           method: 'POST',
           extra: <String, dynamic>{'datas': datas},
         ),
@@ -534,7 +531,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.routeTable.value,
+      Cmd.routeTable.value,
     );
   }
 
@@ -543,7 +540,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.networkSetMode.value, method: 'GET'),
+        client.commandData(cmd: Cmd.networkSetMode.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -555,7 +552,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.networkSetMode.value,
+      Cmd.networkSetMode.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -569,7 +566,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.autoDial.value,
+          cmd: Cmd.autoDial.value,
           method: 'POST',
           extra: data,
         ),
@@ -578,7 +575,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.autoDial.value,
+      Cmd.autoDial.value,
     );
   }
 
@@ -588,7 +585,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.flightMode.value,
+          cmd: Cmd.flightMode.value,
           method: 'POST',
           extra: data,
         ),
@@ -597,7 +594,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.flightMode.value,
+      Cmd.flightMode.value,
     );
   }
 
@@ -606,7 +603,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.trafficLimit.value, method: 'GET'),
+        client.commandData(cmd: Cmd.trafficLimit.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -618,7 +615,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.trafficLimit.value,
+      Cmd.trafficLimit.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -634,7 +631,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.trafficLimit.value,
+          cmd: Cmd.trafficLimit.value,
           method: 'POST',
           extra: data,
         ),
@@ -643,7 +640,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.trafficLimit.value,
+      Cmd.trafficLimit.value,
     );
   }
 
@@ -652,7 +649,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.broadbandConfig.value, method: 'GET'),
+        client.commandData(cmd: Cmd.broadbandConfig.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -664,7 +661,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.broadbandConfig.value,
+      Cmd.broadbandConfig.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -680,7 +677,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.broadbandConfig.value,
+          cmd: Cmd.broadbandConfig.value,
           method: 'POST',
           extra: data,
         ),
@@ -689,7 +686,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.broadbandConfig.value,
+      Cmd.broadbandConfig.value,
     );
   }
 
@@ -698,7 +695,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.multiWanConfig.value, method: 'GET'),
+        client.commandData(cmd: Cmd.multiWanConfig.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -710,7 +707,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.multiWanConfig.value,
+      Cmd.multiWanConfig.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -726,7 +723,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.multiWanConfig.value,
+          cmd: Cmd.multiWanConfig.value,
           method: 'POST',
           extra: data,
         ),
@@ -735,7 +732,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.multiWanConfig.value,
+      Cmd.multiWanConfig.value,
     );
   }
 
@@ -744,10 +741,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(
-          cmd: RouterCmd.networkModeSwitch.value,
-          method: 'GET',
-        ),
+        client.commandData(cmd: Cmd.networkModeSwitch.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -759,7 +753,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.networkModeSwitch.value,
+      Cmd.networkModeSwitch.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -775,7 +769,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.networkModeSwitch.value,
+          cmd: Cmd.networkModeSwitch.value,
           method: 'POST',
           extra: data,
         ),
@@ -784,7 +778,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.networkModeSwitch.value,
+      Cmd.networkModeSwitch.value,
     );
   }
 
@@ -793,7 +787,7 @@ class NetworkApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.wanLinkDetect.value, method: 'GET'),
+        client.commandData(cmd: Cmd.wanLinkDetect.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -805,7 +799,7 @@ class NetworkApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wanLinkDetect.value,
+      Cmd.wanLinkDetect.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -821,7 +815,7 @@ class NetworkApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wanLinkDetect.value,
+          cmd: Cmd.wanLinkDetect.value,
           method: 'POST',
           extra: data,
         ),
@@ -830,7 +824,7 @@ class NetworkApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.wanLinkDetect.value,
+      Cmd.wanLinkDetect.value,
     );
   }
 }

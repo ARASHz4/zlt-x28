@@ -4,19 +4,17 @@ import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/models/sms_list.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
-import 'package:zlt_x28/http/router_api_base.dart';
-import 'package:zlt_x28/http/router_cmd.dart';
+import 'package:zlt_x28/http/api_base.dart';
+import 'package:zlt_x28/http/cmd.dart';
 
-class SmsApi extends RouterApiBase {
+class SmsApi extends ApiBase {
   SmsApi(super.client);
 
   Future<HttpResponse<CommandResult?>> getSmsInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(
-        client.commandData(cmd: RouterCmd.sms.value, method: 'GET'),
-      ),
+      data: jsonEncode(client.commandData(cmd: Cmd.sms.value, method: 'GET')),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -27,7 +25,7 @@ class SmsApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.sms.value,
+      Cmd.sms.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -44,7 +42,7 @@ class SmsApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.sms.value,
+          cmd: Cmd.sms.value,
           method: 'GET',
           extra: <String, dynamic>{'page_num': pageNum, 'subcmd': subcmd},
         ),
@@ -59,7 +57,7 @@ class SmsApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.sms.value,
+      Cmd.sms.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -73,17 +71,13 @@ class SmsApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.sms.value,
+          cmd: Cmd.sms.value,
           method: 'POST',
           extra: <String, dynamic>{'index': index},
         ),
       ),
     );
-    return commandFailure(
-      response.statusCode,
-      response.data,
-      RouterCmd.sms.value,
-    );
+    return commandFailure(response.statusCode, response.data, Cmd.sms.value);
   }
 
   Future<HttpError?> deleteSms({required String index}) async {
@@ -92,7 +86,7 @@ class SmsApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.deleteSms.value,
+          cmd: Cmd.deleteSms.value,
           method: 'POST',
           extra: <String, dynamic>{'index': index, 'subcmd': 0},
         ),
@@ -101,7 +95,7 @@ class SmsApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.deleteSms.value,
+      Cmd.deleteSms.value,
     );
   }
 
@@ -110,17 +104,13 @@ class SmsApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(
-          cmd: RouterCmd.sendSms.value,
-          method: 'POST',
-          extra: data,
-        ),
+        client.commandData(cmd: Cmd.sendSms.value, method: 'POST', extra: data),
       ),
     );
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.sendSms.value,
+      Cmd.sendSms.value,
     );
   }
 
@@ -132,7 +122,7 @@ class SmsApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.sendUssd.value,
+          cmd: Cmd.sendUssd.value,
           method: 'POST',
           extra: data,
         ),
@@ -147,7 +137,7 @@ class SmsApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.sendUssd.value,
+      Cmd.sendUssd.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -160,7 +150,7 @@ class SmsApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.smsSetting.value, method: 'GET'),
+        client.commandData(cmd: Cmd.smsSetting.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -172,7 +162,7 @@ class SmsApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.smsSetting.value,
+      Cmd.smsSetting.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -186,7 +176,7 @@ class SmsApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.smsSetting.value,
+          cmd: Cmd.smsSetting.value,
           method: 'POST',
           extra: data,
         ),
@@ -195,7 +185,7 @@ class SmsApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.smsSetting.value,
+      Cmd.smsSetting.value,
     );
   }
 
@@ -210,7 +200,7 @@ class SmsApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.phoneBook.value,
+          cmd: Cmd.phoneBook.value,
           method: 'GET',
           extra: <String, dynamic>{
             'subcmd': subcmd,
@@ -230,7 +220,7 @@ class SmsApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.phoneBook.value,
+      Cmd.phoneBook.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -244,7 +234,7 @@ class SmsApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.phoneBookSave.value,
+          cmd: Cmd.phoneBookSave.value,
           method: 'POST',
           extra: data,
         ),
@@ -253,7 +243,7 @@ class SmsApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.phoneBookSave.value,
+      Cmd.phoneBookSave.value,
     );
   }
 
@@ -263,7 +253,7 @@ class SmsApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.deletePhoneBook.value,
+          cmd: Cmd.deletePhoneBook.value,
           method: 'POST',
           extra: <String, dynamic>{'delId': delId, 'subcmd': 0},
         ),
@@ -272,7 +262,7 @@ class SmsApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.deletePhoneBook.value,
+      Cmd.deletePhoneBook.value,
     );
   }
 }

@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
-import 'package:zlt_x28/http/router_api_base.dart';
-import 'package:zlt_x28/http/router_cmd.dart';
+import 'package:zlt_x28/http/api_base.dart';
+import 'package:zlt_x28/http/cmd.dart';
 
-class DeviceApi extends RouterApiBase {
+class DeviceApi extends ApiBase {
   DeviceApi(super.client);
 
   Future<HttpResponse<CommandResult?>> getSysStatus() async {
@@ -14,7 +14,7 @@ class DeviceApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.sysStatus.value, method: 'GET'),
+        client.commandData(cmd: Cmd.sysStatus.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -26,7 +26,7 @@ class DeviceApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.sysStatus.value,
+      Cmd.sysStatus.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -39,7 +39,7 @@ class DeviceApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.sysInfo.value, method: 'GET'),
+        client.commandData(cmd: Cmd.sysInfo.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -51,7 +51,7 @@ class DeviceApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.sysInfo.value,
+      Cmd.sysInfo.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -64,7 +64,7 @@ class DeviceApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.deviceInfo.value, method: 'GET'),
+        client.commandData(cmd: Cmd.deviceInfo.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -76,7 +76,7 @@ class DeviceApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.deviceInfo.value,
+      Cmd.deviceInfo.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -89,10 +89,7 @@ class DeviceApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(
-          cmd: RouterCmd.deviceVersionInfo.value,
-          method: 'GET',
-        ),
+        client.commandData(cmd: Cmd.deviceVersionInfo.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -104,7 +101,7 @@ class DeviceApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.deviceVersionInfo.value,
+      Cmd.deviceVersionInfo.value,
     );
     if (failure != null) {
       return HttpFailure(failure);

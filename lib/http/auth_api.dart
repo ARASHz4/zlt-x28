@@ -6,10 +6,10 @@ import 'package:zlt_x28/models/reset_login_time.dart';
 import 'package:zlt_x28/utils/crypto_utils.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
-import 'package:zlt_x28/http/router_api_base.dart';
-import 'package:zlt_x28/http/router_cmd.dart';
+import 'package:zlt_x28/http/api_base.dart';
+import 'package:zlt_x28/http/cmd.dart';
 
-class AuthApi extends RouterApiBase {
+class AuthApi extends ApiBase {
   AuthApi(super.client);
 
   Future<HttpResponse<NextLogin?>> getNextLoginTime() async {
@@ -18,7 +18,7 @@ class AuthApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.nextLoginTime.value,
+          cmd: Cmd.nextLoginTime.value,
           method: 'GET',
           sessionId: '',
           language: client.language,
@@ -36,7 +36,7 @@ class AuthApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.nextLoginTime.value,
+      Cmd.nextLoginTime.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -50,7 +50,7 @@ class AuthApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.resetLoginTime.value, method: 'GET'),
+        client.commandData(cmd: Cmd.resetLoginTime.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -62,7 +62,7 @@ class AuthApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.resetLoginTime.value,
+      Cmd.resetLoginTime.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -97,7 +97,7 @@ class AuthApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.login.value,
+          cmd: Cmd.login.value,
           method: 'POST',
           sessionId: newSessionId,
           language: client.language,
@@ -122,7 +122,7 @@ class AuthApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.login.value,
+      Cmd.login.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -168,14 +168,10 @@ class AuthApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.logout.value, method: 'POST'),
+        client.commandData(cmd: Cmd.logout.value, method: 'POST'),
       ),
     );
 
-    return commandFailure(
-      response.statusCode,
-      response.data,
-      RouterCmd.logout.value,
-    );
+    return commandFailure(response.statusCode, response.data, Cmd.logout.value);
   }
 }

@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
-import 'package:zlt_x28/http/router_api_base.dart';
-import 'package:zlt_x28/http/router_cmd.dart';
+import 'package:zlt_x28/http/api_base.dart';
+import 'package:zlt_x28/http/cmd.dart';
 
-class WifiApi extends RouterApiBase {
+class WifiApi extends ApiBase {
   WifiApi(super.client);
 
   Future<HttpResponse<CommandResult?>> getWifiInfo() async {
@@ -14,7 +14,7 @@ class WifiApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.wifiInfo.value, method: 'GET'),
+        client.commandData(cmd: Cmd.wifiInfo.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -26,7 +26,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wifiInfo.value,
+      Cmd.wifiInfo.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -39,7 +39,7 @@ class WifiApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.wifi5gInfo.value, method: 'GET'),
+        client.commandData(cmd: Cmd.wifi5gInfo.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -51,7 +51,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wifi5gInfo.value,
+      Cmd.wifi5gInfo.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -65,7 +65,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wirelessConfig.value,
+          cmd: Cmd.wirelessConfig.value,
           method: 'GET',
           extra: <String, dynamic>{'subcmd': ?subcmd},
         ),
@@ -80,7 +80,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wirelessConfig.value,
+      Cmd.wirelessConfig.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -96,7 +96,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wirelessConfig.value,
+          cmd: Cmd.wirelessConfig.value,
           method: 'POST',
           extra: data,
         ),
@@ -105,7 +105,7 @@ class WifiApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.wirelessConfig.value,
+      Cmd.wirelessConfig.value,
     );
   }
 
@@ -117,7 +117,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wireless5gConfig.value,
+          cmd: Cmd.wireless5gConfig.value,
           method: 'GET',
           extra: <String, dynamic>{'subcmd': subcmd},
         ),
@@ -132,7 +132,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wireless5gConfig.value,
+      Cmd.wireless5gConfig.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -148,7 +148,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wireless5gConfig.value,
+          cmd: Cmd.wireless5gConfig.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
@@ -157,7 +157,7 @@ class WifiApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.wireless5gConfig.value,
+      Cmd.wireless5gConfig.value,
     );
   }
 
@@ -166,7 +166,7 @@ class WifiApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.wirelessAdvance.value, method: 'GET'),
+        client.commandData(cmd: Cmd.wirelessAdvance.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -178,7 +178,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wirelessAdvance.value,
+      Cmd.wirelessAdvance.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -194,7 +194,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wirelessAdvance.value,
+          cmd: Cmd.wirelessAdvance.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
@@ -203,7 +203,7 @@ class WifiApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.wirelessAdvance.value,
+      Cmd.wirelessAdvance.value,
     );
   }
 
@@ -212,10 +212,7 @@ class WifiApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(
-          cmd: RouterCmd.wireless5gAdvance.value,
-          method: 'GET',
-        ),
+        client.commandData(cmd: Cmd.wireless5gAdvance.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -227,7 +224,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wireless5gAdvance.value,
+      Cmd.wireless5gAdvance.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -243,7 +240,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wireless5gAdvance.value,
+          cmd: Cmd.wireless5gAdvance.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
@@ -252,7 +249,7 @@ class WifiApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.wireless5gAdvance.value,
+      Cmd.wireless5gAdvance.value,
     );
   }
 
@@ -261,7 +258,7 @@ class WifiApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.wlan5gTpc.value, method: 'GET'),
+        client.commandData(cmd: Cmd.wlan5gTpc.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -273,7 +270,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wlan5gTpc.value,
+      Cmd.wlan5gTpc.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -287,7 +284,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wlan5gTpc.value,
+          cmd: Cmd.wlan5gTpc.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
@@ -296,7 +293,7 @@ class WifiApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.wlan5gTpc.value,
+      Cmd.wlan5gTpc.value,
     );
   }
 
@@ -306,7 +303,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wpsConfig.value,
+          cmd: Cmd.wpsConfig.value,
           method: 'GET',
           extra: <String, dynamic>{'subcmd': subcmd},
         ),
@@ -321,7 +318,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.wpsConfig.value,
+      Cmd.wpsConfig.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -335,7 +332,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wpsConfig.value,
+          cmd: Cmd.wpsConfig.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
@@ -344,7 +341,7 @@ class WifiApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.wpsConfig.value,
+      Cmd.wpsConfig.value,
     );
   }
 
@@ -354,17 +351,13 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.wpsPin.value,
+          cmd: Cmd.wpsPin.value,
           method: 'POST',
           extra: <String, dynamic>{...data},
         ),
       ),
     );
-    return commandFailure(
-      response.statusCode,
-      response.data,
-      RouterCmd.wpsPin.value,
-    );
+    return commandFailure(response.statusCode, response.data, Cmd.wpsPin.value);
   }
 
   Future<HttpResponse<CommandResult?>> openRandomPin() async {
@@ -372,7 +365,7 @@ class WifiApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.openRandomPin.value, method: 'POST'),
+        client.commandData(cmd: Cmd.openRandomPin.value, method: 'POST'),
       ),
     );
     final json = decodeMap(response.data);
@@ -384,7 +377,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.openRandomPin.value,
+      Cmd.openRandomPin.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -400,7 +393,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.macFilter.value,
+          cmd: Cmd.macFilter.value,
           method: 'GET',
           extra: <String, dynamic>{'subcmd': subcmd},
         ),
@@ -415,7 +408,7 @@ class WifiApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.macFilter.value,
+      Cmd.macFilter.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -432,7 +425,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.macFilter.value,
+          cmd: Cmd.macFilter.value,
           method: 'POST',
           extra: <String, dynamic>{
             'success': true,
@@ -445,7 +438,7 @@ class WifiApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.macFilter.value,
+      Cmd.macFilter.value,
     );
   }
 }

@@ -9,10 +9,10 @@ import 'package:zlt_x28/models/network_mode.dart';
 import 'package:zlt_x28/models/plmn_scan.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
-import 'package:zlt_x28/http/router_api_base.dart';
-import 'package:zlt_x28/http/router_cmd.dart';
+import 'package:zlt_x28/http/api_base.dart';
+import 'package:zlt_x28/http/cmd.dart';
 
-class RadioApi extends RouterApiBase {
+class RadioApi extends ApiBase {
   RadioApi(super.client);
 
   Future<HttpResponse<CommandResult?>> getNetworkSignal() async {
@@ -20,7 +20,7 @@ class RadioApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.networkSignal.value, method: 'GET'),
+        client.commandData(cmd: Cmd.networkSignal.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -32,7 +32,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.networkSignal.value,
+      Cmd.networkSignal.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -45,7 +45,7 @@ class RadioApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.networkMode.value, method: 'GET'),
+        client.commandData(cmd: Cmd.networkMode.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -57,7 +57,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.networkMode.value,
+      Cmd.networkMode.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -71,7 +71,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.networkMode.value,
+          cmd: Cmd.networkMode.value,
           method: 'POST',
           extra: <String, dynamic>{'networkMode': networkMode},
         ),
@@ -80,7 +80,7 @@ class RadioApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.networkMode.value,
+      Cmd.networkMode.value,
     );
   }
 
@@ -89,7 +89,7 @@ class RadioApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.bandLock.value, method: 'GET'),
+        client.commandData(cmd: Cmd.bandLock.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -101,7 +101,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.bandLock.value,
+      Cmd.bandLock.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -115,7 +115,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.bandLock.value,
+          cmd: Cmd.bandLock.value,
           method: 'POST',
           extra: data,
         ),
@@ -124,7 +124,7 @@ class RadioApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.bandLock.value,
+      Cmd.bandLock.value,
     );
   }
 
@@ -134,7 +134,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.cellLock.value,
+          cmd: Cmd.cellLock.value,
           method: 'GET',
           extra: <String, dynamic>{'subcmd': 0},
         ),
@@ -149,7 +149,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.cellLock.value,
+      Cmd.cellLock.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -163,7 +163,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.cellLock.value,
+          cmd: Cmd.cellLock.value,
           method: 'POST',
           extra: <String, dynamic>{'subcmd': 0, ...data},
         ),
@@ -172,7 +172,7 @@ class RadioApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.cellLock.value,
+      Cmd.cellLock.value,
     );
   }
 
@@ -181,7 +181,7 @@ class RadioApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.neighborCells.value, method: 'GET'),
+        client.commandData(cmd: Cmd.neighborCells.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -193,7 +193,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.neighborCells.value,
+      Cmd.neighborCells.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -207,7 +207,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.cellScan.value,
+          cmd: Cmd.cellScan.value,
           method: 'POST',
           extra: <String, dynamic>{'sccan_pci': '1'},
         ),
@@ -222,7 +222,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.cellScan.value,
+      Cmd.cellScan.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -239,7 +239,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.sendAtCommand.value,
+          cmd: Cmd.sendAtCommand.value,
           method: 'POST',
           extra: <String, dynamic>{'atInfo': encoded},
         ),
@@ -254,7 +254,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.sendAtCommand.value,
+      Cmd.sendAtCommand.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -271,7 +271,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.plmnScan.value,
+          cmd: Cmd.plmnScan.value,
           method: 'POST',
           extra: <String, dynamic>{
             'plmn_select_cmd': '4',
@@ -290,7 +290,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.plmnScan.value,
+      Cmd.plmnScan.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -303,7 +303,7 @@ class RadioApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.plmnScan.value, method: 'GET'),
+        client.commandData(cmd: Cmd.plmnScan.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -315,7 +315,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.plmnScan.value,
+      Cmd.plmnScan.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -329,7 +329,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.plmnScan.value,
+          cmd: Cmd.plmnScan.value,
           method: 'POST',
           extra: <String, dynamic>{'sccan_plmn': '1'},
         ),
@@ -344,7 +344,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.plmnScan.value,
+      Cmd.plmnScan.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -357,7 +357,7 @@ class RadioApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.plmnLock.value, method: 'GET'),
+        client.commandData(cmd: Cmd.plmnLock.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -369,7 +369,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.plmnLock.value,
+      Cmd.plmnLock.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -383,7 +383,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.plmnLock.value,
+          cmd: Cmd.plmnLock.value,
           method: 'POST',
           extra: data,
         ),
@@ -392,7 +392,7 @@ class RadioApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.plmnLock.value,
+      Cmd.plmnLock.value,
     );
   }
 
@@ -401,7 +401,7 @@ class RadioApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.simStatus.value, method: 'GET'),
+        client.commandData(cmd: Cmd.simStatus.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -413,7 +413,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.simStatus.value,
+      Cmd.simStatus.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -427,7 +427,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.sendModemPin.value,
+          cmd: Cmd.sendModemPin.value,
           method: 'POST',
           extra: data,
         ),
@@ -436,7 +436,7 @@ class RadioApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.sendModemPin.value,
+      Cmd.sendModemPin.value,
     );
   }
 
@@ -445,7 +445,7 @@ class RadioApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.unlockSim.value, method: 'GET'),
+        client.commandData(cmd: Cmd.unlockSim.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -457,7 +457,7 @@ class RadioApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.unlockSim.value,
+      Cmd.unlockSim.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -471,7 +471,7 @@ class RadioApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.unlockSim.value,
+          cmd: Cmd.unlockSim.value,
           method: 'POST',
           extra: data,
         ),
@@ -480,7 +480,7 @@ class RadioApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.unlockSim.value,
+      Cmd.unlockSim.value,
     );
   }
 
@@ -489,13 +489,13 @@ class RadioApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.rescanNetwork.value, method: 'POST'),
+        client.commandData(cmd: Cmd.rescanNetwork.value, method: 'POST'),
       ),
     );
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.rescanNetwork.value,
+      Cmd.rescanNetwork.value,
     );
   }
 }

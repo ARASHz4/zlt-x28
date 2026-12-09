@@ -3,8 +3,8 @@ import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/session_guard.dart';
 import 'package:zlt_x28/http/models/http_error.dart';
 
-class RouterApiBase {
-  RouterApiBase(this.client);
+class ApiBase {
+  ApiBase(this.client);
 
   final BaseHttpClient client;
   final ParseJson parse = ParseJson();

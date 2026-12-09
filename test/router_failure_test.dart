@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
-import 'package:zlt_x28/http/router_api_base.dart';
+import 'package:zlt_x28/http/api_base.dart';
 
 void main() {
-  final base = RouterApiBase(BaseHttpClient(host: '127.0.0.1'));
+  final base = ApiBase(BaseHttpClient(host: '127.0.0.1'));
 
   test('success false variants are failures', () {
     final cases = <Object?>[false, 'false', 'FALSE', 'False', 0, '0'];

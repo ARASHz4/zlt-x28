@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/models/command_result.dart';
-import 'package:zlt_x28/http/router_api_base.dart';
-import 'package:zlt_x28/http/router_cmd.dart';
+import 'package:zlt_x28/http/api_base.dart';
+import 'package:zlt_x28/http/cmd.dart';
 
-class FirewallApi extends RouterApiBase {
+class FirewallApi extends ApiBase {
   FirewallApi(super.client);
 
   Future<HttpResponse<CommandResult?>> getFirewallSwitch() async {
@@ -14,7 +14,7 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.firewallSwitch.value, method: 'GET'),
+        client.commandData(cmd: Cmd.firewallSwitch.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -26,7 +26,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.firewallSwitch.value,
+      Cmd.firewallSwitch.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -42,7 +42,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.firewallSwitch.value,
+          cmd: Cmd.firewallSwitch.value,
           method: 'POST',
           extra: data,
         ),
@@ -51,7 +51,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.firewallSwitch.value,
+      Cmd.firewallSwitch.value,
     );
   }
 
@@ -61,7 +61,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.dmz.value,
+          cmd: Cmd.dmz.value,
           method: 'GET',
           extra: <String, dynamic>{'subcmd': 6, 'success': true},
         ),
@@ -76,7 +76,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.dmz.value,
+      Cmd.dmz.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -90,17 +90,13 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.dmz.value,
+          cmd: Cmd.dmz.value,
           method: 'POST',
           extra: <String, dynamic>{...data, 'subcmd': 6, 'success': true},
         ),
       ),
     );
-    return commandFailure(
-      response.statusCode,
-      response.data,
-      RouterCmd.dmz.value,
-    );
+    return commandFailure(response.statusCode, response.data, Cmd.dmz.value);
   }
 
   Future<HttpResponse<CommandResult?>> getRemoteWebPort() async {
@@ -108,7 +104,7 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.remoteWebPort.value, method: 'GET'),
+        client.commandData(cmd: Cmd.remoteWebPort.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -120,7 +116,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.remoteWebPort.value,
+      Cmd.remoteWebPort.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -136,7 +132,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.remoteWebPort.value,
+          cmd: Cmd.remoteWebPort.value,
           method: 'POST',
           extra: data,
         ),
@@ -145,7 +141,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.remoteWebPort.value,
+      Cmd.remoteWebPort.value,
     );
   }
 
@@ -154,7 +150,7 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.upnpStatus.value, method: 'GET'),
+        client.commandData(cmd: Cmd.upnpStatus.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -166,7 +162,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.upnpStatus.value,
+      Cmd.upnpStatus.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -180,7 +176,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.upnpStatus.value,
+          cmd: Cmd.upnpStatus.value,
           method: 'POST',
           extra: data,
         ),
@@ -189,7 +185,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.upnpStatus.value,
+      Cmd.upnpStatus.value,
     );
   }
 
@@ -197,9 +193,7 @@ class FirewallApi extends RouterApiBase {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
-      data: jsonEncode(
-        client.commandData(cmd: RouterCmd.ddos.value, method: 'GET'),
-      ),
+      data: jsonEncode(client.commandData(cmd: Cmd.ddos.value, method: 'GET')),
     );
     final json = decodeMap(response.data);
     if (json == null) {
@@ -210,7 +204,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.ddos.value,
+      Cmd.ddos.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -223,18 +217,10 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(
-          cmd: RouterCmd.ddos.value,
-          method: 'POST',
-          extra: data,
-        ),
+        client.commandData(cmd: Cmd.ddos.value, method: 'POST', extra: data),
       ),
     );
-    return commandFailure(
-      response.statusCode,
-      response.data,
-      RouterCmd.ddos.value,
-    );
+    return commandFailure(response.statusCode, response.data, Cmd.ddos.value);
   }
 
   Future<HttpResponse<CommandResult?>> getSimpleAccess() async {
@@ -242,7 +228,7 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.simpleAccess.value, method: 'GET'),
+        client.commandData(cmd: Cmd.simpleAccess.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -254,7 +240,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.simpleAccess.value,
+      Cmd.simpleAccess.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -270,7 +256,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.simpleAccess.value,
+          cmd: Cmd.simpleAccess.value,
           method: 'POST',
           extra: data,
         ),
@@ -279,7 +265,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.simpleAccess.value,
+      Cmd.simpleAccess.value,
     );
   }
 
@@ -288,7 +274,7 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.parentControl.value, method: 'GET'),
+        client.commandData(cmd: Cmd.parentControl.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -300,7 +286,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.parentControl.value,
+      Cmd.parentControl.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -316,7 +302,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.parentControl.value,
+          cmd: Cmd.parentControl.value,
           method: 'POST',
           extra: data,
         ),
@@ -325,7 +311,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.parentControl.value,
+      Cmd.parentControl.value,
     );
   }
 
@@ -335,7 +321,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.portForward.value,
+          cmd: Cmd.portForward.value,
           method: 'GET',
           extra: <String, dynamic>{'getfun': true},
         ),
@@ -350,7 +336,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.portForward.value,
+      Cmd.portForward.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -364,7 +350,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.portForward.value,
+          cmd: Cmd.portForward.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -373,7 +359,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.portForward.value,
+      Cmd.portForward.value,
     );
   }
 
@@ -382,7 +368,7 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.systemPort.value, method: 'GET'),
+        client.commandData(cmd: Cmd.systemPort.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -394,7 +380,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.systemPort.value,
+      Cmd.systemPort.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -408,7 +394,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.ipPortFilter.value,
+          cmd: Cmd.ipPortFilter.value,
           method: 'GET',
           extra: <String, dynamic>{'getfun': true},
         ),
@@ -423,7 +409,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.ipPortFilter.value,
+      Cmd.ipPortFilter.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -437,7 +423,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.ipPortFilter.value,
+          cmd: Cmd.ipPortFilter.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -446,7 +432,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.ipPortFilter.value,
+      Cmd.ipPortFilter.value,
     );
   }
 
@@ -456,7 +442,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.macFilterRules.value,
+          cmd: Cmd.macFilterRules.value,
           method: 'GET',
           extra: <String, dynamic>{'getfun': true},
         ),
@@ -471,7 +457,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.macFilterRules.value,
+      Cmd.macFilterRules.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -485,7 +471,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.macFilterRules.value,
+          cmd: Cmd.macFilterRules.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -494,7 +480,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.macFilterRules.value,
+      Cmd.macFilterRules.value,
     );
   }
 
@@ -504,7 +490,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.portFilter.value,
+          cmd: Cmd.portFilter.value,
           method: 'GET',
           extra: <String, dynamic>{'getfun': true},
         ),
@@ -519,7 +505,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.portFilter.value,
+      Cmd.portFilter.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -533,7 +519,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.portFilter.value,
+          cmd: Cmd.portFilter.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -542,7 +528,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.portFilter.value,
+      Cmd.portFilter.value,
     );
   }
 
@@ -552,7 +538,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.urlFilter.value,
+          cmd: Cmd.urlFilter.value,
           method: 'GET',
           extra: <String, dynamic>{'getfun': true},
         ),
@@ -567,7 +553,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.urlFilter.value,
+      Cmd.urlFilter.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -581,7 +567,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.urlFilter.value,
+          cmd: Cmd.urlFilter.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -590,7 +576,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.urlFilter.value,
+      Cmd.urlFilter.value,
     );
   }
 
@@ -599,7 +585,7 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.defaultFilter.value, method: 'GET'),
+        client.commandData(cmd: Cmd.defaultFilter.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -611,7 +597,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.defaultFilter.value,
+      Cmd.defaultFilter.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -625,7 +611,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.defaultFilter.value,
+          cmd: Cmd.defaultFilter.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -634,7 +620,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.defaultFilter.value,
+      Cmd.defaultFilter.value,
     );
   }
 
@@ -643,10 +629,7 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(
-          cmd: RouterCmd.macDefaultFilter.value,
-          method: 'GET',
-        ),
+        client.commandData(cmd: Cmd.macDefaultFilter.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -658,7 +641,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.macDefaultFilter.value,
+      Cmd.macDefaultFilter.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -672,7 +655,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.macDefaultFilter.value,
+          cmd: Cmd.macDefaultFilter.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -681,7 +664,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.macDefaultFilter.value,
+      Cmd.macDefaultFilter.value,
     );
   }
 
@@ -690,10 +673,7 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(
-          cmd: RouterCmd.urlDefaultFilter.value,
-          method: 'GET',
-        ),
+        client.commandData(cmd: Cmd.urlDefaultFilter.value, method: 'GET'),
       ),
     );
     final json = decodeMap(response.data);
@@ -705,7 +685,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.urlDefaultFilter.value,
+      Cmd.urlDefaultFilter.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -719,7 +699,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.urlDefaultFilter.value,
+          cmd: Cmd.urlDefaultFilter.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -728,7 +708,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.urlDefaultFilter.value,
+      Cmd.urlDefaultFilter.value,
     );
   }
 
@@ -738,7 +718,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.speedLimit.value,
+          cmd: Cmd.speedLimit.value,
           method: 'GET',
           extra: <String, dynamic>{'getfun': true},
         ),
@@ -753,7 +733,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.speedLimit.value,
+      Cmd.speedLimit.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -767,7 +747,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.speedLimit.value,
+          cmd: Cmd.speedLimit.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -776,7 +756,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.speedLimit.value,
+      Cmd.speedLimit.value,
     );
   }
 
@@ -786,7 +766,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.gameTraffic.value,
+          cmd: Cmd.gameTraffic.value,
           method: 'GET',
           extra: <String, dynamic>{'getfun': true},
         ),
@@ -801,7 +781,7 @@ class FirewallApi extends RouterApiBase {
     final failure = routerFailure(
       response.statusCode ?? 200,
       json,
-      RouterCmd.gameTraffic.value,
+      Cmd.gameTraffic.value,
     );
     if (failure != null) {
       return HttpFailure(failure);
@@ -815,7 +795,7 @@ class FirewallApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
-          cmd: RouterCmd.gameTraffic.value,
+          cmd: Cmd.gameTraffic.value,
           method: 'POST',
           extra: <String, dynamic>{'success': true, 'datas': datas},
         ),
@@ -824,7 +804,7 @@ class FirewallApi extends RouterApiBase {
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.gameTraffic.value,
+      Cmd.gameTraffic.value,
     );
   }
 
@@ -833,13 +813,13 @@ class FirewallApi extends RouterApiBase {
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: RouterCmd.applyFilter.value, method: 'POST'),
+        client.commandData(cmd: Cmd.applyFilter.value, method: 'POST'),
       ),
     );
     return commandFailure(
       response.statusCode,
       response.data,
-      RouterCmd.applyFilter.value,
+      Cmd.applyFilter.value,
     );
   }
 }

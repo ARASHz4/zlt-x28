@@ -4,6 +4,7 @@ import 'package:zlt_x28/database/session_storage.dart';
 import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/network_api.dart';
+import 'package:zlt_x28/http/radio_api.dart';
 import 'package:zlt_x28/http/wifi_api.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/models/session_user.dart';
@@ -16,6 +17,7 @@ import 'package:zlt_x28/views/login/login_page.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/views/network/network_page.dart';
 import 'package:zlt_x28/views/overview/overview_page.dart';
+import 'package:zlt_x28/views/radio/bloc/radio_bloc.dart';
 import 'package:zlt_x28/views/radio/radio_page.dart';
 import 'package:zlt_x28/views/settings/settings_page.dart';
 import 'package:zlt_x28/views/sms/sms_page.dart';
@@ -78,12 +80,19 @@ class _HomeShellView extends StatefulWidget {
 class _HomeShellViewState extends State<_HomeShellView> {
   NetworkBloc? _networkBloc;
   WifiBloc? _wifiBloc;
+  RadioBloc? _radioBloc;
 
   @override
   void dispose() {
     _networkBloc?.close();
     _wifiBloc?.close();
+    _radioBloc?.close();
     super.dispose();
+  }
+
+  RadioBloc _ensureRadioBloc(BaseHttpClient client) {
+    return _radioBloc ??= RadioBloc(radioApi: RadioApi(client))
+      ..add(const RadioStarted());
   }
 
   WifiBloc _ensureWifiBloc(BaseHttpClient client) {
@@ -165,6 +174,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
         final client = context.read<HomeBloc>().client;
         final networkBloc = _ensureNetworkBloc(client);
         final wifiBloc = _ensureWifiBloc(client);
+        final radioBloc = _ensureRadioBloc(client);
 
         var nextIndex = 0;
         _ScreenDef def(IconData icon, IconData selectedIcon, String label) {
@@ -235,11 +245,26 @@ class _HomeShellViewState extends State<_HomeShellView> {
           'wps',
           'macfilter',
         ];
-        final radioDef = def(
-          Icons.settings_input_antenna_outlined,
-          Icons.settings_input_antenna,
-          t.radio,
-        );
+        final radioItems = <_ScreenDef>[
+          def(Icons.cell_tower_outlined, Icons.cell_tower, t.radioSignal),
+          def(
+            Icons.settings_input_antenna_outlined,
+            Icons.settings_input_antenna,
+            t.networkMode,
+          ),
+          def(Icons.lock_outlined, Icons.lock, t.bandCellLock),
+          def(Icons.swap_horiz_outlined, Icons.swap_horiz, t.operatorAt),
+          def(Icons.pin_outlined, Icons.pin, t.simPinSettings),
+          def(Icons.radar_outlined, Icons.radar, t.plmnScan),
+        ];
+        const radioScreenIds = <String>[
+          'signal',
+          'mode',
+          'lock',
+          'operator',
+          'sim',
+          'plmn',
+        ];
         final smsDef = def(Icons.sms_outlined, Icons.sms, t.sms);
         final firewallDef = def(
           Icons.shield_outlined,
@@ -272,7 +297,11 @@ class _HomeShellViewState extends State<_HomeShellView> {
               value: wifiBloc,
               child: WifiPage(screenId: screenId),
             ),
-          RadioPage(client: client),
+          for (final screenId in radioScreenIds)
+            BlocProvider<RadioBloc>.value(
+              value: radioBloc,
+              child: RadioPage(screenId: screenId),
+            ),
           SmsPage(client: client),
           FirewallPage(client: client),
           AdvancePage(client: client),
@@ -286,7 +315,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
           overviewDef.label,
           for (final item in networkItems) item.label,
           for (final item in wifiItems) item.label,
-          radioDef.label,
+          for (final item in radioItems) item.label,
           smsDef.label,
           firewallDef.label,
           advanceDef.label,
@@ -353,7 +382,17 @@ class _HomeShellViewState extends State<_HomeShellView> {
                 _buildDrawerItem(context: context, state: state, def: item),
             ],
           ),
-          _buildDrawerItem(context: context, state: state, def: radioDef),
+          ExpansionTile(
+            initiallyExpanded: radioItems.any((item) {
+              return item.index == state.index;
+            }),
+            leading: const Icon(Icons.settings_input_antenna_outlined),
+            title: Text(t.radio),
+            children: [
+              for (final item in radioItems)
+                _buildDrawerItem(context: context, state: state, def: item),
+            ],
+          ),
           _buildDrawerItem(context: context, state: state, def: smsDef),
           _buildDrawerItem(context: context, state: state, def: firewallDef),
           _buildDrawerItem(context: context, state: state, def: advanceDef),

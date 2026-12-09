@@ -177,16 +177,13 @@ class _LoginViewState extends State<_LoginView> {
                       ),
                       const SizedBox(height: 16),
                       Center(
-                        child: Container(
-                          padding: const EdgeInsets.all(18),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Icon(
-                            Icons.router_rounded,
-                            size: 40,
-                            color: theme.colorScheme.onPrimaryContainer,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: Image.asset(
+                            'assets/logo.png',
+                            width: 96,
+                            height: 96,
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),

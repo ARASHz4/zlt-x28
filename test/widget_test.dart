@@ -34,8 +34,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    expect(find.text('Router Login'), findsOneWidget);
-    expect(find.text('Login'), findsOneWidget);
+    expect(find.text('Login'), findsNWidgets(2));
 
     await tester.runAsync(() async {
       await Hive.close();

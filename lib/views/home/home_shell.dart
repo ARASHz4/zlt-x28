@@ -33,7 +33,12 @@ import 'package:zlt_x28/views/network/screens/network_wanlink_screen.dart';
 import 'package:zlt_x28/views/network/screens/network_wanmode_screen.dart';
 import 'package:zlt_x28/views/overview/overview_page.dart';
 import 'package:zlt_x28/views/radio/bloc/radio_bloc.dart';
-import 'package:zlt_x28/views/radio/radio_page.dart';
+import 'package:zlt_x28/views/radio/screens/radio_lock_screen.dart';
+import 'package:zlt_x28/views/radio/screens/radio_mode_screen.dart';
+import 'package:zlt_x28/views/radio/screens/radio_operator_screen.dart';
+import 'package:zlt_x28/views/radio/screens/radio_plmn_screen.dart';
+import 'package:zlt_x28/views/radio/screens/radio_signal_screen.dart';
+import 'package:zlt_x28/views/radio/screens/radio_sim_screen.dart';
 import 'package:zlt_x28/views/settings/settings_page.dart';
 import 'package:zlt_x28/views/sms/bloc/sms_bloc.dart';
 import 'package:zlt_x28/views/sms/sms_page.dart';
@@ -377,10 +382,21 @@ class _HomeShellViewState extends State<_HomeShellView> {
         }
 
         Widget radioScreen(String screenId) {
-          return BlocProvider<RadioBloc>.value(
-            value: radioBloc,
-            child: RadioPage(screenId: screenId),
-          );
+          final Widget child;
+          if (screenId == 'signal') {
+            child = const RadioSignalScreen();
+          } else if (screenId == 'mode') {
+            child = const RadioModeScreen();
+          } else if (screenId == 'lock') {
+            child = const RadioLockScreen();
+          } else if (screenId == 'operator') {
+            child = const RadioOperatorScreen();
+          } else if (screenId == 'sim') {
+            child = const RadioSimScreen();
+          } else {
+            child = const RadioPlmnScreen();
+          }
+          return BlocProvider<RadioBloc>.value(value: radioBloc, child: child);
         }
 
         Widget smsScreen(String screenId) {

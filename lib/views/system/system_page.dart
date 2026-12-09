@@ -3,11 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
-import 'package:zlt_x28/http/base_http_client.dart';
-import 'package:zlt_x28/http/device_api.dart';
-import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/database/session_storage.dart';
-import 'package:zlt_x28/http/system_api.dart';
 import 'package:zlt_x28/views/login/login_page.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
@@ -15,27 +11,20 @@ import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
 
 class SystemPage extends StatelessWidget {
-  const SystemPage({super.key, required this.client});
+  const SystemPage({super.key, required this.screenId});
 
-  final BaseHttpClient client;
+  final String screenId;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SystemBloc>(
-      create: (context) {
-        return SystemBloc(
-          deviceApi: DeviceApi(client),
-          networkApi: NetworkApi(client),
-          systemApi: SystemApi(client),
-        )..add(const SystemStarted());
-      },
-      child: const _SystemView(),
-    );
+    return _SystemView(screenId: screenId);
   }
 }
 
 class _SystemView extends StatefulWidget {
-  const _SystemView();
+  const _SystemView({required this.screenId});
+
+  final String screenId;
 
   @override
   State<_SystemView> createState() {
@@ -750,6 +739,1271 @@ class _SystemViewState extends State<_SystemView> {
     }
   }
 
+  List<Widget> _childrenFor(
+    String screenId,
+    BuildContext context,
+    SystemState state,
+    AppLocalizations t,
+    bool busy,
+  ) {
+    final currentDataSwitch = _onOff(t, state.dataSwitch['data_switch']);
+    switch (screenId) {
+      case 'device':
+        return <Widget>[
+          SectionCard(
+            title: t.systemInfo,
+            trailing: IconButton(
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.systemInfo,
+                  data: state.sysInfo,
+                );
+              },
+              icon: const Icon(Icons.code),
+            ),
+            child: Column(
+              children: [
+                InfoRow(
+                  label: 'Device Name',
+                  value: _txt(state.sysInfo['device_name']),
+                ),
+                InfoRow(
+                  label: 'Model',
+                  value: _txt(state.sysInfo['model_name']),
+                ),
+                InfoRow(
+                  label: 'Language',
+                  value: _txt(state.sysInfo['Language']),
+                ),
+                InfoRow(
+                  label: 'Uptime',
+                  value: _txt(state.sysInfo['realtime_time']),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.device,
+            trailing: IconButton(
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.device,
+                  data: state.deviceInfo,
+                );
+              },
+              icon: const Icon(Icons.code),
+            ),
+            child: Column(
+              children: [
+                InfoRow(
+                  label: 'IMEI',
+                  value: _txt(state.deviceInfo['module_imei']),
+                ),
+                InfoRow(
+                  label: 'FW Version',
+                  value: _txt(state.deviceInfo['real_fwversion']),
+                ),
+                InfoRow(
+                  label: 'HW Version',
+                  value: _txt(state.deviceInfo['module_hwversion']),
+                ),
+                InfoRow(
+                  label: 'MAC',
+                  value: _txt(state.deviceInfo['mac_address']),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.deviceVersion,
+            trailing: IconButton(
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.deviceVersion,
+                  data: state.versionInfo,
+                );
+              },
+              icon: const Icon(Icons.code),
+            ),
+            child: Column(
+              children: [
+                InfoRow(
+                  label: 'Web Version',
+                  value: _txt(state.versionInfo['WEBUI_VERSION']),
+                ),
+                InfoRow(
+                  label: 'UI Version',
+                  value: _txt(state.versionInfo['UI_VERSION']),
+                ),
+                InfoRow(
+                  label: 'Software',
+                  value: _txt(state.versionInfo['SOFTWARE_VERSION']),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'mobileApn':
+        return <Widget>[
+          SectionCard(
+            title: t.mobileSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InfoRow(
+                  label: '${t.dataSwitch} (${t.currentSettings})',
+                  value: currentDataSwitch,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.dataSwitch),
+                  value: _dataEnabled,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _dataEnabled = value;
+                          });
+                        },
+                ),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final data = _withoutMeta(state.dataSwitch);
+                          data['data_switch'] = _dataEnabled ? '1' : '0';
+                          context.read<SystemBloc>().add(
+                            DataSwitchApplied(data),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+                const SizedBox(height: 16),
+                const Divider(height: 1),
+                const SizedBox(height: 8),
+                InfoRow(
+                  label: '${t.roaming} (${t.currentSettings})',
+                  value: _onOff(t, state.roaming['roamingEnable']),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.roaming),
+                  value: _roamingEnabled,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _roamingEnabled = value;
+                          });
+                        },
+                ),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final data = _withoutMeta(state.roaming);
+                          data['roamingEnable'] = _roamingEnabled ? '1' : '0';
+                          context.read<SystemBloc>().add(RoamingApplied(data));
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.apnConfig,
+            subtitle: t.currentSettings,
+            trailing: IconButton(
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.apnConfig,
+                  data: state.apn,
+                );
+              },
+              icon: const Icon(Icons.code),
+            ),
+            child: _apnControllers.isEmpty
+                ? Text(t.noData)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final entry in _apnControllers.entries) ...[
+                        TextField(
+                          controller: entry.value,
+                          enabled: !busy,
+                          decoration: InputDecoration(labelText: entry.key),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      FilledButton.icon(
+                        onPressed: busy
+                            ? null
+                            : () {
+                                final data = _withoutMeta(state.apn);
+                                for (final entry in _apnControllers.entries) {
+                                  data[entry.key] = _convertApnValue(
+                                    state.apn[entry.key],
+                                    entry.value.text,
+                                  );
+                                }
+                                context.read<SystemBloc>().add(
+                                  ApnApplied(data),
+                                );
+                              },
+                        icon: const Icon(Icons.save_outlined),
+                        label: Text(busy ? t.loading : t.applySettings),
+                      ),
+                    ],
+                  ),
+          ),
+          SectionCard(
+            title: t.multiApn,
+            subtitle: t.currentSettings,
+            trailing: TextButton.icon(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      final result = await _showMultiApnDialog(context, null);
+                      if (result != null) {
+                        setState(() {
+                          _multiApnEntries.add(result);
+                        });
+                      }
+                    },
+              icon: const Icon(Icons.add),
+              label: Text(t.add),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_multiApnEntries.isEmpty)
+                  Text(t.noData)
+                else
+                  for (var i = 0; i < _multiApnEntries.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        _multiApnEntries[i]['apnSwitch'] == true
+                            ? Icons.check_circle_outline
+                            : Icons.cancel_outlined,
+                      ),
+                      title: Text(_txt(_multiApnEntries[i]['apnProfileName'])),
+                      subtitle: Text(
+                        _rawStrData(_multiApnEntries[i]['apnName']),
+                      ),
+                      trailing: Wrap(
+                        spacing: 4,
+                        children: [
+                          IconButton(
+                            tooltip: t.edit,
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: busy
+                                ? null
+                                : () async {
+                                    final result = await _showMultiApnDialog(
+                                      context,
+                                      _multiApnEntries[i],
+                                    );
+                                    if (result != null) {
+                                      setState(() {
+                                        _multiApnEntries[i] = result;
+                                      });
+                                    }
+                                  },
+                          ),
+                          IconButton(
+                            tooltip: t.delete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _multiApnEntries.removeAt(i);
+                                    });
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final data = _withoutMeta(state.multiApn);
+                          data['multiApnNum'] = _multiApnEntries.length
+                              .toString();
+                          for (var i = 0; i < _multiApnEntries.length; i++) {
+                            final entry = _multiApnEntries[i];
+                            final index = i + 1;
+                            data['apnSwitch$index'] = entry['apnSwitch'] == true
+                                ? '1'
+                                : '0';
+                            data['apnProfileName$index'] = _rawStrData(
+                              entry['apnProfileName'],
+                            );
+                            data['apnNat$index'] = entry['apnNat'] == true
+                                ? '1'
+                                : '0';
+                            data['apnName$index'] = _rawStrData(
+                              entry['apnName'],
+                            );
+                            data['apnMTU$index'] = _rawStrData(entry['apnMTU']);
+                            data['pppType$index'] = _rawStrData(
+                              entry['pppType'],
+                            );
+                            data['authType$index'] = _rawStrData(
+                              entry['authType'],
+                            );
+                            data['pppUsername$index'] = _rawStrData(
+                              entry['pppUsername'],
+                            );
+                            data['pppPasswd$index'] = _rawStrData(
+                              entry['pppPasswd'],
+                            );
+                          }
+                          context.read<SystemBloc>().add(MultiApnApplied(data));
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+                if (state.apnProcess['apn_list'] is List &&
+                    (state.apnProcess['apn_list'] as List).isNotEmpty) ...[
+                  const Divider(height: 24),
+                  for (final item in (state.apnProcess['apn_list'] as List))
+                    if (item is Map)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          _rawStrData(item['apnProfileName']).isNotEmpty
+                              ? _rawStrData(item['apnProfileName'])
+                              : _rawStrData(item['apnName']),
+                        ),
+                        subtitle: Text(_rawStrData(item['apnNo'])),
+                        trailing: TextButton(
+                          onPressed: busy
+                              ? null
+                              : () async {
+                                  final confirmed = await _confirmAction(
+                                    context,
+                                    t.moveToMulti,
+                                  );
+                                  if (confirmed && context.mounted) {
+                                    context.read<SystemBloc>().add(
+                                      MainApnMoveRequested(
+                                        _rawStrData(item['apnNo']),
+                                      ),
+                                    );
+                                  }
+                                },
+                          child: Text(t.moveToMulti),
+                        ),
+                      ),
+                ],
+              ],
+            ),
+          ),
+        ];
+      case 'security':
+        return <Widget>[
+          SectionCard(
+            title: t.securitySettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _changePassword(context);
+                        },
+                  icon: const Icon(Icons.password_outlined),
+                  label: Text(t.changePasswordTitle),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _changeUsername(context);
+                        },
+                  icon: const Icon(Icons.person_outline),
+                  label: Text(t.changeUsernameTitle),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: Localizations.localeOf(context).languageCode,
+                  decoration: InputDecoration(labelText: t.appLanguage),
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(
+                      value: 'en',
+                      child: Text('English'),
+                    ),
+                    DropdownMenuItem<String>(value: 'fa', child: Text('فارسی')),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          context.read<SystemBloc>().add(
+                            LanguageApplied(value),
+                          );
+                        },
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'datetime':
+        return <Widget>[
+          _genSectionCard(
+            context,
+            title: t.dateTimeSettings,
+            id: 'dateTime',
+            fields: const <String>[
+              'systime',
+              'timezone',
+              'timeServer',
+              'timeServer2',
+              'timeServer3',
+              'timeServer4',
+            ],
+            switchKeys: const <String>['ntpSwitch'],
+            busy: busy,
+            onApply: () {
+              final data = _buildGenData('dateTime', state.dateTime);
+              data['ntpSwitch'] = (_genSwitches['dateTime:ntpSwitch'] ?? false)
+                  ? '1'
+                  : '0';
+              context.read<SystemBloc>().add(DateTimeApplied(data));
+            },
+          ),
+          SectionCard(
+            title: t.dateTimeSettings,
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: busy
+                    ? null
+                    : () {
+                        context.read<SystemBloc>().add(
+                          const SyncClientTimeRequested(),
+                        );
+                      },
+                icon: const Icon(Icons.sync_outlined),
+                label: Text(t.syncClientTime),
+              ),
+            ),
+          ),
+          _genSectionCard(
+            context,
+            title: t.dstSettings,
+            id: 'dst',
+            fields: const <String>[
+              'dst_start_mon',
+              'dst_start_day',
+              'dst_start_hour',
+              'dst_end_mon',
+              'dst_end_day',
+              'dst_end_hour',
+            ],
+            switchKeys: const <String>['dst_switch'],
+            busy: busy,
+            onApply: () {
+              final data = _buildGenData('dst', state.dst);
+              data['dst_switch'] = (_genSwitches['dst:dst_switch'] ?? false)
+                  ? '1'
+                  : '0';
+              context.read<SystemBloc>().add(DstApplied(data));
+            },
+          ),
+        ];
+      case 'services':
+        return <Widget>[
+          SectionCard(
+            title: t.systemServices,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.adbSwitch),
+                  value: _adbOn,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _adbOn = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.modemLogSwitch),
+                  value: (_genSwitches['modemLog:modemLogSwitch'] ?? false),
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _genSwitches['modemLog:modemLogSwitch'] = value;
+                          });
+                        },
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: _modemLogOutput,
+                  decoration: const InputDecoration(labelText: 'outputMode'),
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(value: '0', child: Text('0')),
+                    DropdownMenuItem<String>(value: '1', child: Text('1')),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _modemLogOutput = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.telnetService),
+                  value: _telnetOn,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _telnetOn = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.sshService),
+                  value: _sshOn,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _sshOn = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.unormalReboot),
+                  value: _unormalOn,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _unormalOn = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.tr069LogSwitch),
+                  value: _tr069LogOn,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _tr069LogOn = value;
+                          });
+                        },
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          context.read<SystemBloc>().add(AdbApplied(_adbOn));
+                          context.read<SystemBloc>().add(
+                            ModemLogApplied(<String, dynamic>{
+                              'modemLogSwitch':
+                                  (_genSwitches['modemLog:modemLogSwitch'] ??
+                                      false)
+                                  ? '1'
+                                  : '0',
+                              'outputMode': _modemLogOutput,
+                            }),
+                          );
+                          context.read<SystemBloc>().add(
+                            SysServiceApplied(_telnetOn),
+                          );
+                          context.read<SystemBloc>().add(SshApplied(_sshOn));
+                          context.read<SystemBloc>().add(
+                            UnormalRebootApplied(_unormalOn),
+                          );
+                          context.read<SystemBloc>().add(
+                            Tr069LogApplied(_tr069LogOn),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.sfpIpa,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: _sfpValue,
+                  decoration: const InputDecoration(labelText: 'sfpIpaSwitch'),
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(value: '0', child: Text('0')),
+                    DropdownMenuItem<String>(value: '1', child: Text('1')),
+                    DropdownMenuItem<String>(value: '2', child: Text('2')),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _sfpValue = value;
+                          });
+                        },
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          context.read<SystemBloc>().add(
+                            SfpApplied(<String, dynamic>{
+                              'sfpIpaSwitch': _sfpValue,
+                            }),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+          _genSectionCard(
+            context,
+            title: t.commLogBackup,
+            id: 'commLog',
+            fields: const <String>['backup_time', 'comm_level'],
+            switchKeys: const <String>[],
+            busy: busy,
+            onApply: () {
+              context.read<SystemBloc>().add(
+                CommLogApplied(_buildGenData('commLog', state.commLog)),
+              );
+            },
+          ),
+        ];
+      case 'intelligent':
+        return <Widget>[
+          SectionCard(
+            title: t.lightsOut,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.lightsOut),
+                  value: _lightsOn,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _lightsOn = value;
+                          });
+                        },
+                ),
+                _textField(
+                  _lightsStartController,
+                  t.startTimeLabel,
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _lightsEndController,
+                  t.endTimeLabel,
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final data = _withoutMeta(state.lightsOut);
+                          final startParts = _lightsStartController.text
+                              .trim()
+                              .split(':');
+                          final endParts = _lightsEndController.text
+                              .trim()
+                              .split(':');
+                          data['lights_out_sw'] = _lightsOn ? '1' : '0';
+                          data['lights_out_start_hour'] = startParts.isNotEmpty
+                              ? startParts[0]
+                              : '';
+                          data['lights_out_start_min'] = startParts.length > 1
+                              ? startParts[1]
+                              : '';
+                          data['lights_out_end_hour'] = endParts.isNotEmpty
+                              ? endParts[0]
+                              : '';
+                          data['lights_out_end_min'] = endParts.length > 1
+                              ? endParts[1]
+                              : '';
+                          context.read<SystemBloc>().add(
+                            LightsOutApplied(data),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.wifiSchedule,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.wifiSchedule),
+                  value: _wifiSchedOn,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _wifiSchedOn = value;
+                          });
+                        },
+                ),
+                _textField(
+                  _wifiOnTimeController,
+                  t.startTimeLabel,
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _wifiOffTimeController,
+                  t.endTimeLabel,
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final data = _withoutMeta(state.wifiSchedule);
+                          final onParts = _wifiOnTimeController.text
+                              .trim()
+                              .split(':');
+                          final offParts = _wifiOffTimeController.text
+                              .trim()
+                              .split(':');
+                          data['wifiSwitch'] = _wifiSchedOn ? '1' : '0';
+                          data['wifi_on_start_hour'] = onParts.isNotEmpty
+                              ? onParts[0]
+                              : '';
+                          data['wifi_on_start_min'] = onParts.length > 1
+                              ? onParts[1]
+                              : '';
+                          data['wifi_off_start_hour'] = offParts.isNotEmpty
+                              ? offParts[0]
+                              : '';
+                          data['wifi_off_start_min'] = offParts.length > 1
+                              ? offParts[1]
+                              : '';
+                          context.read<SystemBloc>().add(
+                            WifiScheduleApplied(data),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.scheduledRestart,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.scheduledRestart),
+                  value: _restartOn,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _restartOn = value;
+                          });
+                        },
+                ),
+                _textField(
+                  _restartTimeController,
+                  t.restartTimeLabel,
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _restartWeekController,
+                  t.restartWeek,
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final data = _withoutMeta(state.restartTimer);
+                          final parts = _restartTimeController.text
+                              .trim()
+                              .split(':');
+                          data['timrRestartSwitch'] = _restartOn ? '1' : '0';
+                          data['restartHour'] = parts.isNotEmpty
+                              ? parts[0]
+                              : '';
+                          data['restartMinute'] = parts.length > 1
+                              ? parts[1]
+                              : '';
+                          data['restartSecond'] = parts.length > 2
+                              ? parts[2]
+                              : '0';
+                          data['restartWeek'] = _restartWeekController.text
+                              .trim();
+                          data['restartMode'] = _rawStrData(
+                            state.restartTimer['restartMode'],
+                          );
+                          context.read<SystemBloc>().add(
+                            RestartTimerApplied(data),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'logs':
+        return <Widget>[
+          SectionCard(
+            title: t.systemLog,
+            trailing: IconButton(
+              tooltip: t.refreshLog,
+              icon: const Icon(Icons.refresh),
+              onPressed: busy
+                  ? null
+                  : () {
+                      context.read<SystemBloc>().add(const SysLogRequested());
+                    },
+            ),
+            child: Container(
+              width: double.infinity,
+              height: 260,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: SingleChildScrollView(
+                child: SelectableText(
+                  state.sysLogText.isEmpty ? t.noData : state.sysLogText,
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                ),
+              ),
+            ),
+          ),
+          SectionCard(
+            title: t.logSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _textField(
+                  _genControllers['logGradeSec']?['logGrade'] ??
+                      TextEditingController(),
+                  t.logGrade,
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(_logSizeController, t.logSizeKb, enabled: !busy),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final grade =
+                              _genControllers['logGradeSec']?['logGrade']?.text
+                                  .trim() ??
+                              '';
+                          final kb =
+                              double.tryParse(_logSizeController.text.trim()) ??
+                              0;
+                          context.read<SystemBloc>().add(
+                            LogInfoApplied(<String, dynamic>{
+                              'logGrade': grade,
+                              'logSize': (kb * 1000).toInt(),
+                            }),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'tools':
+        return <Widget>[
+          SectionCard(
+            title: t.networkTools,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(t.pingTool, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+                _textField(_pingHostController, t.pingHost, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_pingTimesController, t.pingTimes, enabled: !busy),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<SystemBloc>().add(
+                                PingRunRequested(
+                                  url: _pingHostController.text.trim(),
+                                  times: _pingTimesController.text.trim(),
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(t.runTool),
+                    ),
+                    OutlinedButton(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<SystemBloc>().add(
+                                const PingStopRequested(),
+                              );
+                            },
+                      child: Text(t.stopTool),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _resultBox(state.pingResult),
+                const Divider(height: 24),
+                Text(
+                  t.traceTool,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                _textField(_traceHostController, t.pingHost, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_tracePortController, 'port', enabled: !busy),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<SystemBloc>().add(
+                                TraceRunRequested(
+                                  url: _traceHostController.text.trim(),
+                                  port: _tracePortController.text.trim(),
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(t.runTool),
+                    ),
+                    OutlinedButton(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<SystemBloc>().add(
+                                const TraceStopRequested(),
+                              );
+                            },
+                      child: Text(t.stopTool),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _resultBox(state.traceResult),
+                const Divider(height: 24),
+                Text(
+                  t.tcpdumpTool,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                _textField(
+                  _tcpdumpIfaceController,
+                  'interface',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<SystemBloc>().add(
+                                TcpdumpStartRequested(
+                                  _tcpdumpIfaceController.text.trim(),
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(t.runTool),
+                    ),
+                    OutlinedButton(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<SystemBloc>().add(
+                                const TcpdumpStopRequested(),
+                              );
+                            },
+                      child: Text(t.stopTool),
+                    ),
+                    OutlinedButton(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<SystemBloc>().add(
+                                TcpdumpStatusRequested(
+                                  _tcpdumpIfaceController.text.trim(),
+                                ),
+                              );
+                            },
+                      child: Text(t.getStatus),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                InfoRow(label: t.getStatus, value: _txt(state.tcpdumpStatus)),
+                const Divider(height: 24),
+                Text(
+                  t.remoteCapture,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.remoteCapture),
+                  value: _remoteCapOn,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _remoteCapOn = value;
+                          });
+                        },
+                ),
+                _textField(
+                  _remoteCapPortController,
+                  'rpcapd_port',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final data = _withoutMeta(state.remoteCapture);
+                          data['rpcapd_enable'] = _remoteCapOn ? '1' : '0';
+                          data['rpcapd_port'] = _remoteCapPortController.text
+                              .trim();
+                          context.read<SystemBloc>().add(
+                            RemoteCaptureApplied(data),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.selfCheck,
+            trailing: IconButton(
+              tooltip: t.runSelfCheck,
+              icon: const Icon(Icons.play_arrow),
+              onPressed: busy
+                  ? null
+                  : () {
+                      context.read<SystemBloc>().add(
+                        const SelfCheckRunRequested(),
+                      );
+                    },
+            ),
+            child: state.selfCheck.isEmpty
+                ? Text(t.noData)
+                : Column(
+                    children: [
+                      for (final entry in state.selfCheck.entries)
+                        if (entry.key != 'success' &&
+                            entry.key != 'cmd' &&
+                            entry.key != 'message')
+                          InfoRow(label: entry.key, value: _txt(entry.value)),
+                    ],
+                  ),
+          ),
+        ];
+      case 'upgrade':
+        return <Widget>[
+          SectionCard(
+            title: t.upgradeSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InfoRow(
+                  label: t.latestVersion,
+                  value: _txt(state.detectionVersion),
+                ),
+                _genSectionCard(
+                  context,
+                  title: t.autoUpgrade,
+                  id: 'autoUpgrade',
+                  fields: const <String>['autoValue'],
+                  switchKeys: const <String>['tr069Enabld'],
+                  busy: busy,
+                  onApply: () {
+                    final data = _buildGenData(
+                      'autoUpgrade',
+                      state.autoUpgrade,
+                    );
+                    data['tr069Enabld'] =
+                        (_genSwitches['autoUpgrade:tr069Enabld'] ?? false)
+                        ? '1'
+                        : '0';
+                    context.read<SystemBloc>().add(AutoUpgradeApplied(data));
+                  },
+                ),
+                const SizedBox(height: 12),
+                _genSectionCard(
+                  context,
+                  title: t.fotaSettings,
+                  id: 'fota',
+                  fields: const <String>[
+                    'url',
+                    'username',
+                    'password',
+                    'serverRule',
+                    'checkTime',
+                    'idleTime',
+                    'backupUrl',
+                  ],
+                  switchKeys: const <String>['fotaSwitch'],
+                  busy: busy,
+                  onApply: () {
+                    final data = _buildGenData('fota', state.fota);
+                    data['fotaSwitch'] =
+                        (_genSwitches['fota:fotaSwitch'] ?? false) ? '1' : '0';
+                    context.read<SystemBloc>().add(FotaApplied(data));
+                  },
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.calibration,
+            child: Column(
+              children: [
+                InfoRow(label: 'LTE', value: _txt(state.lteCal)),
+                InfoRow(label: 'NR', value: _txt(state.nrCal)),
+                InfoRow(label: 'WCDMA', value: _txt(state.wcdmaCal)),
+                InfoRow(label: 'ENDC', value: _txt(state.endcInfo)),
+                InfoRow(label: 'mount_info', value: _txt(state.mountInfo)),
+              ],
+            ),
+          ),
+        ];
+      case 'danger':
+        return <Widget>[
+          SectionCard(
+            title: t.dangerZone,
+            subtitle: t.systemTools,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.error,
+                      foregroundColor: Theme.of(context).colorScheme.onError,
+                    ),
+                    onPressed: state.actionLoading
+                        ? null
+                        : () {
+                            _confirmReboot(context);
+                          },
+                    icon: const Icon(Icons.restart_alt),
+                    label: Text(
+                      state.actionLoading ? t.loading : t.rebootDevice,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                  onPressed: state.actionLoading
+                      ? null
+                      : () {
+                          _confirmRestoreFactory(context);
+                        },
+                  icon: const Icon(Icons.restore_outlined),
+                  label: Text(t.restoreFactory),
+                ),
+              ],
+            ),
+          ),
+        ];
+      default:
+        return const <Widget>[];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -795,7 +2049,6 @@ class _SystemViewState extends State<_SystemView> {
         }
 
         final busy = state.actionLoading;
-        final currentDataSwitch = _onOff(t, state.dataSwitch['data_switch']);
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -804,1290 +2057,7 @@ class _SystemViewState extends State<_SystemView> {
           },
           child: ListView(
             padding: const EdgeInsets.all(16),
-            children: [
-              SectionCard(
-                title: t.systemInfo,
-                trailing: IconButton(
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.systemInfo,
-                      data: state.sysInfo,
-                    );
-                  },
-                  icon: const Icon(Icons.code),
-                ),
-                child: Column(
-                  children: [
-                    InfoRow(
-                      label: 'Device Name',
-                      value: _txt(state.sysInfo['device_name']),
-                    ),
-                    InfoRow(
-                      label: 'Model',
-                      value: _txt(state.sysInfo['model_name']),
-                    ),
-                    InfoRow(
-                      label: 'Language',
-                      value: _txt(state.sysInfo['Language']),
-                    ),
-                    InfoRow(
-                      label: 'Uptime',
-                      value: _txt(state.sysInfo['realtime_time']),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.device,
-                trailing: IconButton(
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.device,
-                      data: state.deviceInfo,
-                    );
-                  },
-                  icon: const Icon(Icons.code),
-                ),
-                child: Column(
-                  children: [
-                    InfoRow(
-                      label: 'IMEI',
-                      value: _txt(state.deviceInfo['module_imei']),
-                    ),
-                    InfoRow(
-                      label: 'FW Version',
-                      value: _txt(state.deviceInfo['real_fwversion']),
-                    ),
-                    InfoRow(
-                      label: 'HW Version',
-                      value: _txt(state.deviceInfo['module_hwversion']),
-                    ),
-                    InfoRow(
-                      label: 'MAC',
-                      value: _txt(state.deviceInfo['mac_address']),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.deviceVersion,
-                trailing: IconButton(
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.deviceVersion,
-                      data: state.versionInfo,
-                    );
-                  },
-                  icon: const Icon(Icons.code),
-                ),
-                child: Column(
-                  children: [
-                    InfoRow(
-                      label: 'Web Version',
-                      value: _txt(state.versionInfo['WEBUI_VERSION']),
-                    ),
-                    InfoRow(
-                      label: 'UI Version',
-                      value: _txt(state.versionInfo['UI_VERSION']),
-                    ),
-                    InfoRow(
-                      label: 'Software',
-                      value: _txt(state.versionInfo['SOFTWARE_VERSION']),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.mobileSettings,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    InfoRow(
-                      label: '${t.dataSwitch} (${t.currentSettings})',
-                      value: currentDataSwitch,
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.dataSwitch),
-                      value: _dataEnabled,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _dataEnabled = value;
-                              });
-                            },
-                    ),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final data = _withoutMeta(state.dataSwitch);
-                              data['data_switch'] = _dataEnabled ? '1' : '0';
-                              context.read<SystemBloc>().add(
-                                DataSwitchApplied(data),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                    const SizedBox(height: 16),
-                    const Divider(height: 1),
-                    const SizedBox(height: 8),
-                    InfoRow(
-                      label: '${t.roaming} (${t.currentSettings})',
-                      value: _onOff(t, state.roaming['roamingEnable']),
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.roaming),
-                      value: _roamingEnabled,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _roamingEnabled = value;
-                              });
-                            },
-                    ),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final data = _withoutMeta(state.roaming);
-                              data['roamingEnable'] = _roamingEnabled
-                                  ? '1'
-                                  : '0';
-                              context.read<SystemBloc>().add(
-                                RoamingApplied(data),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.apnConfig,
-                subtitle: t.currentSettings,
-                trailing: IconButton(
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.apnConfig,
-                      data: state.apn,
-                    );
-                  },
-                  icon: const Icon(Icons.code),
-                ),
-                child: _apnControllers.isEmpty
-                    ? Text(t.noData)
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final entry in _apnControllers.entries) ...[
-                            TextField(
-                              controller: entry.value,
-                              enabled: !busy,
-                              decoration: InputDecoration(labelText: entry.key),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          FilledButton.icon(
-                            onPressed: busy
-                                ? null
-                                : () {
-                                    final data = _withoutMeta(state.apn);
-                                    for (final entry
-                                        in _apnControllers.entries) {
-                                      data[entry.key] = _convertApnValue(
-                                        state.apn[entry.key],
-                                        entry.value.text,
-                                      );
-                                    }
-                                    context.read<SystemBloc>().add(
-                                      ApnApplied(data),
-                                    );
-                                  },
-                            icon: const Icon(Icons.save_outlined),
-                            label: Text(busy ? t.loading : t.applySettings),
-                          ),
-                        ],
-                      ),
-              ),
-              SectionCard(
-                title: t.multiApn,
-                subtitle: t.currentSettings,
-                trailing: TextButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () async {
-                          final result = await _showMultiApnDialog(
-                            context,
-                            null,
-                          );
-                          if (result != null) {
-                            setState(() {
-                              _multiApnEntries.add(result);
-                            });
-                          }
-                        },
-                  icon: const Icon(Icons.add),
-                  label: Text(t.add),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_multiApnEntries.isEmpty)
-                      Text(t.noData)
-                    else
-                      for (var i = 0; i < _multiApnEntries.length; i++)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            _multiApnEntries[i]['apnSwitch'] == true
-                                ? Icons.check_circle_outline
-                                : Icons.cancel_outlined,
-                          ),
-                          title: Text(
-                            _txt(_multiApnEntries[i]['apnProfileName']),
-                          ),
-                          subtitle: Text(
-                            _rawStrData(_multiApnEntries[i]['apnName']),
-                          ),
-                          trailing: Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                tooltip: t.edit,
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: busy
-                                    ? null
-                                    : () async {
-                                        final result =
-                                            await _showMultiApnDialog(
-                                              context,
-                                              _multiApnEntries[i],
-                                            );
-                                        if (result != null) {
-                                          setState(() {
-                                            _multiApnEntries[i] = result;
-                                          });
-                                        }
-                                      },
-                              ),
-                              IconButton(
-                                tooltip: t.delete,
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        setState(() {
-                                          _multiApnEntries.removeAt(i);
-                                        });
-                                      },
-                              ),
-                            ],
-                          ),
-                        ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final data = _withoutMeta(state.multiApn);
-                              data['multiApnNum'] = _multiApnEntries.length
-                                  .toString();
-                              for (
-                                var i = 0;
-                                i < _multiApnEntries.length;
-                                i++
-                              ) {
-                                final entry = _multiApnEntries[i];
-                                final index = i + 1;
-                                data['apnSwitch$index'] =
-                                    entry['apnSwitch'] == true ? '1' : '0';
-                                data['apnProfileName$index'] = _rawStrData(
-                                  entry['apnProfileName'],
-                                );
-                                data['apnNat$index'] = entry['apnNat'] == true
-                                    ? '1'
-                                    : '0';
-                                data['apnName$index'] = _rawStrData(
-                                  entry['apnName'],
-                                );
-                                data['apnMTU$index'] = _rawStrData(
-                                  entry['apnMTU'],
-                                );
-                                data['pppType$index'] = _rawStrData(
-                                  entry['pppType'],
-                                );
-                                data['authType$index'] = _rawStrData(
-                                  entry['authType'],
-                                );
-                                data['pppUsername$index'] = _rawStrData(
-                                  entry['pppUsername'],
-                                );
-                                data['pppPasswd$index'] = _rawStrData(
-                                  entry['pppPasswd'],
-                                );
-                              }
-                              context.read<SystemBloc>().add(
-                                MultiApnApplied(data),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                    if (state.apnProcess['apn_list'] is List &&
-                        (state.apnProcess['apn_list'] as List).isNotEmpty) ...[
-                      const Divider(height: 24),
-                      for (final item in (state.apnProcess['apn_list'] as List))
-                        if (item is Map)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              _rawStrData(item['apnProfileName']).isNotEmpty
-                                  ? _rawStrData(item['apnProfileName'])
-                                  : _rawStrData(item['apnName']),
-                            ),
-                            subtitle: Text(_rawStrData(item['apnNo'])),
-                            trailing: TextButton(
-                              onPressed: busy
-                                  ? null
-                                  : () async {
-                                      final confirmed = await _confirmAction(
-                                        context,
-                                        t.moveToMulti,
-                                      );
-                                      if (confirmed && context.mounted) {
-                                        context.read<SystemBloc>().add(
-                                          MainApnMoveRequested(
-                                            _rawStrData(item['apnNo']),
-                                          ),
-                                        );
-                                      }
-                                    },
-                              child: Text(t.moveToMulti),
-                            ),
-                          ),
-                    ],
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.securitySettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _changePassword(context);
-                            },
-                      icon: const Icon(Icons.password_outlined),
-                      label: Text(t.changePasswordTitle),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _changeUsername(context);
-                            },
-                      icon: const Icon(Icons.person_outline),
-                      label: Text(t.changeUsernameTitle),
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: Localizations.localeOf(context)
-                          .languageCode,
-                      decoration: InputDecoration(labelText: t.appLanguage),
-                      items: const <DropdownMenuItem<String>>[
-                        DropdownMenuItem<String>(
-                          value: 'en',
-                          child: Text('English'),
-                        ),
-                        DropdownMenuItem<String>(
-                          value: 'fa',
-                          child: Text('فارسی'),
-                        ),
-                      ],
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              if (value == null) {
-                                return;
-                              }
-                              context.read<SystemBloc>().add(
-                                LanguageApplied(value),
-                              );
-                            },
-                    ),
-                  ],
-                ),
-              ),
-              _genSectionCard(
-                context,
-                title: t.dateTimeSettings,
-                id: 'dateTime',
-                fields: const <String>[
-                  'systime',
-                  'timezone',
-                  'timeServer',
-                  'timeServer2',
-                  'timeServer3',
-                  'timeServer4',
-                ],
-                switchKeys: const <String>['ntpSwitch'],
-                busy: busy,
-                onApply: () {
-                  final data = _buildGenData('dateTime', state.dateTime);
-                  data['ntpSwitch'] =
-                      (_genSwitches['dateTime:ntpSwitch'] ?? false) ? '1' : '0';
-                  context.read<SystemBloc>().add(DateTimeApplied(data));
-                },
-              ),
-              SectionCard(
-                title: t.dateTimeSettings,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: busy
-                        ? null
-                        : () {
-                            context.read<SystemBloc>().add(
-                              const SyncClientTimeRequested(),
-                            );
-                          },
-                    icon: const Icon(Icons.sync_outlined),
-                    label: Text(t.syncClientTime),
-                  ),
-                ),
-              ),
-              _genSectionCard(
-                context,
-                title: t.dstSettings,
-                id: 'dst',
-                fields: const <String>[
-                  'dst_start_mon',
-                  'dst_start_day',
-                  'dst_start_hour',
-                  'dst_end_mon',
-                  'dst_end_day',
-                  'dst_end_hour',
-                ],
-                switchKeys: const <String>['dst_switch'],
-                busy: busy,
-                onApply: () {
-                  final data = _buildGenData('dst', state.dst);
-                  data['dst_switch'] = (_genSwitches['dst:dst_switch'] ?? false)
-                      ? '1'
-                      : '0';
-                  context.read<SystemBloc>().add(DstApplied(data));
-                },
-              ),
-              SectionCard(
-                title: t.systemServices,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.adbSwitch),
-                      value: _adbOn,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _adbOn = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.modemLogSwitch),
-                      value: (_genSwitches['modemLog:modemLogSwitch'] ?? false),
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _genSwitches['modemLog:modemLogSwitch'] = value;
-                              });
-                            },
-                    ),
-                    DropdownButtonFormField<String>(
-                      initialValue: _modemLogOutput,
-                      decoration: const InputDecoration(
-                        labelText: 'outputMode',
-                      ),
-                      items: const <DropdownMenuItem<String>>[
-                        DropdownMenuItem<String>(value: '0', child: Text('0')),
-                        DropdownMenuItem<String>(value: '1', child: Text('1')),
-                      ],
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              if (value == null) {
-                                return;
-                              }
-                              setState(() {
-                                _modemLogOutput = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.telnetService),
-                      value: _telnetOn,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _telnetOn = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.sshService),
-                      value: _sshOn,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _sshOn = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.unormalReboot),
-                      value: _unormalOn,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _unormalOn = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.tr069LogSwitch),
-                      value: _tr069LogOn,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _tr069LogOn = value;
-                              });
-                            },
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              context.read<SystemBloc>().add(
-                                AdbApplied(_adbOn),
-                              );
-                              context.read<SystemBloc>().add(
-                                ModemLogApplied(<String, dynamic>{
-                                  'modemLogSwitch':
-                                      (_genSwitches['modemLog:modemLogSwitch'] ??
-                                          false)
-                                      ? '1'
-                                      : '0',
-                                  'outputMode': _modemLogOutput,
-                                }),
-                              );
-                              context.read<SystemBloc>().add(
-                                SysServiceApplied(_telnetOn),
-                              );
-                              context.read<SystemBloc>().add(
-                                SshApplied(_sshOn),
-                              );
-                              context.read<SystemBloc>().add(
-                                UnormalRebootApplied(_unormalOn),
-                              );
-                              context.read<SystemBloc>().add(
-                                Tr069LogApplied(_tr069LogOn),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.sfpIpa,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DropdownButtonFormField<String>(
-                      initialValue: _sfpValue,
-                      decoration: const InputDecoration(
-                        labelText: 'sfpIpaSwitch',
-                      ),
-                      items: const <DropdownMenuItem<String>>[
-                        DropdownMenuItem<String>(value: '0', child: Text('0')),
-                        DropdownMenuItem<String>(value: '1', child: Text('1')),
-                        DropdownMenuItem<String>(value: '2', child: Text('2')),
-                      ],
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              if (value == null) {
-                                return;
-                              }
-                              setState(() {
-                                _sfpValue = value;
-                              });
-                            },
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              context.read<SystemBloc>().add(
-                                SfpApplied(<String, dynamic>{
-                                  'sfpIpaSwitch': _sfpValue,
-                                }),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              _genSectionCard(
-                context,
-                title: t.commLogBackup,
-                id: 'commLog',
-                fields: const <String>['backup_time', 'comm_level'],
-                switchKeys: const <String>[],
-                busy: busy,
-                onApply: () {
-                  context.read<SystemBloc>().add(
-                    CommLogApplied(_buildGenData('commLog', state.commLog)),
-                  );
-                },
-              ),
-              SectionCard(
-                title: t.lightsOut,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.lightsOut),
-                      value: _lightsOn,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _lightsOn = value;
-                              });
-                            },
-                    ),
-                    _textField(
-                      _lightsStartController,
-                      t.startTimeLabel,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _lightsEndController,
-                      t.endTimeLabel,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final data = _withoutMeta(state.lightsOut);
-                              final startParts = _lightsStartController.text
-                                  .trim()
-                                  .split(':');
-                              final endParts = _lightsEndController.text
-                                  .trim()
-                                  .split(':');
-                              data['lights_out_sw'] = _lightsOn ? '1' : '0';
-                              data['lights_out_start_hour'] =
-                                  startParts.isNotEmpty ? startParts[0] : '';
-                              data['lights_out_start_min'] =
-                                  startParts.length > 1 ? startParts[1] : '';
-                              data['lights_out_end_hour'] = endParts.isNotEmpty
-                                  ? endParts[0]
-                                  : '';
-                              data['lights_out_end_min'] = endParts.length > 1
-                                  ? endParts[1]
-                                  : '';
-                              context.read<SystemBloc>().add(
-                                LightsOutApplied(data),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.wifiSchedule,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.wifiSchedule),
-                      value: _wifiSchedOn,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _wifiSchedOn = value;
-                              });
-                            },
-                    ),
-                    _textField(
-                      _wifiOnTimeController,
-                      t.startTimeLabel,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _wifiOffTimeController,
-                      t.endTimeLabel,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final data = _withoutMeta(state.wifiSchedule);
-                              final onParts = _wifiOnTimeController.text
-                                  .trim()
-                                  .split(':');
-                              final offParts = _wifiOffTimeController.text
-                                  .trim()
-                                  .split(':');
-                              data['wifiSwitch'] = _wifiSchedOn ? '1' : '0';
-                              data['wifi_on_start_hour'] = onParts.isNotEmpty
-                                  ? onParts[0]
-                                  : '';
-                              data['wifi_on_start_min'] = onParts.length > 1
-                                  ? onParts[1]
-                                  : '';
-                              data['wifi_off_start_hour'] = offParts.isNotEmpty
-                                  ? offParts[0]
-                                  : '';
-                              data['wifi_off_start_min'] = offParts.length > 1
-                                  ? offParts[1]
-                                  : '';
-                              context.read<SystemBloc>().add(
-                                WifiScheduleApplied(data),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.scheduledRestart,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.scheduledRestart),
-                      value: _restartOn,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _restartOn = value;
-                              });
-                            },
-                    ),
-                    _textField(
-                      _restartTimeController,
-                      t.restartTimeLabel,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _restartWeekController,
-                      t.restartWeek,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final data = _withoutMeta(state.restartTimer);
-                              final parts = _restartTimeController.text
-                                  .trim()
-                                  .split(':');
-                              data['timrRestartSwitch'] = _restartOn
-                                  ? '1'
-                                  : '0';
-                              data['restartHour'] = parts.isNotEmpty
-                                  ? parts[0]
-                                  : '';
-                              data['restartMinute'] = parts.length > 1
-                                  ? parts[1]
-                                  : '';
-                              data['restartSecond'] = parts.length > 2
-                                  ? parts[2]
-                                  : '0';
-                              data['restartWeek'] = _restartWeekController.text
-                                  .trim();
-                              data['restartMode'] = _rawStrData(
-                                state.restartTimer['restartMode'],
-                              );
-                              context.read<SystemBloc>().add(
-                                RestartTimerApplied(data),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.systemLog,
-                trailing: IconButton(
-                  tooltip: t.refreshLog,
-                  icon: const Icon(Icons.refresh),
-                  onPressed: busy
-                      ? null
-                      : () {
-                          context.read<SystemBloc>().add(
-                            const SysLogRequested(),
-                          );
-                        },
-                ),
-                child: Container(
-                  width: double.infinity,
-                  height: 260,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: SingleChildScrollView(
-                    child: SelectableText(
-                      state.sysLogText.isEmpty ? t.noData : state.sysLogText,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SectionCard(
-                title: t.logSettings,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _textField(
-                      _genControllers['logGradeSec']?['logGrade'] ??
-                          TextEditingController(),
-                      t.logGrade,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(_logSizeController, t.logSizeKb, enabled: !busy),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final grade =
-                                  _genControllers['logGradeSec']?['logGrade']
-                                      ?.text
-                                      .trim() ??
-                                  '';
-                              final kb =
-                                  double.tryParse(
-                                    _logSizeController.text.trim(),
-                                  ) ??
-                                  0;
-                              context.read<SystemBloc>().add(
-                                LogInfoApplied(<String, dynamic>{
-                                  'logGrade': grade,
-                                  'logSize': (kb * 1000).toInt(),
-                                }),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.networkTools,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      t.pingTool,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    _textField(_pingHostController, t.pingHost, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _pingTimesController,
-                      t.pingTimes,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<SystemBloc>().add(
-                                    PingRunRequested(
-                                      url: _pingHostController.text.trim(),
-                                      times: _pingTimesController.text.trim(),
-                                    ),
-                                  );
-                                },
-                          icon: const Icon(Icons.play_arrow),
-                          label: Text(t.runTool),
-                        ),
-                        OutlinedButton(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<SystemBloc>().add(
-                                    const PingStopRequested(),
-                                  );
-                                },
-                          child: Text(t.stopTool),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _resultBox(state.pingResult),
-                    const Divider(height: 24),
-                    Text(
-                      t.traceTool,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    _textField(
-                      _traceHostController,
-                      t.pingHost,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(_tracePortController, 'port', enabled: !busy),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<SystemBloc>().add(
-                                    TraceRunRequested(
-                                      url: _traceHostController.text.trim(),
-                                      port: _tracePortController.text.trim(),
-                                    ),
-                                  );
-                                },
-                          icon: const Icon(Icons.play_arrow),
-                          label: Text(t.runTool),
-                        ),
-                        OutlinedButton(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<SystemBloc>().add(
-                                    const TraceStopRequested(),
-                                  );
-                                },
-                          child: Text(t.stopTool),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _resultBox(state.traceResult),
-                    const Divider(height: 24),
-                    Text(
-                      t.tcpdumpTool,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    _textField(
-                      _tcpdumpIfaceController,
-                      'interface',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<SystemBloc>().add(
-                                    TcpdumpStartRequested(
-                                      _tcpdumpIfaceController.text.trim(),
-                                    ),
-                                  );
-                                },
-                          icon: const Icon(Icons.play_arrow),
-                          label: Text(t.runTool),
-                        ),
-                        OutlinedButton(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<SystemBloc>().add(
-                                    const TcpdumpStopRequested(),
-                                  );
-                                },
-                          child: Text(t.stopTool),
-                        ),
-                        OutlinedButton(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<SystemBloc>().add(
-                                    TcpdumpStatusRequested(
-                                      _tcpdumpIfaceController.text.trim(),
-                                    ),
-                                  );
-                                },
-                          child: Text(t.getStatus),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    InfoRow(
-                      label: t.getStatus,
-                      value: _txt(state.tcpdumpStatus),
-                    ),
-                    const Divider(height: 24),
-                    Text(
-                      t.remoteCapture,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.remoteCapture),
-                      value: _remoteCapOn,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _remoteCapOn = value;
-                              });
-                            },
-                    ),
-                    _textField(
-                      _remoteCapPortController,
-                      'rpcapd_port',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final data = _withoutMeta(state.remoteCapture);
-                              data['rpcapd_enable'] = _remoteCapOn ? '1' : '0';
-                              data['rpcapd_port'] = _remoteCapPortController
-                                  .text
-                                  .trim();
-                              context.read<SystemBloc>().add(
-                                RemoteCaptureApplied(data),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.selfCheck,
-                trailing: IconButton(
-                  tooltip: t.runSelfCheck,
-                  icon: const Icon(Icons.play_arrow),
-                  onPressed: busy
-                      ? null
-                      : () {
-                          context.read<SystemBloc>().add(
-                            const SelfCheckRunRequested(),
-                          );
-                        },
-                ),
-                child: state.selfCheck.isEmpty
-                    ? Text(t.noData)
-                    : Column(
-                        children: [
-                          for (final entry in state.selfCheck.entries)
-                            if (entry.key != 'success' &&
-                                entry.key != 'cmd' &&
-                                entry.key != 'message')
-                              InfoRow(
-                                label: entry.key,
-                                value: _txt(entry.value),
-                              ),
-                        ],
-                      ),
-              ),
-              SectionCard(
-                title: t.upgradeSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    InfoRow(
-                      label: t.latestVersion,
-                      value: _txt(state.detectionVersion),
-                    ),
-                    _genSectionCard(
-                      context,
-                      title: t.autoUpgrade,
-                      id: 'autoUpgrade',
-                      fields: const <String>['autoValue'],
-                      switchKeys: const <String>['tr069Enabld'],
-                      busy: busy,
-                      onApply: () {
-                        final data = _buildGenData(
-                          'autoUpgrade',
-                          state.autoUpgrade,
-                        );
-                        data['tr069Enabld'] =
-                            (_genSwitches['autoUpgrade:tr069Enabld'] ?? false)
-                            ? '1'
-                            : '0';
-                        context.read<SystemBloc>().add(
-                          AutoUpgradeApplied(data),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    _genSectionCard(
-                      context,
-                      title: t.fotaSettings,
-                      id: 'fota',
-                      fields: const <String>[
-                        'url',
-                        'username',
-                        'password',
-                        'serverRule',
-                        'checkTime',
-                        'idleTime',
-                        'backupUrl',
-                      ],
-                      switchKeys: const <String>['fotaSwitch'],
-                      busy: busy,
-                      onApply: () {
-                        final data = _buildGenData('fota', state.fota);
-                        data['fotaSwitch'] =
-                            (_genSwitches['fota:fotaSwitch'] ?? false)
-                            ? '1'
-                            : '0';
-                        context.read<SystemBloc>().add(FotaApplied(data));
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.calibration,
-                child: Column(
-                  children: [
-                    InfoRow(label: 'LTE', value: _txt(state.lteCal)),
-                    InfoRow(label: 'NR', value: _txt(state.nrCal)),
-                    InfoRow(label: 'WCDMA', value: _txt(state.wcdmaCal)),
-                    InfoRow(label: 'ENDC', value: _txt(state.endcInfo)),
-                    InfoRow(label: 'mount_info', value: _txt(state.mountInfo)),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.dangerZone,
-                subtitle: t.systemTools,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.error,
-                          foregroundColor: Theme.of(context)
-                              .colorScheme
-                              .onError,
-                        ),
-                        onPressed: state.actionLoading
-                            ? null
-                            : () {
-                                _confirmReboot(context);
-                              },
-                        icon: const Icon(Icons.restart_alt),
-                        label: Text(
-                          state.actionLoading ? t.loading : t.rebootDevice,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.error,
-                      ),
-                      onPressed: state.actionLoading
-                          ? null
-                          : () {
-                              _confirmRestoreFactory(context);
-                            },
-                      icon: const Icon(Icons.restore_outlined),
-                      label: Text(t.restoreFactory),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            children: _childrenFor(widget.screenId, context, state, t, busy),
           ),
         );
       },

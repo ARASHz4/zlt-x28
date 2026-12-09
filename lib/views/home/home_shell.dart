@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/database/session_storage.dart';
 import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
+import 'package:zlt_x28/http/device_api.dart';
 import 'package:zlt_x28/http/network_api.dart';
+import 'package:zlt_x28/http/system_api.dart';
 import 'package:zlt_x28/http/radio_api.dart';
 import 'package:zlt_x28/http/advance_api.dart';
 import 'package:zlt_x28/http/firewall_api.dart';
@@ -27,6 +29,7 @@ import 'package:zlt_x28/views/radio/radio_page.dart';
 import 'package:zlt_x28/views/settings/settings_page.dart';
 import 'package:zlt_x28/views/sms/bloc/sms_bloc.dart';
 import 'package:zlt_x28/views/sms/sms_page.dart';
+import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/views/system/system_page.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/views/wifi/wifi_page.dart';
@@ -90,6 +93,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
   SmsBloc? _smsBloc;
   FirewallBloc? _firewallBloc;
   AdvanceBloc? _advanceBloc;
+  SystemBloc? _systemBloc;
 
   @override
   void dispose() {
@@ -99,7 +103,16 @@ class _HomeShellViewState extends State<_HomeShellView> {
     _smsBloc?.close();
     _firewallBloc?.close();
     _advanceBloc?.close();
+    _systemBloc?.close();
     super.dispose();
+  }
+
+  SystemBloc _ensureSystemBloc(BaseHttpClient client) {
+    return _systemBloc ??= SystemBloc(
+      deviceApi: DeviceApi(client),
+      networkApi: NetworkApi(client),
+      systemApi: SystemApi(client),
+    )..add(const SystemStarted());
   }
 
   AdvanceBloc _ensureAdvanceBloc(BaseHttpClient client) {
@@ -207,6 +220,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
         final smsBloc = _ensureSmsBloc(client);
         final firewallBloc = _ensureFirewallBloc(client);
         final advanceBloc = _ensureAdvanceBloc(client);
+        final systemBloc = _ensureSystemBloc(client);
 
         var nextIndex = 0;
         _ScreenDef def(IconData icon, IconData selectedIcon, String label) {
@@ -351,7 +365,46 @@ class _HomeShellViewState extends State<_HomeShellView> {
           'vpn',
           'voice',
         ];
-        final systemDef = def(Icons.router_outlined, Icons.router, t.system);
+        final systemItems = <_ScreenDef>[
+          def(Icons.router_outlined, Icons.router, t.deviceInfo),
+          def(
+            Icons.phone_android_outlined,
+            Icons.phone_android,
+            t.mobileApnSettings,
+          ),
+          def(Icons.lock_outlined, Icons.lock, t.securitySettings),
+          def(
+            Icons.access_time_outlined,
+            Icons.access_time,
+            t.dateTimeSettings,
+          ),
+          def(
+            Icons.miscellaneous_services_outlined,
+            Icons.miscellaneous_services,
+            t.systemServices,
+          ),
+          def(Icons.lightbulb_outlined, Icons.lightbulb, t.intelligentSettings),
+          def(Icons.article_outlined, Icons.article, t.logsGroup),
+          def(Icons.construction_outlined, Icons.construction, t.networkTools),
+          def(
+            Icons.system_update_outlined,
+            Icons.system_update,
+            t.upgradeSettings,
+          ),
+          def(Icons.warning_amber_outlined, Icons.warning_amber, t.dangerZone),
+        ];
+        const systemScreenIds = <String>[
+          'device',
+          'mobileApn',
+          'security',
+          'datetime',
+          'services',
+          'intelligent',
+          'logs',
+          'tools',
+          'upgrade',
+          'danger',
+        ];
         final advancedDef = def(Icons.tune_outlined, Icons.tune, t.advanced);
         final settingsDef = def(
           Icons.settings_outlined,
@@ -392,7 +445,11 @@ class _HomeShellViewState extends State<_HomeShellView> {
               value: advanceBloc,
               child: AdvancePage(screenId: screenId),
             ),
-          SystemPage(client: client),
+          for (final screenId in systemScreenIds)
+            BlocProvider<SystemBloc>.value(
+              value: systemBloc,
+              child: SystemPage(screenId: screenId),
+            ),
           AdvancedPage(client: client),
           const SettingsPage(),
           const AboutPage(),
@@ -406,7 +463,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
           for (final item in smsItems) item.label,
           for (final item in firewallItems) item.label,
           for (final item in advanceItems) item.label,
-          systemDef.label,
+          for (final item in systemItems) item.label,
           advancedDef.label,
           settingsDef.label,
           aboutDef.label,
@@ -513,7 +570,17 @@ class _HomeShellViewState extends State<_HomeShellView> {
                 _buildDrawerItem(context: context, state: state, def: item),
             ],
           ),
-          _buildDrawerItem(context: context, state: state, def: systemDef),
+          ExpansionTile(
+            initiallyExpanded: systemItems.any((item) {
+              return item.index == state.index;
+            }),
+            leading: const Icon(Icons.router_outlined),
+            title: Text(t.system),
+            children: [
+              for (final item in systemItems)
+                _buildDrawerItem(context: context, state: state, def: item),
+            ],
+          ),
           _buildDrawerItem(context: context, state: state, def: advancedDef),
           const Divider(height: 20),
           _buildDrawerItem(context: context, state: state, def: settingsDef),

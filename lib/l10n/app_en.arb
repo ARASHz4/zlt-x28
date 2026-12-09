@@ -479,5 +479,20 @@
   "viewPassword": "Show password",
   "hidePassword": "Hide password",
   "uptime": "Uptime",
-  "temperature": "Temperature"
+  "temperature": "Temperature",
+  "statusScreen": "Status",
+  "dhcpSettings": "DHCP Settings",
+  "bandCellLock": "Band & Cell Lock",
+  "generalSettings": "General",
+  "protectionSettings": "Protection",
+  "filtersSettings": "Filters",
+  "bindingSpeedSettings": "Binding & Speed",
+  "managementSettings": "Management",
+  "platformSettings": "Platforms",
+  "ddnsAlgLock": "DDNS, ALG & PCI Lock",
+  "vpnGroup": "VPN",
+  "voiceGroup": "Voice",
+  "intelligentSettings": "Intelligent",
+  "logsGroup": "Logs",
+  "mobileApnSettings": "Mobile & APN"
 }

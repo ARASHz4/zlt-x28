@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
-import 'package:zlt_x28/http/base_http_client.dart';
-import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
@@ -164,24 +162,20 @@ const List<String> _wanLinkFields = <String>[
 ];
 
 class NetworkPage extends StatelessWidget {
-  const NetworkPage({super.key, required this.client});
+  const NetworkPage({super.key, required this.screenId});
 
-  final BaseHttpClient client;
+  final String screenId;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<NetworkBloc>(
-      create: (context) {
-        return NetworkBloc(networkApi: NetworkApi(client))
-          ..add(const NetworkStarted());
-      },
-      child: const _NetworkView(),
-    );
+    return _NetworkView(screenId: screenId);
   }
 }
 
 class _NetworkView extends StatefulWidget {
-  const _NetworkView();
+  const _NetworkView({required this.screenId});
+
+  final String screenId;
 
   @override
   State<_NetworkView> createState() {
@@ -1351,6 +1345,994 @@ class _NetworkViewState extends State<_NetworkView> {
     context.read<NetworkBloc>().add(NetModeSwitchApplied(data));
   }
 
+  List<Widget> _childrenFor(
+    String screenId,
+    BuildContext context,
+    NetworkState state,
+    AppLocalizations t,
+    bool busy,
+  ) {
+    final availableDhcpPorts = _decodePorts(
+      _rawStr(state.dhcp['supportList']),
+      _dhcpPortNames,
+    ).toList();
+    switch (screenId) {
+      case 'status':
+        return <Widget>[
+          SectionCard(
+            title: t.networkControl,
+            subtitle: t.actions,
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          context.read<NetworkBloc>().add(
+                            const NetworkConnectRequested(),
+                          );
+                        },
+                  icon: const Icon(Icons.link),
+                  label: Text(t.connect),
+                ),
+                OutlinedButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          context.read<NetworkBloc>().add(
+                            const NetworkDisconnectRequested(),
+                          );
+                        },
+                  icon: const Icon(Icons.link_off),
+                  label: Text(t.disconnect),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.wanInfo,
+            trailing: IconButton(
+              icon: const Icon(Icons.code),
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.wanInfo,
+                  data: state.wan,
+                );
+              },
+            ),
+            child: Column(
+              children: [
+                InfoRow(label: t.ipAddress, value: _txt(state.wan['wan_ip'])),
+                InfoRow(
+                  label: t.gateway,
+                  value: _txt(state.wan['wan_gateway']),
+                ),
+                InfoRow(label: t.dns, value: _txt(state.wan['wan_dns1'])),
+                InfoRow(
+                  label: t.subnetMask,
+                  value: _txt(state.wan['wan_netmask']),
+                ),
+                InfoRow(label: t.status, value: _txt(state.wan['wan_status'])),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.lanInfo,
+            trailing: IconButton(
+              icon: const Icon(Icons.code),
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.lanInfo,
+                  data: state.lan,
+                );
+              },
+            ),
+            child: Column(
+              children: [
+                InfoRow(label: t.ipAddress, value: _txt(state.lan['lan_ip'])),
+                InfoRow(
+                  label: t.subnetMask,
+                  value: _txt(state.lan['lan_netmask']),
+                ),
+                InfoRow(label: t.macAddress, value: _txt(state.lan['lan_mac'])),
+                InfoRow(
+                  label: 'DHCP',
+                  value: _txt(state.lan['lan_dhcp_enable']),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.lteStatus,
+            trailing: IconButton(
+              icon: const Icon(Icons.code),
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.lteStatus,
+                  data: state.lte,
+                );
+              },
+            ),
+            child: state.lte.isEmpty
+                ? Text(t.noData)
+                : Column(
+                    children: state.lte.entries.take(12).map((e) {
+                      return InfoRow(label: e.key, value: _txt(e.value));
+                    }).toList(),
+                  ),
+          ),
+        ];
+      case 'dhcp':
+        return <Widget>[
+          SectionCard(
+            title: t.dhcpServer,
+            subtitle: t.currentSettings,
+            trailing: IconButton(
+              icon: const Icon(Icons.code),
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.dhcpServer,
+                  data: state.dhcp,
+                );
+              },
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.dhcpServer),
+                  value: _dhcpEnabled,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _dhcpEnabled = value;
+                          });
+                        },
+                ),
+                _textField(_lanIpController, t.lanIp, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_netMaskController, t.subnetMask, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_ipBeginController, t.ipBegin, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_ipEndController, t.ipEnd, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_expireTimeController, t.leaseTime, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_mainDnsController, t.primaryDns, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_viceDnsController, t.secondaryDns, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_mtuController, t.mtu, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(
+                  _domainSuffixController,
+                  t.domainSuffix,
+                  enabled: !busy,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.relayServer),
+                  value: _relayEnabled,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _relayEnabled = value;
+                          });
+                        },
+                ),
+                _textField(_relayIp1Controller, t.relayIp1, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_relayIp2Controller, t.relayIp2, enabled: !busy),
+                const SizedBox(height: 12),
+                _ipv6ModeDropdown(_ipv6Mode, (value) {
+                  setState(() {
+                    _ipv6Mode = value;
+                  });
+                }),
+                const SizedBox(height: 12),
+                _textField(_ipv6StartController, 'IPv6 Start', enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(_ipv6EndController, 'IPv6 End', enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(
+                  _ipv6MainDnsController,
+                  'IPv6 DNS 1',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _ipv6ViceDnsController,
+                  'IPv6 DNS 2',
+                  enabled: !busy,
+                ),
+                if (availableDhcpPorts.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    t.boundPorts,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  _portsEditor(availableDhcpPorts, _dhcpPorts, (next) {
+                    setState(() {
+                      _dhcpPorts = next;
+                    });
+                  }),
+                ],
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _applyDhcp(context, state);
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.staticLease,
+            trailing: TextButton.icon(
+              onPressed: busy
+                  ? null
+                  : () {
+                      _editLease(context, null);
+                    },
+              icon: const Icon(Icons.add),
+              label: Text(t.addLease),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_reserve.isEmpty)
+                  Text(t.noData)
+                else
+                  for (var i = 0; i < _reserve.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.push_pin_outlined),
+                      title: Text(_txt(_reserve[i]['ip'])),
+                      subtitle: Text(_txt(_reserve[i]['mac'])),
+                      trailing: Wrap(
+                        spacing: 4,
+                        children: [
+                          IconButton(
+                            tooltip: t.edit,
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    _editLease(context, i);
+                                  },
+                          ),
+                          IconButton(
+                            tooltip: t.delete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _reserve.removeAt(i);
+                                    });
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          context.read<NetworkBloc>().add(
+                            LeaseApplied(
+                              reserveDatas: List<dynamic>.from(_reserve),
+                              bindingDatas: List<dynamic>.from(_bindings),
+                            ),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.multiDhcp,
+            trailing: TextButton.icon(
+              onPressed: busy
+                  ? null
+                  : () {
+                      _editMulti(context, null, state);
+                    },
+              icon: const Icon(Icons.add),
+              label: Text(t.add),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_multiEntries.isEmpty)
+                  Text(t.noData)
+                else
+                  for (var i = 0; i < _multiEntries.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.lan_outlined),
+                      title: Text(_txt(_multiEntries[i]['lanIp'])),
+                      subtitle: Text(
+                        '${_txt(_multiEntries[i]['ipBegin'])} - ${_txt(_multiEntries[i]['ipEnd'])}',
+                      ),
+                      trailing: Wrap(
+                        spacing: 4,
+                        children: [
+                          IconButton(
+                            tooltip: t.edit,
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    _editMulti(context, i, state);
+                                  },
+                          ),
+                          IconButton(
+                            tooltip: t.delete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _multiEntries.removeAt(i);
+                                    });
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _applyMulti(context, state);
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.vlanSettings,
+            trailing: TextButton.icon(
+              onPressed: busy
+                  ? null
+                  : () {
+                      _editVlan(context, null, state);
+                    },
+              icon: const Icon(Icons.add),
+              label: Text(t.add),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_vlanEntries.isEmpty)
+                  Text(t.noData)
+                else
+                  for (var i = 0; i < _vlanEntries.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.hub_outlined),
+                      title: Text('VLAN ${_txt(_vlanEntries[i]['vlanId'])}'),
+                      subtitle: Text(
+                        '${_txt(_vlanEntries[i]['vlanIp'])} - ${_txt(_vlanEntries[i]['vlanIpBegin'])} - ${_txt(_vlanEntries[i]['vlanIpEnd'])}',
+                      ),
+                      trailing: Wrap(
+                        spacing: 4,
+                        children: [
+                          IconButton(
+                            tooltip: t.edit,
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    _editVlan(context, i, state);
+                                  },
+                          ),
+                          IconButton(
+                            tooltip: t.delete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _vlanEntries.removeAt(i);
+                                    });
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _applyVlan(context, state);
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'routes':
+        return <Widget>[
+          SectionCard(
+            title: t.staticRoutes,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.code),
+                  onPressed: () {
+                    UiHelpers.showJsonDialog(
+                      context,
+                      title: t.staticRoutes,
+                      data: <String, dynamic>{'datas': state.routeTable},
+                    );
+                  },
+                ),
+                TextButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _editRoute(context, null);
+                        },
+                  icon: const Icon(Icons.add),
+                  label: Text(t.addRoute),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_routes.isEmpty)
+                  Text(t.noData)
+                else
+                  for (var i = 0; i < _routes.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        _isOn(_routes[i]['valid'])
+                            ? Icons.check_circle_outline
+                            : Icons.cancel_outlined,
+                      ),
+                      title: Text(
+                        '${_txt(_routes[i]['ip'])} / ${_txt(_routes[i]['netmask'])}',
+                      ),
+                      subtitle: Text(
+                        '${t.gateway}: ${_txt(_routes[i]['gateway'])} - ${_txt(_routes[i]['ifName'])}',
+                      ),
+                      trailing: Wrap(
+                        spacing: 4,
+                        children: [
+                          IconButton(
+                            tooltip: t.edit,
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    _editRoute(context, i);
+                                  },
+                          ),
+                          IconButton(
+                            tooltip: t.delete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _routes.removeAt(i);
+                                    });
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          context.read<NetworkBloc>().add(
+                            RouteTableApplied(List<dynamic>.from(_routes)),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'mobile':
+        return <Widget>[
+          SectionCard(
+            title: t.mobileNetworkSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InfoRow(
+                  label: 'networkMode',
+                  value: _txt(state.networkSet['networkMode']),
+                ),
+                InfoRow(
+                  label: 'deviceMode',
+                  value: _txt(state.networkSet['deviceMode']),
+                ),
+                InfoRow(
+                  label: 'mode5g',
+                  value: _txt(state.networkSet['mode5g']),
+                ),
+                InfoRow(
+                  label: t.roaming,
+                  value: _isOn(state.networkSet['roamingEnable'])
+                      ? t.on
+                      : t.off,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.autoDial),
+                  value: _autoDial,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _autoDial = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.flightMode),
+                  value: _flightMode,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _flightMode = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.lteCarrierAggregation),
+                  value: _lteCA,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _lteCA = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.nrCarrierAggregation),
+                  value: _nrCA,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _nrCA = value;
+                          });
+                        },
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _applyMobileNetwork(context);
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'traffic':
+        return <Widget>[
+          SectionCard(
+            title: t.trafficLimit,
+            subtitle: t.currentSettings,
+            trailing: IconButton(
+              icon: const Icon(Icons.code),
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.trafficLimit,
+                  data: state.trafficLimit,
+                );
+              },
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InfoRow(
+                  label: t.monthDownloadFlow,
+                  value: _txt(state.trafficLimit['mon_download_flow']),
+                ),
+                InfoRow(
+                  label: t.monthUploadFlow,
+                  value: _txt(state.trafficLimit['ul_mon_flow']),
+                ),
+                InfoRow(
+                  label: t.usedFlow,
+                  value: _txt(state.trafficLimit['dl_mon_flow']),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.trafficLimit),
+                  value: _limitSwitch,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _limitSwitch = value;
+                          });
+                        },
+                ),
+                _textField(_limitSizeController, t.limitSize, enabled: !busy),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _flowUnit,
+                  decoration: InputDecoration(labelText: t.limitSize),
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(value: '0', child: Text('MB')),
+                    DropdownMenuItem<String>(value: '1', child: Text('GB')),
+                    DropdownMenuItem<String>(value: '2', child: Text('TB')),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _flowUnit = value;
+                          });
+                        },
+                ),
+                const SizedBox(height: 12),
+                _textField(_startDateController, 'startDate', enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(
+                  _warnPercentageController,
+                  t.warnPercentage,
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _nationLimitController,
+                  'nation_limit_size',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _nationWarnController,
+                  'nation_warn_percentage',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _intlLimitController,
+                  'internation_limit_size',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _intlWarnController,
+                  'internation_warn_percentage',
+                  enabled: !busy,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('flow_sms_notice_sw'),
+                  value: _flowSmsSwitch,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _flowSmsSwitch = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('national_flow_sms_notice_sw'),
+                  value: _natFlowSmsSwitch,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _natFlowSmsSwitch = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('international_flow_sms_notice_sw'),
+                  value: _intlFlowSmsSwitch,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _intlFlowSmsSwitch = value;
+                          });
+                        },
+                ),
+                _textField(
+                  _flowNoticeNumberController,
+                  'flow_notice_number',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _flowNoticeTextController,
+                  'flow_notice_text',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _nationNoticeNumberController,
+                  'nation_flow_notice_number',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _nationNoticeTextController,
+                  'nation_flow_notice_text',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _intlNoticeNumberController,
+                  'internation_flow_notice_number',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _intlNoticeTextController,
+                  'internation_flow_notice_text',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _showTrafficReset(context, state);
+                        },
+                  icon: const Icon(Icons.restart_alt),
+                  label: Text(t.resetFlow),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _applyTraffic(context, state);
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'broadband':
+        return <Widget>[
+          _genericConfigSection(
+            context,
+            title: t.broadbandWan,
+            controllers: _bbControllers,
+            fields: _broadbandFields,
+            switches: <String, bool>{
+              'NatEnable': _bbNatEnable,
+              'dhcpSw': _bbDhcpSw,
+            },
+            onSwitch: (key, value) {
+              setState(() {
+                if (key == 'NatEnable') {
+                  _bbNatEnable = value;
+                } else {
+                  _bbDhcpSw = value;
+                }
+              });
+            },
+            onApply: () {
+              _applyBroadband(context, state);
+            },
+            busy: busy,
+            header: Column(
+              children: [
+                InfoRow(
+                  label: 'dhcpAutoGateway',
+                  value: _txt(state.broadband['dhcpAutoGateway']),
+                ),
+                InfoRow(
+                  label: 'dhcpAutoNetmask',
+                  value: _txt(state.broadband['dhcpAutoNetmask']),
+                ),
+                InfoRow(
+                  label: 'dhcpAutoDns1',
+                  value: _txt(state.broadband['dhcpAutoDns1']),
+                ),
+                InfoRow(
+                  label: 'dhcpAutoDns2',
+                  value: _txt(state.broadband['dhcpAutoDns2']),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'multiwan':
+        return <Widget>[
+          _genericConfigSection(
+            context,
+            title: t.multiWanSettings,
+            controllers: _mwControllers,
+            fields: _mwFields,
+            switches: _mwSwitches,
+            onSwitch: (key, value) {
+              setState(() {
+                _mwSwitches[key] = value;
+              });
+            },
+            onApply: () {
+              _applyMultiWan(context, state);
+            },
+            busy: busy,
+          ),
+        ];
+      case 'wanmode':
+        return <Widget>[
+          SectionCard(
+            title: t.wanPriority,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: _netMode277,
+                  decoration: InputDecoration(labelText: t.wanPriority),
+                  items: <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(
+                      value: '1',
+                      child: Text(t.mobileMode),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '2',
+                      child: Text(t.wiredMode),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '3',
+                      child: Text(t.wlan2gMode),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '4',
+                      child: Text(t.wlan5gMode),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '5',
+                      child: Text(t.multiWanMode),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: '7',
+                      child: Text(t.mobileBridgeMode),
+                    ),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _netMode277 = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('ipPassSwitch'),
+                  value: _ipPassSwitch,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _ipPassSwitch = value;
+                          });
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('wanLinkDetectSwitch'),
+                  value: _wanLinkDetectSwitch277,
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _wanLinkDetectSwitch277 = value;
+                          });
+                        },
+                ),
+                for (final field in _netModeFields) ...[
+                  _textField(_nmControllers[field]!, field, enabled: !busy),
+                  const SizedBox(height: 12),
+                ],
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _applyNetMode(context, state);
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'wanlink':
+        return <Widget>[
+          _genericConfigSection(
+            context,
+            title: t.wanLinkDetect,
+            controllers: _wlControllers,
+            fields: _wanLinkFields,
+            switches: <String, bool>{
+              'wanLinkDetectSwitch': _wlSwitch,
+              'dnsv4_server_sw': _wlDns4Sw,
+              'dnsv6_server_sw': _wlDns6Sw,
+            },
+            onSwitch: (key, value) {
+              setState(() {
+                if (key == 'wanLinkDetectSwitch') {
+                  _wlSwitch = value;
+                } else if (key == 'dnsv4_server_sw') {
+                  _wlDns4Sw = value;
+                } else {
+                  _wlDns6Sw = value;
+                }
+              });
+            },
+            onApply: () {
+              _applyWanLink(context, state);
+            },
+            busy: busy,
+          ),
+        ];
+      default:
+        return const <Widget>[];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -1410,10 +2392,6 @@ class _NetworkViewState extends State<_NetworkView> {
         }
 
         final busy = state.actionLoading;
-        final availableDhcpPorts = _decodePorts(
-          _rawStr(state.dhcp['supportList']),
-          _dhcpPortNames,
-        ).toList();
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -1422,994 +2400,7 @@ class _NetworkViewState extends State<_NetworkView> {
           },
           child: ListView(
             padding: const EdgeInsets.all(16),
-            children: [
-              SectionCard(
-                title: t.networkControl,
-                subtitle: t.actions,
-                child: Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              context.read<NetworkBloc>().add(
-                                const NetworkConnectRequested(),
-                              );
-                            },
-                      icon: const Icon(Icons.link),
-                      label: Text(t.connect),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              context.read<NetworkBloc>().add(
-                                const NetworkDisconnectRequested(),
-                              );
-                            },
-                      icon: const Icon(Icons.link_off),
-                      label: Text(t.disconnect),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.wanInfo,
-                trailing: IconButton(
-                  icon: const Icon(Icons.code),
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.wanInfo,
-                      data: state.wan,
-                    );
-                  },
-                ),
-                child: Column(
-                  children: [
-                    InfoRow(
-                      label: t.ipAddress,
-                      value: _txt(state.wan['wan_ip']),
-                    ),
-                    InfoRow(
-                      label: t.gateway,
-                      value: _txt(state.wan['wan_gateway']),
-                    ),
-                    InfoRow(label: t.dns, value: _txt(state.wan['wan_dns1'])),
-                    InfoRow(
-                      label: t.subnetMask,
-                      value: _txt(state.wan['wan_netmask']),
-                    ),
-                    InfoRow(
-                      label: t.status,
-                      value: _txt(state.wan['wan_status']),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.lanInfo,
-                trailing: IconButton(
-                  icon: const Icon(Icons.code),
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.lanInfo,
-                      data: state.lan,
-                    );
-                  },
-                ),
-                child: Column(
-                  children: [
-                    InfoRow(
-                      label: t.ipAddress,
-                      value: _txt(state.lan['lan_ip']),
-                    ),
-                    InfoRow(
-                      label: t.subnetMask,
-                      value: _txt(state.lan['lan_netmask']),
-                    ),
-                    InfoRow(
-                      label: t.macAddress,
-                      value: _txt(state.lan['lan_mac']),
-                    ),
-                    InfoRow(
-                      label: 'DHCP',
-                      value: _txt(state.lan['lan_dhcp_enable']),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.lteStatus,
-                trailing: IconButton(
-                  icon: const Icon(Icons.code),
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.lteStatus,
-                      data: state.lte,
-                    );
-                  },
-                ),
-                child: state.lte.isEmpty
-                    ? Text(t.noData)
-                    : Column(
-                        children: state.lte.entries.take(12).map((e) {
-                          return InfoRow(label: e.key, value: _txt(e.value));
-                        }).toList(),
-                      ),
-              ),
-              SectionCard(
-                title: t.dhcpServer,
-                subtitle: t.currentSettings,
-                trailing: IconButton(
-                  icon: const Icon(Icons.code),
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.dhcpServer,
-                      data: state.dhcp,
-                    );
-                  },
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.dhcpServer),
-                      value: _dhcpEnabled,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _dhcpEnabled = value;
-                              });
-                            },
-                    ),
-                    _textField(_lanIpController, t.lanIp, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _netMaskController,
-                      t.subnetMask,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(_ipBeginController, t.ipBegin, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(_ipEndController, t.ipEnd, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _expireTimeController,
-                      t.leaseTime,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _mainDnsController,
-                      t.primaryDns,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _viceDnsController,
-                      t.secondaryDns,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(_mtuController, t.mtu, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _domainSuffixController,
-                      t.domainSuffix,
-                      enabled: !busy,
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.relayServer),
-                      value: _relayEnabled,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _relayEnabled = value;
-                              });
-                            },
-                    ),
-                    _textField(_relayIp1Controller, t.relayIp1, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(_relayIp2Controller, t.relayIp2, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _ipv6ModeDropdown(_ipv6Mode, (value) {
-                      setState(() {
-                        _ipv6Mode = value;
-                      });
-                    }),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _ipv6StartController,
-                      'IPv6 Start',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(_ipv6EndController, 'IPv6 End', enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _ipv6MainDnsController,
-                      'IPv6 DNS 1',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _ipv6ViceDnsController,
-                      'IPv6 DNS 2',
-                      enabled: !busy,
-                    ),
-                    if (availableDhcpPorts.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        t.boundPorts,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      _portsEditor(availableDhcpPorts, _dhcpPorts, (next) {
-                        setState(() {
-                          _dhcpPorts = next;
-                        });
-                      }),
-                    ],
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _applyDhcp(context, state);
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.staticLease,
-                trailing: TextButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () {
-                          _editLease(context, null);
-                        },
-                  icon: const Icon(Icons.add),
-                  label: Text(t.addLease),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_reserve.isEmpty)
-                      Text(t.noData)
-                    else
-                      for (var i = 0; i < _reserve.length; i++)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.push_pin_outlined),
-                          title: Text(_txt(_reserve[i]['ip'])),
-                          subtitle: Text(_txt(_reserve[i]['mac'])),
-                          trailing: Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                tooltip: t.edit,
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        _editLease(context, i);
-                                      },
-                              ),
-                              IconButton(
-                                tooltip: t.delete,
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        setState(() {
-                                          _reserve.removeAt(i);
-                                        });
-                                      },
-                              ),
-                            ],
-                          ),
-                        ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              context.read<NetworkBloc>().add(
-                                LeaseApplied(
-                                  reserveDatas: List<dynamic>.from(_reserve),
-                                  bindingDatas: List<dynamic>.from(_bindings),
-                                ),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.multiDhcp,
-                trailing: TextButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () {
-                          _editMulti(context, null, state);
-                        },
-                  icon: const Icon(Icons.add),
-                  label: Text(t.add),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_multiEntries.isEmpty)
-                      Text(t.noData)
-                    else
-                      for (var i = 0; i < _multiEntries.length; i++)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.lan_outlined),
-                          title: Text(_txt(_multiEntries[i]['lanIp'])),
-                          subtitle: Text(
-                            '${_txt(_multiEntries[i]['ipBegin'])} - ${_txt(_multiEntries[i]['ipEnd'])}',
-                          ),
-                          trailing: Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                tooltip: t.edit,
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        _editMulti(context, i, state);
-                                      },
-                              ),
-                              IconButton(
-                                tooltip: t.delete,
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        setState(() {
-                                          _multiEntries.removeAt(i);
-                                        });
-                                      },
-                              ),
-                            ],
-                          ),
-                        ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _applyMulti(context, state);
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.vlanSettings,
-                trailing: TextButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () {
-                          _editVlan(context, null, state);
-                        },
-                  icon: const Icon(Icons.add),
-                  label: Text(t.add),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_vlanEntries.isEmpty)
-                      Text(t.noData)
-                    else
-                      for (var i = 0; i < _vlanEntries.length; i++)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.hub_outlined),
-                          title: Text(
-                            'VLAN ${_txt(_vlanEntries[i]['vlanId'])}',
-                          ),
-                          subtitle: Text(
-                            '${_txt(_vlanEntries[i]['vlanIp'])} - ${_txt(_vlanEntries[i]['vlanIpBegin'])} - ${_txt(_vlanEntries[i]['vlanIpEnd'])}',
-                          ),
-                          trailing: Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                tooltip: t.edit,
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        _editVlan(context, i, state);
-                                      },
-                              ),
-                              IconButton(
-                                tooltip: t.delete,
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        setState(() {
-                                          _vlanEntries.removeAt(i);
-                                        });
-                                      },
-                              ),
-                            ],
-                          ),
-                        ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _applyVlan(context, state);
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.staticRoutes,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.code),
-                      onPressed: () {
-                        UiHelpers.showJsonDialog(
-                          context,
-                          title: t.staticRoutes,
-                          data: <String, dynamic>{'datas': state.routeTable},
-                        );
-                      },
-                    ),
-                    TextButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _editRoute(context, null);
-                            },
-                      icon: const Icon(Icons.add),
-                      label: Text(t.addRoute),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_routes.isEmpty)
-                      Text(t.noData)
-                    else
-                      for (var i = 0; i < _routes.length; i++)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            _isOn(_routes[i]['valid'])
-                                ? Icons.check_circle_outline
-                                : Icons.cancel_outlined,
-                          ),
-                          title: Text(
-                            '${_txt(_routes[i]['ip'])} / ${_txt(_routes[i]['netmask'])}',
-                          ),
-                          subtitle: Text(
-                            '${t.gateway}: ${_txt(_routes[i]['gateway'])} - ${_txt(_routes[i]['ifName'])}',
-                          ),
-                          trailing: Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                tooltip: t.edit,
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        _editRoute(context, i);
-                                      },
-                              ),
-                              IconButton(
-                                tooltip: t.delete,
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        setState(() {
-                                          _routes.removeAt(i);
-                                        });
-                                      },
-                              ),
-                            ],
-                          ),
-                        ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              context.read<NetworkBloc>().add(
-                                RouteTableApplied(List<dynamic>.from(_routes)),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.mobileNetworkSettings,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    InfoRow(
-                      label: 'networkMode',
-                      value: _txt(state.networkSet['networkMode']),
-                    ),
-                    InfoRow(
-                      label: 'deviceMode',
-                      value: _txt(state.networkSet['deviceMode']),
-                    ),
-                    InfoRow(
-                      label: 'mode5g',
-                      value: _txt(state.networkSet['mode5g']),
-                    ),
-                    InfoRow(
-                      label: t.roaming,
-                      value: _isOn(state.networkSet['roamingEnable'])
-                          ? t.on
-                          : t.off,
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.autoDial),
-                      value: _autoDial,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _autoDial = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.flightMode),
-                      value: _flightMode,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _flightMode = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.lteCarrierAggregation),
-                      value: _lteCA,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _lteCA = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.nrCarrierAggregation),
-                      value: _nrCA,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _nrCA = value;
-                              });
-                            },
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _applyMobileNetwork(context);
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.trafficLimit,
-                subtitle: t.currentSettings,
-                trailing: IconButton(
-                  icon: const Icon(Icons.code),
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.trafficLimit,
-                      data: state.trafficLimit,
-                    );
-                  },
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    InfoRow(
-                      label: t.monthDownloadFlow,
-                      value: _txt(state.trafficLimit['mon_download_flow']),
-                    ),
-                    InfoRow(
-                      label: t.monthUploadFlow,
-                      value: _txt(state.trafficLimit['ul_mon_flow']),
-                    ),
-                    InfoRow(
-                      label: t.usedFlow,
-                      value: _txt(state.trafficLimit['dl_mon_flow']),
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.trafficLimit),
-                      value: _limitSwitch,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _limitSwitch = value;
-                              });
-                            },
-                    ),
-                    _textField(
-                      _limitSizeController,
-                      t.limitSize,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: _flowUnit,
-                      decoration: InputDecoration(labelText: t.limitSize),
-                      items: const <DropdownMenuItem<String>>[
-                        DropdownMenuItem<String>(value: '0', child: Text('MB')),
-                        DropdownMenuItem<String>(value: '1', child: Text('GB')),
-                        DropdownMenuItem<String>(value: '2', child: Text('TB')),
-                      ],
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              if (value == null) {
-                                return;
-                              }
-                              setState(() {
-                                _flowUnit = value;
-                              });
-                            },
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _startDateController,
-                      'startDate',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _warnPercentageController,
-                      t.warnPercentage,
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _nationLimitController,
-                      'nation_limit_size',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _nationWarnController,
-                      'nation_warn_percentage',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _intlLimitController,
-                      'internation_limit_size',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _intlWarnController,
-                      'internation_warn_percentage',
-                      enabled: !busy,
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('flow_sms_notice_sw'),
-                      value: _flowSmsSwitch,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _flowSmsSwitch = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('national_flow_sms_notice_sw'),
-                      value: _natFlowSmsSwitch,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _natFlowSmsSwitch = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('international_flow_sms_notice_sw'),
-                      value: _intlFlowSmsSwitch,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _intlFlowSmsSwitch = value;
-                              });
-                            },
-                    ),
-                    _textField(
-                      _flowNoticeNumberController,
-                      'flow_notice_number',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _flowNoticeTextController,
-                      'flow_notice_text',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _nationNoticeNumberController,
-                      'nation_flow_notice_number',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _nationNoticeTextController,
-                      'nation_flow_notice_text',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _intlNoticeNumberController,
-                      'internation_flow_notice_number',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _intlNoticeTextController,
-                      'internation_flow_notice_text',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _showTrafficReset(context, state);
-                            },
-                      icon: const Icon(Icons.restart_alt),
-                      label: Text(t.resetFlow),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _applyTraffic(context, state);
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              _genericConfigSection(
-                context,
-                title: t.broadbandWan,
-                controllers: _bbControllers,
-                fields: _broadbandFields,
-                switches: <String, bool>{
-                  'NatEnable': _bbNatEnable,
-                  'dhcpSw': _bbDhcpSw,
-                },
-                onSwitch: (key, value) {
-                  setState(() {
-                    if (key == 'NatEnable') {
-                      _bbNatEnable = value;
-                    } else {
-                      _bbDhcpSw = value;
-                    }
-                  });
-                },
-                onApply: () {
-                  _applyBroadband(context, state);
-                },
-                busy: busy,
-                header: Column(
-                  children: [
-                    InfoRow(
-                      label: 'dhcpAutoGateway',
-                      value: _txt(state.broadband['dhcpAutoGateway']),
-                    ),
-                    InfoRow(
-                      label: 'dhcpAutoNetmask',
-                      value: _txt(state.broadband['dhcpAutoNetmask']),
-                    ),
-                    InfoRow(
-                      label: 'dhcpAutoDns1',
-                      value: _txt(state.broadband['dhcpAutoDns1']),
-                    ),
-                    InfoRow(
-                      label: 'dhcpAutoDns2',
-                      value: _txt(state.broadband['dhcpAutoDns2']),
-                    ),
-                  ],
-                ),
-              ),
-              _genericConfigSection(
-                context,
-                title: t.multiWanSettings,
-                controllers: _mwControllers,
-                fields: _mwFields,
-                switches: _mwSwitches,
-                onSwitch: (key, value) {
-                  setState(() {
-                    _mwSwitches[key] = value;
-                  });
-                },
-                onApply: () {
-                  _applyMultiWan(context, state);
-                },
-                busy: busy,
-              ),
-              SectionCard(
-                title: t.wanPriority,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DropdownButtonFormField<String>(
-                      initialValue: _netMode277,
-                      decoration: InputDecoration(labelText: t.wanPriority),
-                      items: <DropdownMenuItem<String>>[
-                        DropdownMenuItem<String>(
-                          value: '1',
-                          child: Text(t.mobileMode),
-                        ),
-                        DropdownMenuItem<String>(
-                          value: '2',
-                          child: Text(t.wiredMode),
-                        ),
-                        DropdownMenuItem<String>(
-                          value: '3',
-                          child: Text(t.wlan2gMode),
-                        ),
-                        DropdownMenuItem<String>(
-                          value: '4',
-                          child: Text(t.wlan5gMode),
-                        ),
-                        DropdownMenuItem<String>(
-                          value: '5',
-                          child: Text(t.multiWanMode),
-                        ),
-                        DropdownMenuItem<String>(
-                          value: '7',
-                          child: Text(t.mobileBridgeMode),
-                        ),
-                      ],
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              if (value == null) {
-                                return;
-                              }
-                              setState(() {
-                                _netMode277 = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('ipPassSwitch'),
-                      value: _ipPassSwitch,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _ipPassSwitch = value;
-                              });
-                            },
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('wanLinkDetectSwitch'),
-                      value: _wanLinkDetectSwitch277,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _wanLinkDetectSwitch277 = value;
-                              });
-                            },
-                    ),
-                    for (final field in _netModeFields) ...[
-                      _textField(_nmControllers[field]!, field, enabled: !busy),
-                      const SizedBox(height: 12),
-                    ],
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              _applyNetMode(context, state);
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              _genericConfigSection(
-                context,
-                title: t.wanLinkDetect,
-                controllers: _wlControllers,
-                fields: _wanLinkFields,
-                switches: <String, bool>{
-                  'wanLinkDetectSwitch': _wlSwitch,
-                  'dnsv4_server_sw': _wlDns4Sw,
-                  'dnsv6_server_sw': _wlDns6Sw,
-                },
-                onSwitch: (key, value) {
-                  setState(() {
-                    if (key == 'wanLinkDetectSwitch') {
-                      _wlSwitch = value;
-                    } else if (key == 'dnsv4_server_sw') {
-                      _wlDns4Sw = value;
-                    } else {
-                      _wlDns6Sw = value;
-                    }
-                  });
-                },
-                onApply: () {
-                  _applyWanLink(context, state);
-                },
-                busy: busy,
-              ),
-            ],
+            children: _childrenFor(widget.screenId, context, state, t, busy),
           ),
         );
       },

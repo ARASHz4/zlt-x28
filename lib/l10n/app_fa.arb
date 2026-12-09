@@ -479,5 +479,20 @@
   "viewPassword": "نمایش گذرواژه",
   "hidePassword": "پنهان‌کردن گذرواژه",
   "uptime": "مدت روشن بودن",
-  "temperature": "دمای دستگاه"
+  "temperature": "دمای دستگاه",
+  "statusScreen": "وضعیت",
+  "dhcpSettings": "تنظیمات DHCP",
+  "bandCellLock": "قفل باند و سلول",
+  "generalSettings": "عمومی",
+  "protectionSettings": "محافظت",
+  "filtersSettings": "فیلترها",
+  "bindingSpeedSettings": "بایند و سرعت",
+  "managementSettings": "مدیریت",
+  "platformSettings": "پلتفرم‌ها",
+  "ddnsAlgLock": "DDNS، ALG و قفل PCI",
+  "vpnGroup": "VPN",
+  "voiceGroup": "تماس صوتی",
+  "intelligentSettings": "هوشمند",
+  "logsGroup": "لاگ‌ها",
+  "mobileApnSettings": "موبایل و APN"
 }

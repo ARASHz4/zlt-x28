@@ -2977,6 +2977,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Temperature'**
   String get temperature;
+
+  /// No description provided for @statusScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusScreen;
+
+  /// No description provided for @dhcpSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'DHCP Settings'**
+  String get dhcpSettings;
+
+  /// No description provided for @bandCellLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Band & Cell Lock'**
+  String get bandCellLock;
+
+  /// No description provided for @generalSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get generalSettings;
+
+  /// No description provided for @protectionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection'**
+  String get protectionSettings;
+
+  /// No description provided for @filtersSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filtersSettings;
+
+  /// No description provided for @bindingSpeedSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Binding & Speed'**
+  String get bindingSpeedSettings;
+
+  /// No description provided for @managementSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Management'**
+  String get managementSettings;
+
+  /// No description provided for @platformSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Platforms'**
+  String get platformSettings;
+
+  /// No description provided for @ddnsAlgLock.
+  ///
+  /// In en, this message translates to:
+  /// **'DDNS, ALG & PCI Lock'**
+  String get ddnsAlgLock;
+
+  /// No description provided for @vpnGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN'**
+  String get vpnGroup;
+
+  /// No description provided for @voiceGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get voiceGroup;
+
+  /// No description provided for @intelligentSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Intelligent'**
+  String get intelligentSettings;
+
+  /// No description provided for @logsGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get logsGroup;
+
+  /// No description provided for @mobileApnSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile & APN'**
+  String get mobileApnSettings;
 }
 
 class _AppLocalizationsDelegate

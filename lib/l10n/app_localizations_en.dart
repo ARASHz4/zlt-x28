@@ -1457,4 +1457,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get temperature => 'Temperature';
+
+  @override
+  String get statusScreen => 'Status';
+
+  @override
+  String get dhcpSettings => 'DHCP Settings';
+
+  @override
+  String get bandCellLock => 'Band & Cell Lock';
+
+  @override
+  String get generalSettings => 'General';
+
+  @override
+  String get protectionSettings => 'Protection';
+
+  @override
+  String get filtersSettings => 'Filters';
+
+  @override
+  String get bindingSpeedSettings => 'Binding & Speed';
+
+  @override
+  String get managementSettings => 'Management';
+
+  @override
+  String get platformSettings => 'Platforms';
+
+  @override
+  String get ddnsAlgLock => 'DDNS, ALG & PCI Lock';
+
+  @override
+  String get vpnGroup => 'VPN';
+
+  @override
+  String get voiceGroup => 'Voice';
+
+  @override
+  String get intelligentSettings => 'Intelligent';
+
+  @override
+  String get logsGroup => 'Logs';
+
+  @override
+  String get mobileApnSettings => 'Mobile & APN';
 }

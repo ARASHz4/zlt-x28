@@ -1457,4 +1457,49 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get temperature => 'دمای دستگاه';
+
+  @override
+  String get statusScreen => 'وضعیت';
+
+  @override
+  String get dhcpSettings => 'تنظیمات DHCP';
+
+  @override
+  String get bandCellLock => 'قفل باند و سلول';
+
+  @override
+  String get generalSettings => 'عمومی';
+
+  @override
+  String get protectionSettings => 'محافظت';
+
+  @override
+  String get filtersSettings => 'فیلترها';
+
+  @override
+  String get bindingSpeedSettings => 'بایند و سرعت';
+
+  @override
+  String get managementSettings => 'مدیریت';
+
+  @override
+  String get platformSettings => 'پلتفرم‌ها';
+
+  @override
+  String get ddnsAlgLock => 'DDNS، ALG و قفل PCI';
+
+  @override
+  String get vpnGroup => 'VPN';
+
+  @override
+  String get voiceGroup => 'تماس صوتی';
+
+  @override
+  String get intelligentSettings => 'هوشمند';
+
+  @override
+  String get logsGroup => 'لاگ‌ها';
+
+  @override
+  String get mobileApnSettings => 'موبایل و APN';
 }

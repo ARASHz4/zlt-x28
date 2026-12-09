@@ -40,6 +40,12 @@ void main() {
       'getSmsList(outbox)': () {
         return api.getSmsList(pageNum: 1, subcmd: 1);
       },
+      'getSmsSetting': () {
+        return api.getSmsSetting();
+      },
+      'getPhoneBook': () {
+        return api.getPhoneBook(pageNum: 1, perPage: 10);
+      },
     };
 
     final failures = <String>[];

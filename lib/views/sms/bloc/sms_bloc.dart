@@ -17,6 +17,9 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     on<SmsOpened>(_onOpened);
     on<SmsAllReadRequested>(_onAllRead);
     on<SmsDeleted>(_onDeleted);
+    on<SmsSettingApplied>(_onSmsSetting);
+    on<PhoneBookSaved>(_onPhoneBookSaved);
+    on<PhoneBookDeleted>(_onPhoneBookDeleted);
   }
 
   final SmsApi _smsApi;
@@ -51,6 +54,8 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     final res = await _smsApi.getSmsInfo();
     final inbox = await _fetchAllSms(0);
     final outbox = await _fetchAllSms(1);
+    final settingRes = await _smsApi.getSmsSetting();
+    final phoneBook = await _fetchPhoneBook();
 
     String? errorMessage;
     Map<String, dynamic> info = const <String, dynamic>{};
@@ -66,6 +71,9 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
         smsInfo: info,
         inbox: inbox,
         outbox: outbox,
+        smsSetting: settingRes.data?.toJson() ?? const <String, dynamic>{},
+        phoneBook: phoneBook.$1,
+        phoneBookTotal: phoneBook.$2,
         errorMessage: errorMessage,
         clearError: errorMessage == null,
       ),
@@ -201,6 +209,108 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
         successMessage: 'sms_deleted',
         clearError: true,
       ),
+    );
+    add(const SmsRefreshed());
+  }
+
+  Future<(List<dynamic>, int)> _fetchPhoneBook() async {
+    final all = <dynamic>[];
+    var page = 1;
+    var total = 0;
+    while (true) {
+      final res = await _smsApi.getPhoneBook(pageNum: page, perPage: 10);
+      if (res.isFailure || res.data == null) {
+        break;
+      }
+      final raw = res.data!.toJson();
+      total =
+          int.tryParse(raw['dev_used_record_number']?.toString() ?? '') ??
+          total;
+      final data = raw['data'];
+      if (data is! List || data.isEmpty) {
+        break;
+      }
+      all.addAll(data);
+      if (total > 0 && all.length >= total) {
+        break;
+      }
+      if (page >= 20) {
+        break;
+      }
+      page++;
+    }
+    return (all, total);
+  }
+
+  Future<void> _onSmsSetting(
+    SmsSettingApplied event,
+    Emitter<SmsState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _smsApi.setSmsSetting(data: event.data);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'sms_setting_updated',
+      ),
+    );
+    add(const SmsRefreshed());
+  }
+
+  Future<void> _onPhoneBookSaved(
+    PhoneBookSaved event,
+    Emitter<SmsState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final data = <String, dynamic>{...event.data, 'subcmd': event.subcmd};
+    final res = await _smsApi.setPhoneBook(data: data);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: false, successMessage: 'phonebook_saved'),
+    );
+    add(const SmsRefreshed());
+  }
+
+  Future<void> _onPhoneBookDeleted(
+    PhoneBookDeleted event,
+    Emitter<SmsState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _smsApi.deletePhoneBook(delId: event.delId);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: false, successMessage: 'phonebook_deleted'),
     );
     add(const SmsRefreshed());
   }

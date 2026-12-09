@@ -8,6 +8,9 @@ class SmsState extends Equatable {
     required this.ussdResult,
     required this.inbox,
     required this.outbox,
+    required this.smsSetting,
+    required this.phoneBook,
+    required this.phoneBookTotal,
     this.errorMessage,
     this.successMessage,
   });
@@ -18,6 +21,9 @@ class SmsState extends Equatable {
       ussdResult = const <String, dynamic>{},
       inbox = const <SmsEntry>[],
       outbox = const <SmsEntry>[],
+      smsSetting = const <String, dynamic>{},
+      phoneBook = const <dynamic>[],
+      phoneBookTotal = 0,
       errorMessage = null,
       successMessage = null;
 
@@ -27,6 +33,9 @@ class SmsState extends Equatable {
   final Map<String, dynamic> ussdResult;
   final List<SmsEntry> inbox;
   final List<SmsEntry> outbox;
+  final Map<String, dynamic> smsSetting;
+  final List<dynamic> phoneBook;
+  final int phoneBookTotal;
   final String? errorMessage;
   final String? successMessage;
 
@@ -37,6 +46,9 @@ class SmsState extends Equatable {
     Map<String, dynamic>? ussdResult,
     List<SmsEntry>? inbox,
     List<SmsEntry>? outbox,
+    Map<String, dynamic>? smsSetting,
+    List<dynamic>? phoneBook,
+    int? phoneBookTotal,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -49,6 +61,9 @@ class SmsState extends Equatable {
       ussdResult: ussdResult ?? this.ussdResult,
       inbox: inbox ?? this.inbox,
       outbox: outbox ?? this.outbox,
+      smsSetting: smsSetting ?? this.smsSetting,
+      phoneBook: phoneBook ?? this.phoneBook,
+      phoneBookTotal: phoneBookTotal ?? this.phoneBookTotal,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage: clearMessage
           ? null
@@ -65,6 +80,9 @@ class SmsState extends Equatable {
       ussdResult,
       inbox,
       outbox,
+      smsSetting,
+      phoneBook,
+      phoneBookTotal,
       errorMessage ?? '',
       successMessage ?? '',
     ];

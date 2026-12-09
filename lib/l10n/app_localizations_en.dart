@@ -987,4 +987,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mappingPort => 'Mapping Port';
+
+  @override
+  String get smsSettings => 'SMS Settings';
+
+  @override
+  String get smsFunctionSwitch => 'SMS Function';
+
+  @override
+  String get smsCenterNumber => 'SMS Center Number';
+
+  @override
+  String get smsMaxSize => 'Max Size';
+
+  @override
+  String get redirectPhone => 'Redirect Phone';
+
+  @override
+  String get phoneBook => 'Phone Book';
+
+  @override
+  String get addContact => 'Add Contact';
+
+  @override
+  String get contactName => 'Name';
+
+  @override
+  String get groupCommon => 'Common';
+
+  @override
+  String get groupFamily => 'Family';
+
+  @override
+  String get groupFriend => 'Friend';
+
+  @override
+  String get groupColleague => 'Colleague';
+
+  @override
+  String get storageDevice => 'Device';
+
+  @override
+  String get storageSim => 'SIM Card';
+
+  @override
+  String get smsSettingUpdated => 'SMS settings updated';
+
+  @override
+  String get phoneBookUpdated => 'Phone book updated';
+
+  @override
+  String get contactDeleted => 'Contact deleted';
+
+  @override
+  String get homeNumber => 'Home Number';
+
+  @override
+  String get officeNumber => 'Office Number';
+
+  @override
+  String get mobileNumberLabel => 'Mobile Number';
+
+  @override
+  String get emailLabel => 'Email';
 }

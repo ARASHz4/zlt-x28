@@ -56,3 +56,31 @@ class SmsDeleted extends SmsEvent {
 class SmsAllReadRequested extends SmsEvent {
   const SmsAllReadRequested();
 }
+
+class SmsSettingApplied extends SmsEvent {
+  const SmsSettingApplied(this.data);
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class PhoneBookSaved extends SmsEvent {
+  const PhoneBookSaved({required this.subcmd, required this.data});
+  final int subcmd;
+  final Map<String, dynamic> data;
+  @override
+  List<Object?> get props {
+    return <Object?>[subcmd, data];
+  }
+}
+
+class PhoneBookDeleted extends SmsEvent {
+  const PhoneBookDeleted(this.delId);
+  final String delId;
+  @override
+  List<Object?> get props {
+    return <Object?>[delId];
+  }
+}

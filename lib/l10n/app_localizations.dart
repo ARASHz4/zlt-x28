@@ -2041,6 +2041,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mapping Port'**
   String get mappingPort;
+
+  /// No description provided for @smsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS Settings'**
+  String get smsSettings;
+
+  /// No description provided for @smsFunctionSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS Function'**
+  String get smsFunctionSwitch;
+
+  /// No description provided for @smsCenterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS Center Number'**
+  String get smsCenterNumber;
+
+  /// No description provided for @smsMaxSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Size'**
+  String get smsMaxSize;
+
+  /// No description provided for @redirectPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Redirect Phone'**
+  String get redirectPhone;
+
+  /// No description provided for @phoneBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Book'**
+  String get phoneBook;
+
+  /// No description provided for @addContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Contact'**
+  String get addContact;
+
+  /// No description provided for @contactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get contactName;
+
+  /// No description provided for @groupCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Common'**
+  String get groupCommon;
+
+  /// No description provided for @groupFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get groupFamily;
+
+  /// No description provided for @groupFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get groupFriend;
+
+  /// No description provided for @groupColleague.
+  ///
+  /// In en, this message translates to:
+  /// **'Colleague'**
+  String get groupColleague;
+
+  /// No description provided for @storageDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get storageDevice;
+
+  /// No description provided for @storageSim.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM Card'**
+  String get storageSim;
+
+  /// No description provided for @smsSettingUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS settings updated'**
+  String get smsSettingUpdated;
+
+  /// No description provided for @phoneBookUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone book updated'**
+  String get phoneBookUpdated;
+
+  /// No description provided for @contactDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact deleted'**
+  String get contactDeleted;
+
+  /// No description provided for @homeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Number'**
+  String get homeNumber;
+
+  /// No description provided for @officeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Office Number'**
+  String get officeNumber;
+
+  /// No description provided for @mobileNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Number'**
+  String get mobileNumberLabel;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -987,4 +987,67 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get mappingPort => 'پورت مقصد داخلی';
+
+  @override
+  String get smsSettings => 'تنظیمات پیامک';
+
+  @override
+  String get smsFunctionSwitch => 'فعال بودن پیامک';
+
+  @override
+  String get smsCenterNumber => 'شماره مرکز پیامک';
+
+  @override
+  String get smsMaxSize => 'بیشینه اندازه';
+
+  @override
+  String get redirectPhone => 'شماره انتقال پیامک';
+
+  @override
+  String get phoneBook => 'دفترچه تلفن';
+
+  @override
+  String get addContact => 'افزودن مخاطب';
+
+  @override
+  String get contactName => 'نام';
+
+  @override
+  String get groupCommon => 'عمومی';
+
+  @override
+  String get groupFamily => 'خانواده';
+
+  @override
+  String get groupFriend => 'دوستان';
+
+  @override
+  String get groupColleague => 'همکاران';
+
+  @override
+  String get storageDevice => 'دستگاه';
+
+  @override
+  String get storageSim => 'سیم‌کارت';
+
+  @override
+  String get smsSettingUpdated => 'تنظیمات پیامک به‌روز شد';
+
+  @override
+  String get phoneBookUpdated => 'دفترچه تلفن به‌روز شد';
+
+  @override
+  String get contactDeleted => 'مخاطب حذف شد';
+
+  @override
+  String get homeNumber => 'شماره منزل';
+
+  @override
+  String get officeNumber => 'شماره دفتر کار';
+
+  @override
+  String get mobileNumberLabel => 'شماره موبایل';
+
+  @override
+  String get emailLabel => 'ایمیل';
 }

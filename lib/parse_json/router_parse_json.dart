@@ -70,6 +70,10 @@ import 'package:zlt_x28/models/mac_default_filter_response.dart';
 import 'package:zlt_x28/models/url_default_filter_response.dart';
 import 'package:zlt_x28/models/speed_limit_response.dart';
 import 'package:zlt_x28/models/game_traffic_response.dart';
+import 'package:zlt_x28/models/sms_setting_response.dart';
+import 'package:zlt_x28/models/phone_book_response.dart';
+import 'package:zlt_x28/models/set_phone_book_response.dart';
+import 'package:zlt_x28/models/delete_phone_book_response.dart';
 
 import 'dart:convert';
 
@@ -373,7 +377,9 @@ class RouterParseJson {
     return WirelessAdvanceResponse.fromJson(json);
   }
 
-  Wireless5gAdvanceResponse wireless5gAdvanceResponse(Map<String, dynamic> json) {
+  Wireless5gAdvanceResponse wireless5gAdvanceResponse(
+    Map<String, dynamic> json,
+  ) {
     return Wireless5gAdvanceResponse.fromJson(json);
   }
 
@@ -437,7 +443,9 @@ class RouterParseJson {
     return IpPortFilterResponse.fromJson(json);
   }
 
-  FirewallMacFilterResponse firewallMacFilterResponse(Map<String, dynamic> json) {
+  FirewallMacFilterResponse firewallMacFilterResponse(
+    Map<String, dynamic> json,
+  ) {
     return FirewallMacFilterResponse.fromJson(json);
   }
 
@@ -467,5 +475,21 @@ class RouterParseJson {
 
   GameTrafficResponse gameTrafficResponse(Map<String, dynamic> json) {
     return GameTrafficResponse.fromJson(json);
+  }
+
+  SmsSettingResponse smsSettingResponse(Map<String, dynamic> json) {
+    return SmsSettingResponse.fromJson(json);
+  }
+
+  PhoneBookResponse phoneBookResponse(Map<String, dynamic> json) {
+    return PhoneBookResponse.fromJson(json);
+  }
+
+  SetPhoneBookResponse setPhoneBookResponse(Map<String, dynamic> json) {
+    return SetPhoneBookResponse.fromJson(json);
+  }
+
+  DeletePhoneBookResponse deletePhoneBookResponse(Map<String, dynamic> json) {
+    return DeletePhoneBookResponse.fromJson(json);
   }
 }

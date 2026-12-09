@@ -612,4 +612,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsRead => 'Read';
+
+  @override
+  String get dhcpServer => 'DHCP Server';
+
+  @override
+  String get lanIp => 'LAN IP';
+
+  @override
+  String get ipBegin => 'Start IP';
+
+  @override
+  String get ipEnd => 'End IP';
+
+  @override
+  String get leaseTime => 'Lease Time';
+
+  @override
+  String get primaryDns => 'Primary DNS';
+
+  @override
+  String get secondaryDns => 'Secondary DNS';
+
+  @override
+  String get mtu => 'MTU';
+
+  @override
+  String get relayServer => 'DHCP Relay';
+
+  @override
+  String get relayIp1 => 'Relay Server 1';
+
+  @override
+  String get relayIp2 => 'Relay Server 2';
+
+  @override
+  String get domainSuffix => 'Domain Suffix';
+
+  @override
+  String get ipv6Mode => 'IPv6 Mode';
+
+  @override
+  String get statelessIpv6 => 'Stateless';
+
+  @override
+  String get statefulIpv6 => 'Stateful';
+
+  @override
+  String get slaacIpv6 => 'SLAAC';
+
+  @override
+  String get staticLease => 'Static Lease (IP Reservation)';
+
+  @override
+  String get addLease => 'Add Reservation';
+
+  @override
+  String get multiDhcp => 'Multi DHCP';
+
+  @override
+  String get vlanSettings => 'VLAN Settings';
+
+  @override
+  String get vlanId => 'VLAN ID';
+
+  @override
+  String get staticRoutes => 'Static Routes';
+
+  @override
+  String get destination => 'Destination';
+
+  @override
+  String get addRoute => 'Add Route';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get boundPorts => 'Bound Ports';
+
+  @override
+  String get invalidMac => 'Invalid MAC address';
+
+  @override
+  String get dhcpUpdated => 'DHCP settings updated';
+
+  @override
+  String get multiDhcpUpdated => 'Multi DHCP updated';
+
+  @override
+  String get vlanUpdated => 'VLAN settings updated';
+
+  @override
+  String get routesUpdated => 'Static routes updated';
+
+  @override
+  String get leaseUpdated => 'IP reservations updated';
 }

@@ -29,6 +29,13 @@ import 'package:zlt_x28/models/neighbor_cell_response.dart';
 import 'package:zlt_x28/models/at_command_response.dart';
 import 'package:zlt_x28/models/operator_select_response.dart';
 import 'package:zlt_x28/models/network_signal_response.dart';
+import 'package:zlt_x28/models/dhcp_config_response.dart';
+import 'package:zlt_x28/models/static_lease_response.dart';
+import 'package:zlt_x28/models/ip_mac_binding_response.dart';
+import 'package:zlt_x28/models/apply_filter_response.dart';
+import 'package:zlt_x28/models/multi_dhcp_response.dart';
+import 'package:zlt_x28/models/vlan_config_response.dart';
+import 'package:zlt_x28/models/route_table_response.dart';
 
 import 'dart:convert';
 
@@ -260,5 +267,33 @@ class RouterParseJson {
 
   NetworkSignalResponse networkSignalResponse(Map<String, dynamic> json) {
     return NetworkSignalResponse.fromJson(json);
+  }
+
+  DhcpConfigResponse dhcpConfigResponse(Map<String, dynamic> json) {
+    return DhcpConfigResponse.fromJson(json);
+  }
+
+  StaticLeaseResponse staticLeaseResponse(Map<String, dynamic> json) {
+    return StaticLeaseResponse.fromJson(json);
+  }
+
+  IpMacBindingResponse ipMacBindingResponse(Map<String, dynamic> json) {
+    return IpMacBindingResponse.fromJson(json);
+  }
+
+  ApplyFilterResponse applyFilterResponse(Map<String, dynamic> json) {
+    return ApplyFilterResponse.fromJson(json);
+  }
+
+  MultiDhcpResponse multiDhcpResponse(Map<String, dynamic> json) {
+    return MultiDhcpResponse.fromJson(json);
+  }
+
+  VlanConfigResponse vlanConfigResponse(Map<String, dynamic> json) {
+    return VlanConfigResponse.fromJson(json);
+  }
+
+  RouteTableResponse routeTableResponse(Map<String, dynamic> json) {
+    return RouteTableResponse.fromJson(json);
   }
 }

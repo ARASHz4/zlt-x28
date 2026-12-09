@@ -45,6 +45,24 @@ void main() {
       'getDataRoaming': () {
         return api.getDataRoaming();
       },
+      'getDhcpConfig': () {
+        return api.getDhcpConfig();
+      },
+      'getMultiDhcpConfig': () {
+        return api.getMultiDhcpConfig();
+      },
+      'getVlanConfig': () {
+        return api.getVlanConfig();
+      },
+      'getStaticLease': () {
+        return api.getStaticLease();
+      },
+      'getIpMacBinding': () {
+        return api.getIpMacBinding();
+      },
+      'getRouteTable': () {
+        return api.getRouteTable();
+      },
     };
 
     final failures = <String>[];

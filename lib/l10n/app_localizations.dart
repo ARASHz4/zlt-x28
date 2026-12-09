@@ -1291,6 +1291,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read'**
   String get smsRead;
+
+  /// No description provided for @dhcpServer.
+  ///
+  /// In en, this message translates to:
+  /// **'DHCP Server'**
+  String get dhcpServer;
+
+  /// No description provided for @lanIp.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN IP'**
+  String get lanIp;
+
+  /// No description provided for @ipBegin.
+  ///
+  /// In en, this message translates to:
+  /// **'Start IP'**
+  String get ipBegin;
+
+  /// No description provided for @ipEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End IP'**
+  String get ipEnd;
+
+  /// No description provided for @leaseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lease Time'**
+  String get leaseTime;
+
+  /// No description provided for @primaryDns.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary DNS'**
+  String get primaryDns;
+
+  /// No description provided for @secondaryDns.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary DNS'**
+  String get secondaryDns;
+
+  /// No description provided for @mtu.
+  ///
+  /// In en, this message translates to:
+  /// **'MTU'**
+  String get mtu;
+
+  /// No description provided for @relayServer.
+  ///
+  /// In en, this message translates to:
+  /// **'DHCP Relay'**
+  String get relayServer;
+
+  /// No description provided for @relayIp1.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay Server 1'**
+  String get relayIp1;
+
+  /// No description provided for @relayIp2.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay Server 2'**
+  String get relayIp2;
+
+  /// No description provided for @domainSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain Suffix'**
+  String get domainSuffix;
+
+  /// No description provided for @ipv6Mode.
+  ///
+  /// In en, this message translates to:
+  /// **'IPv6 Mode'**
+  String get ipv6Mode;
+
+  /// No description provided for @statelessIpv6.
+  ///
+  /// In en, this message translates to:
+  /// **'Stateless'**
+  String get statelessIpv6;
+
+  /// No description provided for @statefulIpv6.
+  ///
+  /// In en, this message translates to:
+  /// **'Stateful'**
+  String get statefulIpv6;
+
+  /// No description provided for @slaacIpv6.
+  ///
+  /// In en, this message translates to:
+  /// **'SLAAC'**
+  String get slaacIpv6;
+
+  /// No description provided for @staticLease.
+  ///
+  /// In en, this message translates to:
+  /// **'Static Lease (IP Reservation)'**
+  String get staticLease;
+
+  /// No description provided for @addLease.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Reservation'**
+  String get addLease;
+
+  /// No description provided for @multiDhcp.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi DHCP'**
+  String get multiDhcp;
+
+  /// No description provided for @vlanSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'VLAN Settings'**
+  String get vlanSettings;
+
+  /// No description provided for @vlanId.
+  ///
+  /// In en, this message translates to:
+  /// **'VLAN ID'**
+  String get vlanId;
+
+  /// No description provided for @staticRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Static Routes'**
+  String get staticRoutes;
+
+  /// No description provided for @destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get destination;
+
+  /// No description provided for @addRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Route'**
+  String get addRoute;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @boundPorts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bound Ports'**
+  String get boundPorts;
+
+  /// No description provided for @invalidMac.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid MAC address'**
+  String get invalidMac;
+
+  /// No description provided for @dhcpUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'DHCP settings updated'**
+  String get dhcpUpdated;
+
+  /// No description provided for @multiDhcpUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi DHCP updated'**
+  String get multiDhcpUpdated;
+
+  /// No description provided for @vlanUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'VLAN settings updated'**
+  String get vlanUpdated;
+
+  /// No description provided for @routesUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Static routes updated'**
+  String get routesUpdated;
+
+  /// No description provided for @leaseUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'IP reservations updated'**
+  String get leaseUpdated;
 }
 
 class _AppLocalizationsDelegate

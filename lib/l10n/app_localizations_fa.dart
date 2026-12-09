@@ -611,4 +611,106 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get smsRead => 'خوانده شده';
+
+  @override
+  String get dhcpServer => 'سرور DHCP';
+
+  @override
+  String get lanIp => 'IP شبکه محلی';
+
+  @override
+  String get ipBegin => 'IP شروع بازه';
+
+  @override
+  String get ipEnd => 'IP پایان بازه';
+
+  @override
+  String get leaseTime => 'مدت اجاره';
+
+  @override
+  String get primaryDns => 'DNS اصلی';
+
+  @override
+  String get secondaryDns => 'DNS دوم';
+
+  @override
+  String get mtu => 'MTU';
+
+  @override
+  String get relayServer => 'رله DHCP';
+
+  @override
+  String get relayIp1 => 'سرور رله ۱';
+
+  @override
+  String get relayIp2 => 'سرور رله ۲';
+
+  @override
+  String get domainSuffix => 'پسوند دامنه';
+
+  @override
+  String get ipv6Mode => 'حالت IPv6';
+
+  @override
+  String get statelessIpv6 => 'بدون حالت';
+
+  @override
+  String get statefulIpv6 => 'با حالت';
+
+  @override
+  String get slaacIpv6 => 'SLAAC';
+
+  @override
+  String get staticLease => 'اجاره ثابت (رزرو IP)';
+
+  @override
+  String get addLease => 'افزودن رزرو';
+
+  @override
+  String get multiDhcp => 'DHCP چندگانه';
+
+  @override
+  String get vlanSettings => 'تنظیمات VLAN';
+
+  @override
+  String get vlanId => 'شناسه VLAN';
+
+  @override
+  String get staticRoutes => 'مسیرهای ثابت';
+
+  @override
+  String get destination => 'مقصد';
+
+  @override
+  String get addRoute => 'افزودن مسیر';
+
+  @override
+  String get add => 'افزودن';
+
+  @override
+  String get edit => 'ویرایش';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get boundPorts => 'پورت‌های متصل';
+
+  @override
+  String get invalidMac => 'آدرس MAC نامعتبر است';
+
+  @override
+  String get dhcpUpdated => 'تنظیمات DHCP به‌روز شد';
+
+  @override
+  String get multiDhcpUpdated => 'DHCP چندگانه به‌روز شد';
+
+  @override
+  String get vlanUpdated => 'تنظیمات VLAN به‌روز شد';
+
+  @override
+  String get routesUpdated => 'مسیرهای ثابت به‌روز شدند';
+
+  @override
+  String get leaseUpdated => 'رزروهای IP به‌روز شدند';
 }

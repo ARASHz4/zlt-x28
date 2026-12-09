@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zlt_x28/parse_json/router_parse_json.dart';
+import 'package:zlt_x28/parse_json/parse_json.dart';
 
 void main() {
-  final parser = RouterParseJson();
+  final parser = ParseJson();
 
   test('smsListResponse decodes base64 entries', () {
     final entry1 = base64Encode(
@@ -21,7 +21,7 @@ void main() {
       'sms_total': '2',
       'receive_full': '0',
       'sms_list': '$entry1,$entry2',
-    });
+    })!;
 
     expect(result.smsTotal, 2);
     expect(result.entries.length, 2);
@@ -48,7 +48,7 @@ void main() {
       'cmd': 12,
       'sms_total': '0',
       'sms_list': '',
-    });
+    })!;
 
     expect(result.smsTotal, 0);
     expect(result.entries, isEmpty);
@@ -58,7 +58,7 @@ void main() {
     final result = parser.smsListResponse(<String, dynamic>{
       'success': true,
       'cmd': 12,
-    });
+    })!;
 
     expect(result.entries, isEmpty);
     expect(result.smsTotal, 0);
@@ -69,7 +69,7 @@ void main() {
       'success': true,
       'cmd': 228,
       'sccan_plmn_list': '1,TestNet,field-x,00101,7|2,CurrentNet,field-y,00102,11|0,WeakNet,field-z,00103,2',
-    });
+    })!;
 
     expect(result.entries.length, 3);
 
@@ -94,7 +94,7 @@ void main() {
       'success': true,
       'cmd': 228,
       'sccan_plmn_list': '',
-    });
+    })!;
 
     expect(result.entries, isEmpty);
   });
@@ -104,7 +104,7 @@ void main() {
       'success': true,
       'cmd': 233,
       'token': 'abc123token',
-    });
+    })!;
 
     expect(result.token, 'abc123token');
     expect(result.cmd, 233);
@@ -115,7 +115,7 @@ void main() {
       'success': true,
       'cmd': 232,
       'token': 'tok-232',
-    });
+    })!;
 
     expect(result.token, 'tok-232');
   });

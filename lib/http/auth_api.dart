@@ -12,7 +12,7 @@ import 'package:zlt_x28/http/router_api_base.dart';
 class AuthApi extends RouterApiBase {
   AuthApi(super.client);
 
-  Future<HttpResponse<NextLogin>> getNextLoginTime() async {
+  Future<HttpResponse<NextLogin?>> getNextLoginTime() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -41,7 +41,7 @@ class AuthApi extends RouterApiBase {
     return HttpSuccess(parse.nextLoginResponse(json));
   }
 
-  Future<HttpResponse<ResetLoginTime>> resetLoginTime() async {
+  Future<HttpResponse<ResetLoginTime?>> resetLoginTime() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -58,13 +58,14 @@ class AuthApi extends RouterApiBase {
       return HttpFailure(failure);
     }
     final result = parse.resetLoginTimeResponse(json);
-    if ((result.token ?? '').isNotEmpty) {
-      client.setSession(token: result.token);
+    final token = result?.token ?? '';
+    if (token.isNotEmpty) {
+      client.setSession(token: token);
     }
     return HttpSuccess(result);
   }
 
-  Future<HttpResponse<LoginResult>> login({
+  Future<HttpResponse<LoginResult?>> login({
     required String username,
     required String password,
     String isAutoUpgrade = '0',
@@ -124,7 +125,9 @@ class AuthApi extends RouterApiBase {
     };
 
     final result = parse.loginResult(merged);
-    if (result.success == true && (result.sessionId ?? '').isNotEmpty) {
+    if (result != null &&
+        result.success == true &&
+        (result.sessionId ?? '').isNotEmpty) {
       client.setSession(
         sessionId: result.sessionId,
         language: client.language,

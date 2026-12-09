@@ -1,4 +1,4 @@
-import 'package:zlt_x28/parse_json/router_parse_json.dart';
+import 'package:zlt_x28/parse_json/parse_json.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/session_guard.dart';
 import 'package:zlt_x28/http/models/http_error.dart';
@@ -7,7 +7,7 @@ class RouterApiBase {
   RouterApiBase(this.client);
 
   final BaseHttpClient client;
-  final RouterParseJson parse = RouterParseJson();
+  final ParseJson parse = ParseJson();
 
   Map<String, dynamic>? decodeMap(dynamic data) {
     if (data is Map<String, dynamic>) {

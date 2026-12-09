@@ -28,7 +28,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<SmsList>> getSmsList({
+  Future<HttpResponse<SmsList?>> getSmsList({
     int pageNum = 1,
     int subcmd = 0,
   }) async {

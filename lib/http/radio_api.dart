@@ -33,7 +33,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<NetworkMode>> getNetworkMode() async {
+  Future<HttpResponse<NetworkMode?>> getNetworkMode() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -79,7 +79,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<BandLock>> getBandLock() async {
+  Future<HttpResponse<BandLock?>> getBandLock() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -121,7 +121,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CellLock>> getCellLock() async {
+  Future<HttpResponse<CellLock?>> getCellLock() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -173,7 +173,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<NeighborCell>> getNeighborCells() async {
+  Future<HttpResponse<NeighborCell?>> getNeighborCells() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -192,7 +192,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.neighborCellResponse(json));
   }
 
-  Future<HttpResponse<NeighborCell>> scanNeighborCells() async {
+  Future<HttpResponse<NeighborCell?>> scanNeighborCells() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -217,7 +217,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.neighborCellResponse(json));
   }
 
-  Future<HttpResponse<AtCommand>> sendAtCommand({
+  Future<HttpResponse<AtCommand?>> sendAtCommand({
     required String atCommand,
   }) async {
     final encoded = base64Encode(utf8.encode(atCommand));
@@ -277,7 +277,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<PlmnScan>> getPlmnScanList() async {
+  Future<HttpResponse<PlmnScan?>> getPlmnScanList() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -296,7 +296,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.plmnScanResponse(json));
   }
 
-  Future<HttpResponse<PlmnScan>> scanPlmn() async {
+  Future<HttpResponse<PlmnScan?>> scanPlmn() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,

@@ -4,6 +4,7 @@ import 'package:zlt_x28/database/session_storage.dart';
 import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/network_api.dart';
+import 'package:zlt_x28/http/wifi_api.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/models/session_user.dart';
 import 'package:zlt_x28/views/about/about_page.dart';
@@ -19,6 +20,7 @@ import 'package:zlt_x28/views/radio/radio_page.dart';
 import 'package:zlt_x28/views/settings/settings_page.dart';
 import 'package:zlt_x28/views/sms/sms_page.dart';
 import 'package:zlt_x28/views/system/system_page.dart';
+import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/views/wifi/wifi_page.dart';
 
 class _ScreenDef {
@@ -75,11 +77,18 @@ class _HomeShellView extends StatefulWidget {
 
 class _HomeShellViewState extends State<_HomeShellView> {
   NetworkBloc? _networkBloc;
+  WifiBloc? _wifiBloc;
 
   @override
   void dispose() {
     _networkBloc?.close();
+    _wifiBloc?.close();
     super.dispose();
+  }
+
+  WifiBloc _ensureWifiBloc(BaseHttpClient client) {
+    return _wifiBloc ??= WifiBloc(wifiApi: WifiApi(client))
+      ..add(const WifiStarted());
   }
 
   NetworkBloc _ensureNetworkBloc(BaseHttpClient client) {
@@ -155,6 +164,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
       builder: (context, state) {
         final client = context.read<HomeBloc>().client;
         final networkBloc = _ensureNetworkBloc(client);
+        final wifiBloc = _ensureWifiBloc(client);
 
         var nextIndex = 0;
         _ScreenDef def(IconData icon, IconData selectedIcon, String label) {
@@ -199,7 +209,32 @@ class _HomeShellViewState extends State<_HomeShellView> {
           'wanmode',
           'wanlink',
         ];
-        final wifiDef = def(Icons.wifi_outlined, Icons.wifi, t.wifi);
+        final wifiItems = <_ScreenDef>[
+          def(
+            Icons.wifi_tethering_outlined,
+            Icons.wifi_tethering,
+            t.statusScreen,
+          ),
+          def(Icons.wifi_outlined, Icons.wifi, t.wirelessConfig),
+          def(Icons.wifi_2_bar_outlined, Icons.wifi_2_bar, t.wifi5g),
+          def(
+            Icons.settings_ethernet_outlined,
+            Icons.settings_ethernet,
+            t.additionalSsids,
+          ),
+          def(Icons.tune_outlined, Icons.tune, t.wirelessAdvance),
+          def(Icons.cast_outlined, Icons.cast, t.wpsSettings),
+          def(Icons.filter_alt_outlined, Icons.filter_alt, t.macFilter),
+        ];
+        const wifiScreenIds = <String>[
+          'status',
+          'wireless',
+          'wireless5g',
+          'ssids',
+          'advance',
+          'wps',
+          'macfilter',
+        ];
         final radioDef = def(
           Icons.settings_input_antenna_outlined,
           Icons.settings_input_antenna,
@@ -232,7 +267,11 @@ class _HomeShellViewState extends State<_HomeShellView> {
               value: networkBloc,
               child: NetworkPage(screenId: screenId),
             ),
-          WifiPage(client: client),
+          for (final screenId in wifiScreenIds)
+            BlocProvider<WifiBloc>.value(
+              value: wifiBloc,
+              child: WifiPage(screenId: screenId),
+            ),
           RadioPage(client: client),
           SmsPage(client: client),
           FirewallPage(client: client),
@@ -246,7 +285,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
         final titles = <String>[
           overviewDef.label,
           for (final item in networkItems) item.label,
-          wifiDef.label,
+          for (final item in wifiItems) item.label,
           radioDef.label,
           smsDef.label,
           firewallDef.label,
@@ -303,7 +342,17 @@ class _HomeShellViewState extends State<_HomeShellView> {
                 _buildDrawerItem(context: context, state: state, def: item),
             ],
           ),
-          _buildDrawerItem(context: context, state: state, def: wifiDef),
+          ExpansionTile(
+            initiallyExpanded: wifiItems.any((item) {
+              return item.index == state.index;
+            }),
+            leading: const Icon(Icons.wifi_outlined),
+            title: Text(t.wifi),
+            children: [
+              for (final item in wifiItems)
+                _buildDrawerItem(context: context, state: state, def: item),
+            ],
+          ),
           _buildDrawerItem(context: context, state: state, def: radioDef),
           _buildDrawerItem(context: context, state: state, def: smsDef),
           _buildDrawerItem(context: context, state: state, def: firewallDef),

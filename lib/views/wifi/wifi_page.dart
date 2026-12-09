@@ -3,31 +3,26 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
-import 'package:zlt_x28/http/base_http_client.dart';
-import 'package:zlt_x28/http/wifi_api.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
 
 class WifiPage extends StatelessWidget {
-  const WifiPage({super.key, required this.client});
+  const WifiPage({super.key, required this.screenId});
 
-  final BaseHttpClient client;
+  final String screenId;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<WifiBloc>(
-      create: (context) {
-        return WifiBloc(wifiApi: WifiApi(client))..add(const WifiStarted());
-      },
-      child: const _WifiView(),
-    );
+    return _WifiView(screenId: screenId);
   }
 }
 
 class _WifiView extends StatefulWidget {
-  const _WifiView();
+  const _WifiView({required this.screenId});
+
+  final String screenId;
 
   @override
   State<_WifiView> createState() {
@@ -818,6 +813,461 @@ class _WifiViewState extends State<_WifiView> {
     }
   }
 
+  List<Widget> _childrenFor(
+    String screenId,
+    BuildContext context,
+    WifiState state,
+    AppLocalizations t,
+    bool busy,
+  ) {
+    final authOptionsExtra =
+        _authType.isNotEmpty &&
+            !<String>['0', '1', '2', '3', '4', '5'].contains(_authType)
+        ? _authType
+        : '';
+    switch (screenId) {
+      case 'status':
+        return <Widget>[
+          _wifiStatusCard(context, t.wifi24g, state.wifi24),
+          _wifiStatusCard(context, t.wifi5g, state.wifi5),
+        ];
+      case 'wireless':
+        return <Widget>[
+          SectionCard(
+            title: t.wirelessConfig,
+            subtitle: t.currentSettings,
+            trailing: IconButton(
+              icon: const Icon(Icons.code),
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.wirelessConfig,
+                  data: state.wireless,
+                );
+              },
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InfoRow(
+                  label: t.masterSwitch,
+                  value: _onOff(t, state.wireless['wifiMasterSwitch']),
+                ),
+                InfoRow(
+                  label: t.sameSsid,
+                  value: _onOff(t, state.wireless['wifiSames']),
+                ),
+                InfoRow(
+                  label: t.wmm,
+                  value: _onOff(t, state.wireless['wifiwmm']),
+                ),
+                InfoRow(
+                  label: t.authenticationType,
+                  value: _authLabel(
+                    t,
+                    _rawStr(state.wireless['authenticationType']),
+                  ),
+                ),
+                InfoRow(
+                  label: '${t.wifi24g} ${t.ssid}',
+                  value: _txt(state.wifi24['wifi_ssid']),
+                ),
+                InfoRow(
+                  label: '${t.wifi5g} ${t.ssid}',
+                  value: _txt(state.wifi5['wifi_ssid']),
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1),
+                const SizedBox(height: 12),
+                _switchTile(t.masterSwitch, _masterEnabled, busy, (value) {
+                  setState(() {
+                    _masterEnabled = value;
+                  });
+                }),
+                _switchTile(t.sameSsid, _sameSsid, busy, (value) {
+                  setState(() {
+                    _sameSsid = value;
+                  });
+                }),
+                _switchTile(t.wmm, _wmmEnabled, busy, (value) {
+                  setState(() {
+                    _wmmEnabled = value;
+                  });
+                }),
+                const SizedBox(height: 8),
+                _textField(
+                  _ssid24Controller,
+                  '${t.wifi24g} ${t.ssid}',
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _ssid5Controller,
+                  '${t.wifi5g} ${t.ssid}',
+                  enabled: !_sameSsid && !busy,
+                ),
+                const SizedBox(height: 12),
+                _textField(
+                  _key24Controller,
+                  t.wifiPassword,
+                  enabled: !busy,
+                  obscure: true,
+                ),
+                const SizedBox(height: 12),
+                _authDropdown(_authType, (value) {
+                  setState(() {
+                    _authType = value;
+                  });
+                }, !busy),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _cipherSuite,
+                  decoration: InputDecoration(labelText: t.cipherSuite),
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(value: '0', child: Text('TKIP')),
+                    DropdownMenuItem<String>(value: '1', child: Text('AES')),
+                    DropdownMenuItem<String>(
+                      value: '2',
+                      child: Text('TKIP+AES'),
+                    ),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _cipherSuite = value;
+                          });
+                        },
+                ),
+                if (authOptionsExtra.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text('authenticationType: $authOptionsExtra'),
+                  ),
+                const SizedBox(height: 12),
+                _textField(_channel24Controller, t.channel, enabled: !busy),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final data = _withoutMeta(state.wireless);
+                          data['wifiMasterSwitch'] = _masterEnabled ? '1' : '0';
+                          data['wifiSames'] = _sameSsid ? '1' : '0';
+                          data['wifiwmm'] = _wmmEnabled ? '1' : '0';
+                          data['authenticationType'] = _authType;
+                          data['cipherSuite'] = _cipherSuite;
+                          data['key'] = _key24Controller.text.trim();
+                          data['wifi24Channel'] = _channel24Controller.text
+                              .trim();
+                          data['ssid'] = _b64Encode(
+                            _ssid24Controller.text.trim(),
+                          );
+                          if (_sameSsid) {
+                            data['ssid5G'] = _b64Encode(
+                              _ssid24Controller.text.trim(),
+                            );
+                          } else {
+                            data['ssid5G'] = _b64Encode(
+                              _ssid5Controller.text.trim(),
+                            );
+                          }
+                          context.read<WifiBloc>().add(
+                            WifiSettingsApplied(data),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'wireless5g':
+        return <Widget>[
+          SectionCard(
+            title: '${t.wifi5g} ${t.wirelessConfig}',
+            subtitle: t.currentSettings,
+            trailing: IconButton(
+              icon: const Icon(Icons.code),
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.wifi5g,
+                  data: state.wifi5gMain,
+                );
+              },
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile(t.enabled, _wifi5gOpen, busy, (value) {
+                  setState(() {
+                    _wifi5gOpen = value;
+                  });
+                }),
+                _switchTile(t.broadcastLabel, _broadcast5g, busy, (value) {
+                  setState(() {
+                    _broadcast5g = value;
+                  });
+                }),
+                _textField(_ssid5gController, t.ssid, enabled: !busy),
+                const SizedBox(height: 12),
+                _textField(
+                  _key5gController,
+                  t.wifiPassword,
+                  enabled: !busy,
+                  obscure: true,
+                ),
+                const SizedBox(height: 12),
+                _authDropdown(_auth5g, (value) {
+                  setState(() {
+                    _auth5g = value;
+                  });
+                }, !busy),
+                const SizedBox(height: 12),
+                _textField(_channel5gController, t.channel, enabled: !busy),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          final data = _withoutMeta(state.wifi5gMain);
+                          data['subcmd'] = 0;
+                          data['wifiOpen'] = _wifi5gOpen ? '1' : '0';
+                          data['broadcast'] = _broadcast5g ? '1' : '0';
+                          data['ssid'] = _b64Encode(
+                            _ssid5gController.text.trim(),
+                          );
+                          data['key'] = _key5gController.text.trim();
+                          data['authenticationType'] = _auth5g;
+                          data['wifi5Channel'] = _channel5gController.text
+                              .trim();
+                          context.read<WifiBloc>().add(
+                            Wireless5gMainApplied(data),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(busy ? t.loading : t.applySettings),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'ssids':
+        return <Widget>[
+          SectionCard(
+            title: '${t.wifi24g} - ${t.additionalSsids}',
+            child: Column(
+              children: [
+                for (var i = 0; i < 3; i++)
+                  _slotTile(
+                    context,
+                    title: '${t.ssid} ${i + 2}',
+                    ssidController: _slotSsid24[i],
+                    keyController: _slotKey24[i],
+                    open: _slotOpen24[i],
+                    broadcast: _slotBroadcast24[i],
+                    auth: _slotAuth24[i],
+                    busy: busy,
+                    onOpenChanged: (value) {
+                      setState(() {
+                        _slotOpen24[i] = value;
+                      });
+                    },
+                    onBroadcastChanged: (value) {
+                      setState(() {
+                        _slotBroadcast24[i] = value;
+                      });
+                    },
+                    onAuthChanged: (value) {
+                      setState(() {
+                        _slotAuth24[i] = value;
+                      });
+                    },
+                    onApply: () {
+                      _applySlot24(context, state, i);
+                    },
+                  ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: '${t.wifi5g} - ${t.additionalSsids}',
+            child: Column(
+              children: [
+                for (var i = 0; i < 3; i++)
+                  _slotTile(
+                    context,
+                    title: '${t.ssid} ${i + 2}',
+                    ssidController: _slotSsid5g[i],
+                    keyController: _slotKey5g[i],
+                    open: _slotOpen5g[i],
+                    broadcast: _slotBroadcast5g[i],
+                    auth: _slotAuth5g[i],
+                    busy: busy,
+                    onOpenChanged: (value) {
+                      setState(() {
+                        _slotOpen5g[i] = value;
+                      });
+                    },
+                    onBroadcastChanged: (value) {
+                      setState(() {
+                        _slotBroadcast5g[i] = value;
+                      });
+                    },
+                    onAuthChanged: (value) {
+                      setState(() {
+                        _slotAuth5g[i] = value;
+                      });
+                    },
+                    onApply: () {
+                      _applySlot5g(context, state, i);
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ];
+      case 'advance':
+        return <Widget>[
+          _advanceSection(
+            context,
+            title: '${t.wifi24g} - ${t.wirelessAdvance}',
+            controllers: _adv24Controllers,
+            switches: _adv24Switches,
+            busy: busy,
+            onSwitch: (key, value) {
+              setState(() {
+                _adv24Switches[key] = value;
+              });
+            },
+            onApply: () {
+              _applyAdvance(
+                context,
+                state.advance24,
+                _adv24Controllers,
+                _adv24Switches,
+                false,
+              );
+            },
+          ),
+          _advanceSection(
+            context,
+            title: '${t.wifi5g} - ${t.wirelessAdvance}',
+            controllers: _adv5gControllers,
+            switches: _adv5gSwitches,
+            busy: busy,
+            onSwitch: (key, value) {
+              setState(() {
+                _adv5gSwitches[key] = value;
+              });
+            },
+            onApply: () {
+              _applyAdvance(
+                context,
+                state.advance5g,
+                _adv5gControllers,
+                _adv5gSwitches,
+                true,
+              );
+            },
+            extra: _switchTile(t.tpcSwitch, _tpcOn, busy, (value) {
+              setState(() {
+                _tpcOn = value;
+              });
+            }),
+          ),
+        ];
+      case 'wps':
+        return <Widget>[
+          SectionCard(
+            title: t.wpsSettings,
+            subtitle: t.currentSettings,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _switchTile(t.wpsSettings, _wpsEnabled, busy, (value) {
+                  setState(() {
+                    _wpsEnabled = value;
+                  });
+                  context.read<WifiBloc>().add(WpsSwitchApplied(value));
+                }),
+                const SizedBox(height: 12),
+                _textField(_wpsPinController, t.wpsPin, enabled: !busy),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              final pin = _wpsPinController.text.trim();
+                              if (!_validWpsPin(pin)) {
+                                context.showError(message: t.invalidWpsPin);
+                                return;
+                              }
+                              context.read<WifiBloc>().add(WpsPinApplied(pin));
+                            },
+                      icon: const Icon(Icons.pin_outlined),
+                      label: Text(t.applyPin),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<WifiBloc>().add(
+                                const WpsRandomPinRequested(),
+                              );
+                            },
+                      icon: const Icon(Icons.casino_outlined),
+                      label: Text(t.generatePin),
+                    ),
+                    OutlinedButton(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<WifiBloc>().add(
+                                const WpsPinCancelled(),
+                              );
+                            },
+                      child: Text(t.cancelPin),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'macfilter':
+        return <Widget>[
+          _macFilterSection(
+            context,
+            title: '${t.wifi24g} - ${t.macFilter}',
+            mode: _macMode24,
+            entries: _macList24,
+            is24: true,
+            busy: busy,
+          ),
+          _macFilterSection(
+            context,
+            title: '${t.wifi5g} - ${t.macFilter}',
+            mode: _macMode5g,
+            entries: _macList5g,
+            is24: false,
+            busy: busy,
+          ),
+        ];
+      default:
+        return const <Widget>[];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -880,11 +1330,6 @@ class _WifiViewState extends State<_WifiView> {
         }
 
         final busy = state.actionLoading;
-        final authOptionsExtra =
-            _authType.isNotEmpty &&
-                !<String>['0', '1', '2', '3', '4', '5'].contains(_authType)
-            ? _authType
-            : '';
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -893,434 +1338,7 @@ class _WifiViewState extends State<_WifiView> {
           },
           child: ListView(
             padding: const EdgeInsets.all(16),
-            children: [
-              _wifiStatusCard(context, t.wifi24g, state.wifi24),
-              _wifiStatusCard(context, t.wifi5g, state.wifi5),
-              SectionCard(
-                title: t.wirelessConfig,
-                subtitle: t.currentSettings,
-                trailing: IconButton(
-                  icon: const Icon(Icons.code),
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.wirelessConfig,
-                      data: state.wireless,
-                    );
-                  },
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    InfoRow(
-                      label: t.masterSwitch,
-                      value: _onOff(t, state.wireless['wifiMasterSwitch']),
-                    ),
-                    InfoRow(
-                      label: t.sameSsid,
-                      value: _onOff(t, state.wireless['wifiSames']),
-                    ),
-                    InfoRow(
-                      label: t.wmm,
-                      value: _onOff(t, state.wireless['wifiwmm']),
-                    ),
-                    InfoRow(
-                      label: t.authenticationType,
-                      value: _authLabel(
-                        t,
-                        _rawStr(state.wireless['authenticationType']),
-                      ),
-                    ),
-                    InfoRow(
-                      label: '${t.wifi24g} ${t.ssid}',
-                      value: _txt(state.wifi24['wifi_ssid']),
-                    ),
-                    InfoRow(
-                      label: '${t.wifi5g} ${t.ssid}',
-                      value: _txt(state.wifi5['wifi_ssid']),
-                    ),
-                    const SizedBox(height: 12),
-                    const Divider(height: 1),
-                    const SizedBox(height: 12),
-                    _switchTile(t.masterSwitch, _masterEnabled, busy, (value) {
-                      setState(() {
-                        _masterEnabled = value;
-                      });
-                    }),
-                    _switchTile(t.sameSsid, _sameSsid, busy, (value) {
-                      setState(() {
-                        _sameSsid = value;
-                      });
-                    }),
-                    _switchTile(t.wmm, _wmmEnabled, busy, (value) {
-                      setState(() {
-                        _wmmEnabled = value;
-                      });
-                    }),
-                    const SizedBox(height: 8),
-                    _textField(
-                      _ssid24Controller,
-                      '${t.wifi24g} ${t.ssid}',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _ssid5Controller,
-                      '${t.wifi5g} ${t.ssid}',
-                      enabled: !_sameSsid && !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _key24Controller,
-                      t.wifiPassword,
-                      enabled: !busy,
-                      obscure: true,
-                    ),
-                    const SizedBox(height: 12),
-                    _authDropdown(_authType, (value) {
-                      setState(() {
-                        _authType = value;
-                      });
-                    }, !busy),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: _cipherSuite,
-                      decoration: InputDecoration(labelText: t.cipherSuite),
-                      items: const <DropdownMenuItem<String>>[
-                        DropdownMenuItem<String>(
-                          value: '0',
-                          child: Text('TKIP'),
-                        ),
-                        DropdownMenuItem<String>(
-                          value: '1',
-                          child: Text('AES'),
-                        ),
-                        DropdownMenuItem<String>(
-                          value: '2',
-                          child: Text('TKIP+AES'),
-                        ),
-                      ],
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              if (value == null) {
-                                return;
-                              }
-                              setState(() {
-                                _cipherSuite = value;
-                              });
-                            },
-                    ),
-                    if (authOptionsExtra.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text('authenticationType: $authOptionsExtra'),
-                      ),
-                    const SizedBox(height: 12),
-                    _textField(_channel24Controller, t.channel, enabled: !busy),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final data = _withoutMeta(state.wireless);
-                              data['wifiMasterSwitch'] = _masterEnabled
-                                  ? '1'
-                                  : '0';
-                              data['wifiSames'] = _sameSsid ? '1' : '0';
-                              data['wifiwmm'] = _wmmEnabled ? '1' : '0';
-                              data['authenticationType'] = _authType;
-                              data['cipherSuite'] = _cipherSuite;
-                              data['key'] = _key24Controller.text.trim();
-                              data['wifi24Channel'] = _channel24Controller.text
-                                  .trim();
-                              data['ssid'] = _b64Encode(
-                                _ssid24Controller.text.trim(),
-                              );
-                              if (_sameSsid) {
-                                data['ssid5G'] = _b64Encode(
-                                  _ssid24Controller.text.trim(),
-                                );
-                              } else {
-                                data['ssid5G'] = _b64Encode(
-                                  _ssid5Controller.text.trim(),
-                                );
-                              }
-                              context.read<WifiBloc>().add(
-                                WifiSettingsApplied(data),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: '${t.wifi5g} ${t.wirelessConfig}',
-                subtitle: t.currentSettings,
-                trailing: IconButton(
-                  icon: const Icon(Icons.code),
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.wifi5g,
-                      data: state.wifi5gMain,
-                    );
-                  },
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _switchTile(t.enabled, _wifi5gOpen, busy, (value) {
-                      setState(() {
-                        _wifi5gOpen = value;
-                      });
-                    }),
-                    _switchTile(t.broadcastLabel, _broadcast5g, busy, (value) {
-                      setState(() {
-                        _broadcast5g = value;
-                      });
-                    }),
-                    _textField(_ssid5gController, t.ssid, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _key5gController,
-                      t.wifiPassword,
-                      enabled: !busy,
-                      obscure: true,
-                    ),
-                    const SizedBox(height: 12),
-                    _authDropdown(_auth5g, (value) {
-                      setState(() {
-                        _auth5g = value;
-                      });
-                    }, !busy),
-                    const SizedBox(height: 12),
-                    _textField(_channel5gController, t.channel, enabled: !busy),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              final data = _withoutMeta(state.wifi5gMain);
-                              data['subcmd'] = 0;
-                              data['wifiOpen'] = _wifi5gOpen ? '1' : '0';
-                              data['broadcast'] = _broadcast5g ? '1' : '0';
-                              data['ssid'] = _b64Encode(
-                                _ssid5gController.text.trim(),
-                              );
-                              data['key'] = _key5gController.text.trim();
-                              data['authenticationType'] = _auth5g;
-                              data['wifi5Channel'] = _channel5gController.text
-                                  .trim();
-                              context.read<WifiBloc>().add(
-                                Wireless5gMainApplied(data),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(busy ? t.loading : t.applySettings),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: '${t.wifi24g} - ${t.additionalSsids}',
-                child: Column(
-                  children: [
-                    for (var i = 0; i < 3; i++)
-                      _slotTile(
-                        context,
-                        title: '${t.ssid} ${i + 2}',
-                        ssidController: _slotSsid24[i],
-                        keyController: _slotKey24[i],
-                        open: _slotOpen24[i],
-                        broadcast: _slotBroadcast24[i],
-                        auth: _slotAuth24[i],
-                        busy: busy,
-                        onOpenChanged: (value) {
-                          setState(() {
-                            _slotOpen24[i] = value;
-                          });
-                        },
-                        onBroadcastChanged: (value) {
-                          setState(() {
-                            _slotBroadcast24[i] = value;
-                          });
-                        },
-                        onAuthChanged: (value) {
-                          setState(() {
-                            _slotAuth24[i] = value;
-                          });
-                        },
-                        onApply: () {
-                          _applySlot24(context, state, i);
-                        },
-                      ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: '${t.wifi5g} - ${t.additionalSsids}',
-                child: Column(
-                  children: [
-                    for (var i = 0; i < 3; i++)
-                      _slotTile(
-                        context,
-                        title: '${t.ssid} ${i + 2}',
-                        ssidController: _slotSsid5g[i],
-                        keyController: _slotKey5g[i],
-                        open: _slotOpen5g[i],
-                        broadcast: _slotBroadcast5g[i],
-                        auth: _slotAuth5g[i],
-                        busy: busy,
-                        onOpenChanged: (value) {
-                          setState(() {
-                            _slotOpen5g[i] = value;
-                          });
-                        },
-                        onBroadcastChanged: (value) {
-                          setState(() {
-                            _slotBroadcast5g[i] = value;
-                          });
-                        },
-                        onAuthChanged: (value) {
-                          setState(() {
-                            _slotAuth5g[i] = value;
-                          });
-                        },
-                        onApply: () {
-                          _applySlot5g(context, state, i);
-                        },
-                      ),
-                  ],
-                ),
-              ),
-              _advanceSection(
-                context,
-                title: '${t.wifi24g} - ${t.wirelessAdvance}',
-                controllers: _adv24Controllers,
-                switches: _adv24Switches,
-                busy: busy,
-                onSwitch: (key, value) {
-                  setState(() {
-                    _adv24Switches[key] = value;
-                  });
-                },
-                onApply: () {
-                  _applyAdvance(
-                    context,
-                    state.advance24,
-                    _adv24Controllers,
-                    _adv24Switches,
-                    false,
-                  );
-                },
-              ),
-              _advanceSection(
-                context,
-                title: '${t.wifi5g} - ${t.wirelessAdvance}',
-                controllers: _adv5gControllers,
-                switches: _adv5gSwitches,
-                busy: busy,
-                onSwitch: (key, value) {
-                  setState(() {
-                    _adv5gSwitches[key] = value;
-                  });
-                },
-                onApply: () {
-                  _applyAdvance(
-                    context,
-                    state.advance5g,
-                    _adv5gControllers,
-                    _adv5gSwitches,
-                    true,
-                  );
-                },
-                extra: _switchTile(t.tpcSwitch, _tpcOn, busy, (value) {
-                  setState(() {
-                    _tpcOn = value;
-                  });
-                }),
-              ),
-              SectionCard(
-                title: t.wpsSettings,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _switchTile(t.wpsSettings, _wpsEnabled, busy, (value) {
-                      setState(() {
-                        _wpsEnabled = value;
-                      });
-                      context.read<WifiBloc>().add(WpsSwitchApplied(value));
-                    }),
-                    const SizedBox(height: 12),
-                    _textField(_wpsPinController, t.wpsPin, enabled: !busy),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  final pin = _wpsPinController.text.trim();
-                                  if (!_validWpsPin(pin)) {
-                                    context.showError(message: t.invalidWpsPin);
-                                    return;
-                                  }
-                                  context.read<WifiBloc>().add(
-                                    WpsPinApplied(pin),
-                                  );
-                                },
-                          icon: const Icon(Icons.pin_outlined),
-                          label: Text(t.applyPin),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<WifiBloc>().add(
-                                    const WpsRandomPinRequested(),
-                                  );
-                                },
-                          icon: const Icon(Icons.casino_outlined),
-                          label: Text(t.generatePin),
-                        ),
-                        OutlinedButton(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<WifiBloc>().add(
-                                    const WpsPinCancelled(),
-                                  );
-                                },
-                          child: Text(t.cancelPin),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              _macFilterSection(
-                context,
-                title: '${t.wifi24g} - ${t.macFilter}',
-                mode: _macMode24,
-                entries: _macList24,
-                is24: true,
-                busy: busy,
-              ),
-              _macFilterSection(
-                context,
-                title: '${t.wifi5g} - ${t.macFilter}',
-                mode: _macMode5g,
-                entries: _macList5g,
-                is24: false,
-                busy: busy,
-              ),
-            ],
+            children: _childrenFor(widget.screenId, context, state, t, busy),
           ),
         );
       },

@@ -51,7 +51,9 @@ modem's own web panel.
   `lib/http/*_api.dart` (`AuthApi`, `DeviceApi`, `NetworkApi`, `WifiApi`,
   `SmsApi`, `RadioApi`, `SystemApi`, `FirewallApi`, `AdvanceApi`). Most
   responses share the envelope-only `CommandResult` model in `lib/models/`
-  (nullable, try/catch in `fromJson`); dedicated models exist only where the
+  (nullable, try/catch in `fromJson`); setter/command APIs return
+  `HttpError?` instead — `null` means success, otherwise the parsed
+  command's message is carried in the `HttpError`. Dedicated models exist only where the
   payload is parsed into distinct fields (login, SMS list, PLMN scan, band /
   cell lock, neighbor cells, AT command, network mode, next/reset login
   time), with parsers in `lib/parse_json/`. API methods call Dio directly —

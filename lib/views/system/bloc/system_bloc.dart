@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/device_api.dart';
+import 'package:zlt_x28/http/models/http_error.dart';
 import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/http/system_api.dart';
 
@@ -210,11 +211,11 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _systemApi.rebootDevice();
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -230,11 +231,11 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setDataSwitch(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -251,11 +252,11 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setDataRoaming(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -269,11 +270,11 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setApnConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -284,14 +285,14 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
 
   Future<void> _finishSaved(
     Emitter<SystemState> emit,
-    dynamic res, {
+    HttpError? error, {
     String message = 'saved',
   }) async {
-    if (res.isFailure) {
+    if (error != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: error.displayMessage(),
         ),
       );
       return;

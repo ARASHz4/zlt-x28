@@ -138,11 +138,11 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
 
   Future<bool> _applyOk(Emitter<FirewallState> emit) async {
     final res = await _firewallApi.applyFilter();
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return false;
@@ -150,15 +150,12 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     return true;
   }
 
-  Future<void> _finishList(
-    Emitter<FirewallState> emit,
-    HttpResponse<dynamic> res,
-  ) async {
-    if (res.isFailure) {
+  Future<void> _finishList(Emitter<FirewallState> emit, HttpError? res) async {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -173,13 +170,13 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
 
   Future<void> _finishConfig(
     Emitter<FirewallState> emit,
-    HttpResponse<dynamic> res,
+    HttpError? res,
   ) async {
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -369,14 +366,12 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
         'ippro': 'IPV6',
       },
     ];
-    HttpResponse<dynamic> res;
+    HttpError? res;
     if (event.isUrl) {
       res = await _firewallApi.setUrlDefaultFilter(datas: datas);
     } else {
       res = await _firewallApi.setDefaultFilter(datas: datas);
-      if (!res.isFailure) {
-        res = await _firewallApi.setMacDefaultFilter(datas: datas);
-      }
+      res ??= await _firewallApi.setMacDefaultFilter(datas: datas);
     }
     await _finishList(emit, res);
   }

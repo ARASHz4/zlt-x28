@@ -71,7 +71,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setWirelessConfig({
+  Future<HttpError?> setWirelessConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -79,17 +79,7 @@ class WifiApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(client.commandData(cmd: 2, method: 'POST', extra: data)),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 2);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 2);
   }
 
   Future<HttpResponse<CommandResult?>> getWireless5gConfig({
@@ -119,7 +109,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setWireless5gConfig({
+  Future<HttpError?> setWireless5gConfig({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -133,17 +123,7 @@ class WifiApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 211);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 211);
   }
 
   Future<HttpResponse<CommandResult?>> getWirelessAdvance() async {
@@ -165,7 +145,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setWirelessAdvance({
+  Future<HttpError?> setWirelessAdvance({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -179,17 +159,7 @@ class WifiApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 230);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 230);
   }
 
   Future<HttpResponse<CommandResult?>> getWireless5gAdvance() async {
@@ -211,7 +181,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setWireless5gAdvance({
+  Future<HttpError?> setWireless5gAdvance({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -225,17 +195,7 @@ class WifiApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 231);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 231);
   }
 
   Future<HttpResponse<CommandResult?>> getWlan5gTpc() async {
@@ -257,9 +217,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setWlan5gTpc({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setWlan5gTpc({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -271,17 +229,7 @@ class WifiApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 242);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 242);
   }
 
   Future<HttpResponse<CommandResult?>> getWpsConfig({int subcmd = 0}) async {
@@ -309,9 +257,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setWpsConfig({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setWpsConfig({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -323,22 +269,10 @@ class WifiApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 132);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 132);
   }
 
-  Future<HttpResponse<CommandResult?>> setWpsPin({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setWpsPin({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -350,17 +284,7 @@ class WifiApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 243);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 243);
   }
 
   Future<HttpResponse<CommandResult?>> openRandomPin() async {
@@ -409,7 +333,7 @@ class WifiApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setMacFilter({
+  Future<HttpError?> setMacFilter({
     required String subcmd,
     required Map<String, dynamic> datas,
   }) async {
@@ -428,16 +352,6 @@ class WifiApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 278);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 278);
   }
 }

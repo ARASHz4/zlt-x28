@@ -83,7 +83,7 @@ void main() {
           'index': '-1',
         },
       );
-      expect(res.isSuccess, isTrue);
+      expect(res == null, isTrue);
 
       await Hive.close();
       dir.deleteSync(recursive: true);

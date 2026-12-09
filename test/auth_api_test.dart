@@ -96,7 +96,7 @@ void main() {
       final api = AuthApi(client);
       final res = await api.logout();
 
-      expect(res.isSuccess, isTrue);
+      expect(res == null, isTrue);
 
       await Hive.close();
       dir.deleteSync(recursive: true);

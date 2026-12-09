@@ -56,9 +56,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.smsListResponse(json));
   }
 
-  Future<HttpResponse<CommandResult?>> markSmsRead({
-    required String index,
-  }) async {
+  Future<HttpError?> markSmsRead({required String index}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -70,22 +68,10 @@ class SmsApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 12);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 12);
   }
 
-  Future<HttpResponse<CommandResult?>> deleteSms({
-    required String index,
-  }) async {
+  Future<HttpError?> deleteSms({required String index}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -97,22 +83,10 @@ class SmsApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 14);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 14);
   }
 
-  Future<HttpResponse<CommandResult?>> sendSms({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> sendSms({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -120,17 +94,7 @@ class SmsApi extends RouterApiBase {
         client.commandData(cmd: 13, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 13);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 13);
   }
 
   Future<HttpResponse<CommandResult?>> sendUssd({
@@ -175,9 +139,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setSmsSetting({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setSmsSetting({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -185,17 +147,7 @@ class SmsApi extends RouterApiBase {
         client.commandData(cmd: 16, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 16);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 16);
   }
 
   Future<HttpResponse<CommandResult?>> getPhoneBook({
@@ -233,9 +185,7 @@ class SmsApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setPhoneBook({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setPhoneBook({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -243,22 +193,10 @@ class SmsApi extends RouterApiBase {
         client.commandData(cmd: 360, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 360);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 360);
   }
 
-  Future<HttpResponse<CommandResult?>> deletePhoneBook({
-    required String delId,
-  }) async {
+  Future<HttpError?> deletePhoneBook({required String delId}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -270,16 +208,6 @@ class SmsApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 362);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 362);
   }
 }

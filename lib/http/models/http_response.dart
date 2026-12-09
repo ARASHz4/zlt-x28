@@ -1,5 +1,7 @@
 import 'http_error.dart';
 
+export 'http_error.dart';
+
 sealed class HttpResponse<T> {
   const HttpResponse();
 

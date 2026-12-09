@@ -9,9 +9,7 @@ import 'package:zlt_x28/http/session_guard.dart';
 class SystemApi extends RouterApiBase {
   SystemApi(super.client);
 
-  Future<HttpResponse<CommandResult?>> rebootDevice({
-    int rebootType = 1,
-  }) async {
+  Future<HttpError?> rebootDevice({int rebootType = 1}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -23,17 +21,7 @@ class SystemApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 6);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 6);
   }
 
   Future<HttpResponse<CommandResult?>> sendCommand({
@@ -80,7 +68,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setChangePasswd({
+  Future<HttpError?> setChangePasswd({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -90,17 +78,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 102, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 102);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 102);
   }
 
   Future<HttpResponse<CommandResult?>> getChangeUsernameInfo() async {
@@ -122,7 +100,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setChangeUsername({
+  Future<HttpError?> setChangeUsername({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -132,22 +110,10 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 98, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 98);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 98);
   }
 
-  Future<HttpResponse<CommandResult?>> setLanguage({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setLanguage({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -155,17 +121,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 97, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 97);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 97);
   }
 
   Future<HttpResponse<CommandResult?>> getDateTime() async {
@@ -187,9 +143,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setDateTime({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setDateTime({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -197,20 +151,10 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 11, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 11);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 11);
   }
 
-  Future<HttpResponse<CommandResult?>> syncClientTime({
+  Future<HttpError?> syncClientTime({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -220,17 +164,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 321, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 321);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 321);
   }
 
   Future<HttpResponse<CommandResult?>> getDstSettings() async {
@@ -252,7 +186,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setDstSettings({
+  Future<HttpError?> setDstSettings({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -262,17 +196,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 351, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 351);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 351);
   }
 
   Future<HttpResponse<CommandResult?>> getAdbSwitch() async {
@@ -294,9 +218,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setAdbSwitch({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setAdbSwitch({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -304,17 +226,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 237, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 237);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 237);
   }
 
   Future<HttpResponse<CommandResult?>> getModemLogSwitch() async {
@@ -336,7 +248,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setModemLogSwitch({
+  Future<HttpError?> setModemLogSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -346,17 +258,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 236, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 236);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 236);
   }
 
   Future<HttpResponse<CommandResult?>> getSysService() async {
@@ -378,9 +280,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setSysService({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setSysService({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -388,17 +288,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 234, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 234);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 234);
   }
 
   Future<HttpResponse<CommandResult?>> getSshSettings() async {
@@ -420,7 +310,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setSshSettings({
+  Future<HttpError?> setSshSettings({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -430,17 +320,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 409, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 409);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 409);
   }
 
   Future<HttpResponse<CommandResult?>> getCommLogBackup() async {
@@ -462,7 +342,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setCommLogBackup({
+  Future<HttpError?> setCommLogBackup({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -472,17 +352,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 262, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 262);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 262);
   }
 
   Future<HttpResponse<CommandResult?>> getUnormalReboot() async {
@@ -504,7 +374,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setUnormalReboot({
+  Future<HttpError?> setUnormalReboot({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -514,17 +384,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 328, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 328);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 328);
   }
 
   Future<HttpResponse<CommandResult?>> getTr069LogSwitch() async {
@@ -546,7 +406,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setTr069LogSwitch({
+  Future<HttpError?> setTr069LogSwitch({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -556,36 +416,16 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 268, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 268);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 268);
   }
 
-  Future<HttpResponse<CommandResult?>> restoreFactory() async {
+  Future<HttpError?> restoreFactory() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(client.commandData(cmd: 112, method: 'POST')),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 112);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 112);
   }
 
   Future<HttpResponse<CommandResult?>> getSfpIpa() async {
@@ -607,9 +447,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setSfpIpa({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setSfpIpa({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -617,17 +455,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 255, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 255);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 255);
   }
 
   Future<HttpResponse<CommandResult?>> getLightsOut() async {
@@ -649,9 +477,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setLightsOut({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setLightsOut({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -659,17 +485,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 378, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 378);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 378);
   }
 
   Future<HttpResponse<CommandResult?>> getWifiSchedule() async {
@@ -691,7 +507,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setWifiSchedule({
+  Future<HttpError?> setWifiSchedule({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -701,17 +517,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 503, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 503);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 503);
   }
 
   Future<HttpResponse<CommandResult?>> getRestartTimer() async {
@@ -733,7 +539,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setRestartTimer({
+  Future<HttpError?> setRestartTimer({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -743,17 +549,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 263, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 263);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 263);
   }
 
   Future<HttpResponse<CommandResult?>> getLogInfo() async {
@@ -775,9 +571,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setLogInfo({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setLogInfo({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -785,17 +579,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 322, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 322);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 322);
   }
 
   Future<HttpResponse<CommandResult?>> getRemoteCapture() async {
@@ -817,7 +601,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setRemoteCapture({
+  Future<HttpError?> setRemoteCapture({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -827,17 +611,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 245, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 245);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 245);
   }
 
   Future<HttpResponse<CommandResult?>> getSelfCheck() async {
@@ -897,7 +671,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setAutoUpgrade({
+  Future<HttpError?> setAutoUpgrade({
     required Map<String, dynamic> data,
   }) async {
     final http = await client.dio();
@@ -907,17 +681,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 240, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 240);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 240);
   }
 
   Future<HttpResponse<CommandResult?>> getDetectionVersion() async {
@@ -958,9 +722,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setFota({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setFota({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -968,17 +730,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 480, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 480);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 480);
   }
 
   Future<HttpResponse<CommandResult?>> getLteCalibration() async {
@@ -1183,9 +935,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setMultiApn({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setMultiApn({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1193,17 +943,7 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 130, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 130);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 130);
   }
 
   Future<HttpResponse<CommandResult?>> getApnInfoProcess() async {
@@ -1225,9 +965,7 @@ class SystemApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> moveMainApn({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> moveMainApn({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1235,16 +973,6 @@ class SystemApi extends RouterApiBase {
         client.commandData(cmd: 437, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 437);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 437);
   }
 }

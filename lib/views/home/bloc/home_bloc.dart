@@ -50,7 +50,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     emit(state.copyWith(loggingOut: true, clearError: true));
     final res = await _authApi.logout();
     await _sessionStorage.clear();
-    final errorMessage = res.isFailure ? res.error?.displayMessage() : null;
+    final errorMessage = res?.displayMessage();
     emit(
       state.copyWith(
         loggingOut: false,

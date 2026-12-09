@@ -138,7 +138,7 @@ void main() {
       final api = SystemApi(client);
 
       final res = await api.rebootDevice();
-      expect(res.isSuccess, isTrue);
+      expect(res == null, isTrue);
 
       await Hive.close();
       dir.deleteSync(recursive: true);
@@ -163,11 +163,11 @@ void main() {
 
       Future<void> check(
         String name,
-        Future<HttpResponse<dynamic>> Function() action,
+        Future<HttpError?> Function() action,
       ) async {
-        final res = await action();
-        if (res.isFailure) {
-          failures.add('$name: ${res.error?.displayMessage()}');
+        final error = await action();
+        if (error != null) {
+          failures.add('$name: ${error.displayMessage()}');
         }
       }
 

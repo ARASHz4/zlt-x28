@@ -165,11 +165,11 @@ void main() {
 
       Future<void> check(
         String name,
-        Future<HttpResponse<dynamic>> Function() action,
+        Future<HttpError?> Function() action,
       ) async {
-        final res = await action();
-        if (res.isFailure) {
-          failures.add('$name: ${res.error?.displayMessage()}');
+        final error = await action();
+        if (error != null) {
+          failures.add('$name: ${error.displayMessage()}');
         }
       }
 
@@ -226,10 +226,7 @@ void main() {
       }
 
       final generic =
-          <
-            String,
-            Future<HttpResponse<dynamic>> Function(Map<String, dynamic>)
-          >{
+          <String, Future<HttpError?> Function(Map<String, dynamic>)>{
             'setUeConfig': (data) {
               return api.setUeConfig(data: data);
             },

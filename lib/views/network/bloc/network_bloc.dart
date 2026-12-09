@@ -137,11 +137,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.connectNetwork();
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -158,11 +158,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.disconnectNetwork();
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -179,11 +179,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setDhcpConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -200,11 +200,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setMultiDhcpConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -226,11 +226,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setVlanConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -247,21 +247,21 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setRouteTable(datas: event.datas);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
     }
     final applyRes = await _networkApi.applyFilter();
-    if (applyRes.isFailure) {
+    if (applyRes != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: applyRes.error?.displayMessage() ?? 'Error',
+          errorMessage: applyRes.displayMessage(),
         ),
       );
       return;
@@ -282,21 +282,21 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     final bindingRes = await _networkApi.setIpMacBinding(
       datas: event.bindingDatas,
     );
-    if (bindingRes.isFailure) {
+    if (bindingRes != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: bindingRes.error?.displayMessage() ?? 'Error',
+          errorMessage: bindingRes.displayMessage(),
         ),
       );
       return;
     }
     final applyRes = await _networkApi.applyFilter();
-    if (applyRes.isFailure) {
+    if (applyRes != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: applyRes.error?.displayMessage() ?? 'Error',
+          errorMessage: applyRes.displayMessage(),
         ),
       );
       return;
@@ -304,11 +304,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     final leaseRes = await _networkApi.setStaticLease(
       datas: event.reserveDatas,
     );
-    if (leaseRes.isFailure) {
+    if (leaseRes != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: leaseRes.error?.displayMessage() ?? 'Error',
+          errorMessage: leaseRes.displayMessage(),
         ),
       );
       return;
@@ -327,11 +327,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     final dialRes = await _networkApi.setAutoDial(
       data: <String, dynamic>{'dialMode': event.dialMode},
     );
-    if (dialRes.isFailure) {
+    if (dialRes != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: dialRes.error?.displayMessage() ?? 'Error',
+          errorMessage: dialRes.displayMessage(),
         ),
       );
       return;
@@ -339,11 +339,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     final flightRes = await _networkApi.setFlightMode(
       data: <String, dynamic>{'flightMode': event.flightMode},
     );
-    if (flightRes.isFailure) {
+    if (flightRes != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: flightRes.error?.displayMessage() ?? 'Error',
+          errorMessage: flightRes.displayMessage(),
         ),
       );
       return;
@@ -351,11 +351,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     final lteCaRes = await _networkApi.setFlightMode(
       data: <String, dynamic>{'lteCA': event.lteCA},
     );
-    if (lteCaRes.isFailure) {
+    if (lteCaRes != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: lteCaRes.error?.displayMessage() ?? 'Error',
+          errorMessage: lteCaRes.displayMessage(),
         ),
       );
       return;
@@ -363,11 +363,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     final nrCaRes = await _networkApi.setFlightMode(
       data: <String, dynamic>{'nrCA': event.nrCA},
     );
-    if (nrCaRes.isFailure) {
+    if (nrCaRes != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: nrCaRes.error?.displayMessage() ?? 'Error',
+          errorMessage: nrCaRes.displayMessage(),
         ),
       );
       return;
@@ -389,11 +389,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setTrafficLimit(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -412,11 +412,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setTrafficLimit(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -433,11 +433,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setBroadbandConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -456,11 +456,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setMultiWanConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -479,11 +479,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setNetworkModeSwitch(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -502,11 +502,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _networkApi.setWanLinkDetect(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;

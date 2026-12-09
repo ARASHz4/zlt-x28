@@ -145,19 +145,19 @@ void main() {
       final api = NetworkApi(client);
 
       final connectRes = await api.connectNetwork();
-      expect(connectRes.isSuccess, isTrue);
+      expect(connectRes == null, isTrue);
       final disconnectRes = await api.disconnectNetwork();
-      expect(disconnectRes.isSuccess, isTrue);
+      expect(disconnectRes == null, isTrue);
 
       final failures = <String>[];
 
       Future<void> check(
         String name,
-        Future<HttpResponse<dynamic>> Function() action,
+        Future<HttpError?> Function() action,
       ) async {
-        final res = await action();
-        if (res.isFailure) {
-          failures.add('$name: ${res.error?.displayMessage()}');
+        final error = await action();
+        if (error != null) {
+          failures.add('$name: ${error.displayMessage()}');
         }
       }
 

@@ -100,11 +100,11 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
         'content': base64Encode(utf8.encode(event.message)),
       },
     );
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -159,11 +159,11 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _smsApi.markSmsRead(index: event.index);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -180,11 +180,11 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _smsApi.markSmsRead(index: 'READ ALL');
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -204,11 +204,11 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _smsApi.deleteSms(index: event.index);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -264,11 +264,11 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _smsApi.setSmsSetting(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -291,11 +291,11 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     );
     final data = <String, dynamic>{...event.data, 'subcmd': event.subcmd};
     final res = await _smsApi.setPhoneBook(data: data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -314,11 +314,11 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _smsApi.deletePhoneBook(delId: event.delId);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;

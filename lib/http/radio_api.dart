@@ -52,9 +52,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.networkModeResponse(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setNetworkMode({
-    required String networkMode,
-  }) async {
+  Future<HttpError?> setNetworkMode({required String networkMode}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -66,17 +64,7 @@ class RadioApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 256);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 256);
   }
 
   Future<HttpResponse<BandLock?>> getBandLock() async {
@@ -98,9 +86,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.bandLockResponse(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setBandLock({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setBandLock({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -108,17 +94,7 @@ class RadioApi extends RouterApiBase {
         client.commandData(cmd: 161, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 161);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 161);
   }
 
   Future<HttpResponse<CellLock?>> getCellLock() async {
@@ -146,9 +122,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.cellLockResponse(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setCellLock({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setCellLock({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -160,17 +134,7 @@ class RadioApi extends RouterApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 160);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 160);
   }
 
   Future<HttpResponse<NeighborCell?>> getNeighborCells() async {
@@ -340,9 +304,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> setPlmnLock({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setPlmnLock({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -350,17 +312,7 @@ class RadioApi extends RouterApiBase {
         client.commandData(cmd: 219, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 219);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 219);
   }
 
   Future<HttpResponse<CommandResult?>> getSimStatus() async {
@@ -382,9 +334,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> sendModemPin({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> sendModemPin({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -392,17 +342,7 @@ class RadioApi extends RouterApiBase {
         client.commandData(cmd: 51, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 51);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 51);
   }
 
   Future<HttpResponse<CommandResult?>> getUnlockSim() async {
@@ -424,9 +364,7 @@ class RadioApi extends RouterApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> unlockSim({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> unlockSim({required Map<String, dynamic> data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -434,35 +372,15 @@ class RadioApi extends RouterApiBase {
         client.commandData(cmd: 340, method: 'POST', extra: data),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 340);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 340);
   }
 
-  Future<HttpResponse<CommandResult?>> rescanNetwork() async {
+  Future<HttpError?> rescanNetwork() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(client.commandData(cmd: 288, method: 'POST')),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, 288);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return commandFailure(response.statusCode, response.data, 288);
   }
 }

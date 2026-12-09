@@ -92,11 +92,11 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _radioApi.setNetworkMode(networkMode: event.mode);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -113,11 +113,11 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _radioApi.setBandLock(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -134,11 +134,11 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _radioApi.setCellLock(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -302,11 +302,11 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
         'lockPlmnList': event.entries.join(','),
       },
     );
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -325,11 +325,11 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _radioApi.sendModemPin(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -348,11 +348,11 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     final res = await _radioApi.unlockSim(
       data: <String, dynamic>{'unlock_nck_code': event.code},
     );
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -369,11 +369,11 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _radioApi.rescanNetwork();
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;

@@ -127,11 +127,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _wifiApi.setWirelessConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -148,11 +148,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _wifiApi.setWireless5gConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -171,11 +171,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _wifiApi.setWirelessConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -192,11 +192,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _wifiApi.setWireless5gConfig(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -213,11 +213,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _wifiApi.setWirelessAdvance(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -236,11 +236,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _wifiApi.setWireless5gAdvance(data: event.data);
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -258,11 +258,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     final res = await _wifiApi.setWlan5gTpc(
       data: <String, dynamic>{'tpcSwitch': event.enabled ? '1' : '0'},
     );
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -284,11 +284,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
         'subcmd': 0,
       },
     );
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -307,11 +307,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     final res = await _wifiApi.setWpsPin(
       data: <String, dynamic>{'wpsPin': event.pin, 'subcmd': 0},
     );
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -362,11 +362,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _wifiApi.setWpsPin(data: <String, dynamic>{'subcmd': 2});
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;
@@ -392,11 +392,11 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       subcmd: event.subcmd,
       datas: event.datas,
     );
-    if (res.isFailure) {
+    if (res != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: res.displayMessage(),
         ),
       );
       return;

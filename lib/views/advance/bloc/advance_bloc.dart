@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/advance_api.dart';
+import 'package:zlt_x28/http/models/http_error.dart';
 
 part 'advance_event.dart';
 part 'advance_state.dart';
@@ -177,12 +178,12 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     );
   }
 
-  Future<void> _finish(Emitter<AdvanceState> emit, dynamic res) async {
-    if (res.isFailure) {
+  Future<void> _finish(Emitter<AdvanceState> emit, HttpError? error) async {
+    if (error != null) {
       emit(
         state.copyWith(
           actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
+          errorMessage: error.displayMessage(),
         ),
       );
       return;

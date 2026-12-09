@@ -1082,6 +1082,13 @@ class SystemApi extends RouterApiBase {
       BaseHttpClient.cgi,
       data: jsonEncode(client.commandData(cmd: 17, method: 'GET')),
     );
+    final decoded = decodeMap(response.data);
+    if (decoded != null) {
+      final failure = routerFailure(response.statusCode ?? 200, decoded, 17);
+      if (failure != null) {
+        return HttpFailure(failure);
+      }
+    }
     final text = response.data?.toString() ?? '';
     return HttpSuccess(
       CommandResult(
@@ -1107,6 +1114,13 @@ class SystemApi extends RouterApiBase {
         ),
       ),
     );
+    final decoded = decodeMap(response.data);
+    if (decoded != null) {
+      final failure = routerFailure(response.statusCode ?? 200, decoded, 204);
+      if (failure != null) {
+        return HttpFailure(failure);
+      }
+    }
     final text = response.data?.toString() ?? '';
     if (text.contains('"message":"NO_AUTH"')) {
       SessionGuard.notifyExpired();

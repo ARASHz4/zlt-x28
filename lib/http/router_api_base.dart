@@ -50,8 +50,9 @@ class RouterApiBase {
         normalized == 'LOGIN_TIMEOUT' ||
         normalized == 'SESSION_EXPIRED' ||
         normalized == 'NOT_LOGIN';
+    final successText = success?.toString().trim().toLowerCase() ?? '';
     final isExplicitFailure =
-        success == false || success == 'false' || success == 0;
+        success == false || successText == 'false' || successText == '0';
     final isHttpFailure = statusCode >= 400;
 
     if (!isExplicitFailure && !isAuthError && !isHttpFailure) {

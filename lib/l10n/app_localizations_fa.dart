@@ -923,4 +923,68 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get broadcastLabel => 'پخش SSID';
+
+  @override
+  String get firewall => 'فایروال';
+
+  @override
+  String get fwMasterSwitch => 'سوییچ اصلی فایروال';
+
+  @override
+  String get dmzSettings => 'تنظیمات DMZ';
+
+  @override
+  String get remoteWebPort => 'پورت وب ریموت';
+
+  @override
+  String get upnpSettings => 'تنظیمات UPnP';
+
+  @override
+  String get ddosProtection => 'محافظت DDoS';
+
+  @override
+  String get simpleAccess => 'کنترل دسترسی ساده';
+
+  @override
+  String get parentControl => 'کنترل والدین';
+
+  @override
+  String get portForwarding => 'فوروارد پورت';
+
+  @override
+  String get ipPortFilter => 'فیلتر IP/پورت';
+
+  @override
+  String get portFilter => 'فیلتر پورت';
+
+  @override
+  String get urlFilter => 'فیلتر URL';
+
+  @override
+  String get ipMacBindingFw => 'بایند IP-MAC';
+
+  @override
+  String get speedLimitSettings => 'محدودیت سرعت';
+
+  @override
+  String get gameTrafficSettings => 'شتاب‌دهی ترافیک بازی';
+
+  @override
+  String get defaultPolicy => 'سیاست پیش‌فرض';
+
+  @override
+  String get acceptAllLabel => 'اجازه همه (پذیرش پیش‌فرض)';
+
+  @override
+  String get denyAllLabel => 'رد همه (عدم پذیرش پیش‌فرض)';
+
+  @override
+  String get systemPortConflict =>
+      'این پورت توسط سرویس‌های سیستم استفاده می‌شود';
+
+  @override
+  String get mappingIp => 'IP مقصد داخلی';
+
+  @override
+  String get mappingPort => 'پورت مقصد داخلی';
 }

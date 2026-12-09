@@ -924,4 +924,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get broadcastLabel => 'Broadcast SSID';
+
+  @override
+  String get firewall => 'Firewall';
+
+  @override
+  String get fwMasterSwitch => 'Firewall Master Switch';
+
+  @override
+  String get dmzSettings => 'DMZ Settings';
+
+  @override
+  String get remoteWebPort => 'Remote Web Port';
+
+  @override
+  String get upnpSettings => 'UPnP Settings';
+
+  @override
+  String get ddosProtection => 'DDoS Protection';
+
+  @override
+  String get simpleAccess => 'Simple Access Control';
+
+  @override
+  String get parentControl => 'Parental Control';
+
+  @override
+  String get portForwarding => 'Port Forwarding';
+
+  @override
+  String get ipPortFilter => 'IP/Port Filter';
+
+  @override
+  String get portFilter => 'Port Filter';
+
+  @override
+  String get urlFilter => 'URL Filter';
+
+  @override
+  String get ipMacBindingFw => 'IP-MAC Binding';
+
+  @override
+  String get speedLimitSettings => 'Speed Limit';
+
+  @override
+  String get gameTrafficSettings => 'Game Traffic Acceleration';
+
+  @override
+  String get defaultPolicy => 'Default Policy';
+
+  @override
+  String get acceptAllLabel => 'Allow All (Default Accept)';
+
+  @override
+  String get denyAllLabel => 'Deny All (Default Deny)';
+
+  @override
+  String get systemPortConflict => 'Port is used by system services';
+
+  @override
+  String get mappingIp => 'Mapping IP';
+
+  @override
+  String get mappingPort => 'Mapping Port';
 }

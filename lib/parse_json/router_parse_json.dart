@@ -52,6 +52,24 @@ import 'package:zlt_x28/models/wps_config_response.dart';
 import 'package:zlt_x28/models/wps_pin_response.dart';
 import 'package:zlt_x28/models/open_random_pin_response.dart';
 import 'package:zlt_x28/models/mac_filter_response.dart';
+import 'package:zlt_x28/models/firewall_switch_response.dart';
+import 'package:zlt_x28/models/dmz_response.dart';
+import 'package:zlt_x28/models/remote_web_port_response.dart';
+import 'package:zlt_x28/models/upnp_status_response.dart';
+import 'package:zlt_x28/models/ddos_response.dart';
+import 'package:zlt_x28/models/simple_access_response.dart';
+import 'package:zlt_x28/models/parent_control_response.dart';
+import 'package:zlt_x28/models/port_forward_response.dart';
+import 'package:zlt_x28/models/system_port_response.dart';
+import 'package:zlt_x28/models/ip_port_filter_response.dart';
+import 'package:zlt_x28/models/firewall_mac_filter_response.dart';
+import 'package:zlt_x28/models/port_filter_response.dart';
+import 'package:zlt_x28/models/url_filter_response.dart';
+import 'package:zlt_x28/models/default_filter_response.dart';
+import 'package:zlt_x28/models/mac_default_filter_response.dart';
+import 'package:zlt_x28/models/url_default_filter_response.dart';
+import 'package:zlt_x28/models/speed_limit_response.dart';
+import 'package:zlt_x28/models/game_traffic_response.dart';
 
 import 'dart:convert';
 
@@ -377,5 +395,77 @@ class RouterParseJson {
 
   MacFilterResponse macFilterResponse(Map<String, dynamic> json) {
     return MacFilterResponse.fromJson(json);
+  }
+
+  FirewallSwitchResponse firewallSwitchResponse(Map<String, dynamic> json) {
+    return FirewallSwitchResponse.fromJson(json);
+  }
+
+  DmzResponse dmzResponse(Map<String, dynamic> json) {
+    return DmzResponse.fromJson(json);
+  }
+
+  RemoteWebPortResponse remoteWebPortResponse(Map<String, dynamic> json) {
+    return RemoteWebPortResponse.fromJson(json);
+  }
+
+  UpnpStatusResponse upnpStatusResponse(Map<String, dynamic> json) {
+    return UpnpStatusResponse.fromJson(json);
+  }
+
+  DdosResponse ddosResponse(Map<String, dynamic> json) {
+    return DdosResponse.fromJson(json);
+  }
+
+  SimpleAccessResponse simpleAccessResponse(Map<String, dynamic> json) {
+    return SimpleAccessResponse.fromJson(json);
+  }
+
+  ParentControlResponse parentControlResponse(Map<String, dynamic> json) {
+    return ParentControlResponse.fromJson(json);
+  }
+
+  PortForwardResponse portForwardResponse(Map<String, dynamic> json) {
+    return PortForwardResponse.fromJson(json);
+  }
+
+  SystemPortResponse systemPortResponse(Map<String, dynamic> json) {
+    return SystemPortResponse.fromJson(json);
+  }
+
+  IpPortFilterResponse ipPortFilterResponse(Map<String, dynamic> json) {
+    return IpPortFilterResponse.fromJson(json);
+  }
+
+  FirewallMacFilterResponse firewallMacFilterResponse(Map<String, dynamic> json) {
+    return FirewallMacFilterResponse.fromJson(json);
+  }
+
+  PortFilterResponse portFilterResponse(Map<String, dynamic> json) {
+    return PortFilterResponse.fromJson(json);
+  }
+
+  UrlFilterResponse urlFilterResponse(Map<String, dynamic> json) {
+    return UrlFilterResponse.fromJson(json);
+  }
+
+  DefaultFilterResponse defaultFilterResponse(Map<String, dynamic> json) {
+    return DefaultFilterResponse.fromJson(json);
+  }
+
+  MacDefaultFilterResponse macDefaultFilterResponse(Map<String, dynamic> json) {
+    return MacDefaultFilterResponse.fromJson(json);
+  }
+
+  UrlDefaultFilterResponse urlDefaultFilterResponse(Map<String, dynamic> json) {
+    return UrlDefaultFilterResponse.fromJson(json);
+  }
+
+  SpeedLimitResponse speedLimitResponse(Map<String, dynamic> json) {
+    return SpeedLimitResponse.fromJson(json);
+  }
+
+  GameTrafficResponse gameTrafficResponse(Map<String, dynamic> json) {
+    return GameTrafficResponse.fromJson(json);
   }
 }

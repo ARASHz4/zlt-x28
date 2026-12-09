@@ -1915,6 +1915,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Broadcast SSID'**
   String get broadcastLabel;
+
+  /// No description provided for @firewall.
+  ///
+  /// In en, this message translates to:
+  /// **'Firewall'**
+  String get firewall;
+
+  /// No description provided for @fwMasterSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Firewall Master Switch'**
+  String get fwMasterSwitch;
+
+  /// No description provided for @dmzSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'DMZ Settings'**
+  String get dmzSettings;
+
+  /// No description provided for @remoteWebPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote Web Port'**
+  String get remoteWebPort;
+
+  /// No description provided for @upnpSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'UPnP Settings'**
+  String get upnpSettings;
+
+  /// No description provided for @ddosProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'DDoS Protection'**
+  String get ddosProtection;
+
+  /// No description provided for @simpleAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple Access Control'**
+  String get simpleAccess;
+
+  /// No description provided for @parentControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Parental Control'**
+  String get parentControl;
+
+  /// No description provided for @portForwarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Port Forwarding'**
+  String get portForwarding;
+
+  /// No description provided for @ipPortFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'IP/Port Filter'**
+  String get ipPortFilter;
+
+  /// No description provided for @portFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Port Filter'**
+  String get portFilter;
+
+  /// No description provided for @urlFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'URL Filter'**
+  String get urlFilter;
+
+  /// No description provided for @ipMacBindingFw.
+  ///
+  /// In en, this message translates to:
+  /// **'IP-MAC Binding'**
+  String get ipMacBindingFw;
+
+  /// No description provided for @speedLimitSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed Limit'**
+  String get speedLimitSettings;
+
+  /// No description provided for @gameTrafficSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Game Traffic Acceleration'**
+  String get gameTrafficSettings;
+
+  /// No description provided for @defaultPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Policy'**
+  String get defaultPolicy;
+
+  /// No description provided for @acceptAllLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow All (Default Accept)'**
+  String get acceptAllLabel;
+
+  /// No description provided for @denyAllLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny All (Default Deny)'**
+  String get denyAllLabel;
+
+  /// No description provided for @systemPortConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Port is used by system services'**
+  String get systemPortConflict;
+
+  /// No description provided for @mappingIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Mapping IP'**
+  String get mappingIp;
+
+  /// No description provided for @mappingPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mapping Port'**
+  String get mappingPort;
 }
 
 class _AppLocalizationsDelegate

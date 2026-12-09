@@ -495,5 +495,6 @@
   "intelligentSettings": "Intelligent",
   "logsGroup": "Logs",
   "mobileApnSettings": "Mobile & APN",
-  "selectBandRequired": "Please select at least one band"
+  "selectBandRequired": "Please select at least one band",
+  "draftReady": "Draft ready in the Send screen"
 }

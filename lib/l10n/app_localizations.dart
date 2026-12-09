@@ -3073,6 +3073,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please select at least one band'**
   String get selectBandRequired;
+
+  /// No description provided for @draftReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft ready in the Send screen'**
+  String get draftReady;
 }
 
 class _AppLocalizationsDelegate

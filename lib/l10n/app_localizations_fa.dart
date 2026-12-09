@@ -1505,4 +1505,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get selectBandRequired => 'حداقل یک باند را انتخاب کنید';
+
+  @override
+  String get draftReady => 'پیش‌نویس در صفحه ارسال آماده است';
 }

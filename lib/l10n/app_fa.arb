@@ -495,5 +495,6 @@
   "intelligentSettings": "هوشمند",
   "logsGroup": "لاگ‌ها",
   "mobileApnSettings": "موبایل و APN",
-  "selectBandRequired": "حداقل یک باند را انتخاب کنید"
+  "selectBandRequired": "حداقل یک باند را انتخاب کنید",
+  "draftReady": "پیش‌نویس در صفحه ارسال آماده است"
 }

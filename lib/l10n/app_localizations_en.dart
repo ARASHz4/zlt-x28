@@ -1505,4 +1505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectBandRequired => 'Please select at least one band';
+
+  @override
+  String get draftReady => 'Draft ready in the Send screen';
 }

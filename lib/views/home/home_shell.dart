@@ -5,6 +5,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/http/radio_api.dart';
+import 'package:zlt_x28/http/sms_api.dart';
 import 'package:zlt_x28/http/wifi_api.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/models/session_user.dart';
@@ -20,6 +21,7 @@ import 'package:zlt_x28/views/overview/overview_page.dart';
 import 'package:zlt_x28/views/radio/bloc/radio_bloc.dart';
 import 'package:zlt_x28/views/radio/radio_page.dart';
 import 'package:zlt_x28/views/settings/settings_page.dart';
+import 'package:zlt_x28/views/sms/bloc/sms_bloc.dart';
 import 'package:zlt_x28/views/sms/sms_page.dart';
 import 'package:zlt_x28/views/system/system_page.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
@@ -81,13 +83,20 @@ class _HomeShellViewState extends State<_HomeShellView> {
   NetworkBloc? _networkBloc;
   WifiBloc? _wifiBloc;
   RadioBloc? _radioBloc;
+  SmsBloc? _smsBloc;
 
   @override
   void dispose() {
     _networkBloc?.close();
     _wifiBloc?.close();
     _radioBloc?.close();
+    _smsBloc?.close();
     super.dispose();
+  }
+
+  SmsBloc _ensureSmsBloc(BaseHttpClient client) {
+    return _smsBloc ??= SmsBloc(smsApi: SmsApi(client))
+      ..add(const SmsStarted());
   }
 
   RadioBloc _ensureRadioBloc(BaseHttpClient client) {
@@ -175,6 +184,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
         final networkBloc = _ensureNetworkBloc(client);
         final wifiBloc = _ensureWifiBloc(client);
         final radioBloc = _ensureRadioBloc(client);
+        final smsBloc = _ensureSmsBloc(client);
 
         var nextIndex = 0;
         _ScreenDef def(IconData icon, IconData selectedIcon, String label) {
@@ -265,7 +275,20 @@ class _HomeShellViewState extends State<_HomeShellView> {
           'sim',
           'plmn',
         ];
-        final smsDef = def(Icons.sms_outlined, Icons.sms, t.sms);
+        final smsItems = <_ScreenDef>[
+          def(Icons.inbox_outlined, Icons.inbox, t.smsInbox),
+          def(Icons.outbox_outlined, Icons.outbox, t.smsOutbox),
+          def(Icons.send_outlined, Icons.send, t.sendSmsTitle),
+          def(Icons.contacts_outlined, Icons.contacts, t.phoneBook),
+          def(Icons.settings_outlined, Icons.settings, t.smsSettings),
+        ];
+        const smsScreenIds = <String>[
+          'inbox',
+          'outbox',
+          'send',
+          'phonebook',
+          'settings',
+        ];
         final firewallDef = def(
           Icons.shield_outlined,
           Icons.shield,
@@ -302,7 +325,11 @@ class _HomeShellViewState extends State<_HomeShellView> {
               value: radioBloc,
               child: RadioPage(screenId: screenId),
             ),
-          SmsPage(client: client),
+          for (final screenId in smsScreenIds)
+            BlocProvider<SmsBloc>.value(
+              value: smsBloc,
+              child: SmsPage(screenId: screenId),
+            ),
           FirewallPage(client: client),
           AdvancePage(client: client),
           SystemPage(client: client),
@@ -316,7 +343,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
           for (final item in networkItems) item.label,
           for (final item in wifiItems) item.label,
           for (final item in radioItems) item.label,
-          smsDef.label,
+          for (final item in smsItems) item.label,
           firewallDef.label,
           advanceDef.label,
           systemDef.label,
@@ -393,7 +420,17 @@ class _HomeShellViewState extends State<_HomeShellView> {
                 _buildDrawerItem(context: context, state: state, def: item),
             ],
           ),
-          _buildDrawerItem(context: context, state: state, def: smsDef),
+          ExpansionTile(
+            initiallyExpanded: smsItems.any((item) {
+              return item.index == state.index;
+            }),
+            leading: const Icon(Icons.sms_outlined),
+            title: Text(t.sms),
+            children: [
+              for (final item in smsItems)
+                _buildDrawerItem(context: context, state: state, def: item),
+            ],
+          ),
           _buildDrawerItem(context: context, state: state, def: firewallDef),
           _buildDrawerItem(context: context, state: state, def: advanceDef),
           _buildDrawerItem(context: context, state: state, def: systemDef),

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
-import 'package:zlt_x28/http/base_http_client.dart';
-import 'package:zlt_x28/http/sms_api.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/models/sms_list_response.dart';
 import 'package:zlt_x28/views/sms/bloc/sms_bloc.dart';
@@ -10,18 +8,13 @@ import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
 
 class SmsPage extends StatelessWidget {
-  const SmsPage({super.key, required this.client});
+  const SmsPage({super.key, required this.screenId});
 
-  final BaseHttpClient client;
+  final String screenId;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SmsBloc>(
-      create: (context) {
-        return SmsBloc(smsApi: SmsApi(client))..add(const SmsStarted());
-      },
-      child: const _SmsView(),
-    );
+    return _SmsView(screenId: screenId);
   }
 }
 
@@ -119,7 +112,9 @@ class SmsMessageDialog extends StatelessWidget {
 }
 
 class _SmsView extends StatefulWidget {
-  const _SmsView();
+  const _SmsView({required this.screenId});
+
+  final String screenId;
 
   @override
   State<_SmsView> createState() {
@@ -536,6 +531,306 @@ class _SmsViewState extends State<_SmsView> {
     );
   }
 
+  List<Widget> _childrenFor(
+    String screenId,
+    BuildContext context,
+    SmsState state,
+    AppLocalizations t,
+  ) {
+    switch (screenId) {
+      case 'inbox':
+        return <Widget>[
+          SectionCard(
+            title: t.smsInboxInfo,
+            trailing: IconButton(
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.smsInboxInfo,
+                  data: state.smsInfo,
+                );
+              },
+              icon: const Icon(Icons.code),
+            ),
+            child: Column(
+              children: [
+                InfoRow(
+                  label: t.smsUnread,
+                  value: _txt(state.smsInfo['local_unread']),
+                ),
+                InfoRow(
+                  label: 'Inbox Unread',
+                  value: _txt(state.smsInfo['sms_unread_nums']),
+                ),
+                InfoRow(
+                  label: 'Inbox Count',
+                  value: _txt(state.smsInfo['sms_dev_unread_num']),
+                ),
+                InfoRow(
+                  label: 'Outbox Count',
+                  value: _txt(state.smsInfo['sms_dev_outbox_num']),
+                ),
+                InfoRow(
+                  label: 'Drafts',
+                  value: _txt(state.smsInfo['sms_dev_drafts_num']),
+                ),
+              ],
+            ),
+          ),
+          _messagesCard(
+            context,
+            title: t.smsInbox,
+            entries: state.inbox,
+            isInbox: true,
+          ),
+        ];
+      case 'settings':
+        return <Widget>[
+          SectionCard(
+            title: t.smsSettings,
+            subtitle: t.currentSettings,
+            trailing: IconButton(
+              icon: const Icon(Icons.code),
+              onPressed: () {
+                UiHelpers.showJsonDialog(
+                  context,
+                  title: t.smsSettings,
+                  data: state.smsSetting,
+                );
+              },
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.smsFunctionSwitch),
+                  value: _smsSwOn,
+                  onChanged: state.actionLoading
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _smsSwOn = value;
+                          });
+                        },
+                ),
+                _settingTextField(
+                  _dmCscaController,
+                  t.smsCenterNumber,
+                  enabled: _smscEnabled && !state.actionLoading,
+                ),
+                const SizedBox(height: 12),
+                _settingTextField(
+                  _maxSizeController,
+                  t.smsMaxSize,
+                  enabled: !state.actionLoading,
+                ),
+                const SizedBox(height: 12),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('redirect_sw'),
+                  value: _redirectSwOn,
+                  onChanged: state.actionLoading
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _redirectSwOn = value;
+                          });
+                        },
+                ),
+                _settingTextField(
+                  _redirectPhoneController,
+                  t.redirectPhone,
+                  enabled: !state.actionLoading,
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: state.actionLoading
+                      ? null
+                      : () {
+                          final setting =
+                              Map<String, dynamic>.from(state.smsSetting)
+                                ..remove('success')
+                                ..remove('cmd')
+                                ..remove('message');
+                          setting['smsSw'] = _smsSwOn ? '1' : '0';
+                          if (_smscEnabled) {
+                            setting['dmCsca'] = _dmCscaController.text.trim();
+                          }
+                          setting['maxSize'] = _maxSizeController.text.trim();
+                          setting['redirect_sw'] = _redirectSwOn ? '1' : '0';
+                          setting['redirect_phone'] = _redirectPhoneController
+                              .text
+                              .trim();
+                          context.read<SmsBloc>().add(
+                            SmsSettingApplied(setting),
+                          );
+                        },
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(
+                    state.actionLoading ? t.loading : t.applySettings,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ];
+      case 'outbox':
+        return <Widget>[
+          _messagesCard(
+            context,
+            title: t.smsOutbox,
+            entries: state.outbox,
+            isInbox: false,
+          ),
+        ];
+      case 'phonebook':
+        return <Widget>[
+          SectionCard(
+            title: t.phoneBook,
+            subtitle: '${state.phoneBookTotal}',
+            trailing: TextButton.icon(
+              onPressed: state.actionLoading
+                  ? null
+                  : () {
+                      _showContactDialog(context, null);
+                    },
+              icon: const Icon(Icons.person_add_outlined),
+              label: Text(t.addContact),
+            ),
+            child: state.phoneBook.isEmpty
+                ? Text(t.noData)
+                : Column(
+                    children: [
+                      for (final entry in state.phoneBook)
+                        if (entry is Map)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.person_outline),
+                            title: Text(_txt(entry['name'])),
+                            subtitle: Text(
+                              '${_rawStr(entry['mobilNumber'])} ${_rawStr(entry['group'])}',
+                            ),
+                            trailing: Wrap(
+                              spacing: 4,
+                              children: [
+                                IconButton(
+                                  tooltip: t.edit,
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: state.actionLoading
+                                      ? null
+                                      : () {
+                                          _showContactDialog(
+                                            context,
+                                            Map<String, dynamic>.from(entry),
+                                          );
+                                        },
+                                ),
+                                IconButton(
+                                  tooltip: t.delete,
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: state.actionLoading
+                                      ? null
+                                      : () {
+                                          _confirmDeleteContact(context, entry);
+                                        },
+                                ),
+                              ],
+                            ),
+                            onTap: state.actionLoading
+                                ? null
+                                : () {
+                                    _showContactDialog(
+                                      context,
+                                      Map<String, dynamic>.from(entry),
+                                    );
+                                  },
+                          ),
+                    ],
+                  ),
+          ),
+        ];
+      case 'send':
+        return <Widget>[
+          SectionCard(
+            title: t.sendSmsTitle,
+            subtitle: t.smsTools,
+            child: Column(
+              children: [
+                TextField(
+                  controller: _phoneController,
+                  decoration: InputDecoration(labelText: t.phoneNumber),
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _messageController,
+                  minLines: 3,
+                  maxLines: 5,
+                  decoration: InputDecoration(labelText: t.message),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: state.actionLoading
+                        ? null
+                        : () {
+                            final number = _phoneController.text.trim();
+                            final message = _messageController.text.trim();
+                            if (number.isEmpty || message.isEmpty) {
+                              context.showError(
+                                message: 'Phone and message are required',
+                              );
+                              return;
+                            }
+                            context.read<SmsBloc>().add(
+                              SmsSent(number: number, message: message),
+                            );
+                          },
+                    icon: const Icon(Icons.send),
+                    label: Text(state.actionLoading ? t.loading : t.send),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SectionCard(
+            title: t.ussdTitle,
+            child: Column(
+              children: [
+                TextField(
+                  controller: _ussdController,
+                  decoration: InputDecoration(labelText: t.ussdCode),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: state.actionLoading
+                        ? null
+                        : () {
+                            final code = _ussdController.text.trim();
+                            if (code.isEmpty) {
+                              context.showError(
+                                message: 'USSD code is required',
+                              );
+                              return;
+                            }
+                            context.read<SmsBloc>().add(UssdSent(code));
+                          },
+                    child: Text(t.send),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ];
+      default:
+        return const <Widget>[];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -588,289 +883,7 @@ class _SmsViewState extends State<_SmsView> {
           },
           child: ListView(
             padding: const EdgeInsets.all(16),
-            children: [
-              SectionCard(
-                title: t.smsInboxInfo,
-                trailing: IconButton(
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.smsInboxInfo,
-                      data: state.smsInfo,
-                    );
-                  },
-                  icon: const Icon(Icons.code),
-                ),
-                child: Column(
-                  children: [
-                    InfoRow(
-                      label: t.smsUnread,
-                      value: _txt(state.smsInfo['local_unread']),
-                    ),
-                    InfoRow(
-                      label: 'Inbox Unread',
-                      value: _txt(state.smsInfo['sms_unread_nums']),
-                    ),
-                    InfoRow(
-                      label: 'Inbox Count',
-                      value: _txt(state.smsInfo['sms_dev_unread_num']),
-                    ),
-                    InfoRow(
-                      label: 'Outbox Count',
-                      value: _txt(state.smsInfo['sms_dev_outbox_num']),
-                    ),
-                    InfoRow(
-                      label: 'Drafts',
-                      value: _txt(state.smsInfo['sms_dev_drafts_num']),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.smsSettings,
-                subtitle: t.currentSettings,
-                trailing: IconButton(
-                  icon: const Icon(Icons.code),
-                  onPressed: () {
-                    UiHelpers.showJsonDialog(
-                      context,
-                      title: t.smsSettings,
-                      data: state.smsSetting,
-                    );
-                  },
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.smsFunctionSwitch),
-                      value: _smsSwOn,
-                      onChanged: state.actionLoading
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _smsSwOn = value;
-                              });
-                            },
-                    ),
-                    _settingTextField(
-                      _dmCscaController,
-                      t.smsCenterNumber,
-                      enabled: _smscEnabled && !state.actionLoading,
-                    ),
-                    const SizedBox(height: 12),
-                    _settingTextField(
-                      _maxSizeController,
-                      t.smsMaxSize,
-                      enabled: !state.actionLoading,
-                    ),
-                    const SizedBox(height: 12),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('redirect_sw'),
-                      value: _redirectSwOn,
-                      onChanged: state.actionLoading
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _redirectSwOn = value;
-                              });
-                            },
-                    ),
-                    _settingTextField(
-                      _redirectPhoneController,
-                      t.redirectPhone,
-                      enabled: !state.actionLoading,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: state.actionLoading
-                          ? null
-                          : () {
-                              final setting =
-                                  Map<String, dynamic>.from(state.smsSetting)
-                                    ..remove('success')
-                                    ..remove('cmd')
-                                    ..remove('message');
-                              setting['smsSw'] = _smsSwOn ? '1' : '0';
-                              if (_smscEnabled) {
-                                setting['dmCsca'] = _dmCscaController.text
-                                    .trim();
-                              }
-                              setting['maxSize'] = _maxSizeController.text
-                                  .trim();
-                              setting['redirect_sw'] = _redirectSwOn
-                                  ? '1'
-                                  : '0';
-                              setting['redirect_phone'] =
-                                  _redirectPhoneController.text.trim();
-                              context.read<SmsBloc>().add(
-                                SmsSettingApplied(setting),
-                              );
-                            },
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(
-                        state.actionLoading ? t.loading : t.applySettings,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _messagesCard(
-                context,
-                title: t.smsInbox,
-                entries: state.inbox,
-                isInbox: true,
-              ),
-              _messagesCard(
-                context,
-                title: t.smsOutbox,
-                entries: state.outbox,
-                isInbox: false,
-              ),
-              SectionCard(
-                title: t.phoneBook,
-                subtitle: '${state.phoneBookTotal}',
-                trailing: TextButton.icon(
-                  onPressed: state.actionLoading
-                      ? null
-                      : () {
-                          _showContactDialog(context, null);
-                        },
-                  icon: const Icon(Icons.person_add_outlined),
-                  label: Text(t.addContact),
-                ),
-                child: state.phoneBook.isEmpty
-                    ? Text(t.noData)
-                    : Column(
-                        children: [
-                          for (final entry in state.phoneBook)
-                            if (entry is Map)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: const Icon(Icons.person_outline),
-                                title: Text(_txt(entry['name'])),
-                                subtitle: Text(
-                                  '${_rawStr(entry['mobilNumber'])} ${_rawStr(entry['group'])}',
-                                ),
-                                trailing: Wrap(
-                                  spacing: 4,
-                                  children: [
-                                    IconButton(
-                                      tooltip: t.edit,
-                                      icon: const Icon(Icons.edit_outlined),
-                                      onPressed: state.actionLoading
-                                          ? null
-                                          : () {
-                                              _showContactDialog(
-                                                context,
-                                                Map<String, dynamic>.from(
-                                                  entry,
-                                                ),
-                                              );
-                                            },
-                                    ),
-                                    IconButton(
-                                      tooltip: t.delete,
-                                      icon: const Icon(Icons.delete_outline),
-                                      onPressed: state.actionLoading
-                                          ? null
-                                          : () {
-                                              _confirmDeleteContact(
-                                                context,
-                                                entry,
-                                              );
-                                            },
-                                    ),
-                                  ],
-                                ),
-                                onTap: state.actionLoading
-                                    ? null
-                                    : () {
-                                        _showContactDialog(
-                                          context,
-                                          Map<String, dynamic>.from(entry),
-                                        );
-                                      },
-                              ),
-                        ],
-                      ),
-              ),
-              SectionCard(
-                title: t.sendSmsTitle,
-                subtitle: t.smsTools,
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _phoneController,
-                      decoration: InputDecoration(labelText: t.phoneNumber),
-                      keyboardType: TextInputType.phone,
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _messageController,
-                      minLines: 3,
-                      maxLines: 5,
-                      decoration: InputDecoration(labelText: t.message),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: state.actionLoading
-                            ? null
-                            : () {
-                                final number = _phoneController.text.trim();
-                                final message = _messageController.text.trim();
-                                if (number.isEmpty || message.isEmpty) {
-                                  context.showError(
-                                    message: 'Phone and message are required',
-                                  );
-                                  return;
-                                }
-                                context.read<SmsBloc>().add(
-                                  SmsSent(number: number, message: message),
-                                );
-                              },
-                        icon: const Icon(Icons.send),
-                        label: Text(state.actionLoading ? t.loading : t.send),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SectionCard(
-                title: t.ussdTitle,
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _ussdController,
-                      decoration: InputDecoration(labelText: t.ussdCode),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: state.actionLoading
-                            ? null
-                            : () {
-                                final code = _ussdController.text.trim();
-                                if (code.isEmpty) {
-                                  context.showError(
-                                    message: 'USSD code is required',
-                                  );
-                                  return;
-                                }
-                                context.read<SmsBloc>().add(UssdSent(code));
-                              },
-                        child: Text(t.send),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            children: _childrenFor(widget.screenId, context, state, t),
           ),
         );
       },

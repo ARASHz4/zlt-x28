@@ -478,5 +478,6 @@
   "pppPassword": "PPP Password",
   "viewPassword": "Show password",
   "hidePassword": "Hide password",
-  "uptime": "Uptime"
+  "uptime": "Uptime",
+  "temperature": "Temperature"
 }

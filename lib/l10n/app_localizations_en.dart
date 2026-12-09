@@ -1454,4 +1454,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uptime => 'Uptime';
+
+  @override
+  String get temperature => 'Temperature';
 }

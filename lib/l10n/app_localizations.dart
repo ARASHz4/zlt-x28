@@ -2971,6 +2971,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Uptime'**
   String get uptime;
+
+  /// No description provided for @temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature'**
+  String get temperature;
 }
 
 class _AppLocalizationsDelegate

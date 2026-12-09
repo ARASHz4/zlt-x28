@@ -48,6 +48,28 @@ class _OverviewView extends StatelessWidget {
     return text;
   }
 
+  String _formatTemperature(dynamic value) {
+    final temp = int.tryParse(value?.toString().trim() ?? '');
+    if (temp == null) {
+      return '-';
+    }
+    return '$temp\u00B0C';
+  }
+
+  Color? _temperatureColor(dynamic value) {
+    final temp = int.tryParse(value?.toString().trim() ?? '');
+    if (temp == null) {
+      return null;
+    }
+    if (temp >= 75) {
+      return Colors.red;
+    }
+    if (temp >= 60) {
+      return Colors.orange;
+    }
+    return null;
+  }
+
   String _formatUptime(dynamic value) {
     final seconds = int.tryParse(value?.toString().trim() ?? '');
     if (seconds == null || seconds <= 0) {
@@ -151,6 +173,16 @@ class _OverviewView extends StatelessWidget {
                         label: t.uptime,
                         value: _formatUptime(state.sysStatus['uptime']),
                         icon: Icons.timer_outlined,
+                      ),
+                      MetricTile(
+                        label: t.temperature,
+                        value: _formatTemperature(
+                          state.deviceInfo['device_temperature'],
+                        ),
+                        icon: Icons.thermostat_outlined,
+                        color: _temperatureColor(
+                          state.deviceInfo['device_temperature'],
+                        ),
                       ),
                       MetricTile(
                         label: t.connection,

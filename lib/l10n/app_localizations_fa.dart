@@ -1454,4 +1454,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get uptime => 'مدت روشن بودن';
+
+  @override
+  String get temperature => 'دمای دستگاه';
 }

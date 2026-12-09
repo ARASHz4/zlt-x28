@@ -478,5 +478,6 @@
   "pppPassword": "گذرواژه PPP",
   "viewPassword": "نمایش گذرواژه",
   "hidePassword": "پنهان‌کردن گذرواژه",
-  "uptime": "مدت روشن بودن"
+  "uptime": "مدت روشن بودن",
+  "temperature": "دمای دستگاه"
 }

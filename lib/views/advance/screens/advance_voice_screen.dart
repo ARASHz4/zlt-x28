@@ -335,58 +335,58 @@ class _AdvanceVoiceScreenState extends State<AdvanceVoiceScreen> {
 
   Map<String, dynamic> _rawFor(String id, AdvanceState state) {
     if (id == 'ueConfig') {
-      return state.ueConfig;
+      return state.ueConfig.toJson();
     }
     if (id == 'warmControl') {
-      return state.warmControl;
+      return state.warmControl.toJson();
     }
     if (id == 'snmp') {
-      return state.snmp;
+      return state.snmp.toJson();
     }
     if (id == 'tr069') {
-      return state.tr069;
+      return state.tr069.toJson();
     }
     if (id == 'tr369') {
-      return state.tr369;
+      return state.tr369.toJson();
     }
     if (id == 'portal') {
-      return state.portal;
+      return state.portal.toJson();
     }
     if (id == 'telecomDm') {
-      return state.telecomDm;
+      return state.telecomDm.toJson();
     }
     if (id == 'linkDm') {
-      return state.linkDm;
+      return state.linkDm.toJson();
     }
     if (id == 'mqtt') {
-      return state.mqtt;
+      return state.mqtt.toJson();
     }
     if (id == 'ddns') {
-      return state.ddns;
+      return state.ddns.toJson();
     }
     if (id == 'sipAlg') {
-      return state.sipAlg;
+      return state.sipAlg.toJson();
     }
     if (id == 'vpnGeneric') {
-      return state.vpnGeneric;
+      return state.vpnGeneric.toJson();
     }
     if (id == 'gre') {
-      return state.gre;
+      return state.gre.toJson();
     }
     if (id == 'vxlan') {
-      return state.vxlan;
+      return state.vxlan.toJson();
     }
     if (id == 'ipsec') {
-      return state.ipsec;
+      return state.ipsec.toJson();
     }
     if (id == 'voiceBasic') {
-      return state.voiceBasic;
+      return state.voiceBasic.toJson();
     }
     if (id == 'voiceAdvance') {
-      return state.voiceAdvance;
+      return state.voiceAdvance.toJson();
     }
     if (id == 'voipAdvance') {
-      return state.voipAdvance;
+      return state.voipAdvance.toJson();
     }
     return const <String, dynamic>{};
   }
@@ -670,7 +670,7 @@ class _AdvanceVoiceScreenState extends State<AdvanceVoiceScreen> {
                 context,
                 spec: _specById('voiceBasic'),
                 sectionKey: _keyFor('voiceBasic'),
-                raw: state.voiceBasic,
+                raw: state.voiceBasic.toJson(),
                 busy: busy,
                 onApply: () {
                   _applyGeneric(context, 'voiceBasic', state);
@@ -679,15 +679,15 @@ class _AdvanceVoiceScreenState extends State<AdvanceVoiceScreen> {
                   children: [
                     InfoRow(
                       label: 'voipRegStatus',
-                      value: _txt(state.voiceBasic['voipRegStatus']),
+                      value: _txt(state.voiceBasic.voipRegStatus),
                     ),
                     InfoRow(
                       label: 'volteRegStatus',
-                      value: _txt(state.voiceBasic['volteRegStatus']),
+                      value: _txt(state.voiceBasic.volteRegStatus),
                     ),
                     InfoRow(
                       label: 'voipAuthStatus',
-                      value: _txt(state.voiceBasic['voipAuthStatus']),
+                      value: _txt(state.voiceBasic.voipAuthStatus),
                     ),
                   ],
                 ),
@@ -696,7 +696,7 @@ class _AdvanceVoiceScreenState extends State<AdvanceVoiceScreen> {
                 context,
                 spec: _specById('voiceAdvance'),
                 sectionKey: _keyFor('voiceAdvance'),
-                raw: state.voiceAdvance,
+                raw: state.voiceAdvance.toJson(),
                 busy: busy,
                 onApply: () {
                   _applyGeneric(context, 'voiceAdvance', state);
@@ -706,7 +706,7 @@ class _AdvanceVoiceScreenState extends State<AdvanceVoiceScreen> {
                 context,
                 spec: _specById('voipAdvance'),
                 sectionKey: _keyFor('voipAdvance'),
-                raw: state.voipAdvance,
+                raw: state.voipAdvance.toJson(),
                 busy: busy,
                 onApply: () {
                   _applyGeneric(context, 'voipAdvance', state);

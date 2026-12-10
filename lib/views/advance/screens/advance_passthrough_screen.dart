@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/advance/bloc/advance_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/multi_ip_passthrough.dart';
 
 class AdvancePassthroughScreen extends StatefulWidget {
   const AdvancePassthroughScreen({super.key});
@@ -19,7 +20,7 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
   bool _ipPassOn = false;
   final TextEditingController _ipPassMacController = TextEditingController();
   String _ipPassMode = '0';
-  List<Map<String, dynamic>> _multiIpEntries = <Map<String, dynamic>>[];
+  List<MultiIpPassthroughEntry> _multiIpEntries = <MultiIpPassthroughEntry>[];
   bool _seeded = false;
 
   @override
@@ -99,17 +100,15 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
     );
   }
 
-  Future<Map<String, dynamic>?> _showMultiIpDialog(
+  Future<MultiIpPassthroughEntry?> _showMultiIpDialog(
     BuildContext context,
-    Map<String, dynamic>? initial,
+    MultiIpPassthroughEntry? initial,
   ) async {
     final t = AppLocalizations.of(context)!;
-    final modeController = TextEditingController(
-      text: _rawStr(initial?['mode']),
-    );
-    final macController = TextEditingController(text: _rawStr(initial?['mac']));
-    var flagValue = initial?['flag'] == true;
-    final result = await showDialog<Map<String, dynamic>>(
+    final modeController = TextEditingController(text: _rawStr(initial?.mode));
+    final macController = TextEditingController(text: _rawStr(initial?.mac));
+    var flagValue = initial?.flag == true;
+    final result = await showDialog<MultiIpPassthroughEntry>(
       context: context,
       builder: (dialogContext) {
         return StatefulBuilder(
@@ -144,11 +143,13 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                 ),
                 FilledButton(
                   onPressed: () {
-                    dialogContext.navigatorPop(<String, dynamic>{
-                      'flag': flagValue,
-                      'mode': modeController.text.trim(),
-                      'mac': macController.text.trim(),
-                    });
+                    dialogContext.navigatorPop(
+                      MultiIpPassthroughEntry(
+                        flag: flagValue,
+                        mode: modeController.text.trim(),
+                        mac: macController.text.trim(),
+                      ),
+                    );
                   },
                   child: Text(t.confirm),
                 ),
@@ -209,21 +210,14 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _ipPassOn = _isOn(state.ipPassthrough['ipPassSwitch']);
-    _ipPassMacController.text = _rawStr(state.ipPassthrough['mac']);
-    _ipPassMode = _rawStr(state.ipPassthrough['mode']).isEmpty
+    _ipPassOn = _isOn(state.ipPassthrough.ipPassSwitch);
+    _ipPassMacController.text = _rawStr(state.ipPassthrough.mac);
+    _ipPassMode = _rawStr(state.ipPassthrough.mode).isEmpty
         ? '0'
-        : _rawStr(state.ipPassthrough['mode']);
-    _multiIpEntries = <Map<String, dynamic>>[];
-    final multiNum =
-        int.tryParse(_rawStr(state.multiIpPassthrough['multiPassNum'])) ?? 0;
-    for (var i = 1; i <= multiNum; i++) {
-      _multiIpEntries.add(<String, dynamic>{
-        'flag': _isOn(state.multiIpPassthrough['ipPassFlag$i']),
-        'mode': _rawStr(state.multiIpPassthrough['mode$i']),
-        'mac': _rawStr(state.multiIpPassthrough['ipPassMac$i']),
-      });
-    }
+        : _rawStr(state.ipPassthrough.mode);
+    _multiIpEntries = List<MultiIpPassthroughEntry>.from(
+      state.multiIpPassthrough.entries,
+    );
     _seeded = true;
   }
 
@@ -267,7 +261,7 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                   children: [
                     InfoRow(
                       label: 'networkMode',
-                      value: _txt(state.ipPassthrough['networkMode']),
+                      value: _txt(state.ipPassthrough.networkMode),
                     ),
                     Text(
                       t.ipPassWarning,
@@ -314,7 +308,7 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                       if (!confirmed || !context.mounted) {
                         return;
                       }
-                      final data = _withoutMeta(state.ipPassthrough);
+                      final data = _withoutMeta(state.ipPassthrough.toJson());
                       data['ipPassSwitch'] = _ipPassOn ? '1' : '0';
                       data['ipPassMac'] = _ipPassMacController.text.trim();
                       data['mode'] = _ipPassMode;
@@ -360,13 +354,13 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(
-                            _multiIpEntries[i]['flag'] == true
+                            _multiIpEntries[i].flag == true
                                 ? Icons.check_circle_outline
                                 : Icons.cancel_outlined,
                           ),
-                          title: Text(_txt(_multiIpEntries[i]['mac'])),
+                          title: Text(_txt(_multiIpEntries[i].mac)),
                           subtitle: Text(
-                            'mode: ${_rawStr(_multiIpEntries[i]['mode'])}',
+                            'mode: ${_rawStr(_multiIpEntries[i].mode)}',
                           ),
                           trailing: Wrap(
                             spacing: 4,
@@ -404,15 +398,17 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                         ),
                     const SizedBox(height: 12),
                     _applyButton(busy, () {
-                      final data = _withoutMeta(state.multiIpPassthrough);
+                      final data = _withoutMeta(
+                        state.multiIpPassthrough.toJson(),
+                      );
                       data['multiPassNum'] = _multiIpEntries.length.toString();
                       for (var i = 0; i < _multiIpEntries.length; i++) {
                         final entry = _multiIpEntries[i];
-                        data['ipPassFlag${i + 1}'] = entry['flag'] == true
+                        data['ipPassFlag${i + 1}'] = entry.flag == true
                             ? '1'
                             : '0';
-                        data['mode${i + 1}'] = _rawStr(entry['mode']);
-                        data['ipPassMac${i + 1}'] = _rawStr(entry['mac']);
+                        data['mode${i + 1}'] = _rawStr(entry.mode);
+                        data['ipPassMac${i + 1}'] = _rawStr(entry.mac);
                       }
                       context.read<AdvanceBloc>().add(
                         MultiIpPassthroughApplied(data),

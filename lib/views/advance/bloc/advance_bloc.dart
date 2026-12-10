@@ -2,6 +2,36 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/advance_api.dart';
 import 'package:zlt_x28/http/models/http_error.dart';
+import 'package:zlt_x28/models/display_solution.dart';
+import 'package:zlt_x28/models/ue_config.dart';
+import 'package:zlt_x28/models/rsrp_threshold.dart';
+import 'package:zlt_x28/models/warm_control.dart';
+import 'package:zlt_x28/models/sleep_settings.dart';
+import 'package:zlt_x28/models/snmp.dart';
+import 'package:zlt_x28/models/tr069.dart';
+import 'package:zlt_x28/models/tr369.dart';
+import 'package:zlt_x28/models/portal.dart';
+import 'package:zlt_x28/models/one_net.dart';
+import 'package:zlt_x28/models/dm_platform.dart';
+import 'package:zlt_x28/models/telecom_dm.dart';
+import 'package:zlt_x28/models/link_dm.dart';
+import 'package:zlt_x28/models/mqtt.dart';
+import 'package:zlt_x28/models/ip_passthrough.dart';
+import 'package:zlt_x28/models/multi_ip_passthrough.dart';
+import 'package:zlt_x28/models/ddns.dart';
+import 'package:zlt_x28/models/sip_alg.dart';
+import 'package:zlt_x28/models/pci_lock.dart';
+import 'package:zlt_x28/models/vpn_generic.dart';
+import 'package:zlt_x28/models/l2tpv3.dart';
+import 'package:zlt_x28/models/gre.dart';
+import 'package:zlt_x28/models/ipsec.dart';
+import 'package:zlt_x28/models/vxlan.dart';
+import 'package:zlt_x28/models/voice_advance.dart';
+import 'package:zlt_x28/models/voice_basic.dart';
+import 'package:zlt_x28/models/voip_advance.dart';
+import 'package:zlt_x28/models/antenna_status.dart';
+import 'package:zlt_x28/models/ipsec_status.dart';
+import 'package:zlt_x28/models/pci_scan.dart';
 
 part 'advance_event.dart';
 part 'advance_state.dart';
@@ -138,40 +168,37 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(
         loading: false,
-        displaySolution:
-            displaySolutionRes.data?.toJson() ?? const <String, dynamic>{},
-        ueConfig: ueConfigRes.data?.toJson() ?? const <String, dynamic>{},
-        rsrpThreshold:
-            rsrpThresholdRes.data?.toJson() ?? const <String, dynamic>{},
-        warmControl: warmControlRes.data?.toJson() ?? const <String, dynamic>{},
-        sleep: sleepRes.data?.toJson() ?? const <String, dynamic>{},
-        snmp: snmpRes.data?.toJson() ?? const <String, dynamic>{},
-        tr069: tr069Res.data?.toJson() ?? const <String, dynamic>{},
-        tr369: tr369Res.data?.toJson() ?? const <String, dynamic>{},
-        portal: portalRes.data?.toJson() ?? const <String, dynamic>{},
-        oneNet: oneNetRes.data?.toJson() ?? const <String, dynamic>{},
-        dmPlatform: dmPlatformRes.data?.toJson() ?? const <String, dynamic>{},
-        telecomDm: telecomDmRes.data?.toJson() ?? const <String, dynamic>{},
-        linkDm: linkDmRes.data?.toJson() ?? const <String, dynamic>{},
-        mqtt: mqttRes.data?.toJson() ?? const <String, dynamic>{},
-        ipPassthrough:
-            ipPassthroughRes.data?.toJson() ?? const <String, dynamic>{},
+        displaySolution: displaySolutionRes.data ?? const DisplaySolution(),
+        ueConfig: ueConfigRes.data ?? const UeConfig(),
+        rsrpThreshold: rsrpThresholdRes.data ?? const RsrpThreshold(),
+        warmControl: warmControlRes.data ?? const WarmControl(),
+        sleep: sleepRes.data ?? const SleepSettings(),
+        snmp: snmpRes.data ?? const Snmp(),
+        tr069: tr069Res.data ?? const Tr069(),
+        tr369: tr369Res.data ?? const Tr369(),
+        portal: portalRes.data ?? const Portal(),
+        oneNet: oneNetRes.data ?? const OneNet(),
+        dmPlatform: dmPlatformRes.data ?? const DmPlatform(),
+        telecomDm: telecomDmRes.data ?? const TelecomDm(),
+        linkDm: linkDmRes.data ?? const LinkDm(),
+        mqtt: mqttRes.data ?? const MqttSettings(),
+        ipPassthrough: ipPassthroughRes.data ?? const IpPassthrough(),
         multiIpPassthrough:
-            multiIpPassthroughRes.data?.toJson() ?? const <String, dynamic>{},
-        ddns: ddnsRes.data?.toJson() ?? const <String, dynamic>{},
-        sipAlg: sipAlgRes.data?.toJson() ?? const <String, dynamic>{},
-        pciLock: pciLockRes.data?.toJson() ?? const <String, dynamic>{},
-        vpnGeneric: vpnGenericRes.data?.toJson() ?? const <String, dynamic>{},
-        l2tpv3: l2tpv3Res.data?.toJson() ?? const <String, dynamic>{},
-        gre: greRes.data?.toJson() ?? const <String, dynamic>{},
-        ipsec: ipsecRes.data?.toJson() ?? const <String, dynamic>{},
-        vxlan: vxlanRes.data?.toJson() ?? const <String, dynamic>{},
-        voiceAdvance:
-            voiceAdvanceRes.data?.toJson() ?? const <String, dynamic>{},
-        voiceBasic: voiceBasicRes.data?.toJson() ?? const <String, dynamic>{},
-        voipAdvance: voipAdvanceRes.data?.toJson() ?? const <String, dynamic>{},
-        antenna: antennaRes.data?.toJson() ?? const <String, dynamic>{},
-        ipsecStatus: ipsecStatusRes.data?.toJson() ?? const <String, dynamic>{},
+            multiIpPassthroughRes.data ?? const MultiIpPassthrough(),
+        ddns: ddnsRes.data ?? const Ddns(),
+        sipAlg: sipAlgRes.data ?? const SipAlg(),
+        pciLock: pciLockRes.data ?? const PciLock(),
+        vpnGeneric: vpnGenericRes.data ?? const VpnGeneric(),
+        l2tpv3: l2tpv3Res.data ?? const L2tpv3(),
+        gre: greRes.data ?? const Gre(),
+        ipsec: ipsecRes.data ?? const Ipsec(),
+        vxlan: vxlanRes.data ?? const Vxlan(),
+        voiceAdvance: voiceAdvanceRes.data ?? const VoiceAdvance(),
+        voiceBasic: voiceBasicRes.data ?? const VoiceBasic(),
+        voipAdvance: voipAdvanceRes.data ?? const VoipAdvance(),
+        antenna: antennaRes.data ?? const AntennaStatus(),
+        ipsecStatus:
+            ipsecStatusRes.data ?? const IpsecStatus(<String, dynamic>{}),
         errorMessage: err,
         clearError: err == null,
       ),
@@ -518,7 +545,7 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(
         actionLoading: false,
-        pciScan: res.data!.toJson(),
+        pciScan: res.data ?? const PciScan(),
         successMessage: 'pci_scanned',
         clearError: true,
       ),

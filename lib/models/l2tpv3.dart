@@ -1,0 +1,63 @@
+class L2tpEntry {
+  const L2tpEntry({this.name, this.localIP, this.peerIP});
+
+  final String? name;
+  final String? localIP;
+  final String? peerIP;
+
+  factory L2tpEntry.fromJson(Map<String, dynamic> json) {
+    return L2tpEntry(
+      name: json['name']?.toString(),
+      localIP: json['localIP']?.toString(),
+      peerIP: json['peerIP']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final result = <String, dynamic>{};
+    if (name != null) {
+      result['name'] = name;
+    }
+    if (localIP != null) {
+      result['localIP'] = localIP;
+    }
+    if (peerIP != null) {
+      result['peerIP'] = peerIP;
+    }
+    return result;
+  }
+}
+
+class L2tpv3 {
+  const L2tpv3({this.l2tpv3Switch, this.datas = const <L2tpEntry>[]});
+
+  final String? l2tpv3Switch;
+  final List<L2tpEntry> datas;
+
+  factory L2tpv3.fromJson(Map<String, dynamic> json) {
+    final entries = <L2tpEntry>[];
+    final raw = json['datas'];
+    if (raw is List) {
+      for (final item in raw) {
+        if (item is Map) {
+          entries.add(L2tpEntry.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+    }
+    return L2tpv3(
+      l2tpv3Switch: json['l2tpv3Switch']?.toString(),
+      datas: entries,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final result = <String, dynamic>{};
+    if (l2tpv3Switch != null) {
+      result['l2tpv3Switch'] = l2tpv3Switch;
+    }
+    result['datas'] = datas.map((entry) {
+      return entry.toJson();
+    }).toList();
+    return result;
+  }
+}

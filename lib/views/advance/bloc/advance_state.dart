@@ -41,69 +41,69 @@ class AdvanceState extends Equatable {
   const AdvanceState.initial()
     : loading = true,
       actionLoading = false,
-      displaySolution = const <String, dynamic>{},
-      ueConfig = const <String, dynamic>{},
-      rsrpThreshold = const <String, dynamic>{},
-      warmControl = const <String, dynamic>{},
-      sleep = const <String, dynamic>{},
-      snmp = const <String, dynamic>{},
-      tr069 = const <String, dynamic>{},
-      tr369 = const <String, dynamic>{},
-      portal = const <String, dynamic>{},
-      oneNet = const <String, dynamic>{},
-      dmPlatform = const <String, dynamic>{},
-      telecomDm = const <String, dynamic>{},
-      linkDm = const <String, dynamic>{},
-      mqtt = const <String, dynamic>{},
-      ipPassthrough = const <String, dynamic>{},
-      multiIpPassthrough = const <String, dynamic>{},
-      ddns = const <String, dynamic>{},
-      sipAlg = const <String, dynamic>{},
-      pciLock = const <String, dynamic>{},
-      vpnGeneric = const <String, dynamic>{},
-      l2tpv3 = const <String, dynamic>{},
-      gre = const <String, dynamic>{},
-      ipsec = const <String, dynamic>{},
-      vxlan = const <String, dynamic>{},
-      voiceAdvance = const <String, dynamic>{},
-      voiceBasic = const <String, dynamic>{},
-      voipAdvance = const <String, dynamic>{},
-      antenna = const <String, dynamic>{},
-      ipsecStatus = const <String, dynamic>{},
-      pciScan = const <String, dynamic>{},
+      displaySolution = const DisplaySolution(),
+      ueConfig = const UeConfig(),
+      rsrpThreshold = const RsrpThreshold(),
+      warmControl = const WarmControl(),
+      sleep = const SleepSettings(),
+      snmp = const Snmp(),
+      tr069 = const Tr069(),
+      tr369 = const Tr369(),
+      portal = const Portal(),
+      oneNet = const OneNet(),
+      dmPlatform = const DmPlatform(),
+      telecomDm = const TelecomDm(),
+      linkDm = const LinkDm(),
+      mqtt = const MqttSettings(),
+      ipPassthrough = const IpPassthrough(),
+      multiIpPassthrough = const MultiIpPassthrough(),
+      ddns = const Ddns(),
+      sipAlg = const SipAlg(),
+      pciLock = const PciLock(),
+      vpnGeneric = const VpnGeneric(),
+      l2tpv3 = const L2tpv3(),
+      gre = const Gre(),
+      ipsec = const Ipsec(),
+      vxlan = const Vxlan(),
+      voiceAdvance = const VoiceAdvance(),
+      voiceBasic = const VoiceBasic(),
+      voipAdvance = const VoipAdvance(),
+      antenna = const AntennaStatus(),
+      ipsecStatus = const IpsecStatus(<String, dynamic>{}),
+      pciScan = const PciScan(),
       errorMessage = null,
       successMessage = null;
 
-  final Map<String, dynamic> displaySolution;
-  final Map<String, dynamic> ueConfig;
-  final Map<String, dynamic> rsrpThreshold;
-  final Map<String, dynamic> warmControl;
-  final Map<String, dynamic> sleep;
-  final Map<String, dynamic> snmp;
-  final Map<String, dynamic> tr069;
-  final Map<String, dynamic> tr369;
-  final Map<String, dynamic> portal;
-  final Map<String, dynamic> oneNet;
-  final Map<String, dynamic> dmPlatform;
-  final Map<String, dynamic> telecomDm;
-  final Map<String, dynamic> linkDm;
-  final Map<String, dynamic> mqtt;
-  final Map<String, dynamic> ipPassthrough;
-  final Map<String, dynamic> multiIpPassthrough;
-  final Map<String, dynamic> ddns;
-  final Map<String, dynamic> sipAlg;
-  final Map<String, dynamic> pciLock;
-  final Map<String, dynamic> vpnGeneric;
-  final Map<String, dynamic> l2tpv3;
-  final Map<String, dynamic> gre;
-  final Map<String, dynamic> ipsec;
-  final Map<String, dynamic> vxlan;
-  final Map<String, dynamic> voiceAdvance;
-  final Map<String, dynamic> voiceBasic;
-  final Map<String, dynamic> voipAdvance;
-  final Map<String, dynamic> antenna;
-  final Map<String, dynamic> ipsecStatus;
-  final Map<String, dynamic> pciScan;
+  final DisplaySolution displaySolution;
+  final UeConfig ueConfig;
+  final RsrpThreshold rsrpThreshold;
+  final WarmControl warmControl;
+  final SleepSettings sleep;
+  final Snmp snmp;
+  final Tr069 tr069;
+  final Tr369 tr369;
+  final Portal portal;
+  final OneNet oneNet;
+  final DmPlatform dmPlatform;
+  final TelecomDm telecomDm;
+  final LinkDm linkDm;
+  final MqttSettings mqtt;
+  final IpPassthrough ipPassthrough;
+  final MultiIpPassthrough multiIpPassthrough;
+  final Ddns ddns;
+  final SipAlg sipAlg;
+  final PciLock pciLock;
+  final VpnGeneric vpnGeneric;
+  final L2tpv3 l2tpv3;
+  final Gre gre;
+  final Ipsec ipsec;
+  final Vxlan vxlan;
+  final VoiceAdvance voiceAdvance;
+  final VoiceBasic voiceBasic;
+  final VoipAdvance voipAdvance;
+  final AntennaStatus antenna;
+  final IpsecStatus ipsecStatus;
+  final PciScan pciScan;
   final bool loading;
   final bool actionLoading;
   final String? errorMessage;
@@ -112,36 +112,36 @@ class AdvanceState extends Equatable {
   AdvanceState copyWith({
     bool? loading,
     bool? actionLoading,
-    Map<String, dynamic>? displaySolution,
-    Map<String, dynamic>? ueConfig,
-    Map<String, dynamic>? rsrpThreshold,
-    Map<String, dynamic>? warmControl,
-    Map<String, dynamic>? sleep,
-    Map<String, dynamic>? snmp,
-    Map<String, dynamic>? tr069,
-    Map<String, dynamic>? tr369,
-    Map<String, dynamic>? portal,
-    Map<String, dynamic>? oneNet,
-    Map<String, dynamic>? dmPlatform,
-    Map<String, dynamic>? telecomDm,
-    Map<String, dynamic>? linkDm,
-    Map<String, dynamic>? mqtt,
-    Map<String, dynamic>? ipPassthrough,
-    Map<String, dynamic>? multiIpPassthrough,
-    Map<String, dynamic>? ddns,
-    Map<String, dynamic>? sipAlg,
-    Map<String, dynamic>? pciLock,
-    Map<String, dynamic>? vpnGeneric,
-    Map<String, dynamic>? l2tpv3,
-    Map<String, dynamic>? gre,
-    Map<String, dynamic>? ipsec,
-    Map<String, dynamic>? vxlan,
-    Map<String, dynamic>? voiceAdvance,
-    Map<String, dynamic>? voiceBasic,
-    Map<String, dynamic>? voipAdvance,
-    Map<String, dynamic>? antenna,
-    Map<String, dynamic>? ipsecStatus,
-    Map<String, dynamic>? pciScan,
+    DisplaySolution? displaySolution,
+    UeConfig? ueConfig,
+    RsrpThreshold? rsrpThreshold,
+    WarmControl? warmControl,
+    SleepSettings? sleep,
+    Snmp? snmp,
+    Tr069? tr069,
+    Tr369? tr369,
+    Portal? portal,
+    OneNet? oneNet,
+    DmPlatform? dmPlatform,
+    TelecomDm? telecomDm,
+    LinkDm? linkDm,
+    MqttSettings? mqtt,
+    IpPassthrough? ipPassthrough,
+    MultiIpPassthrough? multiIpPassthrough,
+    Ddns? ddns,
+    SipAlg? sipAlg,
+    PciLock? pciLock,
+    VpnGeneric? vpnGeneric,
+    L2tpv3? l2tpv3,
+    Gre? gre,
+    Ipsec? ipsec,
+    Vxlan? vxlan,
+    VoiceAdvance? voiceAdvance,
+    VoiceBasic? voiceBasic,
+    VoipAdvance? voipAdvance,
+    AntennaStatus? antenna,
+    IpsecStatus? ipsecStatus,
+    PciScan? pciScan,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,

@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/advance/bloc/advance_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/l2tpv3.dart';
 
 class _SectionSpec {
   const _SectionSpec(this.id, this.fields, this.switchKeys);
@@ -283,7 +284,7 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
   final Map<String, bool> _switchValues = <String, bool>{};
   final Map<String, GlobalKey> _sectionKeys = <String, GlobalKey>{};
   bool _l2tpSwitch = false;
-  List<Map<String, dynamic>> _l2tpEntries = <Map<String, dynamic>>[];
+  List<L2tpEntry> _l2tpEntries = <L2tpEntry>[];
   bool _seeded = false;
 
   @override
@@ -337,58 +338,58 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
 
   Map<String, dynamic> _rawFor(String id, AdvanceState state) {
     if (id == 'ueConfig') {
-      return state.ueConfig;
+      return state.ueConfig.toJson();
     }
     if (id == 'warmControl') {
-      return state.warmControl;
+      return state.warmControl.toJson();
     }
     if (id == 'snmp') {
-      return state.snmp;
+      return state.snmp.toJson();
     }
     if (id == 'tr069') {
-      return state.tr069;
+      return state.tr069.toJson();
     }
     if (id == 'tr369') {
-      return state.tr369;
+      return state.tr369.toJson();
     }
     if (id == 'portal') {
-      return state.portal;
+      return state.portal.toJson();
     }
     if (id == 'telecomDm') {
-      return state.telecomDm;
+      return state.telecomDm.toJson();
     }
     if (id == 'linkDm') {
-      return state.linkDm;
+      return state.linkDm.toJson();
     }
     if (id == 'mqtt') {
-      return state.mqtt;
+      return state.mqtt.toJson();
     }
     if (id == 'ddns') {
-      return state.ddns;
+      return state.ddns.toJson();
     }
     if (id == 'sipAlg') {
-      return state.sipAlg;
+      return state.sipAlg.toJson();
     }
     if (id == 'vpnGeneric') {
-      return state.vpnGeneric;
+      return state.vpnGeneric.toJson();
     }
     if (id == 'gre') {
-      return state.gre;
+      return state.gre.toJson();
     }
     if (id == 'vxlan') {
-      return state.vxlan;
+      return state.vxlan.toJson();
     }
     if (id == 'ipsec') {
-      return state.ipsec;
+      return state.ipsec.toJson();
     }
     if (id == 'voiceBasic') {
-      return state.voiceBasic;
+      return state.voiceBasic.toJson();
     }
     if (id == 'voiceAdvance') {
-      return state.voiceAdvance;
+      return state.voiceAdvance.toJson();
     }
     if (id == 'voipAdvance') {
-      return state.voipAdvance;
+      return state.voipAdvance.toJson();
     }
     return const <String, dynamic>{};
   }
@@ -614,33 +615,19 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
     });
   }
 
-  List<Map<String, dynamic>> _copyMaps(dynamic value) {
-    final result = <Map<String, dynamic>>[];
-    if (value is List) {
-      for (final item in value) {
-        if (item is Map) {
-          result.add(Map<String, dynamic>.from(item));
-        }
-      }
-    }
-    return result;
-  }
-
-  Future<Map<String, dynamic>?> _showL2tpDialog(
+  Future<L2tpEntry?> _showL2tpDialog(
     BuildContext context,
-    Map<String, dynamic>? initial,
+    L2tpEntry? initial,
   ) async {
     final t = AppLocalizations.of(context)!;
-    final nameController = TextEditingController(
-      text: _rawStr(initial?['name']),
-    );
+    final nameController = TextEditingController(text: _rawStr(initial?.name));
     final localController = TextEditingController(
-      text: _rawStr(initial?['localIP']),
+      text: _rawStr(initial?.localIP),
     );
     final peerController = TextEditingController(
-      text: _rawStr(initial?['peerIP']),
+      text: _rawStr(initial?.peerIP),
     );
-    final result = await showDialog<Map<String, dynamic>>(
+    final result = await showDialog<L2tpEntry>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
@@ -665,11 +652,13 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
             ),
             FilledButton(
               onPressed: () {
-                dialogContext.navigatorPop(<String, dynamic>{
-                  'name': nameController.text.trim(),
-                  'localIP': localController.text.trim(),
-                  'peerIP': peerController.text.trim(),
-                });
+                dialogContext.navigatorPop(
+                  L2tpEntry(
+                    name: nameController.text.trim(),
+                    localIP: localController.text.trim(),
+                    peerIP: peerController.text.trim(),
+                  ),
+                );
               },
               child: Text(t.confirm),
             ),
@@ -687,8 +676,8 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _l2tpSwitch = _isOn(state.l2tpv3['l2tpv3Switch']);
-    _l2tpEntries = _copyMaps(state.l2tpv3['datas']);
+    _l2tpSwitch = _isOn(state.l2tpv3.l2tpv3Switch);
+    _l2tpEntries = List<L2tpEntry>.from(state.l2tpv3.datas);
     for (final section in _controllers.values) {
       for (final controller in section.values) {
         controller.dispose();
@@ -747,7 +736,7 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                 context,
                 spec: _specById('vpnGeneric'),
                 sectionKey: _keyFor('vpnGeneric'),
-                raw: state.vpnGeneric,
+                raw: state.vpnGeneric.toJson(),
                 busy: busy,
                 onApply: () {
                   _applyGeneric(context, 'vpnGeneric', state);
@@ -756,11 +745,11 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                   children: [
                     InfoRow(
                       label: 'vpn_status',
-                      value: _txt(state.vpnGeneric['vpn_status']),
+                      value: _txt(state.vpnGeneric.vpnStatus),
                     ),
                     InfoRow(
                       label: 'vpn_ipsec_status',
-                      value: _txt(state.vpnGeneric['vpn_ipsec_status']),
+                      value: _txt(state.vpnGeneric.vpnIpsecStatus),
                     ),
                   ],
                 ),
@@ -769,7 +758,7 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                 context,
                 spec: _specById('gre'),
                 sectionKey: _keyFor('gre'),
-                raw: state.gre,
+                raw: state.gre.toJson(),
                 busy: busy,
                 onApply: () {
                   _applyGeneric(context, 'gre', state);
@@ -808,9 +797,9 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                       for (var i = 0; i < _l2tpEntries.length; i++)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(_txt(_l2tpEntries[i]['name'])),
+                          title: Text(_txt(_l2tpEntries[i].name)),
                           subtitle: Text(
-                            '${_rawStr(_l2tpEntries[i]['localIP'])} -> ${_rawStr(_l2tpEntries[i]['peerIP'])}',
+                            '${_rawStr(_l2tpEntries[i].localIP)} -> ${_rawStr(_l2tpEntries[i].peerIP)}',
                           ),
                           trailing: Wrap(
                             spacing: 4,
@@ -848,9 +837,11 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                         ),
                     const SizedBox(height: 12),
                     _applyButton(busy, () {
-                      final data = _withoutMeta(state.l2tpv3);
+                      final data = _withoutMeta(state.l2tpv3.toJson());
                       data['l2tpv3Switch'] = _l2tpSwitch ? '1' : '0';
-                      data['datas'] = _l2tpEntries;
+                      data['datas'] = _l2tpEntries.map((entry) {
+                        return entry.toJson();
+                      }).toList();
                       context.read<AdvanceBloc>().add(L2tpv3Applied(data));
                     }),
                   ],
@@ -860,7 +851,7 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                 context,
                 spec: _specById('ipsec'),
                 sectionKey: _keyFor('ipsec'),
-                raw: state.ipsec,
+                raw: state.ipsec.toJson(),
                 busy: busy,
                 onApply: () {
                   _applyGeneric(context, 'ipsec', state);
@@ -874,9 +865,8 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                     ? Text(t.noData)
                     : Column(
                         children: [
-                          for (final entry in state.ipsecStatus.entries.take(
-                            16,
-                          ))
+                          for (final entry
+                              in state.ipsecStatus.toJson().entries.take(16))
                             if (entry.key != 'success' &&
                                 entry.key != 'cmd' &&
                                 entry.key != 'message')
@@ -891,7 +881,7 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                 context,
                 spec: _specById('vxlan'),
                 sectionKey: _keyFor('vxlan'),
-                raw: state.vxlan,
+                raw: state.vxlan.toJson(),
                 busy: busy,
                 onApply: () {
                   _applyGeneric(context, 'vxlan', state);

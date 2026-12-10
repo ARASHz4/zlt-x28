@@ -1,0 +1,59 @@
+class VoiceAdvance {
+  const VoiceAdvance({
+    this.dialDelay,
+    this.hotLine,
+    this.slicTxGain,
+    this.slicRxGain,
+    this.digtiSw,
+    this.polaritySw,
+  });
+
+  final String? dialDelay;
+  final String? hotLine;
+  final String? slicTxGain;
+  final String? slicRxGain;
+  final bool? digtiSw;
+  final bool? polaritySw;
+
+  static bool _on(dynamic value) {
+    if (value == true || value == 1) {
+      return true;
+    }
+    final text = value?.toString().trim().toLowerCase() ?? '';
+    return text == '1' || text == 'true' || text == 'on' || text == 'yes';
+  }
+
+  factory VoiceAdvance.fromJson(Map<String, dynamic> json) {
+    return VoiceAdvance(
+      dialDelay: json['dialDelay']?.toString(),
+      hotLine: json['hotLine']?.toString(),
+      slicTxGain: json['slicTxGain']?.toString(),
+      slicRxGain: json['slicRxGain']?.toString(),
+      digtiSw: json['digtiSw'] == null ? null : _on(json['digtiSw']),
+      polaritySw: json['polaritySw'] == null ? null : _on(json['polaritySw']),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final result = <String, dynamic>{};
+    if (dialDelay != null) {
+      result['dialDelay'] = dialDelay;
+    }
+    if (hotLine != null) {
+      result['hotLine'] = hotLine;
+    }
+    if (slicTxGain != null) {
+      result['slicTxGain'] = slicTxGain;
+    }
+    if (slicRxGain != null) {
+      result['slicRxGain'] = slicRxGain;
+    }
+    if (digtiSw != null) {
+      result['digtiSw'] = digtiSw == true ? '1' : '0';
+    }
+    if (polaritySw != null) {
+      result['polaritySw'] = polaritySw == true ? '1' : '0';
+    }
+    return result;
+  }
+}

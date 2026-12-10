@@ -339,58 +339,58 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
 
   Map<String, dynamic> _rawFor(String id, AdvanceState state) {
     if (id == 'ueConfig') {
-      return state.ueConfig;
+      return state.ueConfig.toJson();
     }
     if (id == 'warmControl') {
-      return state.warmControl;
+      return state.warmControl.toJson();
     }
     if (id == 'snmp') {
-      return state.snmp;
+      return state.snmp.toJson();
     }
     if (id == 'tr069') {
-      return state.tr069;
+      return state.tr069.toJson();
     }
     if (id == 'tr369') {
-      return state.tr369;
+      return state.tr369.toJson();
     }
     if (id == 'portal') {
-      return state.portal;
+      return state.portal.toJson();
     }
     if (id == 'telecomDm') {
-      return state.telecomDm;
+      return state.telecomDm.toJson();
     }
     if (id == 'linkDm') {
-      return state.linkDm;
+      return state.linkDm.toJson();
     }
     if (id == 'mqtt') {
-      return state.mqtt;
+      return state.mqtt.toJson();
     }
     if (id == 'ddns') {
-      return state.ddns;
+      return state.ddns.toJson();
     }
     if (id == 'sipAlg') {
-      return state.sipAlg;
+      return state.sipAlg.toJson();
     }
     if (id == 'vpnGeneric') {
-      return state.vpnGeneric;
+      return state.vpnGeneric.toJson();
     }
     if (id == 'gre') {
-      return state.gre;
+      return state.gre.toJson();
     }
     if (id == 'vxlan') {
-      return state.vxlan;
+      return state.vxlan.toJson();
     }
     if (id == 'ipsec') {
-      return state.ipsec;
+      return state.ipsec.toJson();
     }
     if (id == 'voiceBasic') {
-      return state.voiceBasic;
+      return state.voiceBasic.toJson();
     }
     if (id == 'voiceAdvance') {
-      return state.voiceAdvance;
+      return state.voiceAdvance.toJson();
     }
     if (id == 'voipAdvance') {
-      return state.voipAdvance;
+      return state.voipAdvance.toJson();
     }
     return const <String, dynamic>{};
   }
@@ -636,12 +636,12 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _pciLockOn = _isOn(state.pciLock['pciSwitch']);
-    _pciLockMode = _rawStr(state.pciLock['lockMode']).isEmpty
+    _pciLockOn = _isOn(state.pciLock.pciSwitch);
+    _pciLockMode = _rawStr(state.pciLock.lockMode).isEmpty
         ? '0'
-        : _rawStr(state.pciLock['lockMode']);
-    _pci4gList = _splitCsv(state.pciLock['pci4gList']);
-    _pci5gList = _splitCsv(state.pciLock['pci5gList']);
+        : _rawStr(state.pciLock.lockMode);
+    _pci4gList = _splitCsv(state.pciLock.pci4gList);
+    _pci5gList = _splitCsv(state.pciLock.pci5gList);
     for (final section in _controllers.values) {
       for (final controller in section.values) {
         controller.dispose();
@@ -703,21 +703,21 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                 context,
                 spec: _specById('ddns'),
                 sectionKey: _keyFor('ddns'),
-                raw: state.ddns,
+                raw: state.ddns.toJson(),
                 busy: busy,
                 onApply: () {
                   _applyGeneric(context, 'ddns', state);
                 },
                 header: InfoRow(
                   label: 'status',
-                  value: _txt(state.ddns['status']),
+                  value: _txt(state.ddns.status),
                 ),
               ),
               _genericSection(
                 context,
                 spec: _specById('sipAlg'),
                 sectionKey: _keyFor('sipAlg'),
-                raw: state.sipAlg,
+                raw: state.sipAlg.toJson(),
                 busy: busy,
                 onApply: () {
                   _applyGeneric(context, 'sipAlg', state);
@@ -797,7 +797,7 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                         t.pciScanTitle,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
-                      for (final pci in _splitCsv(state.pciScan['pcid_4g']))
+                      for (final pci in _splitCsv(state.pciScan.pcid4g))
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text('4G PCI $pci'),
@@ -814,7 +814,7 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                             child: Text(t.addToLockList),
                           ),
                         ),
-                      for (final pci in _splitCsv(state.pciScan['pcid_5g']))
+                      for (final pci in _splitCsv(state.pciScan.pcid5g))
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text('5G PCI $pci'),
@@ -834,7 +834,7 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                     ],
                     const SizedBox(height: 12),
                     _applyButton(busy, () {
-                      final data = _withoutMeta(state.pciLock);
+                      final data = _withoutMeta(state.pciLock.toJson());
                       data['pciSwitch'] = _pciLockOn ? '1' : '0';
                       data['lockMode'] = _pciLockMode;
                       data['pci4gList'] = _pci4gList.join(',');
@@ -852,19 +852,19 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                   children: [
                     InfoRow(
                       label: 'antenna_status',
-                      value: _txt(state.antenna['antenna_status']),
+                      value: _txt(state.antenna.antennaStatus),
                     ),
                     InfoRow(
                       label: 'manual_status',
-                      value: _txt(state.antenna['manual_status']),
+                      value: _txt(state.antenna.manualStatus),
                     ),
                     InfoRow(
                       label: 'antennaMode',
-                      value: _txt(state.antenna['antennaMode']),
+                      value: _txt(state.antenna.antennaMode),
                     ),
                     InfoRow(
                       label: 'antennaSw',
-                      value: _txt(state.antenna['antennaSw']),
+                      value: _txt(state.antenna.antennaSw),
                     ),
                   ],
                 ),

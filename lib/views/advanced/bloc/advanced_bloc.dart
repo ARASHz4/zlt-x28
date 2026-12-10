@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/system_api.dart';
+import 'package:zlt_x28/models/command_result.dart';
 
 part 'advanced_event.dart';
 part 'advanced_state.dart';
@@ -36,22 +37,18 @@ class AdvancedBloc extends Bloc<AdvancedEvent, AdvancedState> {
         state.copyWith(
           loading: false,
           errorMessage: res.error?.displayMessage() ?? 'Error',
-          result: <String, dynamic>{
-            'statusCode': res.error?.statusCode,
-            'message': res.error?.message,
-            'details': res.error?.details,
-            'data': res.error?.data,
-          },
+          result: CommandResult(
+            raw: <String, dynamic>{
+              'statusCode': res.error?.statusCode,
+              'message': res.error?.message,
+              'details': res.error?.details,
+              'data': res.error?.data,
+            },
+          ),
         ),
       );
       return;
     }
-    emit(
-      state.copyWith(
-        loading: false,
-        result: res.data!.toJson(),
-        clearError: true,
-      ),
-    );
+    emit(state.copyWith(loading: false, result: res.data, clearError: true));
   }
 }

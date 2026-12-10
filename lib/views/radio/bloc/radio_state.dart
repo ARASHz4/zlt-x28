@@ -52,9 +52,9 @@ class RadioState extends Equatable {
   final PlmnLock plmnLock;
   final SimStatus simStatus;
   final UnlockSim unlockSim;
-  final Map<String, dynamic>? atResultMap;
-  final Map<String, dynamic>? scanResult;
-  final Map<String, dynamic>? operatorResult;
+  final AtCommand? atResultMap;
+  final NeighborCell? scanResult;
+  final CommandResult? operatorResult;
   final String? errorMessage;
   final String? successMessage;
 
@@ -71,9 +71,9 @@ class RadioState extends Equatable {
     PlmnLock? plmnLock,
     SimStatus? simStatus,
     UnlockSim? unlockSim,
-    Map<String, dynamic>? atResultMap,
-    Map<String, dynamic>? scanResult,
-    Map<String, dynamic>? operatorResult,
+    AtCommand? atResultMap,
+    NeighborCell? scanResult,
+    CommandResult? operatorResult,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -118,9 +118,9 @@ class RadioState extends Equatable {
       plmnLock,
       simStatus,
       unlockSim,
-      atResultMap ?? const <String, dynamic>{},
-      scanResult ?? const <String, dynamic>{},
-      operatorResult ?? const <String, dynamic>{},
+      atResultMap,
+      scanResult,
+      operatorResult,
       errorMessage ?? '',
       successMessage ?? '',
     ];

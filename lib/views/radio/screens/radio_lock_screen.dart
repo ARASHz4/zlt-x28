@@ -139,7 +139,7 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
           UiHelpers.showJsonDialog(
             context,
             title: t.scanResult,
-            data: state.scanResult!,
+            data: state.scanResult!.toJson(),
           );
           _seeded = false;
         }

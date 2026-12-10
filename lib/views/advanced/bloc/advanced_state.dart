@@ -16,13 +16,13 @@ class AdvancedState extends Equatable {
 
   final bool loading;
   final String method;
-  final Map<String, dynamic>? result;
+  final CommandResult? result;
   final String? errorMessage;
 
   AdvancedState copyWith({
     bool? loading,
     String? method,
-    Map<String, dynamic>? result,
+    CommandResult? result,
     String? errorMessage,
     bool clearResult = false,
     bool clearError = false,
@@ -37,11 +37,6 @@ class AdvancedState extends Equatable {
 
   @override
   List<Object?> get props {
-    return <Object?>[
-      loading,
-      method,
-      result ?? const <String, dynamic>{},
-      errorMessage ?? '',
-    ];
+    return <Object?>[loading, method, result, errorMessage ?? ''];
   }
 }

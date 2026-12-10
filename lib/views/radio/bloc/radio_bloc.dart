@@ -10,6 +10,8 @@ import 'package:zlt_x28/models/cell_lock.dart';
 import 'package:zlt_x28/models/plmn_lock.dart';
 import 'package:zlt_x28/models/sim_status.dart';
 import 'package:zlt_x28/models/unlock_sim.dart';
+import 'package:zlt_x28/models/at_command.dart';
+import 'package:zlt_x28/models/command_result.dart';
 
 part 'radio_event.dart';
 part 'radio_state.dart';
@@ -183,7 +185,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       state.copyWith(
         actionLoading: false,
         successMessage: 'scan_requested',
-        scanResult: res.data!.toJson(),
+        scanResult: res.data,
       ),
     );
     add(const RadioRefreshed());
@@ -210,7 +212,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       state.copyWith(
         actionLoading: false,
         successMessage: 'operator_selected',
-        operatorResult: res.data!.toJson(),
+        operatorResult: res.data,
       ),
     );
   }
@@ -233,8 +235,8 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     emit(
       state.copyWith(
         actionLoading: false,
-        atResult: res.data!.toJson().toString(),
-        atResultMap: res.data!.toJson(),
+        atResult: res.data?.toJson().toString() ?? '',
+        atResultMap: res.data,
         clearError: true,
       ),
     );
@@ -291,7 +293,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       state.copyWith(
         actionLoading: false,
         successMessage: 'operator_selected',
-        operatorResult: res.data!.toJson(),
+        operatorResult: res.data,
       ),
     );
     add(const RadioRefreshed());

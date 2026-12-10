@@ -93,7 +93,7 @@ class _AdvancedViewState extends State<_AdvancedView> {
       builder: (context, state) {
         final resultText = state.result == null
             ? ''
-            : UiHelpers.prettyJson(state.result!);
+            : UiHelpers.prettyJson(state.result!.toJson());
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [

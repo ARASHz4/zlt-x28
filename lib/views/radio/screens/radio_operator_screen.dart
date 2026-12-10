@@ -53,7 +53,7 @@ class _RadioOperatorScreenState extends State<RadioOperatorScreen> {
           UiHelpers.showJsonDialog(
             context,
             title: t.operator,
-            data: state.operatorResult!,
+            data: state.operatorResult!.toJson(),
           );
         }
         if (!state.loading) {
@@ -66,7 +66,8 @@ class _RadioOperatorScreenState extends State<RadioOperatorScreen> {
         }
         final busy = state.actionLoading;
         final atResult = state.atResultMap != null
-            ? const JsonEncoder.withIndent('  ').convert(state.atResultMap)
+            ? const JsonEncoder.withIndent('  ')
+                  .convert(state.atResultMap!.toJson())
             : state.atResult;
 
         return RefreshIndicator(

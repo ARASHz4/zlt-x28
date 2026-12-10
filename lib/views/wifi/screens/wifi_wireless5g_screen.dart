@@ -196,6 +196,7 @@ class _WifiWireless5gScreenState extends State<WifiWireless5gScreen> {
             context.read<WifiBloc>().add(const WifiRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

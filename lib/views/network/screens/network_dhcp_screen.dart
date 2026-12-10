@@ -774,6 +774,7 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
             context.read<NetworkBloc>().add(const NetworkRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

@@ -322,6 +322,7 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
             context.read<WifiBloc>().add(const WifiRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

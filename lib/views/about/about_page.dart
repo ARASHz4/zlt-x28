@@ -24,6 +24,7 @@ class AboutPage extends StatelessWidget {
     ];
 
     return ListView(
+      addAutomaticKeepAlives: false,
       padding: const EdgeInsets.all(16),
       children: [
         SectionCard(

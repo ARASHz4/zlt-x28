@@ -904,6 +904,7 @@ class _RadioCellLockScreenState extends State<RadioCellLockScreen> {
             context.read<RadioBloc>().add(const RadioRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: <Widget>[
               _card4g(context, state, busy),

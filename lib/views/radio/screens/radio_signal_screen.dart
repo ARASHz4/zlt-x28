@@ -39,6 +39,7 @@ class RadioSignalScreen extends StatelessWidget {
             context.read<RadioBloc>().add(const RadioRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

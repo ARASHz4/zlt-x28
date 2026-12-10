@@ -294,6 +294,7 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
             context.read<WifiBloc>().add(const WifiRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               _macFilterSection(

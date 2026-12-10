@@ -327,6 +327,7 @@ class _FirewallPortForwardingScreenState
             context.read<FirewallBloc>().add(const FirewallRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               _ruleSection(

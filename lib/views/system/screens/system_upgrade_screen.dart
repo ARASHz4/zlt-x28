@@ -215,6 +215,7 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
             context.read<SystemBloc>().add(const SystemRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

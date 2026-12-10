@@ -163,6 +163,7 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
             context.read<NetworkBloc>().add(const NetworkRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

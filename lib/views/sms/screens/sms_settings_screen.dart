@@ -109,6 +109,7 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
             context.read<SmsBloc>().add(const SmsRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

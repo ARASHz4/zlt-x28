@@ -678,6 +678,7 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
             context.read<AdvanceBloc>().add(const AdvanceRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

@@ -172,6 +172,7 @@ class _FirewallProtectionScreenState extends State<FirewallProtectionScreen> {
             context.read<FirewallBloc>().add(const FirewallRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

@@ -158,6 +158,7 @@ class _LoginViewState extends State<_LoginView> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
                   child: ListView(
+                    addAutomaticKeepAlives: false,
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                     shrinkWrap: true,
                     children: [

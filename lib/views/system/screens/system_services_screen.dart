@@ -208,6 +208,7 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
             context.read<SystemBloc>().add(const SystemRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

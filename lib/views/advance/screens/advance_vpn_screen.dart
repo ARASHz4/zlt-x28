@@ -747,6 +747,7 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
             context.read<AdvanceBloc>().add(const AdvanceRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               _genericSection(

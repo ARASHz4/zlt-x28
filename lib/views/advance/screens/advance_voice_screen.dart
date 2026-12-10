@@ -681,6 +681,7 @@ class _AdvanceVoiceScreenState extends State<AdvanceVoiceScreen> {
             context.read<AdvanceBloc>().add(const AdvanceRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               _genericSection(

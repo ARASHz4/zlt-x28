@@ -39,6 +39,7 @@ class SystemDeviceScreen extends StatelessWidget {
             context.read<SystemBloc>().add(const SystemRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

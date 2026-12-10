@@ -30,6 +30,7 @@ class SettingsPage extends StatelessWidget {
     return BlocBuilder<ApplicationCubit, ApplicationState>(
       builder: (context, appState) {
         return ListView(
+          addAutomaticKeepAlives: false,
           padding: const EdgeInsets.all(16),
           children: [
             SectionCard(

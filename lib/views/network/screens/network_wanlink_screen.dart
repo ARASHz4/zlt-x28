@@ -203,6 +203,7 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
             context.read<NetworkBloc>().add(const NetworkRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               _genericConfigSection(

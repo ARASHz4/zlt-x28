@@ -104,6 +104,7 @@ class _OverviewView extends StatelessWidget {
             context.read<OverviewBloc>().add(const OverviewRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               Container(

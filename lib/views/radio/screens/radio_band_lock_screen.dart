@@ -122,6 +122,7 @@ class _RadioBandLockScreenState extends State<RadioBandLockScreen> {
             context.read<RadioBloc>().add(const RadioRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

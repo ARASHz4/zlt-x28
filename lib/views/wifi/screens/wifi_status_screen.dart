@@ -62,6 +62,7 @@ class WifiStatusScreen extends StatelessWidget {
             context.read<WifiBloc>().add(const WifiRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               _wifiStatusCard(context, t.wifi24g, state.wifi24),

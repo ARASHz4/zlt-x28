@@ -138,6 +138,7 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
             context.read<SystemBloc>().add(const SystemRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

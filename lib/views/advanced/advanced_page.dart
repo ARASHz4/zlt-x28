@@ -95,6 +95,7 @@ class _AdvancedViewState extends State<_AdvancedView> {
             ? ''
             : UiHelpers.prettyJson(state.result!.toJson());
         return ListView(
+          addAutomaticKeepAlives: false,
           padding: const EdgeInsets.all(16),
           children: [
             SectionCard(

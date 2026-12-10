@@ -216,6 +216,7 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
             context.read<NetworkBloc>().add(const NetworkRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               _genericConfigSection(

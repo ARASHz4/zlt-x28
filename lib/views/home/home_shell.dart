@@ -886,6 +886,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
           drawer: Drawer(
             child: SafeArea(
               child: ListView(
+                addAutomaticKeepAlives: false,
                 padding: const EdgeInsets.all(12),
                 children: drawerChildren,
               ),

@@ -237,6 +237,7 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
             context.read<AdvanceBloc>().add(const AdvanceRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(

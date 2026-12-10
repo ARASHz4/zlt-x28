@@ -273,6 +273,7 @@ class _WifiAdvanceScreenState extends State<WifiAdvanceScreen> {
             context.read<WifiBloc>().add(const WifiRefreshed());
           },
           child: ListView(
+            addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
               _advanceSection(

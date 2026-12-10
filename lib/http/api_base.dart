@@ -7,7 +7,7 @@ class ApiBase {
   ApiBase(this.client);
 
   final BaseHttpClient client;
-  final ParseJson parse = ParseJson();
+  final ParseJson _baseParse = ParseJson();
 
   Map<String, dynamic>? decodeMap(dynamic data) {
     if (data is Map<String, dynamic>) {
@@ -21,7 +21,7 @@ class ApiBase {
       if (trimmed.isEmpty) {
         return <String, dynamic>{};
       }
-      return parse.rawMap(data);
+      return _baseParse.rawMap(data);
     }
     if (data == null) {
       return <String, dynamic>{};
@@ -110,7 +110,7 @@ class ApiBase {
     if (failure != null) {
       return failure;
     }
-    final result = parse.commandResult(json);
+    final result = _baseParse.commandResult(json);
     if (result?.success == true) {
       return null;
     }
@@ -149,7 +149,7 @@ class ApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    final envelope = parse.commandResult(json);
+    final envelope = _baseParse.commandResult(json);
     if (envelope?.success == false) {
       final message = (envelope?.message ?? '').trim();
       return HttpFailure(

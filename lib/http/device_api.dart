@@ -8,9 +8,12 @@ import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
 import 'package:zlt_x28/http/cmd.dart';
+import 'package:zlt_x28/parse_json/device_parse_json.dart';
 
 class DeviceApi extends ApiBase {
   DeviceApi(super.client);
+
+  final DeviceParseJson parse = DeviceParseJson();
 
   Future<HttpResponse<SysStatus?>> getSysStatus() async {
     final http = await client.dio();

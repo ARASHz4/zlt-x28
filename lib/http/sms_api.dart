@@ -9,9 +9,12 @@ import 'package:zlt_x28/http/cmd.dart';
 import 'package:zlt_x28/models/sms_info.dart';
 import 'package:zlt_x28/models/sms_setting.dart';
 import 'package:zlt_x28/models/phone_book.dart';
+import 'package:zlt_x28/parse_json/sms_parse_json.dart';
 
 class SmsApi extends ApiBase {
   SmsApi(super.client);
+
+  final SmsParseJson parse = SmsParseJson();
 
   Future<HttpResponse<SmsInfo?>> getSmsInfo() async {
     final http = await client.dio();

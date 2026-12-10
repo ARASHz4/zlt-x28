@@ -13,9 +13,12 @@ import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
 import 'package:zlt_x28/http/cmd.dart';
+import 'package:zlt_x28/parse_json/wifi_parse_json.dart';
 
 class WifiApi extends ApiBase {
   WifiApi(super.client);
+
+  final WifiParseJson parse = WifiParseJson();
 
   Future<HttpResponse<WifiInfo?>> getWifiInfo() async {
     final http = await client.dio();

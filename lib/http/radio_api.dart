@@ -15,9 +15,12 @@ import 'package:zlt_x28/models/network_signal.dart';
 import 'package:zlt_x28/models/plmn_lock.dart';
 import 'package:zlt_x28/models/sim_status.dart';
 import 'package:zlt_x28/models/unlock_sim.dart';
+import 'package:zlt_x28/parse_json/radio_parse_json.dart';
 
 class RadioApi extends ApiBase {
   RadioApi(super.client);
+
+  final RadioParseJson parse = RadioParseJson();
 
   Future<HttpResponse<NetworkSignal?>> getNetworkSignal() async {
     final http = await client.dio();

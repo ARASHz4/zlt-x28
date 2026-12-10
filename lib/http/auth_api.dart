@@ -8,9 +8,12 @@ import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
 import 'package:zlt_x28/http/cmd.dart';
+import 'package:zlt_x28/parse_json/auth_parse_json.dart';
 
 class AuthApi extends ApiBase {
   AuthApi(super.client);
+
+  final AuthParseJson parse = AuthParseJson();
 
   Future<HttpResponse<NextLogin?>> getNextLoginTime() async {
     final http = await client.dio();

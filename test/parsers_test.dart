@@ -1,10 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zlt_x28/parse_json/parse_json.dart';
+import 'package:zlt_x28/parse_json/auth_parse_json.dart';
+import 'package:zlt_x28/parse_json/radio_parse_json.dart';
+import 'package:zlt_x28/parse_json/sms_parse_json.dart';
 
 void main() {
-  final parser = ParseJson();
+  final smsParser = SmsParseJson();
+  final radioParser = RadioParseJson();
+  final authParser = AuthParseJson();
 
   test('smsListResponse decodes base64 entries', () {
     final entry1 = base64Encode(
@@ -13,7 +17,7 @@ void main() {
     final entry2 = base64Encode(
       utf8.encode('9 1 +989120000000 2026/12/09 08:15:00 Second message here'),
     );
-    final result = parser.smsListResponse(<String, dynamic>{
+    final result = smsParser.smsListResponse(<String, dynamic>{
       'success': true,
       'cmd': 12,
       'sms_total': '2',
@@ -41,7 +45,7 @@ void main() {
   });
 
   test('smsListResponse handles empty list', () {
-    final result = parser.smsListResponse(<String, dynamic>{
+    final result = smsParser.smsListResponse(<String, dynamic>{
       'success': true,
       'cmd': 12,
       'sms_total': '0',
@@ -53,7 +57,7 @@ void main() {
   });
 
   test('smsListResponse handles missing list field', () {
-    final result = parser.smsListResponse(<String, dynamic>{
+    final result = smsParser.smsListResponse(<String, dynamic>{
       'success': true,
       'cmd': 12,
     })!;
@@ -63,7 +67,7 @@ void main() {
   });
 
   test('plmnScanResponse parses pipe separated entries', () {
-    final result = parser.plmnScanResponse(<String, dynamic>{
+    final result = radioParser.plmnScanResponse(<String, dynamic>{
       'success': true,
       'cmd': 228,
       'sccan_plmn_list': '1,TestNet,field-x,00101,7|2,CurrentNet,field-y,00102,11|0,WeakNet,field-z,00103,2',
@@ -88,7 +92,7 @@ void main() {
   });
 
   test('plmnScanResponse handles empty list', () {
-    final result = parser.plmnScanResponse(<String, dynamic>{
+    final result = radioParser.plmnScanResponse(<String, dynamic>{
       'success': true,
       'cmd': 228,
       'sccan_plmn_list': '',
@@ -98,7 +102,7 @@ void main() {
   });
 
   test('resetLoginTimeResponse parses token', () {
-    final result = parser.resetLoginTimeResponse(<String, dynamic>{
+    final result = authParser.resetLoginTimeResponse(<String, dynamic>{
       'success': true,
       'cmd': 233,
       'token': 'abc123token',
@@ -108,7 +112,7 @@ void main() {
   });
 
   test('nextLoginResponse parses token', () {
-    final result = parser.nextLoginResponse(<String, dynamic>{
+    final result = authParser.nextLoginResponse(<String, dynamic>{
       'success': true,
       'cmd': 232,
       'token': 'tok-232',

@@ -32,9 +32,12 @@ import 'package:zlt_x28/models/endc_info.dart';
 import 'package:zlt_x28/models/mount_info.dart';
 import 'package:zlt_x28/models/multi_apn.dart';
 import 'package:zlt_x28/models/apn_info_process.dart';
+import 'package:zlt_x28/parse_json/system_parse_json.dart';
 
 class SystemApi extends ApiBase {
   SystemApi(super.client);
+
+  final SystemParseJson parse = SystemParseJson();
 
   Future<HttpError?> rebootDevice({int rebootType = 1}) async {
     final http = await client.dio();

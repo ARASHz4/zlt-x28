@@ -22,9 +22,12 @@ import 'package:zlt_x28/models/default_filter.dart';
 import 'package:zlt_x28/models/mac_default_filter.dart';
 import 'package:zlt_x28/models/url_default_filter.dart';
 import 'package:zlt_x28/models/port_filter.dart';
+import 'package:zlt_x28/parse_json/firewall_parse_json.dart';
 
 class FirewallApi extends ApiBase {
   FirewallApi(super.client);
+
+  final FirewallParseJson parse = FirewallParseJson();
 
   Future<HttpResponse<FirewallSwitch?>> getFirewallSwitch() async {
     final http = await client.dio();

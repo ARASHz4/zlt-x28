@@ -22,9 +22,12 @@ import 'package:zlt_x28/http/cmd.dart';
 import 'package:zlt_x28/models/data_switch.dart';
 import 'package:zlt_x28/models/data_roaming.dart';
 import 'package:zlt_x28/models/apn_config.dart';
+import 'package:zlt_x28/parse_json/network_parse_json.dart';
 
 class NetworkApi extends ApiBase {
   NetworkApi(super.client);
+
+  final NetworkParseJson parse = NetworkParseJson();
 
   Future<HttpResponse<WanInfo?>> getWanInfo() async {
     final http = await client.dio();

@@ -34,9 +34,12 @@ import 'package:zlt_x28/models/voice_advance.dart';
 import 'package:zlt_x28/models/voice_basic.dart';
 import 'package:zlt_x28/models/voip_advance.dart';
 import 'package:zlt_x28/models/pci_scan.dart';
+import 'package:zlt_x28/parse_json/advance_parse_json.dart';
 
 class AdvanceApi extends ApiBase {
   AdvanceApi(super.client);
+
+  final AdvanceParseJson parse = AdvanceParseJson();
 
   Future<HttpResponse<DisplaySolution?>> getDisplaySolution() async {
     final http = await client.dio();

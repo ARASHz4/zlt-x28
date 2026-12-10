@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/device_api.dart';
@@ -29,6 +31,7 @@ import 'package:zlt_x28/models/multi_apn.dart';
 import 'package:zlt_x28/models/apn_info_process.dart';
 import 'package:zlt_x28/models/data_switch.dart';
 import 'package:zlt_x28/models/data_roaming.dart';
+import 'package:zlt_x28/models/detection_version.dart';
 import 'package:zlt_x28/models/apn_config.dart';
 
 part 'system_event.dart';
@@ -67,6 +70,16 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     on<LogInfoApplied>(_onLogInfoApplied);
     on<SysLogRequested>(_onSysLogRequested);
     on<PingRunRequested>(_onPingRun);
+    on<PingResultCleared>(_onPingCleared);
+    on<TraceResultCleared>(_onTraceCleared);
+    on<SysLogClearRequested>(_onSysLogClear);
+    on<LogExportRequested>(_onLogExport);
+    on<ConfigExportRequested>(_onConfigExport);
+    on<ConfigImportRequested>(_onConfigImport);
+    on<DetectionRequested>(_onDetection);
+    on<UpgradeNowRequested>(_onUpgradeNow);
+    on<FirmwareUploadRequested>(_onFirmwareUpload);
+    on<ConfigUpdateRequested>(_onConfigUpdate);
     on<PingStopRequested>(_onPingStop);
     on<TraceRunRequested>(_onTraceRun);
     on<TraceStopRequested>(_onTraceStop);
@@ -84,6 +97,8 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
   final DeviceApi _deviceApi;
   final NetworkApi _networkApi;
   final SystemApi _systemApi;
+  bool _pingStopped = false;
+  bool _traceStopped = false;
 
   Future<void> _onLoad(SystemEvent event, Emitter<SystemState> emit) async {
     emit(state.copyWith(loading: true, clearError: true, clearMessage: true));
@@ -206,7 +221,9 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
         remoteCapture: remoteCapRes.data ?? const RemoteCapture(),
         selfCheck: selfCheckRes.data ?? const SelfCheck(<String, dynamic>{}),
         autoUpgrade: autoUpgradeRes.data ?? const AutoUpgrade(),
-        detectionVersion: detectionRes.data?.getVersion ?? '',
+        detectionVersion: detectionRes.data ?? const DetectionVersion(),
+        upgradeStatus: null,
+        exportPath: null,
         fota: fotaRes.data ?? const Fota(),
         lteCal: lteCalRes.isSuccess
             ? (lteCalRes.data?.message ?? '')
@@ -235,7 +252,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.rebootDevice();
+    final res = await _systemApi.rebootDevice(rebootType: event.rebootType);
     if (res != null) {
       emit(
         state.copyWith(
@@ -573,12 +590,16 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     PingRunRequested event,
     Emitter<SystemState> emit,
   ) async {
+    _pingStopped = false;
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _systemApi.sendNetworkTool(
       subcmd: 0,
-      extra: <String, dynamic>{'pingTimes': event.times, 'url': event.url},
+      extra: <String, dynamic>{
+        'pingTimes': event.cycle ? '-1' : event.times,
+        'url': event.url,
+      },
     );
     if (res.isFailure) {
       emit(
@@ -589,29 +610,40 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       );
       return;
     }
-    final fileRes = await _systemApi.getFileData(url: '/tmp/tzwww/pingrt');
-    if (fileRes.isFailure) {
-      emit(
-        state.copyWith(
-          actionLoading: false,
-          errorMessage: fileRes.error?.displayMessage() ?? 'Error',
-        ),
-      );
-      return;
+    emit(state.copyWith(actionLoading: false, clearError: true));
+    // Panel polls the result file every second until ping statistics
+    // appear (or the destination is unreachable, or the user stops it).
+    for (var i = 0; i < 120 && !_pingStopped; i++) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      if (_pingStopped) {
+        break;
+      }
+      final fileRes = await _systemApi.getFileData(url: '/tmp/tzwww/pingrt');
+      if (fileRes.isFailure) {
+        continue;
+      }
+      final text = fileRes.data!.toJson()['text']?.toString() ?? '';
+      emit(state.copyWith(pingResult: text, clearError: true));
+      if (text.contains('statistic') ||
+          text.contains('Network is unreachable')) {
+        break;
+      }
     }
-    emit(
-      state.copyWith(
-        actionLoading: false,
-        pingResult: fileRes.data!.toJson()['text']?.toString() ?? '',
-        clearError: true,
-      ),
-    );
+  }
+
+  void _onPingCleared(PingResultCleared event, Emitter<SystemState> emit) {
+    emit(state.copyWith(pingResult: ''));
+  }
+
+  void _onTraceCleared(TraceResultCleared event, Emitter<SystemState> emit) {
+    emit(state.copyWith(traceResult: ''));
   }
 
   Future<void> _onPingStop(
     PingStopRequested event,
     Emitter<SystemState> emit,
   ) async {
+    _pingStopped = true;
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
@@ -635,6 +667,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     TraceRunRequested event,
     Emitter<SystemState> emit,
   ) async {
+    _traceStopped = false;
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
@@ -655,29 +688,44 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       );
       return;
     }
-    final fileRes = await _systemApi.getFileData(url: '/tmp/tzwww/tracepathrt');
-    if (fileRes.isFailure) {
-      emit(
-        state.copyWith(
-          actionLoading: false,
-          errorMessage: fileRes.error?.displayMessage() ?? 'Error',
-        ),
+    emit(state.copyWith(actionLoading: false, clearError: true));
+    // Panel polls the result file every 5 seconds until the trace ends
+    // (stable output / unreachable), or the user stops it.
+    var lastText = '';
+    var stableCount = 0;
+    for (var i = 0; i < 24 && !_traceStopped; i++) {
+      await Future<void>.delayed(const Duration(seconds: 5));
+      if (_traceStopped) {
+        break;
+      }
+      final fileRes = await _systemApi.getFileData(
+        url: '/tmp/tzwww/tracepathrt',
       );
-      return;
+      if (fileRes.isFailure) {
+        continue;
+      }
+      final text = fileRes.data!.toJson()['text']?.toString() ?? '';
+      emit(state.copyWith(traceResult: text, clearError: true));
+      if (text.contains('unreachable')) {
+        break;
+      }
+      if (text.isNotEmpty && text == lastText) {
+        stableCount++;
+        if (stableCount >= 2) {
+          break;
+        }
+      } else {
+        stableCount = 0;
+      }
+      lastText = text;
     }
-    emit(
-      state.copyWith(
-        actionLoading: false,
-        traceResult: fileRes.data!.toJson()['text']?.toString() ?? '',
-        clearError: true,
-      ),
-    );
   }
 
   Future<void> _onTraceStop(
     TraceStopRequested event,
     Emitter<SystemState> emit,
   ) async {
+    _traceStopped = true;
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
@@ -706,7 +754,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     );
     final res = await _systemApi.sendNetworkTool(
       subcmd: 1,
-      extra: <String, dynamic>{'stopped': '1', 'if': event.iface},
+      extra: <String, dynamic>{'stopped': '0', 'if': event.iface},
     );
     if (res.isFailure) {
       emit(
@@ -730,7 +778,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     );
     final res = await _systemApi.sendNetworkTool(
       subcmd: 1,
-      extra: <String, dynamic>{'stopped': '0', 'if': ''},
+      extra: <String, dynamic>{'stopped': '1', 'if': ''},
     );
     if (res.isFailure) {
       emit(
@@ -765,13 +813,318 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       );
       return;
     }
+    final raw = res.data!.toJson()['message']?.toString() ?? '';
     emit(
       state.copyWith(
         actionLoading: false,
-        tcpdumpStatus: res.data!.toJson()['message']?.toString() ?? '',
+        tcpdumpStatus: _formatTcpdumpStatus(raw),
         clearError: true,
       ),
     );
+  }
+
+  String _formatTcpdumpStatus(String raw) {
+    final parts = raw.split(',');
+    if (parts.length < 2) {
+      return raw;
+    }
+    final running = parts[0].trim();
+    final sizeBytes = int.tryParse(parts[1].trim()) ?? 0;
+    final String sizeText;
+    if (sizeBytes >= 1024) {
+      final kb = (sizeBytes / 1024 * 10).round() / 10;
+      sizeText = '$kb KB';
+    } else {
+      sizeText = '$sizeBytes B';
+    }
+    return '$running, $sizeText';
+  }
+
+  Future<void> _onSysLogClear(
+    SysLogClearRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.clearSysLog();
+    if (res != null) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.displayMessage(),
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: false, sysLogText: '', clearError: true),
+    );
+  }
+
+  Future<void> _exportFile(
+    Emitter<SystemState> emit,
+    Future<HttpError?> Function() trigger,
+    String remotePath,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await trigger();
+    if (res != null) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.displayMessage(),
+        ),
+      );
+      return;
+    }
+    try {
+      final path = await _systemApi.downloadRouterFile(remotePath);
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          exportPath: path,
+          successMessage: 'exported',
+          clearError: true,
+        ),
+      );
+    } catch (ex) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: 'Export failed: $ex',
+        ),
+      );
+    }
+  }
+
+  Future<void> _onLogExport(
+    LogExportRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    if (event.hwSecurity) {
+      await _exportFile(
+        emit,
+        _systemApi.exportHwSecurityLog,
+        '/web_event_log.tar.gz.encode',
+      );
+    } else {
+      await _exportFile(
+        emit,
+        _systemApi.exportSysLog,
+        '/logs_backup.tar.gz.encode',
+      );
+    }
+  }
+
+  Future<void> _onConfigExport(
+    ConfigExportRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    await _exportFile(
+      emit,
+      _systemApi.exportConfig,
+      '/cfg_export_config_file.conf',
+    );
+  }
+
+  Future<void> _onConfigImport(
+    ConfigImportRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final upload = await _systemApi.uploadRouterFile(file: File(event.path));
+    if (upload.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: upload.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final res = await _systemApi.configLoader(configFile: event.name);
+    await _finishSaved(emit, res);
+  }
+
+  Future<void> _onDetection(
+    DetectionRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _systemApi.getDetectionVersion();
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        detectionVersion: res.data ?? const DetectionVersion(),
+        successMessage: 'detection_done',
+        clearError: true,
+      ),
+    );
+  }
+
+  Future<void> _onUpgradeNow(
+    UpgradeNowRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        actionLoading: true,
+        clearError: true,
+        clearMessage: true,
+        upgradeStatus: 'downloading',
+      ),
+    );
+    final res = await _systemApi.upgradeImmediately();
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          upgradeStatus: null,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    for (var i = 0; i < 80; i++) {
+      await Future<void>.delayed(const Duration(seconds: 3));
+      final poll = await _systemApi.pollUpgradeStatus();
+      if (poll.isFailure) {
+        continue;
+      }
+      final raw = poll.data!.raw;
+      final status = raw['upgrade_from_web']?.toString() ?? '';
+      if (status == '2') {
+        emit(state.copyWith(upgradeStatus: 'downloading'));
+      } else if (status == '3') {
+        emit(state.copyWith(upgradeStatus: 'upgrading'));
+      } else if (status == '4') {
+        emit(
+          state.copyWith(
+            actionLoading: false,
+            upgradeStatus: null,
+            errorMessage: 'Upgrade download failed',
+          ),
+        );
+        return;
+      } else if (status == '5') {
+        emit(
+          state.copyWith(
+            actionLoading: false,
+            upgradeStatus: null,
+            successMessage: 'upgrade_done',
+            clearError: true,
+          ),
+        );
+        return;
+      } else if (status == '7') {
+        emit(
+          state.copyWith(
+            actionLoading: false,
+            upgradeStatus: null,
+            successMessage: 'detection_done',
+            clearError: true,
+          ),
+        );
+        return;
+      }
+    }
+    emit(state.copyWith(actionLoading: false, upgradeStatus: null));
+  }
+
+  Future<void> _onFirmwareUpload(
+    FirmwareUploadRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final upload = await _systemApi.uploadRouterFile(file: File(event.path));
+    if (upload.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: upload.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final res = await _systemApi.updatePartial(fileName: event.name);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final code = res.data?.message?.trim() ?? '';
+    if (code != '0') {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: 'Firmware update failed ($code)',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'upgrade_done',
+        clearError: true,
+      ),
+    );
+  }
+
+  Future<void> _onConfigUpdate(
+    ConfigUpdateRequested event,
+    Emitter<SystemState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final upload = await _systemApi.uploadRouterFile(file: File(event.path));
+    if (upload.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: upload.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final isZip = event.name.toLowerCase().endsWith('.zip');
+    final res = await _systemApi.configUpdate(
+      fileName: event.name,
+      isZip: isZip,
+    );
+    if (res != null) {
+      await _finishSaved(emit, res);
+      return;
+    }
+    if (!isZip) {
+      final restore = await _systemApi.restoreFactory();
+      await _finishSaved(emit, restore);
+      return;
+    }
+    await _finishSaved(emit, null);
   }
 
   Future<void> _onRemoteCaptureApplied(

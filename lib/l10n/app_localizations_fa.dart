@@ -1748,6 +1748,109 @@ class AppLocalizationsFa extends AppLocalizations {
   String get logSettings => 'تنظیمات لاگ';
 
   @override
+  String get logGradeDefault => 'پیش‌فرض';
+
+  @override
+  String get logGradeError => 'خطا';
+
+  @override
+  String get logGradeWarn => 'هشدار';
+
+  @override
+  String get logGradeDebug => 'اشکال‌زدایی';
+
+  @override
+  String get logGradeInfo => 'اطلاعات';
+
+  @override
+  String get clearLog => 'پاک‌کردن لاگ';
+
+  @override
+  String get exportLogFile => 'خروجی فایل لاگ';
+
+  @override
+  String get exportHwLog => 'خروجی لاگ امنیتی HW';
+
+  @override
+  String get exportedTo => 'خروجی در';
+
+  @override
+  String get pingCycle => 'مداوم (چرخه‌ای)';
+
+  @override
+  String get clearResult => 'پاک‌کردن';
+
+  @override
+  String get detectUpgrade => 'بررسی به‌روزرسانی';
+
+  @override
+  String get upgradeNow => 'همین حالا ارتقا بده';
+
+  @override
+  String get detectionDone => 'بررسی انجام شد';
+
+  @override
+  String get upgradeDone => 'ارتقا کامل شد';
+
+  @override
+  String get downloadingLabel => 'در حال دانلود...';
+
+  @override
+  String get upgradingLabel => 'در حال ارتقا...';
+
+  @override
+  String get firmwareUpload => 'به‌روزرسانی موضعی فریمور';
+
+  @override
+  String get uploadLabel => 'آپلود';
+
+  @override
+  String get selectFile => 'انتخاب فایل';
+
+  @override
+  String get configUpdateTitle => 'به‌روزرسانی فایل کانفیگ';
+
+  @override
+  String get configExportImport => 'خروجی / ورودی کانفیگ';
+
+  @override
+  String get exportConfig => 'خروجی کانفیگ';
+
+  @override
+  String get importConfig => 'ورودی کانفیگ';
+
+  @override
+  String get sfpClose => 'بسته';
+
+  @override
+  String get sfpOpen => 'باز';
+
+  @override
+  String get sfpIpaOpen => 'حالت IPA';
+
+  @override
+  String get outputUsb => 'USB';
+
+  @override
+  String get outputEthernet => 'اترنت';
+
+  @override
+  String get daylightSavingTime => 'صرفه‌جویی نور روز';
+
+  @override
+  String get dstSwitchLabel => 'سوییچ DST';
+
+  @override
+  String get dstStartLabel => 'شروع';
+
+  @override
+  String get dstEndLabel => 'پایان';
+
+  @override
+  String get restoreRebootConfirm =>
+      'دستگاه برای اعمال تنظیمات کارخانه ری‌استارت می‌شود. ادامه؟';
+
+  @override
   String get logGrade => 'سطح لاگ';
 
   @override

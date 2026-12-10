@@ -4,7 +4,6 @@ class RestartTimer {
     this.restartMinute,
     this.restartSecond,
     this.restartWeek,
-    this.restartMode,
     this.timrRestartSwitch,
   });
 
@@ -12,7 +11,6 @@ class RestartTimer {
   final String? restartMinute;
   final String? restartSecond;
   final String? restartWeek;
-  final String? restartMode;
   final bool? timrRestartSwitch;
 
   static bool _on(dynamic value) {
@@ -29,7 +27,6 @@ class RestartTimer {
       restartMinute: json['restartMinute']?.toString(),
       restartSecond: json['restartSecond']?.toString(),
       restartWeek: json['restartWeek']?.toString(),
-      restartMode: json['restartMode']?.toString(),
       timrRestartSwitch: json['timrRestartSwitch'] == null
           ? null
           : _on(json['timrRestartSwitch']),
@@ -50,9 +47,6 @@ class RestartTimer {
     if (restartWeek != null) {
       result['restartWeek'] = restartWeek;
     }
-    if (restartMode != null) {
-      result['restartMode'] = restartMode;
-    }
     if (timrRestartSwitch != null) {
       result['timrRestartSwitch'] = timrRestartSwitch == true ? '1' : '0';
     }
@@ -64,7 +58,6 @@ class RestartTimer {
     String? restartMinute,
     String? restartSecond,
     String? restartWeek,
-    String? restartMode,
     bool? timrRestartSwitch,
   }) {
     return RestartTimer(
@@ -72,7 +65,6 @@ class RestartTimer {
       restartMinute: restartMinute ?? this.restartMinute,
       restartSecond: restartSecond ?? this.restartSecond,
       restartWeek: restartWeek ?? this.restartWeek,
-      restartMode: restartMode ?? this.restartMode,
       timrRestartSwitch: timrRestartSwitch ?? this.timrRestartSwitch,
     );
   }

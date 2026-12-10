@@ -18,8 +18,8 @@ class SystemLogsScreen extends StatefulWidget {
 class _SystemLogsScreenState extends State<SystemLogsScreen> {
   final Map<String, Map<String, TextEditingController>> _genControllers =
       <String, Map<String, TextEditingController>>{};
-  final Map<String, bool> _genSwitches = <String, bool>{};
   final TextEditingController _logSizeController = TextEditingController();
+  String _logGrade = '0';
   bool _seeded = false;
 
   @override
@@ -38,42 +38,11 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
     _genControllers.clear();
   }
 
-  void _seedGenSection(
-    String id,
-    Map<String, dynamic> raw,
-    List<String> fields,
-    List<String> switchKeys,
-  ) {
-    final section = <String, TextEditingController>{};
-    for (final field in fields) {
-      section[field] = TextEditingController(text: _rawStrData(raw[field]));
-    }
-    _genControllers[id] = section;
-    for (final key in switchKeys) {
-      _genSwitches['$id:$key'] = _isOn(raw[key]);
-    }
-  }
-
   String _rawStrData(dynamic value) {
     if (value == null) {
       return '';
     }
     return value.toString().trim();
-  }
-
-  String _txtRaw(dynamic value) {
-    if (value == null) {
-      return '';
-    }
-    return value.toString().trim();
-  }
-
-  bool _isOn(dynamic value) {
-    if (value == true) {
-      return true;
-    }
-    final text = _txtRaw(value).toLowerCase();
-    return text == '1' || text == 'true' || text == 'on' || text == 'yes';
   }
 
   Widget _textField(
@@ -93,9 +62,9 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
       return;
     }
     _disposeGenControllers();
-    _seedGenSection('logGradeSec', state.logInfo.toJson(), <String>[
-      'logGrade',
-    ], <String>[]);
+    _logGrade = _rawStrData(state.logInfo.logGrade).isEmpty
+        ? '0'
+        : _rawStrData(state.logInfo.logGrade);
     final logSizeRaw = int.tryParse(_rawStrData(state.logInfo.logSize)) ?? 0;
     _logSizeController.text = (logSizeRaw / 1000).toString();
     _seeded = true;
@@ -112,6 +81,9 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
         if (state.successMessage == 'saved') {
           context.showSnackBar(message: t.saved);
           _seeded = false;
+        }
+        if (state.successMessage == 'exported' && state.exportPath != null) {
+          context.showSnackBar(message: '${t.exportedTo}: ${state.exportPath}');
         }
         if (!state.loading) {
           _seedFromState(state);
@@ -134,16 +106,57 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
             children: [
               SectionCard(
                 title: t.systemLog,
-                trailing: IconButton(
-                  tooltip: t.refreshLog,
-                  icon: const Icon(Icons.refresh),
-                  onPressed: busy
-                      ? null
-                      : () {
-                          context.read<SystemBloc>().add(
-                            const SysLogRequested(),
-                          );
-                        },
+                trailing: Wrap(
+                  spacing: 4,
+                  children: <Widget>[
+                    IconButton(
+                      tooltip: t.clearLog,
+                      icon: const Icon(Icons.delete_sweep_outlined),
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) {
+                                  return AlertDialog(
+                                    title: Text(t.clearLog),
+                                    content: Text(t.deleteMessageConfirm),
+                                    actions: <Widget>[
+                                      TextButton(
+                                        onPressed: () {
+                                          dialogContext.navigatorPop(false);
+                                        },
+                                        child: Text(t.cancel),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () {
+                                          dialogContext.navigatorPop(true);
+                                        },
+                                        child: Text(t.confirm),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                              if (confirmed == true && context.mounted) {
+                                context.read<SystemBloc>().add(
+                                  const SysLogClearRequested(),
+                                );
+                              }
+                            },
+                    ),
+                    IconButton(
+                      tooltip: t.refreshLog,
+                      icon: const Icon(Icons.refresh),
+                      onPressed: busy
+                          ? null
+                          : () {
+                              context.read<SystemBloc>().add(
+                                const SysLogRequested(),
+                              );
+                            },
+                    ),
+                  ],
                 ),
                 child: Container(
                   width: double.infinity,
@@ -156,7 +169,13 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
                   ),
                   child: SingleChildScrollView(
                     child: SelectableText(
-                      state.sysLogText.isEmpty ? t.noData : state.sysLogText,
+                      state.sysLogText.isEmpty
+                          ? t.noData
+                          : state.sysLogText
+                                .trimRight()
+                                .split('\n')
+                                .reversed
+                                .join('\n'),
                       style: const TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 11,
@@ -171,11 +190,42 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _textField(
-                      _genControllers['logGradeSec']?['logGrade'] ??
-                          TextEditingController(),
-                      t.logGrade,
-                      enabled: !busy,
+                    DropdownButtonFormField<String>(
+                      key: ValueKey<String>(_logGrade),
+                      initialValue: _logGrade,
+                      decoration: InputDecoration(labelText: t.logGrade),
+                      items: <DropdownMenuItem<String>>[
+                        DropdownMenuItem<String>(
+                          value: '0',
+                          child: Text(t.logGradeDefault),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '1',
+                          child: Text(t.logGradeError),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '2',
+                          child: Text(t.logGradeWarn),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '3',
+                          child: Text(t.logGradeDebug),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '4',
+                          child: Text(t.logGradeInfo),
+                        ),
+                      ],
+                      onChanged: busy
+                          ? null
+                          : (value) {
+                              if (value == null) {
+                                return;
+                              }
+                              setState(() {
+                                _logGrade = value;
+                              });
+                            },
                     ),
                     const SizedBox(height: 12),
                     _textField(_logSizeController, t.logSizeKb, enabled: !busy),
@@ -184,11 +234,7 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final grade =
-                                  _genControllers['logGradeSec']?['logGrade']
-                                      ?.text
-                                      .trim() ??
-                                  '';
+                              final grade = _logGrade;
                               final kb =
                                   double.tryParse(
                                     _logSizeController.text.trim(),
@@ -205,6 +251,35 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
                             },
                       icon: const Icon(Icons.save_outlined),
                       label: Text(busy ? t.loading : t.applySettings),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () {
+                                  context.read<SystemBloc>().add(
+                                    const LogExportRequested(hwSecurity: false),
+                                  );
+                                },
+                          icon: const Icon(Icons.download_outlined),
+                          label: Text(t.exportLogFile),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () {
+                                  context.read<SystemBloc>().add(
+                                    const LogExportRequested(hwSecurity: true),
+                                  );
+                                },
+                          icon: const Icon(Icons.download_outlined),
+                          label: Text(t.exportHwLog),
+                        ),
+                      ],
                     ),
                   ],
                 ),

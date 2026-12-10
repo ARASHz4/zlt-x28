@@ -1,4 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
@@ -39,7 +43,7 @@ class SystemApi extends ApiBase {
 
   final SystemParseJson parse = SystemParseJson();
 
-  Future<HttpError?> rebootDevice() async {
+  Future<HttpError?> rebootDevice({int rebootType = 1}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -47,7 +51,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.rebootDevice.value,
           method: 'POST',
-          extra: <String, dynamic>{'rebootType': 1},
+          extra: <String, dynamic>{'rebootType': rebootType},
         ),
       ),
     );
@@ -289,7 +293,11 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.dstSettings.value,
           method: 'POST',
-          extra: data.toJson(),
+          // Mirrors the panel: only dst_switch when off, and the
+          // read-only daylight_saving_time label is never posted.
+          extra: data.dstSwitch == true
+              ? (data.toJson()..remove('daylight_saving_time'))
+              : <String, dynamic>{'dst_switch': '0'},
         ),
       ),
     );
@@ -359,7 +367,10 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.modemLogSwitch.value,
           method: 'POST',
-          extra: data.toJson(),
+          // Mirrors the panel: outputMode only when the switch is on.
+          extra: data.modemLogSwitch == true
+              ? data.toJson()
+              : <String, dynamic>{'modemLogSwitch': '0'},
         ),
       ),
     );
@@ -833,7 +844,8 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.autoUpgrade.value,
           method: 'POST',
-          extra: data.toJson(),
+          // Panel posts only autoValue for the auto-upgrade switch.
+          extra: <String, dynamic>{'autoValue': data.autoValue ?? '0'},
         ),
       ),
     );
@@ -882,7 +894,10 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.fota.value,
           method: 'POST',
-          extra: data.toJson(),
+          // Mirrors the panel: only fotaSwitch when off.
+          extra: data.fotaSwitch == true
+              ? data.toJson()
+              : <String, dynamic>{'fotaSwitch': '0'},
         ),
       ),
     );
@@ -1140,5 +1155,262 @@ class SystemApi extends ApiBase {
       response.data,
       Cmd.moveMainApn.value,
     );
+  }
+
+  Future<HttpError?> clearSysLog() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.sysLog.value, method: 'POST'),
+      ),
+    );
+    return commandFailure(response.statusCode, response.data, Cmd.sysLog.value);
+  }
+
+  Future<String> downloadRouterFile(String path) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final exportDir = Directory('${dir.path}/zlt_exports');
+    await exportDir.create(recursive: true);
+    final fileName = path.split('/').last;
+    final file = File('${exportDir.path}/$fileName');
+    final httpClient = HttpClient();
+    try {
+      final uri = Uri(
+        scheme: 'http',
+        host: client.host,
+        path: path,
+        queryParameters: <String, String>{
+          'sessionId': client.sessionId,
+          'language': client.language,
+          'token': client.token,
+        },
+      );
+      final request = await httpClient.getUrl(uri);
+      final response = await request.close();
+      if (response.statusCode != 200) {
+        throw HttpException('Download failed (${response.statusCode})');
+      }
+      final sink = file.openWrite();
+      await response.pipe(sink);
+      await sink.close();
+      return file.path;
+    } finally {
+      httpClient.close(force: true);
+    }
+  }
+
+  Future<HttpError?> exportSysLog() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.exportLog.value, method: 'POST'),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.exportLog.value,
+    );
+  }
+
+  Future<HttpError?> exportHwSecurityLog() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.exportHwSecurityLog.value, method: 'POST'),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.exportHwSecurityLog.value,
+    );
+  }
+
+  Future<HttpError?> exportConfig() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.configExport.value, method: 'POST'),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.configExport.value,
+    );
+  }
+
+  Future<HttpResponse<CommandResult?>> uploadRouterFile({
+    required File file,
+  }) async {
+    final http = await client.dio();
+    final query =
+        'cmd=${Cmd.sysUpdate.value}&method=POST'
+        '&sessionId=${Uri.encodeQueryComponent(client.sessionId)}'
+        '&language=${Uri.encodeQueryComponent(client.language)}'
+        '&token=${Uri.encodeQueryComponent(client.token)}';
+    final formData = FormData.fromMap(<String, dynamic>{
+      'fp': await MultipartFile.fromFile(
+        file.path,
+        filename: file.path.split('/').last,
+      ),
+    });
+    final response = await http.post(
+      '${BaseHttpClient.cgi}?$query',
+      data: formData,
+      options: Options(
+        receiveTimeout: const Duration(minutes: 5),
+        sendTimeout: const Duration(minutes: 5),
+      ),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 1000,
+      json,
+      Cmd.sysUpdate.value,
+    );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.commandResult(json));
+  }
+
+  Future<HttpResponse<CommandResult?>> updatePartial({
+    required String fileName,
+  }) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.updatePartial.value,
+          method: 'POST',
+          extra: <String, dynamic>{'fileName': fileName},
+        ),
+      ),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 1000,
+      json,
+      Cmd.updatePartial.value,
+    );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.commandResult(json));
+  }
+
+  Future<HttpError?> configUpdate({
+    required String fileName,
+    required bool isZip,
+  }) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.configUpdate.value,
+          method: 'POST',
+          extra: <String, dynamic>{
+            'fileName': fileName,
+            'isZip': isZip ? '1' : '0',
+          },
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.configUpdate.value,
+    );
+  }
+
+  Future<HttpError?> configLoader({required String configFile}) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.configLoader.value,
+          method: 'POST',
+          extra: <String, dynamic>{'configFile': configFile},
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.configLoader.value,
+    );
+  }
+
+  Future<HttpResponse<CommandResult?>> upgradeImmediately() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.upgradeImmediately.value,
+          method: 'POST',
+          extra: <String, dynamic>{'subcmd': 1},
+        ),
+      ),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 1000,
+      json,
+      Cmd.upgradeImmediately.value,
+    );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.commandResult(json));
+  }
+
+  Future<HttpResponse<CommandResult?>> pollUpgradeStatus() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.upgradeImmediately.value, method: 'GET'),
+      ),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 1000,
+      json,
+      Cmd.upgradeImmediately.value,
+    );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.commandResult(json));
   }
 }

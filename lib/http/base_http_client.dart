@@ -257,7 +257,11 @@ class RawSocketAdapter implements HttpClientAdapter {
     final uri = options.uri;
     final host = uri.host;
     final port = uri.hasPort ? uri.port : 80;
-    final path = uri.path.isEmpty ? '/' : uri.path;
+    final path = uri.path.isEmpty
+        ? '/'
+        : uri.hasQuery
+        ? '${uri.path}?${uri.query}'
+        : uri.path;
 
     final bodyBytes = await _readRequestBody(requestStream);
 

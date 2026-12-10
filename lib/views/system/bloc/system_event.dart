@@ -17,7 +17,14 @@ class SystemRefreshed extends SystemEvent {
 }
 
 class SystemRebootRequested extends SystemEvent {
-  const SystemRebootRequested();
+  const SystemRebootRequested({this.rebootType = 1});
+
+  final int rebootType;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[rebootType];
+  }
 }
 
 class DataSwitchApplied extends SystemEvent {
@@ -215,12 +222,80 @@ class SysLogRequested extends SystemEvent {
 }
 
 class PingRunRequested extends SystemEvent {
-  const PingRunRequested({required this.url, required this.times});
+  const PingRunRequested({
+    required this.url,
+    required this.times,
+    this.cycle = false,
+  });
   final String url;
   final String times;
+  final bool cycle;
   @override
   List<Object?> get props {
-    return <Object?>[url, times];
+    return <Object?>[url, times, cycle];
+  }
+}
+
+class PingResultCleared extends SystemEvent {
+  const PingResultCleared();
+}
+
+class TraceResultCleared extends SystemEvent {
+  const TraceResultCleared();
+}
+
+class SysLogClearRequested extends SystemEvent {
+  const SysLogClearRequested();
+}
+
+class LogExportRequested extends SystemEvent {
+  const LogExportRequested({required this.hwSecurity});
+  final bool hwSecurity;
+  @override
+  List<Object?> get props {
+    return <Object?>[hwSecurity];
+  }
+}
+
+class ConfigExportRequested extends SystemEvent {
+  const ConfigExportRequested();
+}
+
+class ConfigImportRequested extends SystemEvent {
+  const ConfigImportRequested({required this.path, required this.name});
+  final String path;
+  final String name;
+  @override
+  List<Object?> get props {
+    return <Object?>[path, name];
+  }
+}
+
+class DetectionRequested extends SystemEvent {
+  const DetectionRequested();
+}
+
+class UpgradeNowRequested extends SystemEvent {
+  const UpgradeNowRequested();
+}
+
+class FirmwareUploadRequested extends SystemEvent {
+  const FirmwareUploadRequested({required this.path, required this.name});
+  final String path;
+  final String name;
+  @override
+  List<Object?> get props {
+    return <Object?>[path, name];
+  }
+}
+
+class ConfigUpdateRequested extends SystemEvent {
+  const ConfigUpdateRequested({required this.path, required this.name});
+  final String path;
+  final String name;
+  @override
+  List<Object?> get props {
+    return <Object?>[path, name];
   }
 }
 

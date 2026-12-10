@@ -3554,6 +3554,210 @@ abstract class AppLocalizations {
   /// **'Log Settings'**
   String get logSettings;
 
+  /// No description provided for @logGradeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get logGradeDefault;
+
+  /// No description provided for @logGradeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get logGradeError;
+
+  /// No description provided for @logGradeWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn'**
+  String get logGradeWarn;
+
+  /// No description provided for @logGradeDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug'**
+  String get logGradeDebug;
+
+  /// No description provided for @logGradeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get logGradeInfo;
+
+  /// No description provided for @clearLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Log'**
+  String get clearLog;
+
+  /// No description provided for @exportLogFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Log File'**
+  String get exportLogFile;
+
+  /// No description provided for @exportHwLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Export HW Security Log'**
+  String get exportHwLog;
+
+  /// No description provided for @exportedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported to'**
+  String get exportedTo;
+
+  /// No description provided for @pingCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuous (cycle)'**
+  String get pingCycle;
+
+  /// No description provided for @clearResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearResult;
+
+  /// No description provided for @detectUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for Updates'**
+  String get detectUpgrade;
+
+  /// No description provided for @upgradeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade Now'**
+  String get upgradeNow;
+
+  /// No description provided for @detectionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection done'**
+  String get detectionDone;
+
+  /// No description provided for @upgradeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade completed'**
+  String get upgradeDone;
+
+  /// No description provided for @downloadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading...'**
+  String get downloadingLabel;
+
+  /// No description provided for @upgradingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrading...'**
+  String get upgradingLabel;
+
+  /// No description provided for @firmwareUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Firmware Update'**
+  String get firmwareUpload;
+
+  /// No description provided for @uploadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get uploadLabel;
+
+  /// No description provided for @selectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select File'**
+  String get selectFile;
+
+  /// No description provided for @configUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Config File Update'**
+  String get configUpdateTitle;
+
+  /// No description provided for @configExportImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Config Export / Import'**
+  String get configExportImport;
+
+  /// No description provided for @exportConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Config'**
+  String get exportConfig;
+
+  /// No description provided for @importConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Config'**
+  String get importConfig;
+
+  /// No description provided for @sfpClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get sfpClose;
+
+  /// No description provided for @sfpOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get sfpOpen;
+
+  /// No description provided for @sfpIpaOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'IPA Mode'**
+  String get sfpIpaOpen;
+
+  /// No description provided for @outputUsb.
+  ///
+  /// In en, this message translates to:
+  /// **'USB'**
+  String get outputUsb;
+
+  /// No description provided for @outputEthernet.
+  ///
+  /// In en, this message translates to:
+  /// **'Ethernet'**
+  String get outputEthernet;
+
+  /// No description provided for @daylightSavingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Daylight Saving Time'**
+  String get daylightSavingTime;
+
+  /// No description provided for @dstSwitchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DST Switch'**
+  String get dstSwitchLabel;
+
+  /// No description provided for @dstStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get dstStartLabel;
+
+  /// No description provided for @dstEndLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get dstEndLabel;
+
+  /// No description provided for @restoreRebootConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Device will reboot now to apply factory settings. Reboot?'**
+  String get restoreRebootConfirm;
+
   /// No description provided for @logGrade.
   ///
   /// In en, this message translates to:

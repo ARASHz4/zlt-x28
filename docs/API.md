@@ -351,8 +351,16 @@ System: device info, APN, security, date/time, services, logs, network tools, up
 | 484 | GET | `getSelfCheck` | `SelfCheck?` | Read stored self-check status |
 | 484 | POST | `runSelfCheck` | `CommandResult?` | run device self-check |
 | 240 | GET | `getAutoUpgrade` | `AutoUpgrade?` | Read automatic firmware upgrade |
-| 240 | POST | `setAutoUpgrade` | `HttpError?` | Apply and save automatic firmware upgrade |
-| 238 | GET | `getDetectionVersion` | `DetectionVersion?` | Read detected new firmware version |
+| 240 | POST | `setAutoUpgrade` | `HttpError?` | Apply and save automatic firmware upgrade — panel posts only `autoValue`. |
+| 238 | GET | `getDetectionVersion` | `DetectionVersion?` | Check for a new firmware version (`get_version`/`ver`/`realver`/`url`/`auto_grade`). |
+| 239 | POST | `upgradeImmediately` | `CommandResult?` | Start online upgrade (`subcmd: 1`), then `pollUpgradeStatus` GETs progress (`upgrade_from_web`: 2 downloading, 3 upgrading, 4 failed, 5 done, 7 already). |
+| 5 | POST | `uploadRouterFile` | `CommandResult?` | Upload a file (firmware/config) as multipart field `fp` with session query params, like the panel SysUtil.upload. |
+| 106 | POST | `updatePartial` | `CommandResult?` | Apply uploaded firmware (`fileName`); panel checks `message == "0"`. |
+| 184 | POST | `configUpdate` | `HttpError?` | Apply uploaded config file (`fileName`, `isZip`). |
+| 199 | POST | `configLoader` | `HttpError?` | Load imported config (`configFile`). |
+| 180 | POST | `exportConfig` | `HttpError?` | Generate config export file on the router, then download it. |
+| 241 | POST | `exportSysLog` | `HttpError?` | Generate sys-log archive, then download it. |
+| 366 | POST | `exportHwSecurityLog` | `HttpError?` | Generate HW security log archive, then download it. |
 | 480 | GET | `getFota` | `Fota?` | Read FOTA server settings and update check |
 | 480 | POST | `setFota` | `HttpError?` | Apply and save FOTA server settings and update check |
 | 266 | GET | `getLteCalibration` | `LteCalibration?` | Read LTE calibration values |
@@ -360,7 +368,8 @@ System: device info, APN, security, date/time, services, logs, network tools, up
 | 421 | GET | `getWcdmaCalibration` | `WcdmaCalibration?` | Read WCDMA calibration |
 | 273 | GET | `getEndcInfo` | `EndcInfo?` | Read ENDC info (dual LTE+5G connectivity) |
 | 274 | GET | `getMountInfo` | `MountInfo?` | Read partition/mount information |
-| 17 | GET | `getSysLog` | `CommandResult?` | Read system log text |
+| 17 | GET | `getSysLog` | `CommandResult?` | Read system log text (displayed newest-first like the panel). |
+| 17 | POST | `clearSysLog` | `HttpError?` | Clear the system log. |
 | 204 | GET | `getFileData` | `CommandResult?` | Read read a system file (logs etc.) by url — Reads a text file by url; a NO_AUTH response here specifically notifies the SessionGuard. |
 | 168 | POST/GET | `sendNetworkTool` | `CommandResult?` | network tool by subcmd (ping/trace/tcpdump etc.) — The subcmd selects the tool (ping etc.); isPost decides the body method. |
 | 130 | GET | `getMultiApn` | `MultiApn?` | Read multiple mobile APNs |

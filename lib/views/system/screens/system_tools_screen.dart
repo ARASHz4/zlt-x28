@@ -18,8 +18,9 @@ class SystemToolsScreen extends StatefulWidget {
 class _SystemToolsScreenState extends State<SystemToolsScreen> {
   final TextEditingController _pingHostController = TextEditingController();
   final TextEditingController _pingTimesController = TextEditingController(
-    text: '4',
+    text: '20',
   );
+  bool _pingCycle = false;
   final TextEditingController _traceHostController = TextEditingController();
   final TextEditingController _tracePortController = TextEditingController(
     text: '-1',
@@ -175,7 +176,20 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
                     _textField(
                       _pingTimesController,
                       t.pingTimes,
-                      enabled: !busy,
+                      enabled: !busy && !_pingCycle,
+                    ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: Text(t.pingCycle),
+                      value: _pingCycle,
+                      onChanged: busy
+                          ? null
+                          : (value) {
+                              setState(() {
+                                _pingCycle = value ?? false;
+                              });
+                            },
                     ),
                     const SizedBox(height: 12),
                     Wrap(
@@ -190,6 +204,7 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
                                     PingRunRequested(
                                       url: _pingHostController.text.trim(),
                                       times: _pingTimesController.text.trim(),
+                                      cycle: _pingCycle,
                                     ),
                                   );
                                 },
@@ -205,6 +220,16 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
                                   );
                                 },
                           child: Text(t.stopTool),
+                        ),
+                        OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () {
+                                  context.read<SystemBloc>().add(
+                                    const PingResultCleared(),
+                                  );
+                                },
+                          child: Text(t.clearResult),
                         ),
                       ],
                     ),
@@ -251,6 +276,16 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
                                   );
                                 },
                           child: Text(t.stopTool),
+                        ),
+                        OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () {
+                                  context.read<SystemBloc>().add(
+                                    const TraceResultCleared(),
+                                  );
+                                },
+                          child: Text(t.clearResult),
                         ),
                       ],
                     ),
@@ -341,6 +376,15 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
                       onPressed: busy
                           ? null
                           : () {
+                              if (_remoteCapOn) {
+                                final port = int.tryParse(
+                                  _remoteCapPortController.text.trim(),
+                                );
+                                if (port == null || port < 1 || port > 65535) {
+                                  context.showError(message: t.invalidNumber);
+                                  return;
+                                }
+                              }
                               final data = _withoutMeta(
                                 state.remoteCapture.toJson(),
                               );

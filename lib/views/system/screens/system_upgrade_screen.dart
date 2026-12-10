@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
@@ -20,6 +23,10 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
   final Map<String, Map<String, TextEditingController>> _genControllers =
       <String, Map<String, TextEditingController>>{};
   final Map<String, bool> _genSwitches = <String, bool>{};
+  String _firmwareName = '';
+  String _firmwarePath = '';
+  String _configName = '';
+  String _configPath = '';
   bool _seeded = false;
 
   @override
@@ -181,8 +188,8 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
     _seedGenSection(
       'autoUpgrade',
       state.autoUpgrade.toJson(),
+      <String>[],
       <String>['autoValue'],
-      <String>['tr069Enabld'],
     );
     _seeded = true;
   }
@@ -198,6 +205,12 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
         if (state.successMessage == 'saved') {
           context.showSnackBar(message: t.saved);
           _seeded = false;
+        }
+        if (state.successMessage == 'detection_done') {
+          context.showSnackBar(message: t.detectionDone);
+        }
+        if (state.successMessage == 'upgrade_done') {
+          context.showSnackBar(message: t.upgradeDone);
         }
         if (!state.loading) {
           _seedFromState(state);
@@ -225,22 +238,98 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
                   children: [
                     InfoRow(
                       label: t.latestVersion,
-                      value: _txt(state.detectionVersion),
+                      value: _txt(state.detectionVersion.ver),
+                    ),
+                    InfoRow(
+                      label: 'realver',
+                      value: _txt(state.detectionVersion.realver),
+                    ),
+                    InfoRow(
+                      label: 'url',
+                      value: _txt(state.detectionVersion.url),
+                    ),
+                    InfoRow(
+                      label: 'auto_grade',
+                      value: _txt(state.detectionVersion.autoGrade),
+                    ),
+                    if (state.upgradeStatus != null) ...<Widget>[
+                      const SizedBox(height: 12),
+                      const LinearProgressIndicator(),
+                      const SizedBox(height: 8),
+                      Text(
+                        state.upgradeStatus == 'upgrading'
+                            ? t.upgradingLabel
+                            : t.downloadingLabel,
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () {
+                                  context.read<SystemBloc>().add(
+                                    const DetectionRequested(),
+                                  );
+                                },
+                          icon: const Icon(Icons.search),
+                          label: Text(t.detectUpgrade),
+                        ),
+                        FilledButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () async {
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (dialogContext) {
+                                      return AlertDialog(
+                                        title: Text(t.upgradeNow),
+                                        content: Text(t.deleteMessageConfirm),
+                                        actions: <Widget>[
+                                          TextButton(
+                                            onPressed: () {
+                                              dialogContext.navigatorPop(false);
+                                            },
+                                            child: Text(t.cancel),
+                                          ),
+                                          FilledButton(
+                                            onPressed: () {
+                                              dialogContext.navigatorPop(true);
+                                            },
+                                            child: Text(t.confirm),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  );
+                                  if (confirmed == true && context.mounted) {
+                                    context.read<SystemBloc>().add(
+                                      const UpgradeNowRequested(),
+                                    );
+                                  }
+                                },
+                          icon: const Icon(Icons.system_update_outlined),
+                          label: Text(t.upgradeNow),
+                        ),
+                      ],
                     ),
                     _genSectionCard(
                       context,
                       title: t.autoUpgrade,
                       id: 'autoUpgrade',
-                      fields: const <String>['autoValue'],
-                      switchKeys: const <String>['tr069Enabld'],
+                      fields: const <String>[],
+                      switchKeys: const <String>['autoValue'],
                       busy: busy,
                       onApply: () {
                         final data = _buildGenData(
                           'autoUpgrade',
                           state.autoUpgrade.toJson(),
                         );
-                        data['tr069Enabld'] =
-                            (_genSwitches['autoUpgrade:tr069Enabld'] ?? false)
+                        data['autoValue'] =
+                            (_genSwitches['autoUpgrade:autoValue'] ?? false)
                             ? '1'
                             : '0';
                         context.read<SystemBloc>().add(
@@ -265,6 +354,13 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
                       switchKeys: const <String>['fotaSwitch'],
                       busy: busy,
                       onApply: () {
+                        final fotaOn = _genSwitches['fota:fotaSwitch'] ?? false;
+                        final urlText =
+                            _genControllers['fota']?['url']?.text.trim() ?? '';
+                        if (fotaOn && urlText.isEmpty) {
+                          context.showError(message: t.requiredField);
+                          return;
+                        }
                         final data = _buildGenData('fota', state.fota.toJson());
                         data['fotaSwitch'] =
                             (_genSwitches['fota:fotaSwitch'] ?? false)
@@ -274,6 +370,128 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
                           FotaApplied(Fota.fromJson(data)),
                         );
                       },
+                    ),
+                  ],
+                ),
+              ),
+              SectionCard(
+                title: t.firmwareUpload,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    InfoRow(label: t.selectFile, value: _txt(_firmwareName)),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () async {
+                                  final picked = await FilePicker.pickFiles(
+                                    type: FileType.any,
+                                  );
+                                  if (picked.isEmpty) {
+                                    return;
+                                  }
+                                  final file = picked.first;
+                                  final path = file.path;
+                                  if (path == null || !context.mounted) {
+                                    return;
+                                  }
+                                  final fwSize = await File(path).length();
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  if (fwSize > 100 * 1024 * 1024) {
+                                    context.showError(message: t.invalidNumber);
+                                    return;
+                                  }
+                                  setState(() {
+                                    _firmwarePath = path;
+                                    _firmwareName = file.name;
+                                  });
+                                },
+                          icon: const Icon(Icons.folder_open_outlined),
+                          label: Text(t.selectFile),
+                        ),
+                        FilledButton.icon(
+                          onPressed: busy || _firmwarePath.isEmpty
+                              ? null
+                              : () {
+                                  context.read<SystemBloc>().add(
+                                    FirmwareUploadRequested(
+                                      path: _firmwarePath,
+                                      name: _firmwareName,
+                                    ),
+                                  );
+                                },
+                          icon: const Icon(Icons.upload_outlined),
+                          label: Text(t.uploadLabel),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SectionCard(
+                title: t.configUpdateTitle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    InfoRow(label: t.selectFile, value: _txt(_configName)),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () async {
+                                  final picked = await FilePicker.pickFiles(
+                                    type: FileType.any,
+                                  );
+                                  if (picked.isEmpty) {
+                                    return;
+                                  }
+                                  final file = picked.first;
+                                  final path = file.path;
+                                  if (path == null || !context.mounted) {
+                                    return;
+                                  }
+                                  final cfgSize = await File(path).length();
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  if (cfgSize > 24 * 1024 * 1024) {
+                                    context.showError(message: t.invalidNumber);
+                                    return;
+                                  }
+                                  setState(() {
+                                    _configPath = path;
+                                    _configName = file.name;
+                                  });
+                                },
+                          icon: const Icon(Icons.folder_open_outlined),
+                          label: Text(t.selectFile),
+                        ),
+                        FilledButton.icon(
+                          onPressed: busy || _configPath.isEmpty
+                              ? null
+                              : () {
+                                  context.read<SystemBloc>().add(
+                                    ConfigUpdateRequested(
+                                      path: _configPath,
+                                      name: _configName,
+                                    ),
+                                  );
+                                },
+                          icon: const Icon(Icons.upload_outlined),
+                          label: Text(t.uploadLabel),
+                        ),
+                      ],
                     ),
                   ],
                 ),

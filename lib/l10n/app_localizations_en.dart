@@ -1747,6 +1747,109 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logSettings => 'Log Settings';
 
   @override
+  String get logGradeDefault => 'Default';
+
+  @override
+  String get logGradeError => 'Error';
+
+  @override
+  String get logGradeWarn => 'Warn';
+
+  @override
+  String get logGradeDebug => 'Debug';
+
+  @override
+  String get logGradeInfo => 'Info';
+
+  @override
+  String get clearLog => 'Clear Log';
+
+  @override
+  String get exportLogFile => 'Export Log File';
+
+  @override
+  String get exportHwLog => 'Export HW Security Log';
+
+  @override
+  String get exportedTo => 'Exported to';
+
+  @override
+  String get pingCycle => 'Continuous (cycle)';
+
+  @override
+  String get clearResult => 'Clear';
+
+  @override
+  String get detectUpgrade => 'Check for Updates';
+
+  @override
+  String get upgradeNow => 'Upgrade Now';
+
+  @override
+  String get detectionDone => 'Detection done';
+
+  @override
+  String get upgradeDone => 'Upgrade completed';
+
+  @override
+  String get downloadingLabel => 'Downloading...';
+
+  @override
+  String get upgradingLabel => 'Upgrading...';
+
+  @override
+  String get firmwareUpload => 'Local Firmware Update';
+
+  @override
+  String get uploadLabel => 'Upload';
+
+  @override
+  String get selectFile => 'Select File';
+
+  @override
+  String get configUpdateTitle => 'Config File Update';
+
+  @override
+  String get configExportImport => 'Config Export / Import';
+
+  @override
+  String get exportConfig => 'Export Config';
+
+  @override
+  String get importConfig => 'Import Config';
+
+  @override
+  String get sfpClose => 'Close';
+
+  @override
+  String get sfpOpen => 'Open';
+
+  @override
+  String get sfpIpaOpen => 'IPA Mode';
+
+  @override
+  String get outputUsb => 'USB';
+
+  @override
+  String get outputEthernet => 'Ethernet';
+
+  @override
+  String get daylightSavingTime => 'Daylight Saving Time';
+
+  @override
+  String get dstSwitchLabel => 'DST Switch';
+
+  @override
+  String get dstStartLabel => 'Start';
+
+  @override
+  String get dstEndLabel => 'End';
+
+  @override
+  String get restoreRebootConfirm =>
+      'Device will reboot now to apply factory settings. Reboot?';
+
+  @override
   String get logGrade => 'Log Grade';
 
   @override

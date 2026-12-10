@@ -166,7 +166,15 @@ enum Cmd {
   esimUrlSetting(261),
   meshSetting(314),
   vpnOnlyOne(425),
-  getL2tpv3Status(398);
+  getL2tpv3Status(398),
+  sysUpdate(5),
+  updatePartial(106),
+  configExport(180),
+  configUpdate(184),
+  configLoader(199),
+  upgradeImmediately(239),
+  exportLog(241),
+  exportHwSecurityLog(366);
 
   const Cmd(this.value);
 

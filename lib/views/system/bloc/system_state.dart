@@ -33,6 +33,8 @@ class SystemState extends Equatable {
     required this.traceResult,
     required this.tcpdumpStatus,
     required this.detectionVersion,
+    required this.upgradeStatus,
+    required this.exportPath,
     required this.lteCal,
     required this.nrCal,
     required this.wcdmaCal,
@@ -75,7 +77,9 @@ class SystemState extends Equatable {
       pingResult = '',
       traceResult = '',
       tcpdumpStatus = '',
-      detectionVersion = '',
+      detectionVersion = const DetectionVersion(),
+      upgradeStatus = null,
+      exportPath = null,
       lteCal = '',
       nrCal = '',
       wcdmaCal = '',
@@ -116,7 +120,9 @@ class SystemState extends Equatable {
   final String pingResult;
   final String traceResult;
   final String tcpdumpStatus;
-  final String detectionVersion;
+  final DetectionVersion detectionVersion;
+  final String? upgradeStatus;
+  final String? exportPath;
   final String lteCal;
   final String nrCal;
   final String wcdmaCal;
@@ -158,7 +164,9 @@ class SystemState extends Equatable {
     String? pingResult,
     String? traceResult,
     String? tcpdumpStatus,
-    String? detectionVersion,
+    DetectionVersion? detectionVersion,
+    String? upgradeStatus,
+    String? exportPath,
     String? lteCal,
     String? nrCal,
     String? wcdmaCal,
@@ -203,6 +211,8 @@ class SystemState extends Equatable {
       traceResult: traceResult ?? this.traceResult,
       tcpdumpStatus: tcpdumpStatus ?? this.tcpdumpStatus,
       detectionVersion: detectionVersion ?? this.detectionVersion,
+      upgradeStatus: upgradeStatus ?? this.upgradeStatus,
+      exportPath: exportPath ?? this.exportPath,
       lteCal: lteCal ?? this.lteCal,
       nrCal: nrCal ?? this.nrCal,
       wcdmaCal: wcdmaCal ?? this.wcdmaCal,
@@ -251,6 +261,8 @@ class SystemState extends Equatable {
       traceResult,
       tcpdumpStatus,
       detectionVersion,
+      upgradeStatus,
+      exportPath,
       lteCal,
       nrCal,
       wcdmaCal,

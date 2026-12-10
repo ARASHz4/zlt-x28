@@ -7,6 +7,7 @@ class DstSettings {
     this.dstEndDay,
     this.dstEndHour,
     this.dstSwitch,
+    this.daylightSavingTime,
   });
 
   final String? dstStartMon;
@@ -16,6 +17,7 @@ class DstSettings {
   final String? dstEndDay;
   final String? dstEndHour;
   final bool? dstSwitch;
+  final String? daylightSavingTime;
 
   static bool _on(dynamic value) {
     if (value == true || value == 1) {
@@ -34,6 +36,7 @@ class DstSettings {
       dstEndDay: json['dst_end_day']?.toString(),
       dstEndHour: json['dst_end_hour']?.toString(),
       dstSwitch: json['dst_switch'] == null ? null : _on(json['dst_switch']),
+      daylightSavingTime: json['daylight_saving_time']?.toString(),
     );
   }
 
@@ -60,6 +63,9 @@ class DstSettings {
     if (dstSwitch != null) {
       result['dst_switch'] = dstSwitch == true ? '1' : '0';
     }
+    if (daylightSavingTime != null) {
+      result['daylight_saving_time'] = daylightSavingTime;
+    }
     return result;
   }
 
@@ -71,6 +77,7 @@ class DstSettings {
     String? dstEndDay,
     String? dstEndHour,
     bool? dstSwitch,
+    String? daylightSavingTime,
   }) {
     return DstSettings(
       dstStartMon: dstStartMon ?? this.dstStartMon,
@@ -80,6 +87,7 @@ class DstSettings {
       dstEndDay: dstEndDay ?? this.dstEndDay,
       dstEndHour: dstEndHour ?? this.dstEndHour,
       dstSwitch: dstSwitch ?? this.dstSwitch,
+      daylightSavingTime: daylightSavingTime ?? this.daylightSavingTime,
     );
   }
 }

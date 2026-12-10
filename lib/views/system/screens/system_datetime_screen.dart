@@ -4,7 +4,6 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
-import 'package:zlt_x28/models/dst_settings.dart';
 
 class SystemDatetimeScreen extends StatefulWidget {
   const SystemDatetimeScreen({super.key});
@@ -16,9 +15,6 @@ class SystemDatetimeScreen extends StatefulWidget {
 }
 
 class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
-  final Map<String, Map<String, TextEditingController>> _genControllers =
-      <String, Map<String, TextEditingController>>{};
-  final Map<String, bool> _genSwitches = <String, bool>{};
   DateTime _picked = DateTime.now();
   String _timezone = 'UTC-8';
   bool _ntpOn = false;
@@ -26,11 +22,17 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
   final TextEditingController _server2 = TextEditingController();
   final TextEditingController _server3 = TextEditingController();
   final TextEditingController _server4 = TextEditingController();
+  bool _dstOn = false;
+  String _dstStartMon = '1';
+  String _dstStartDay = '1';
+  String _dstStartHour = '1';
+  String _dstEndMon = '1';
+  String _dstEndDay = '1';
+  String _dstEndHour = '1';
   bool _seeded = false;
 
   @override
   void dispose() {
-    _disposeGenControllers();
     _server1.dispose();
     _server2.dispose();
     _server3.dispose();
@@ -38,117 +40,11 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
     super.dispose();
   }
 
-  void _disposeGenControllers() {
-    for (final section in _genControllers.values) {
-      for (final controller in section.values) {
-        controller.dispose();
-      }
-    }
-    _genControllers.clear();
-  }
-
-  void _seedGenSection(
-    String id,
-    Map<String, dynamic> raw,
-    List<String> fields,
-    List<String> switchKeys,
-  ) {
-    final section = <String, TextEditingController>{};
-    for (final field in fields) {
-      section[field] = TextEditingController(text: _rawStrData(raw[field]));
-    }
-    _genControllers[id] = section;
-    for (final key in switchKeys) {
-      _genSwitches['$id:$key'] = _isOn(raw[key]);
-    }
-  }
-
   String _rawStrData(dynamic value) {
     if (value == null) {
       return '';
     }
     return value.toString().trim();
-  }
-
-  Map<String, dynamic> _buildGenData(String id, Map<String, dynamic> raw) {
-    final data = _withoutMeta(raw);
-    final section = _genControllers[id] ?? <String, TextEditingController>{};
-    for (final entry in section.entries) {
-      data[entry.key] = entry.value.text.trim();
-    }
-    return data;
-  }
-
-  Widget _genSectionCard(
-    BuildContext context, {
-    required String title,
-    required String id,
-    required List<String> fields,
-    required List<String> switchKeys,
-    required bool busy,
-    required VoidCallback onApply,
-  }) {
-    final t = AppLocalizations.of(context)!;
-    final section = _genControllers[id] ?? <String, TextEditingController>{};
-    return SectionCard(
-      title: title,
-      subtitle: t.currentSettings,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final key in switchKeys)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(key),
-              value: _genSwitches['$id:$key'] ?? false,
-              onChanged: busy
-                  ? null
-                  : (value) {
-                      setState(() {
-                        _genSwitches['$id:$key'] = value;
-                      });
-                    },
-            ),
-          for (final field in fields) ...[
-            TextField(
-              controller: section[field],
-              enabled: !busy,
-              obscureText: field.toLowerCase().contains('pass'),
-              decoration: InputDecoration(labelText: field),
-            ),
-            const SizedBox(height: 12),
-          ],
-          FilledButton.icon(
-            onPressed: busy ? null : onApply,
-            icon: const Icon(Icons.save_outlined),
-            label: Text(busy ? t.loading : t.applySettings),
-          ),
-        ],
-      ),
-    );
-  }
-
-  bool _isMetaKey(String key) {
-    return key == 'success' || key == 'cmd' || key == 'message';
-  }
-
-  Map<String, dynamic> _withoutMeta(Map<String, dynamic> data) {
-    final result = <String, dynamic>{};
-    for (final entry in data.entries) {
-      if (_isMetaKey(entry.key)) {
-        continue;
-      }
-      result[entry.key] = entry.value;
-    }
-    return result;
-  }
-
-  bool _isOn(dynamic value) {
-    if (value == true) {
-      return true;
-    }
-    final text = _txtRaw(value).toLowerCase();
-    return text == '1' || text == 'true' || text == 'on' || text == 'yes';
   }
 
   String _txtRaw(dynamic value) {
@@ -392,11 +288,204 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
     );
   }
 
+  String _dstMonthValue(String? value) {
+    final text = _rawStrData(value);
+    final number = int.tryParse(text);
+    if (number == null || number < 1 || number > 12) {
+      return '1';
+    }
+    return number.toString();
+  }
+
+  int _daysInMonth(String month) {
+    const days = <int>[31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    final index = (int.tryParse(month) ?? 1) - 1;
+    if (index < 0 || index >= days.length) {
+      return 31;
+    }
+    return days[index];
+  }
+
+  Widget _dstDropdown({
+    required String label,
+    required String value,
+    required List<String> values,
+    required bool busy,
+    required void Function(String) onChanged,
+  }) {
+    final safeValue = values.contains(value) ? value : values.first;
+    return DropdownButtonFormField<String>(
+      key: ValueKey<String>(safeValue),
+      initialValue: safeValue,
+      decoration: InputDecoration(labelText: label),
+      items: values.map((item) {
+        return DropdownMenuItem<String>(value: item, child: Text(item));
+      }).toList(),
+      onChanged: busy
+          ? null
+          : (selected) {
+              if (selected != null) {
+                onChanged(selected);
+              }
+            },
+    );
+  }
+
+  List<String> _rangeValues(int from, int to) {
+    final result = <String>[];
+    for (var i = from; i <= to; i++) {
+      result.add(i.toString());
+    }
+    return result;
+  }
+
+  Widget _dstCard(BuildContext context, SystemState state, bool busy) {
+    final t = AppLocalizations.of(context)!;
+    return SectionCard(
+      title: t.dstSettings,
+      subtitle: t.currentSettings,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          InfoRow(
+            label: t.daylightSavingTime,
+            value: _txtRaw(state.dst.daylightSavingTime).isEmpty
+                ? '-'
+                : _txtRaw(state.dst.daylightSavingTime),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(t.dstSwitchLabel),
+            value: _dstOn,
+            onChanged: busy
+                ? null
+                : (value) {
+                    setState(() {
+                      _dstOn = value;
+                    });
+                  },
+          ),
+          if (_dstOn) ...<Widget>[
+            Text(
+              t.dstStartLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            _dstDropdown(
+              label: 'dst_start_mon',
+              value: _dstStartMon,
+              values: _rangeValues(1, 12),
+              busy: busy,
+              onChanged: (value) {
+                setState(() {
+                  _dstStartMon = value;
+                  final maxDay = _daysInMonth(value);
+                  final day = int.tryParse(_dstStartDay) ?? 1;
+                  if (day > maxDay) {
+                    _dstStartDay = maxDay.toString();
+                  }
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+            _dstDropdown(
+              label: 'dst_start_day',
+              value: _dstStartDay,
+              values: _rangeValues(1, _daysInMonth(_dstStartMon)),
+              busy: busy,
+              onChanged: (value) {
+                setState(() {
+                  _dstStartDay = value;
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+            _dstDropdown(
+              label: 'dst_start_hour',
+              value: _dstStartHour,
+              values: _rangeValues(1, 24),
+              busy: busy,
+              onChanged: (value) {
+                setState(() {
+                  _dstStartHour = value;
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+            Text(t.dstEndLabel, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            _dstDropdown(
+              label: 'dst_end_mon',
+              value: _dstEndMon,
+              values: _rangeValues(1, 12),
+              busy: busy,
+              onChanged: (value) {
+                setState(() {
+                  _dstEndMon = value;
+                  final maxDay = _daysInMonth(value);
+                  final day = int.tryParse(_dstEndDay) ?? 1;
+                  if (day > maxDay) {
+                    _dstEndDay = maxDay.toString();
+                  }
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+            _dstDropdown(
+              label: 'dst_end_day',
+              value: _dstEndDay,
+              values: _rangeValues(1, _daysInMonth(_dstEndMon)),
+              busy: busy,
+              onChanged: (value) {
+                setState(() {
+                  _dstEndDay = value;
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+            _dstDropdown(
+              label: 'dst_end_hour',
+              value: _dstEndHour,
+              values: _rangeValues(1, 24),
+              busy: busy,
+              onChanged: (value) {
+                setState(() {
+                  _dstEndHour = value;
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+          ],
+          FilledButton.icon(
+            onPressed: busy
+                ? null
+                : () {
+                    context.read<SystemBloc>().add(
+                      DstApplied(
+                        state.dst.copyWith(
+                          dstSwitch: _dstOn,
+                          dstStartMon: _dstStartMon,
+                          dstStartDay: _dstStartDay,
+                          dstStartHour: _dstStartHour,
+                          dstEndMon: _dstEndMon,
+                          dstEndDay: _dstEndDay,
+                          dstEndHour: _dstEndHour,
+                        ),
+                      ),
+                    );
+                  },
+            icon: const Icon(Icons.save_outlined),
+            label: Text(busy ? t.loading : t.applySettings),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _seedFromState(SystemState state) {
     if (_seeded || state.loading) {
       return;
     }
-    _disposeGenControllers();
     _picked = _parseSystime(state.dateTime.systime);
     final timezone = _txtRaw(state.dateTime.timezone);
     _timezone = timezone.isEmpty ? 'UTC-8' : timezone;
@@ -405,19 +494,21 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
     _server2.text = _txtRaw(state.dateTime.timeServer2);
     _server3.text = _txtRaw(state.dateTime.timeServer3);
     _server4.text = _txtRaw(state.dateTime.timeServer4);
-    _seedGenSection(
-      'dst',
-      state.dst.toJson(),
-      <String>[
-        'dst_start_mon',
-        'dst_start_day',
-        'dst_start_hour',
-        'dst_end_mon',
-        'dst_end_day',
-        'dst_end_hour',
-      ],
-      <String>['dst_switch'],
-    );
+    _dstOn = state.dst.dstSwitch ?? false;
+    _dstStartMon = _dstMonthValue(state.dst.dstStartMon);
+    _dstStartDay = _rawStrData(state.dst.dstStartDay).isEmpty
+        ? '1'
+        : _rawStrData(state.dst.dstStartDay);
+    _dstStartHour = _rawStrData(state.dst.dstStartHour).isEmpty
+        ? '1'
+        : _rawStrData(state.dst.dstStartHour);
+    _dstEndMon = _dstMonthValue(state.dst.dstEndMon);
+    _dstEndDay = _rawStrData(state.dst.dstEndDay).isEmpty
+        ? '1'
+        : _rawStrData(state.dst.dstEndDay);
+    _dstEndHour = _rawStrData(state.dst.dstEndHour).isEmpty
+        ? '1'
+        : _rawStrData(state.dst.dstEndHour);
     _seeded = true;
   }
 
@@ -473,30 +564,7 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
                   ),
                 ),
               ),
-              _genSectionCard(
-                context,
-                title: t.dstSettings,
-                id: 'dst',
-                fields: const <String>[
-                  'dst_start_mon',
-                  'dst_start_day',
-                  'dst_start_hour',
-                  'dst_end_mon',
-                  'dst_end_day',
-                  'dst_end_hour',
-                ],
-                switchKeys: const <String>['dst_switch'],
-                busy: busy,
-                onApply: () {
-                  final data = _buildGenData('dst', state.dst.toJson());
-                  data['dst_switch'] = (_genSwitches['dst:dst_switch'] ?? false)
-                      ? '1'
-                      : '0';
-                  context.read<SystemBloc>().add(
-                    DstApplied(DstSettings.fromJson(data)),
-                  );
-                },
-              ),
+              _dstCard(context, state, busy),
             ],
           ),
         );

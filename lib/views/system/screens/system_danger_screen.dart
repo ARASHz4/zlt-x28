@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
@@ -18,6 +19,7 @@ class SystemDangerScreen extends StatefulWidget {
 
 class _SystemDangerScreenState extends State<SystemDangerScreen> {
   bool _seeded = false;
+  bool _restoreRebootAsked = false;
 
   @override
   void dispose() {
@@ -55,6 +57,42 @@ class _SystemDangerScreenState extends State<SystemDangerScreen> {
     );
     if (confirm == true && context.mounted) {
       context.read<SystemBloc>().add(const RestoreFactoryRequested());
+    }
+  }
+
+  Future<void> _confirmRestoreReboot(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          content: Text(t.restoreRebootConfirm),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                dialogContext.navigatorPop(false);
+              },
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                dialogContext.navigatorPop(true);
+              },
+              child: Text(t.confirm),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted || !context.mounted) {
+      return;
+    }
+    if (confirm == true) {
+      context.read<SystemBloc>().add(
+        const SystemRebootRequested(rebootType: 3),
+      );
+    } else {
+      _goToLogin();
     }
   }
 
@@ -114,10 +152,19 @@ class _SystemDangerScreenState extends State<SystemDangerScreen> {
         }
         if (state.successMessage == 'factory_reset') {
           context.showSnackBar(message: t.factoryResetMsg);
-          _goToLogin();
+          if (!_restoreRebootAsked) {
+            _restoreRebootAsked = true;
+            _confirmRestoreReboot(context);
+          }
         }
         if (state.successMessage == 'reboot') {
           context.showSnackBar(message: 'Reboot command sent');
+          if (_restoreRebootAsked) {
+            _goToLogin();
+          }
+        }
+        if (state.successMessage == 'exported' && state.exportPath != null) {
+          context.showSnackBar(message: '${t.exportedTo}: ${state.exportPath}');
         }
         if (state.successMessage == 'saved') {
           context.showSnackBar(message: t.saved);
@@ -179,6 +226,52 @@ class _SystemDangerScreenState extends State<SystemDangerScreen> {
                             },
                       icon: const Icon(Icons.restore_outlined),
                       label: Text(t.restoreFactory),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              SectionCard(
+                title: t.configExportImport,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    OutlinedButton.icon(
+                      onPressed: state.actionLoading
+                          ? null
+                          : () {
+                              context.read<SystemBloc>().add(
+                                const ConfigExportRequested(),
+                              );
+                            },
+                      icon: const Icon(Icons.download_outlined),
+                      label: Text(t.exportConfig),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: state.actionLoading
+                          ? null
+                          : () async {
+                              final picked = await FilePicker.pickFiles(
+                                type: FileType.any,
+                              );
+                              if (picked.isEmpty) {
+                                return;
+                              }
+                              final file = picked.first;
+                              final path = file.path;
+                              if (path == null || !context.mounted) {
+                                return;
+                              }
+                              context.read<SystemBloc>().add(
+                                ConfigImportRequested(
+                                  path: path,
+                                  name: file.name,
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.upload_outlined),
+                      label: Text(t.importConfig),
                     ),
                   ],
                 ),

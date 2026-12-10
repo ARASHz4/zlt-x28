@@ -20,6 +20,50 @@ class SystemDeviceScreen extends StatelessWidget {
     return text;
   }
 
+  List<String> _negotiationRates(String? raw) {
+    final text = (raw ?? '').trim();
+    if (text.isEmpty) {
+      return const <String>[];
+    }
+    return text
+        .split(',')
+        .map((part) {
+          return part.trim();
+        })
+        .where((part) {
+          return part.isNotEmpty;
+        })
+        .toList();
+  }
+
+  String _memoryText(String? raw) {
+    final text = (raw ?? '').trim();
+    if (text.isEmpty) {
+      return '-';
+    }
+    final parts = text.split(',');
+    if (parts.length >= 2) {
+      return '${parts[1].trim()} / ${parts[0].trim()}';
+    }
+    return text;
+  }
+
+  String _flashText(dynamic info) {
+    final total = _txtRaw(info.flashTotal);
+    final available = _txtRaw(info.flashAvaileble);
+    if (total.isEmpty && available.isEmpty) {
+      return '-';
+    }
+    return '$available / $total';
+  }
+
+  String _txtRaw(dynamic value) {
+    if (value == null) {
+      return '';
+    }
+    return value.toString().trim();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -90,21 +134,99 @@ class SystemDeviceScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     InfoRow(
-                      label: 'IMEI',
-                      value: _txt(state.deviceInfo.moduleImei),
+                      label: 'Model',
+                      value: _txt(
+                        state.deviceInfo.boardType ??
+                            state.deviceInfo.iduDevType,
+                      ),
                     ),
                     InfoRow(
-                      label: 'FW Version',
+                      label: 'Firmware',
+                      value: _txt(state.deviceInfo.fakeVersion),
+                    ),
+                    InfoRow(
+                      label: 'Real Version',
                       value: _txt(state.deviceInfo.realFwversion),
                     ),
                     InfoRow(
                       label: 'HW Version',
-                      value: _txt(state.deviceInfo.moduleHwversion),
+                      value: _txt(state.deviceInfo.hwversion),
+                    ),
+                    InfoRow(
+                      label: 'Config Version',
+                      value: _txt(state.deviceInfo.configVersion),
+                    ),
+                    InfoRow(
+                      label: 'Build Date',
+                      value: _txt(state.deviceInfo.buildDate),
+                    ),
+                    InfoRow(
+                      label: 'Git Branch',
+                      value: _txt(state.deviceInfo.gitBranch),
+                    ),
+                    InfoRow(
+                      label: 'Git Commit',
+                      value: _txt(state.deviceInfo.gitSha),
+                    ),
+                    InfoRow(
+                      label: 'Device SN',
+                      value: _txt(state.deviceInfo.deviceSn),
+                    ),
+                    InfoRow(
+                      label: 'SIM Slot',
+                      value: _txt(state.deviceInfo.simSlot),
+                    ),
+                    InfoRow(
+                      label: 'IMEI',
+                      value: _txt(state.deviceInfo.moduleImei),
+                    ),
+                    InfoRow(label: 'IMSI', value: _txt(state.deviceInfo.imsi)),
+                    InfoRow(
+                      label: 'ICCID',
+                      value: _txt(state.deviceInfo.iccid),
+                    ),
+                    InfoRow(
+                      label: 'MSISDN',
+                      value: _txt(state.deviceInfo.deviceMsisdn),
+                    ),
+                    InfoRow(
+                      label: 'Module SN',
+                      value: _txt(state.deviceInfo.moduleSn),
                     ),
                     InfoRow(
                       label: 'MAC',
                       value: _txt(state.deviceInfo.macAddress),
                     ),
+                    InfoRow(
+                      label: 'Temperature',
+                      value:
+                          '${_txt(state.deviceInfo.deviceTemperature)}'
+                          '${state.deviceInfo.deviceTemperature == null ? '' : ' °C'}',
+                    ),
+                    InfoRow(
+                      label: 'CPU',
+                      value: _txt(state.deviceInfo.cpuUsage),
+                    ),
+                    InfoRow(
+                      label: 'Memory',
+                      value: _memoryText(state.deviceInfo.memory),
+                    ),
+                    InfoRow(
+                      label: 'Flash',
+                      value: _flashText(state.deviceInfo),
+                    ),
+                    for (
+                      var i = 0;
+                      i <
+                          _negotiationRates(state.deviceInfo.negotiattonRate)
+                              .length;
+                      i++
+                    )
+                      InfoRow(
+                        label: 'Negotiation Rate ${i + 1}',
+                        value:
+                            '${_negotiationRates(state.deviceInfo.negotiattonRate)[i]} Mbps',
+                      ),
                   ],
                 ),
               ),

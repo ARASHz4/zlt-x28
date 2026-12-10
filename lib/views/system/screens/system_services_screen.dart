@@ -76,52 +76,15 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
     return data;
   }
 
-  Widget _genSectionCard(
-    BuildContext context, {
-    required String title,
-    required String id,
-    required List<String> fields,
-    required List<String> switchKeys,
-    required bool busy,
-    required VoidCallback onApply,
+  Widget _textField(
+    TextEditingController controller,
+    String label, {
+    bool enabled = true,
   }) {
-    final t = AppLocalizations.of(context)!;
-    final section = _genControllers[id] ?? <String, TextEditingController>{};
-    return SectionCard(
-      title: title,
-      subtitle: t.currentSettings,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final key in switchKeys)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(key),
-              value: _genSwitches['$id:$key'] ?? false,
-              onChanged: busy
-                  ? null
-                  : (value) {
-                      setState(() {
-                        _genSwitches['$id:$key'] = value;
-                      });
-                    },
-            ),
-          for (final field in fields) ...[
-            TextField(
-              controller: section[field],
-              enabled: !busy,
-              obscureText: field.toLowerCase().contains('pass'),
-              decoration: InputDecoration(labelText: field),
-            ),
-            const SizedBox(height: 12),
-          ],
-          FilledButton.icon(
-            onPressed: busy ? null : onApply,
-            icon: const Icon(Icons.save_outlined),
-            label: Text(busy ? t.loading : t.applySettings),
-          ),
-        ],
-      ),
+    return TextField(
+      controller: controller,
+      enabled: enabled,
+      decoration: InputDecoration(labelText: label),
     );
   }
 
@@ -153,6 +116,11 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
       return '';
     }
     return value.toString().trim();
+  }
+
+  String _levelValue(String? value) {
+    final text = _rawStrData(value);
+    return <String>['0', '1', '2', '3', '4'].contains(text) ? text : '0';
   }
 
   void _seedFromState(SystemState state) {
@@ -200,6 +168,7 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
         final busy = state.actionLoading;
 
         return RefreshIndicator(
@@ -242,13 +211,20 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
                             },
                     ),
                     DropdownButtonFormField<String>(
+                      key: ValueKey<String>(_modemLogOutput),
                       initialValue: _modemLogOutput,
                       decoration: const InputDecoration(
                         labelText: 'outputMode',
                       ),
-                      items: const <DropdownMenuItem<String>>[
-                        DropdownMenuItem<String>(value: '0', child: Text('0')),
-                        DropdownMenuItem<String>(value: '1', child: Text('1')),
+                      items: <DropdownMenuItem<String>>[
+                        DropdownMenuItem<String>(
+                          value: '0',
+                          child: Text(t.outputUsb),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '1',
+                          child: Text(t.outputEthernet),
+                        ),
                       ],
                       onChanged: busy
                           ? null
@@ -353,14 +329,24 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     DropdownButtonFormField<String>(
+                      key: ValueKey<String>(_sfpValue),
                       initialValue: _sfpValue,
                       decoration: const InputDecoration(
                         labelText: 'sfpIpaSwitch',
                       ),
-                      items: const <DropdownMenuItem<String>>[
-                        DropdownMenuItem<String>(value: '0', child: Text('0')),
-                        DropdownMenuItem<String>(value: '1', child: Text('1')),
-                        DropdownMenuItem<String>(value: '2', child: Text('2')),
+                      items: <DropdownMenuItem<String>>[
+                        DropdownMenuItem<String>(
+                          value: '0',
+                          child: Text(t.sfpClose),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '1',
+                          child: Text(t.sfpOpen),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '2',
+                          child: Text(t.sfpIpaOpen),
+                        ),
                       ],
                       onChanged: busy
                           ? null
@@ -388,22 +374,94 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
                   ],
                 ),
               ),
-              _genSectionCard(
-                context,
+              SectionCard(
                 title: t.commLogBackup,
-                id: 'commLog',
-                fields: const <String>['backup_time', 'comm_level'],
-                switchKeys: const <String>[],
-                busy: busy,
-                onApply: () {
-                  context.read<SystemBloc>().add(
-                    CommLogApplied(
-                      CommLogBackup.fromJson(
-                        _buildGenData('commLog', state.commLog.toJson()),
-                      ),
+                subtitle: t.currentSettings,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _textField(
+                      _genControllers['commLog']?['backup_time'] ??
+                          TextEditingController(),
+                      'backup_time',
+                      enabled: !busy,
                     ),
-                  );
-                },
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey<String>(
+                        _genControllers['commLog']?['comm_level']?.text ?? '0',
+                      ),
+                      initialValue: _levelValue(
+                        _genControllers['commLog']?['comm_level']?.text,
+                      ),
+                      decoration: InputDecoration(labelText: 'comm_level'),
+                      items: <DropdownMenuItem<String>>[
+                        DropdownMenuItem<String>(
+                          value: '0',
+                          child: Text(t.logGradeDefault),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '1',
+                          child: Text(t.logGradeError),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '2',
+                          child: Text(t.logGradeWarn),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '3',
+                          child: Text(t.logGradeDebug),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '4',
+                          child: Text(t.logGradeInfo),
+                        ),
+                      ],
+                      onChanged: busy
+                          ? null
+                          : (value) {
+                              if (value == null) {
+                                return;
+                              }
+                              final controller =
+                                  _genControllers['commLog']?['comm_level'];
+                              if (controller != null) {
+                                controller.text = value;
+                              }
+                            },
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              final backup = int.tryParse(
+                                _genControllers['commLog']?['backup_time']?.text
+                                        .trim() ??
+                                    '',
+                              );
+                              if (backup == null ||
+                                  backup < 1 ||
+                                  backup > 10080) {
+                                context.showError(message: t.invalidNumber);
+                                return;
+                              }
+                              context.read<SystemBloc>().add(
+                                CommLogApplied(
+                                  CommLogBackup.fromJson(
+                                    _buildGenData(
+                                      'commLog',
+                                      state.commLog.toJson(),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.save_outlined),
+                      label: Text(busy ? t.loading : t.applySettings),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

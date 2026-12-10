@@ -26,7 +26,7 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
   final TextEditingController _wifiOffTimeController = TextEditingController();
   bool _restartOn = false;
   final TextEditingController _restartTimeController = TextEditingController();
-  final TextEditingController _restartWeekController = TextEditingController();
+  final Set<String> _selectedDays = <String>{};
   bool _seeded = false;
 
   @override
@@ -36,7 +36,6 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
     _wifiOnTimeController.dispose();
     _wifiOffTimeController.dispose();
     _restartTimeController.dispose();
-    _restartWeekController.dispose();
     super.dispose();
   }
 
@@ -77,16 +76,75 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
     return result;
   }
 
-  Widget _textField(
-    TextEditingController controller,
-    String label, {
-    bool enabled = true,
-  }) {
-    return TextField(
-      controller: controller,
-      enabled: enabled,
-      decoration: InputDecoration(labelText: label),
+  Future<void> _pickTime(
+    BuildContext context,
+    TextEditingController controller, {
+    bool withSeconds = false,
+  }) async {
+    final parts = controller.text.trim().split(':');
+    final hour = parts.isNotEmpty ? int.tryParse(parts[0]) ?? 0 : 0;
+    final minute = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    var second = 0;
+    if (withSeconds && parts.length > 2) {
+      second = int.tryParse(parts[2]) ?? 0;
+    }
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: hour, minute: minute),
     );
+    if (picked == null || !mounted || !context.mounted) {
+      return;
+    }
+    final hh = picked.hour.toString().padLeft(2, '0');
+    final mm = picked.minute.toString().padLeft(2, '0');
+    setState(() {
+      controller.text = withSeconds
+          ? '$hh:$mm:${second.toString().padLeft(2, '0')}'
+          : '$hh:$mm';
+    });
+  }
+
+  Widget _timeTile(
+    BuildContext context,
+    String label,
+    TextEditingController controller,
+    bool busy, {
+    bool withSeconds = false,
+  }) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.schedule_outlined),
+      title: Text(label),
+      subtitle: Text(controller.text.isEmpty ? '-' : controller.text),
+      trailing: const Icon(Icons.arrow_drop_down),
+      onTap: busy
+          ? null
+          : () {
+              _pickTime(context, controller, withSeconds: withSeconds);
+            },
+    );
+  }
+
+  String _dayLabel(AppLocalizations t, String value) {
+    if (value == '1') {
+      return t.weekdayMon;
+    }
+    if (value == '2') {
+      return t.weekdayTue;
+    }
+    if (value == '3') {
+      return t.weekdayWed;
+    }
+    if (value == '4') {
+      return t.weekdayThu;
+    }
+    if (value == '5') {
+      return t.weekdayFri;
+    }
+    if (value == '6') {
+      return t.weekdaySat;
+    }
+    return t.weekdaySun;
   }
 
   void _seedFromState(SystemState state) {
@@ -106,7 +164,13 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
     _restartOn = _isOn(state.restartTimer.timrRestartSwitch);
     _restartTimeController.text =
         '${_rawStrData(state.restartTimer.restartHour)}:${_rawStrData(state.restartTimer.restartMinute)}:${_rawStrData(state.restartTimer.restartSecond)}';
-    _restartWeekController.text = _rawStrData(state.restartTimer.restartWeek);
+    _selectedDays.clear();
+    for (final day in _rawStrData(state.restartTimer.restartWeek).split(',')) {
+      final trimmed = day.trim();
+      if (trimmed.isNotEmpty) {
+        _selectedDays.add(trimmed);
+      }
+    }
     _seeded = true;
   }
 
@@ -159,16 +223,17 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                               });
                             },
                     ),
-                    _textField(
-                      _lightsStartController,
+                    _timeTile(
+                      context,
                       t.startTimeLabel,
-                      enabled: !busy,
+                      _lightsStartController,
+                      busy,
                     ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _lightsEndController,
+                    _timeTile(
+                      context,
                       t.endTimeLabel,
-                      enabled: !busy,
+                      _lightsEndController,
+                      busy,
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
@@ -223,16 +288,17 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                               });
                             },
                     ),
-                    _textField(
-                      _wifiOnTimeController,
+                    _timeTile(
+                      context,
                       t.startTimeLabel,
-                      enabled: !busy,
+                      _wifiOnTimeController,
+                      busy,
                     ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _wifiOffTimeController,
+                    _timeTile(
+                      context,
                       t.endTimeLabel,
-                      enabled: !busy,
+                      _wifiOffTimeController,
+                      busy,
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
@@ -291,22 +357,58 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                               });
                             },
                     ),
-                    _textField(
-                      _restartTimeController,
+                    _timeTile(
+                      context,
                       t.restartTimeLabel,
-                      enabled: !busy,
+                      _restartTimeController,
+                      busy,
+                      withSeconds: true,
                     ),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _restartWeekController,
-                      t.restartWeek,
-                      enabled: !busy,
+                    const SizedBox(height: 8),
+                    Text(
+                      t.scheduleDays,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        for (final day in <String>[
+                          '1',
+                          '2',
+                          '3',
+                          '4',
+                          '5',
+                          '6',
+                          '0',
+                        ])
+                          FilterChip(
+                            label: Text(_dayLabel(t, day)),
+                            selected: _selectedDays.contains(day),
+                            onSelected: busy
+                                ? null
+                                : (value) {
+                                    setState(() {
+                                      if (value) {
+                                        _selectedDays.add(day);
+                                      } else {
+                                        _selectedDays.remove(day);
+                                      }
+                                    });
+                                  },
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: busy
                           ? null
                           : () {
+                              if (_restartOn && _selectedDays.isEmpty) {
+                                context.showError(message: t.requiredField);
+                                return;
+                              }
                               final data = _withoutMeta(
                                 state.restartTimer.toJson(),
                               );
@@ -325,11 +427,18 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                               data['restartSecond'] = parts.length > 2
                                   ? parts[2]
                                   : '0';
-                              data['restartWeek'] = _restartWeekController.text
-                                  .trim();
-                              data['restartMode'] = _rawStrData(
-                                state.restartTimer.restartMode,
-                              );
+                              data['restartWeek'] = <String>[
+                                for (final day in <String>[
+                                  '1',
+                                  '2',
+                                  '3',
+                                  '4',
+                                  '5',
+                                  '6',
+                                  '0',
+                                ])
+                                  if (_selectedDays.contains(day)) day,
+                              ].join(',');
                               context.read<SystemBloc>().add(
                                 RestartTimerApplied(
                                   RestartTimer.fromJson(data),

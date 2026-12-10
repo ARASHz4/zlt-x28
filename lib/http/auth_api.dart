@@ -29,13 +29,24 @@ class AuthApi extends ApiBase {
       ),
     );
 
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.nextLoginTime.value,
-      parse.nextLoginResponse,
       notifySessionExpired: false,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+
+    return HttpSuccess(parse.nextLoginResponse(json));
   }
 
   Future<HttpResponse<ResetLoginTime?>> resetLoginTime() async {
@@ -46,20 +57,27 @@ class AuthApi extends ApiBase {
         client.commandData(cmd: Cmd.resetLoginTime.value, method: 'GET'),
       ),
     );
-    final res = modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.resetLoginTime.value,
-      parse.resetLoginTimeResponse,
       notifySessionExpired: false,
     );
-    if (res.isSuccess) {
-      final token = res.data?.token ?? '';
-      if (token.isNotEmpty) {
-        client.setSession(token: token);
-      }
+    if (failure != null) {
+      return HttpFailure(failure);
     }
-    return res;
+    final result = parse.resetLoginTimeResponse(json);
+    final token = result?.token ?? '';
+    if (token.isNotEmpty) {
+      client.setSession(token: token);
+    }
+    return HttpSuccess(result);
   }
 
   Future<HttpResponse<LoginResult?>> login({
@@ -99,9 +117,16 @@ class AuthApi extends ApiBase {
       ),
     );
 
-    final failure = parse.failureFor(
-      response.data,
-      response.statusCode,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.login.value,
       notifySessionExpired: false,
     );
@@ -109,12 +134,18 @@ class AuthApi extends ApiBase {
       return HttpFailure(failure);
     }
 
-    final result = parse.loginResult(
-      response.data,
-      fallbackSessionId: newSessionId,
-      fallbackToken: token,
-    );
-    final envelope = parse.commandResult(response.data);
+    final merged = <String, dynamic>{
+      ...json,
+      if ((json['sessionId'] == null || json['sessionId'].toString().isEmpty) &&
+          json['success'] == true)
+        'sessionId': newSessionId,
+      if (token.isNotEmpty &&
+          (json['token'] == null || json['token'].toString().isEmpty))
+        'token': token,
+    };
+
+    final result = parse.loginResult(merged);
+    final envelope = parse.commandResult(merged);
     final loggedIn =
         envelope?.success == true &&
         (result?.sessionId ?? '').isNotEmpty &&
@@ -123,8 +154,8 @@ class AuthApi extends ApiBase {
     if (!loggedIn) {
       final message = envelope?.message ?? '';
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, <String, dynamic>{
-          ...parse.toMap(response.data) ?? const <String, dynamic>{},
+        httpErrorFromResponse(response.statusCode ?? 200, <String, dynamic>{
+          ...json,
           'message': message.isNotEmpty ? message : 'Login failed',
         }),
       );

@@ -17,220 +17,275 @@ import 'package:zlt_x28/models/upnp_status.dart';
 import 'package:zlt_x28/models/url_default_filter.dart';
 import 'package:zlt_x28/models/url_filter.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
+import 'package:flutter/foundation.dart';
 
 class FirewallParseJson extends ParseJson {
   FirewallSwitch? firewallSwitchResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return FirewallSwitch.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   Dmz? dmzResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return Dmz.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   RemoteWebPort? remoteWebPortResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return RemoteWebPort.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   UpnpStatus? upnpStatusResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return UpnpStatus.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   Ddos? ddosResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return Ddos.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   SimpleAccess? simpleAccessResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SimpleAccess.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   ParentControl? parentControlResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return ParentControl.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   PortForward? portForwardResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return PortForward.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   SystemPort? systemPortResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SystemPort.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   IpPortFilter? ipPortFilterResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return IpPortFilter.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   FirewallMacFilter? firewallMacFilterResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return FirewallMacFilter.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   PortFilter? portFilterResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return PortFilter.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   UrlFilter? urlFilterResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return UrlFilter.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   SpeedLimit? speedLimitResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SpeedLimit.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   GameTraffic? gameTrafficResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return GameTraffic.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   DefaultFilter? defaultFilterResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return DefaultFilter.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   MacDefaultFilter? macDefaultFilterResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return MacDefaultFilter.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   UrlDefaultFilter? urlDefaultFilterResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return UrlDefaultFilter.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }

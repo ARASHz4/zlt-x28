@@ -46,12 +46,21 @@ class RadioApi extends ApiBase {
         client.commandData(cmd: Cmd.networkMode.value, method: 'GET'),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.networkMode.value,
-      parse.networkModeResponse,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.networkModeResponse(json));
   }
 
   Future<HttpError?> setNetworkMode({required String networkMode}) async {
@@ -81,12 +90,21 @@ class RadioApi extends ApiBase {
         client.commandData(cmd: Cmd.bandLock.value, method: 'GET'),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.bandLock.value,
-      parse.bandLockResponse,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.bandLockResponse(json));
   }
 
   Future<HttpError?> setBandLock({required Map<String, dynamic> data}) async {
@@ -120,12 +138,21 @@ class RadioApi extends ApiBase {
         ),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.cellLock.value,
-      parse.cellLockResponse,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.cellLockResponse(json));
   }
 
   Future<HttpError?> setCellLock({required Map<String, dynamic> data}) async {
@@ -155,12 +182,21 @@ class RadioApi extends ApiBase {
         client.commandData(cmd: Cmd.neighborCells.value, method: 'GET'),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.neighborCells.value,
-      parse.neighborCellResponse,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.neighborCellResponse(json));
   }
 
   Future<HttpResponse<NeighborCell?>> scanNeighborCells() async {
@@ -175,12 +211,21 @@ class RadioApi extends ApiBase {
         ),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.cellScan.value,
-      parse.neighborCellResponse,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.neighborCellResponse(json));
   }
 
   Future<HttpResponse<AtCommand?>> sendAtCommand({
@@ -198,12 +243,21 @@ class RadioApi extends ApiBase {
         ),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.sendAtCommand.value,
-      parse.atCommandResponse,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.atCommandResponse(json));
   }
 
   Future<HttpResponse<CommandResult?>> selectOperator({
@@ -225,12 +279,21 @@ class RadioApi extends ApiBase {
         ),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.plmnScan.value,
-      parse.commandResult,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<PlmnScan?>> getPlmnScanList() async {
@@ -241,12 +304,21 @@ class RadioApi extends ApiBase {
         client.commandData(cmd: Cmd.plmnScan.value, method: 'GET'),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.plmnScan.value,
-      parse.plmnScanResponse,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.plmnScanResponse(json));
   }
 
   Future<HttpResponse<PlmnScan?>> scanPlmn() async {
@@ -261,12 +333,21 @@ class RadioApi extends ApiBase {
         ),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.plmnScan.value,
-      parse.plmnScanResponse,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.plmnScanResponse(json));
   }
 
   Future<HttpResponse<PlmnLock?>> getPlmnLock() async {

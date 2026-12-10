@@ -5,28 +5,35 @@ import 'package:zlt_x28/models/sms_info.dart';
 import 'package:zlt_x28/models/sms_list.dart';
 import 'package:zlt_x28/models/sms_setting.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
+import 'package:flutter/foundation.dart';
 
 class SmsParseJson extends ParseJson {
   SmsInfo? smsInfoResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SmsInfo.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   SmsList? smsListResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SmsList.fromJson(json, entries: _smsEntries(json));
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
@@ -111,31 +118,40 @@ class SmsParseJson extends ParseJson {
     }
     try {
       return utf8.decode(base64Decode(value), allowMalformed: true);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return token;
     }
   }
 
   SmsSetting? smsSettingResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SmsSetting.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   PhoneBook? phoneBookResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return PhoneBook.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }

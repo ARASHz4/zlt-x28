@@ -25,316 +25,395 @@ import 'package:zlt_x28/models/unormal_reboot.dart';
 import 'package:zlt_x28/models/wcdma_calibration.dart';
 import 'package:zlt_x28/models/wifi_schedule.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
+import 'package:flutter/foundation.dart';
 
 class SystemParseJson extends ParseJson {
   DateTimeSettings? dateTimeSettingsResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return DateTimeSettings.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   DstSettings? dstSettingsResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return DstSettings.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   AdbSwitch? adbSwitchResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return AdbSwitch.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   ModemLogSwitch? modemLogSwitchResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return ModemLogSwitch.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   SysService? sysServiceResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SysService.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   SshSettings? sshSettingsResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SshSettings.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   CommLogBackup? commLogBackupResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return CommLogBackup.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   UnormalReboot? unormalRebootResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return UnormalReboot.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   Tr069LogSwitch? tr069LogSwitchResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return Tr069LogSwitch.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   SfpIpa? sfpIpaResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SfpIpa.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   LightsOut? lightsOutResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return LightsOut.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   WifiSchedule? wifiScheduleResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return WifiSchedule.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   RestartTimer? restartTimerResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return RestartTimer.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   LogInfo? logInfoResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return LogInfo.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   RemoteCapture? remoteCaptureResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return RemoteCapture.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   SelfCheck? selfCheckResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return SelfCheck.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   AutoUpgrade? autoUpgradeResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return AutoUpgrade.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   DetectionVersion? detectionVersionResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return DetectionVersion.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   Fota? fotaResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return Fota.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   LteCalibration? lteCalibrationResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return LteCalibration.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   NrCalibration? nrCalibrationResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return NrCalibration.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   WcdmaCalibration? wcdmaCalibrationResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return WcdmaCalibration.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   EndcInfo? endcInfoResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return EndcInfo.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   MountInfo? mountInfoResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return MountInfo.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   MultiApn? multiApnResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return MultiApn.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   ApnInfoProcess? apnInfoProcessResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return ApnInfoProcess.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }

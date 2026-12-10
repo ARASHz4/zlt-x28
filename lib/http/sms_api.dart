@@ -45,12 +45,21 @@ class SmsApi extends ApiBase {
         ),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.sms.value,
-      parse.smsListResponse,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.smsListResponse(json));
   }
 
   Future<HttpError?> markSmsRead({required String index}) async {
@@ -116,12 +125,21 @@ class SmsApi extends ApiBase {
         ),
       ),
     );
-    return modelResponse(
-      response.statusCode,
-      response.data,
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        httpErrorFromResponse(response.statusCode, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 200,
+      json,
       Cmd.sendUssd.value,
-      parse.commandResult,
     );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<SmsSetting?>> getSmsSetting() async {

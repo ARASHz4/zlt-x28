@@ -17,220 +17,275 @@ import 'package:zlt_x28/models/vlan_config.dart';
 import 'package:zlt_x28/models/wan_info.dart';
 import 'package:zlt_x28/models/wan_link_detect.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
+import 'package:flutter/foundation.dart';
 
 class NetworkParseJson extends ParseJson {
   DataSwitch? dataSwitchResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return DataSwitch.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   DataRoaming? dataRoamingResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return DataRoaming.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   ApnConfig? apnConfigResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return ApnConfig.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   WanInfo? wanInfoResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return WanInfo.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   LanInfo? lanInfoResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return LanInfo.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   LteStatus? lteStatusResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return LteStatus.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   DhcpConfig? dhcpConfigResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return DhcpConfig.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   MultiDhcpConfig? multiDhcpConfigResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return MultiDhcpConfig.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   VlanConfig? vlanConfigResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return VlanConfig.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   StaticLease? staticLeaseResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return StaticLease.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   IpMacBinding? ipMacBindingResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return IpMacBinding.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   RouteTable? routeTableResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return RouteTable.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   NetworkSetMode? networkSetModeResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return NetworkSetMode.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   TrafficLimit? trafficLimitResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return TrafficLimit.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   BroadbandConfig? broadbandConfigResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return BroadbandConfig.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   MultiWanConfig? multiWanConfigResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return MultiWanConfig.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   NetworkModeSwitch? networkModeSwitchResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return NetworkModeSwitch.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }
 
   WanLinkDetect? wanLinkDetectResponse(dynamic data) {
     try {
-      final json = toMap(data);
+      final json = decode(data);
       if (json == null) {
         return null;
       }
       return WanLinkDetect.fromJson(json);
-    } catch (_) {
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
       return null;
     }
   }

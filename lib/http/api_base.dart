@@ -1,5 +1,6 @@
 import 'package:zlt_x28/parse_json/parse_json.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
+import 'package:zlt_x28/http/session_guard.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 
 class ApiBase {
@@ -9,7 +10,7 @@ class ApiBase {
   final ParseJson _baseParse = ParseJson();
 
   Map<String, dynamic>? decodeMap(dynamic data) {
-    return _baseParse.toMap(data);
+    return _baseParse.decode(data);
   }
 
   HttpError httpErrorFromResponse(int? statusCode, dynamic data) {
@@ -27,11 +28,45 @@ class ApiBase {
     int cmd, {
     bool notifySessionExpired = true,
   }) {
-    return _baseParse.failureFor(
-      json,
-      statusCode,
-      cmd,
-      notifySessionExpired: notifySessionExpired,
+    final success = json['success'];
+    final message = (json['message'] ?? json['error'] ?? json['msg'] ?? '')
+        .toString()
+        .trim();
+    final normalized = message.toUpperCase();
+
+    final isAuthError =
+        normalized == 'NO_AUTH' ||
+        normalized == 'LOGIN_TIMEOUT' ||
+        normalized == 'SESSION_EXPIRED' ||
+        normalized == 'NOT_LOGIN';
+    final successText = success?.toString().trim().toLowerCase() ?? '';
+    final isExplicitFailure =
+        success == false || successText == 'false' || successText == '0';
+    final isHttpFailure = statusCode >= 400;
+    // A response is only a success when the router explicitly says so.
+    final isNotSuccess = successText != 'true';
+
+    if (!isExplicitFailure && !isNotSuccess && !isAuthError && !isHttpFailure) {
+      return null;
+    }
+
+    if (isAuthError && notifySessionExpired && !SessionGuard.isSuppressed) {
+      SessionGuard.notifyExpired();
+    }
+
+    return HttpError.fromJson(
+      isHttpFailure ? statusCode : (isAuthError ? 401 : 400),
+      <String, dynamic>{
+        ...json,
+        'message': message.isNotEmpty
+            ? message
+            : (isAuthError
+                  ? 'Authentication required'
+                  : (isHttpFailure
+                        ? 'HTTP $statusCode'
+                        : 'Router command failed')),
+        'detail': 'cmd=$cmd',
+      },
     );
   }
 
@@ -46,9 +81,13 @@ class ApiBase {
     int cmd, {
     bool notifySessionExpired = true,
   }) {
-    final failure = _baseParse.failureFor(
-      data,
-      statusCode,
+    final json = decodeMap(data);
+    if (json == null) {
+      return httpErrorFromResponse(statusCode, data);
+    }
+    final failure = routerFailure(
+      statusCode ?? 200,
+      json,
       cmd,
       notifySessionExpired: notifySessionExpired,
     );
@@ -59,7 +98,6 @@ class ApiBase {
     if (result?.success == true) {
       return null;
     }
-    final json = _baseParse.toMap(data) ?? const <String, dynamic>{};
     final message = (result?.message ?? json['message']?.toString() ?? '')
         .trim();
     return HttpError.fromJson(
@@ -82,9 +120,13 @@ class ApiBase {
     T? Function(dynamic data) parseModel, {
     bool notifySessionExpired = true,
   }) {
-    final failure = _baseParse.failureFor(
-      data,
-      statusCode,
+    final json = decodeMap(data);
+    if (json == null) {
+      return HttpFailure(httpErrorFromResponse(statusCode, data));
+    }
+    final failure = routerFailure(
+      statusCode ?? 200,
+      json,
       cmd,
       notifySessionExpired: notifySessionExpired,
     );
@@ -93,7 +135,6 @@ class ApiBase {
     }
     final envelope = _baseParse.commandResult(data);
     if (envelope?.success == false) {
-      final json = _baseParse.toMap(data) ?? const <String, dynamic>{};
       final message = (envelope?.message ?? '').trim();
       return HttpFailure(
         HttpError.fromJson(

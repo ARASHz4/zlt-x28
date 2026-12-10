@@ -1,4 +1,3 @@
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/sms_api.dart';
@@ -124,9 +123,7 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _smsApi.sendUssd(
-      data: <String, dynamic>{'ussdCode': event.code},
-    );
+    final res = await _smsApi.sendUssd(code: event.code);
     if (res.isFailure) {
       emit(
         state.copyWith(

@@ -96,9 +96,7 @@ void main() {
       client.setSession(sessionId: sessionId, language: 'EN', token: envToken);
       final api = SmsApi(client);
 
-      final res = await api.sendUssd(
-        data: <String, dynamic>{'ussdCode': ussdCode},
-      );
+      final res = await api.sendUssd(code: ussdCode);
       expect(res.isSuccess, isTrue);
 
       await Hive.close();

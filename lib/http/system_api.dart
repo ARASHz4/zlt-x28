@@ -239,9 +239,14 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> syncClientTime({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> syncClientTime({required DateTime time}) async {
+    String two(int value) {
+      return value.toString().padLeft(2, '0');
+    }
+
+    final formatted =
+        '${time.year}-${two(time.month)}-${two(time.day)} '
+        '${two(time.hour)}:${two(time.minute)}:${two(time.second)}';
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -249,7 +254,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.syncClientTime.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'clientTime': formatted},
         ),
       ),
     );
@@ -1118,7 +1123,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> moveMainApn({required Map<String, dynamic> data}) async {
+  Future<HttpError?> moveMainApn({required String apnNo}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1126,7 +1131,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.moveMainApn.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'apnNo': apnNo},
         ),
       ),
     );

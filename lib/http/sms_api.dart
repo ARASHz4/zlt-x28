@@ -121,9 +121,7 @@ class SmsApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> sendUssd({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpResponse<CommandResult?>> sendUssd({required String code}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -131,7 +129,7 @@ class SmsApi extends ApiBase {
         client.commandData(
           cmd: Cmd.sendUssd.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'ussdCode': code},
         ),
       ),
     );

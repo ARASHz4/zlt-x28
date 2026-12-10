@@ -385,16 +385,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final now = DateTime.now();
-    String two(int v) {
-      return v.toString().padLeft(2, '0');
-    }
-
-    final formatted =
-        '${now.year}-${two(now.month)}-${two(now.day)} ${two(now.hour)}:${two(now.minute)}:${two(now.second)}';
-    final res = await _systemApi.syncClientTime(
-      data: <String, dynamic>{'clientTime': formatted},
-    );
+    final res = await _systemApi.syncClientTime(time: DateTime.now());
     await _finishSaved(emit, res);
   }
 
@@ -861,9 +852,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.moveMainApn(
-      data: <String, dynamic>{'apnNo': event.apnNo},
-    );
+    final res = await _systemApi.moveMainApn(apnNo: event.apnNo);
     await _finishSaved(emit, res);
   }
 }

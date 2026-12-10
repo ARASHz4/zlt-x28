@@ -5,6 +5,10 @@ import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
+import 'package:zlt_x28/models/static_lease.dart';
+import 'package:zlt_x28/models/ip_mac_binding.dart';
+import 'package:zlt_x28/models/multi_dhcp_config.dart';
+import 'package:zlt_x28/models/vlan_config.dart';
 
 const List<String> _dhcpPortNames = <String>[
   'LAN1',
@@ -118,10 +122,10 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
   bool _relayEnabled = false;
   String _ipv6Mode = '0';
   Set<String> _dhcpPorts = <String>{};
-  List<Map<String, dynamic>> _reserve = <Map<String, dynamic>>[];
-  List<Map<String, dynamic>> _bindings = <Map<String, dynamic>>[];
-  List<Map<String, dynamic>> _multiEntries = <Map<String, dynamic>>[];
-  List<Map<String, dynamic>> _vlanEntries = <Map<String, dynamic>>[];
+  List<StaticLeaseEntry> _reserve = <StaticLeaseEntry>[];
+  List<IpMacBindingEntry> _bindings = <IpMacBindingEntry>[];
+  List<MultiDhcpEntry> _multiEntries = <MultiDhcpEntry>[];
+  List<VlanEntry> _vlanEntries = <VlanEntry>[];
   bool _seeded = false;
 
   @override
@@ -207,16 +211,6 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
     return value.toRadixString(16);
   }
 
-  List<Map<String, dynamic>> _copyMaps(List<dynamic> items) {
-    final result = <Map<String, dynamic>>[];
-    for (final item in items) {
-      if (item is Map) {
-        result.add(Map<String, dynamic>.from(item));
-      }
-    }
-    return result;
-  }
-
   String _expireWithH(dynamic value) {
     final text = _rawStr(value);
     if (text.isEmpty) {
@@ -237,64 +231,6 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
       return '';
     }
     return pairs.join(':').toUpperCase();
-  }
-
-  List<Map<String, dynamic>> _parseMultiEntries(Map<String, dynamic> raw) {
-    final result = <Map<String, dynamic>>[];
-    for (var t = 1; t <= 16; t++) {
-      final lanIp = _rawStr(raw['lanIp$t']);
-      if (lanIp.isEmpty) {
-        continue;
-      }
-      result.add(<String, dynamic>{
-        'lanIp': lanIp,
-        'netMask': _rawStr(raw['netMask$t']),
-        'dhcpServer': _isOn(raw['dhcpServer$t']),
-        'mainDns': _rawStr(raw['mainDns$t']),
-        'viceDns': _rawStr(raw['viceDns$t']),
-        'ipBegin': _rawStr(raw['ipBegin$t']),
-        'ipEnd': _rawStr(raw['ipEnd$t']),
-        'expireTime': _rawStr(raw['expireTime$t']),
-        'ipv6_mode': _rawStr(raw['ipv6_mode$t']),
-        'ipv6_startIp': _rawStr(raw['ipv6_startIp$t']),
-        'ipv6_endIp': _rawStr(raw['ipv6_endIp$t']),
-        'ipv6_main_dns': _rawStr(raw['ipv6_main_dns$t']),
-        'ipv6_vice_dns': _rawStr(raw['ipv6_vice_dns$t']),
-        'bindPort': _decodePorts(_rawStr(raw['bindPort$t']), _dhcpPortNames),
-      });
-    }
-    return result;
-  }
-
-  List<Map<String, dynamic>> _parseVlanEntries(Map<String, dynamic> raw) {
-    final result = <Map<String, dynamic>>[];
-    for (var i = 0; i < 16; i++) {
-      final vlanId = _rawStr(raw['vlanId$i']);
-      if (vlanId.isEmpty) {
-        continue;
-      }
-      result.add(<String, dynamic>{
-        'vlanId': vlanId,
-        'vlanIp': _rawStr(raw['vlanIp$i']),
-        'vlanNetMask': _rawStr(raw['vlanNetMask$i']),
-        'vlanDhcpServer': _isOn(raw['vlanDhcpServer$i']),
-        'vlanMainDns': _rawStr(raw['vlanMainDns$i']),
-        'vlanViceDns': _rawStr(raw['vlanViceDns$i']),
-        'vlanIpBegin': _rawStr(raw['vlanIpBegin$i']),
-        'vlanIpEnd': _rawStr(raw['vlanIpEnd$i']),
-        'vlanExpireTime': _rawStr(raw['vlanExpireTime$i']),
-        'ipv6_mode': _rawStr(raw['ipv6_mode$i']),
-        'ipv6_startIp': _rawStr(raw['ipv6_startIp$i']),
-        'ipv6_endIp': _rawStr(raw['ipv6_endIp$i']),
-        'ipv6_main_dns': _rawStr(raw['ipv6_main_dns$i']),
-        'ipv6_vice_dns': _rawStr(raw['ipv6_vice_dns$i']),
-        'vlanbindPort': _decodePorts(
-          _rawStr(raw['vlanbindPort$i']),
-          _vlanPortNames,
-        ),
-      });
-    }
-    return result;
   }
 
   Widget _textField(
@@ -472,7 +408,7 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
   }
 
   void _applyDhcp(BuildContext context, NetworkState state) {
-    final data = _withoutMeta(state.dhcp);
+    final data = _withoutMeta(state.dhcp.toJson());
     data['dhcpServer'] = _dhcpEnabled ? '1' : '0';
     data['lanIp'] = _lanIpController.text.trim();
     data['netMask'] = _netMaskController.text.trim();
@@ -498,31 +434,31 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
   void _applyMulti(BuildContext context, NetworkState state) {
     final t = AppLocalizations.of(context)!;
     final data = <String, dynamic>{};
-    final lanMark = _rawStr(state.multiDhcp['lanMark']);
+    final lanMark = _rawStr(state.multiDhcp.lanMark);
     data['lanMark'] = lanMark.isEmpty ? '1' : lanMark;
-    final support = state.multiDhcp['supprtList'];
+    final support = state.multiDhcp.supprtList;
     if (support != null) {
       data['supprtList'] = support;
     }
     var index = 1;
     for (final entry in _multiEntries) {
-      data['lanIp$index'] = _rawStr(entry['lanIp']);
-      data['netMask$index'] = _rawStr(entry['netMask']);
-      data['dhcpServer$index'] = entry['dhcpServer'] == true ? 1 : 0;
-      data['mainDns$index'] = _rawStr(entry['mainDns']);
-      data['viceDns$index'] = _rawStr(entry['viceDns']);
-      data['ipBegin$index'] = _rawStr(entry['ipBegin']);
-      data['ipEnd$index'] = _rawStr(entry['ipEnd']);
-      data['expireTime$index'] = _expireWithH(entry['expireTime']);
-      data['ipv6_mode$index'] = _rawStr(entry['ipv6_mode']).isEmpty
+      data['lanIp$index'] = _rawStr(entry.lanIp);
+      data['netMask$index'] = _rawStr(entry.netMask);
+      data['dhcpServer$index'] = entry.dhcpServer == true ? 1 : 0;
+      data['mainDns$index'] = _rawStr(entry.mainDns);
+      data['viceDns$index'] = _rawStr(entry.viceDns);
+      data['ipBegin$index'] = _rawStr(entry.ipBegin);
+      data['ipEnd$index'] = _rawStr(entry.ipEnd);
+      data['expireTime$index'] = _expireWithH(entry.expireTime);
+      data['ipv6_mode$index'] = _rawStr(entry.ipv6Mode).isEmpty
           ? '0'
-          : _rawStr(entry['ipv6_mode']);
-      data['ipv6_startIp$index'] = _rawStr(entry['ipv6_startIp']);
-      data['ipv6_endIp$index'] = _rawStr(entry['ipv6_endIp']);
-      data['ipv6_main_dns$index'] = _rawStr(entry['ipv6_main_dns']);
-      data['ipv6_vice_dns$index'] = _rawStr(entry['ipv6_vice_dns']);
+          : _rawStr(entry.ipv6Mode);
+      data['ipv6_startIp$index'] = _rawStr(entry.ipv6StartIp);
+      data['ipv6_endIp$index'] = _rawStr(entry.ipv6EndIp);
+      data['ipv6_main_dns$index'] = _rawStr(entry.ipv6MainDns);
+      data['ipv6_vice_dns$index'] = _rawStr(entry.ipv6ViceDns);
       data['bindPort$index'] = _encodePorts(
-        (entry['bindPort'] as Set<String>?) ?? <String>{},
+        (entry.bindPort as Set<String>?) ?? <String>{},
         _dhcpPortNames,
       );
       index++;
@@ -537,32 +473,32 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
   void _applyVlan(BuildContext context, NetworkState state) {
     final t = AppLocalizations.of(context)!;
     final data = <String, dynamic>{};
-    final lanMark = _rawStr(state.vlan['lanMark']);
+    final lanMark = _rawStr(state.vlan.lanMark);
     data['lanMark'] = lanMark.isEmpty ? '1' : lanMark;
-    final support = state.vlan['supprtList'];
+    final support = state.vlan.supprtList;
     if (support != null) {
       data['supprtList'] = support;
     }
     var index = 0;
     for (final entry in _vlanEntries) {
-      data['vlanId$index'] = _rawStr(entry['vlanId']);
-      data['vlanIp$index'] = _rawStr(entry['vlanIp']);
-      data['vlanNetMask$index'] = _rawStr(entry['vlanNetMask']);
-      data['vlanDhcpServer$index'] = entry['vlanDhcpServer'] == true ? 1 : 0;
-      data['vlanMainDns$index'] = _rawStr(entry['vlanMainDns']);
-      data['vlanViceDns$index'] = _rawStr(entry['vlanViceDns']);
-      data['vlanIpBegin$index'] = _rawStr(entry['vlanIpBegin']);
-      data['vlanIpEnd$index'] = _rawStr(entry['vlanIpEnd']);
-      data['vlanExpireTime$index'] = _expireWithH(entry['vlanExpireTime']);
-      data['ipv6_mode$index'] = _rawStr(entry['ipv6_mode']).isEmpty
+      data['vlanId$index'] = _rawStr(entry.vlanId);
+      data['vlanIp$index'] = _rawStr(entry.vlanIp);
+      data['vlanNetMask$index'] = _rawStr(entry.vlanNetMask);
+      data['vlanDhcpServer$index'] = entry.vlanDhcpServer == true ? 1 : 0;
+      data['vlanMainDns$index'] = _rawStr(entry.vlanMainDns);
+      data['vlanViceDns$index'] = _rawStr(entry.vlanViceDns);
+      data['vlanIpBegin$index'] = _rawStr(entry.vlanIpBegin);
+      data['vlanIpEnd$index'] = _rawStr(entry.vlanIpEnd);
+      data['vlanExpireTime$index'] = _expireWithH(entry.vlanExpireTime);
+      data['ipv6_mode$index'] = _rawStr(entry.ipv6Mode).isEmpty
           ? '0'
-          : _rawStr(entry['ipv6_mode']);
-      data['ipv6_startIp$index'] = _rawStr(entry['ipv6_startIp']);
-      data['ipv6_endIp$index'] = _rawStr(entry['ipv6_endIp']);
-      data['ipv6_main_dns$index'] = _rawStr(entry['ipv6_main_dns']);
-      data['ipv6_vice_dns$index'] = _rawStr(entry['ipv6_vice_dns']);
+          : _rawStr(entry.ipv6Mode);
+      data['ipv6_startIp$index'] = _rawStr(entry.ipv6StartIp);
+      data['ipv6_endIp$index'] = _rawStr(entry.ipv6EndIp);
+      data['ipv6_main_dns$index'] = _rawStr(entry.ipv6MainDns);
+      data['ipv6_vice_dns$index'] = _rawStr(entry.ipv6ViceDns);
       data['vlanbindPort$index'] = _encodePorts(
-        (entry['vlanbindPort'] as Set<String>?) ?? <String>{},
+        (entry.vlanbindPort as Set<String>?) ?? <String>{},
         _vlanPortNames,
       );
       index++;
@@ -576,7 +512,7 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
 
   Future<void> _editLease(BuildContext context, int? index) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    StaticLeaseEntry? current;
     if (index != null) {
       current = _reserve[index];
     }
@@ -588,8 +524,8 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
         _DialogField('mac', t.macAddress),
       ],
       initial: <String, String>{
-        'ip': _rawStr(current?['ip']),
-        'mac': _rawStr(current?['mac']),
+        'ip': _rawStr(current?.ip),
+        'mac': _rawStr(current?.mac),
       },
     );
     if (result == null || !mounted || !context.mounted) {
@@ -607,39 +543,41 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
     }
     setState(() {
       if (index == null) {
-        _reserve.add(<String, dynamic>{'ip': ip, 'mac': mac});
-        _bindings.add(<String, dynamic>{
-          'remark': 'IP Reservation',
-          'ip': ip,
-          'enableRule': true,
-          'ippro': 'IPV4',
-          'mac': mac,
-          'flag': '1',
-        });
+        _reserve.add(StaticLeaseEntry(ip: ip, mac: mac));
+        _bindings.add(
+          IpMacBindingEntry(
+            remark: 'IP Reservation',
+            ip: ip,
+            enableRule: true,
+            ippro: 'IPV4',
+            mac: mac,
+            flag: '1',
+          ),
+        );
       } else {
-        final oldIp = _rawStr(current?['ip']);
-        final oldMac = _rawStr(current?['mac']);
-        _reserve[index] = <String, dynamic>{'ip': ip, 'mac': mac};
+        final oldIp = _rawStr(current?.ip);
+        final oldMac = _rawStr(current?.mac);
+        _reserve[index] = StaticLeaseEntry(ip: ip, mac: mac);
         var replaced = false;
         for (var i = 0; i < _bindings.length; i++) {
-          if (_rawStr(_bindings[i]['ip']) == oldIp &&
-              _rawStr(_bindings[i]['mac']).toLowerCase() ==
-                  oldMac.toLowerCase()) {
-            _bindings[i]['ip'] = ip;
-            _bindings[i]['mac'] = mac;
+          if (_rawStr(_bindings[i].ip) == oldIp &&
+              _rawStr(_bindings[i].mac).toLowerCase() == oldMac.toLowerCase()) {
+            _bindings[i] = _bindings[i].copyWith(ip: ip, mac: mac);
             replaced = true;
             break;
           }
         }
         if (!replaced) {
-          _bindings.add(<String, dynamic>{
-            'remark': 'IP Reservation',
-            'ip': ip,
-            'enableRule': true,
-            'ippro': 'IPV4',
-            'mac': mac,
-            'flag': '1',
-          });
+          _bindings.add(
+            IpMacBindingEntry(
+              remark: 'IP Reservation',
+              ip: ip,
+              enableRule: true,
+              ippro: 'IPV4',
+              mac: mac,
+              flag: '1',
+            ),
+          );
         }
       }
     });
@@ -651,7 +589,7 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
     NetworkState state,
   ) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    MultiDhcpEntry? current;
     if (index != null) {
       current = _multiEntries[index];
     }
@@ -673,53 +611,49 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
         _DialogField('ipv6_vice_dns', 'IPv6 DNS 2'),
       ],
       initial: <String, String>{
-        'lanIp': _rawStr(current?['lanIp']),
-        'netMask': _rawStr(current?['netMask']),
-        'ipBegin': _rawStr(current?['ipBegin']),
-        'ipEnd': _rawStr(current?['ipEnd']),
-        'expireTime': _rawStr(current?['expireTime']).isEmpty
+        'lanIp': _rawStr(current?.lanIp),
+        'netMask': _rawStr(current?.netMask),
+        'ipBegin': _rawStr(current?.ipBegin),
+        'ipEnd': _rawStr(current?.ipEnd),
+        'expireTime': _rawStr(current?.expireTime).isEmpty
             ? '24h'
-            : _rawStr(current?['expireTime']),
-        'mainDns': _rawStr(current?['mainDns']),
-        'viceDns': _rawStr(current?['viceDns']),
-        'ipv6_mode': _rawStr(current?['ipv6_mode']),
-        'ipv6_startIp': _rawStr(current?['ipv6_startIp']),
-        'ipv6_endIp': _rawStr(current?['ipv6_endIp']),
-        'ipv6_main_dns': _rawStr(current?['ipv6_main_dns']),
-        'ipv6_vice_dns': _rawStr(current?['ipv6_vice_dns']),
+            : _rawStr(current?.expireTime),
+        'mainDns': _rawStr(current?.mainDns),
+        'viceDns': _rawStr(current?.viceDns),
+        'ipv6_mode': _rawStr(current?.ipv6Mode),
+        'ipv6_startIp': _rawStr(current?.ipv6StartIp),
+        'ipv6_endIp': _rawStr(current?.ipv6EndIp),
+        'ipv6_main_dns': _rawStr(current?.ipv6MainDns),
+        'ipv6_vice_dns': _rawStr(current?.ipv6ViceDns),
       },
       switches: <_DialogSwitch>[
-        _DialogSwitch(
-          'dhcpServer',
-          t.dhcpServer,
-          current?['dhcpServer'] == true,
-        ),
+        _DialogSwitch('dhcpServer', t.dhcpServer, current?.dhcpServer == true),
       ],
       availablePorts: _decodePorts(
-        _rawStr(state.multiDhcp['supprtList']),
+        _rawStr(state.multiDhcp.supprtList),
         _dhcpPortNames,
       ).toList(),
-      initialPorts: (current?['bindPort'] as Set<String>?) ?? <String>{},
+      initialPorts: (current?.bindPort as Set<String>?) ?? <String>{},
     );
     if (result == null || !mounted) {
       return;
     }
-    final entry = <String, dynamic>{
-      'lanIp': result.values['lanIp'] ?? '',
-      'netMask': result.values['netMask'] ?? '',
-      'dhcpServer': result.switches['dhcpServer'] ?? false,
-      'mainDns': result.values['mainDns'] ?? '',
-      'viceDns': result.values['viceDns'] ?? '',
-      'ipBegin': result.values['ipBegin'] ?? '',
-      'ipEnd': result.values['ipEnd'] ?? '',
-      'expireTime': result.values['expireTime'] ?? '',
-      'ipv6_mode': result.values['ipv6_mode'] ?? '0',
-      'ipv6_startIp': result.values['ipv6_startIp'] ?? '',
-      'ipv6_endIp': result.values['ipv6_endIp'] ?? '',
-      'ipv6_main_dns': result.values['ipv6_main_dns'] ?? '',
-      'ipv6_vice_dns': result.values['ipv6_vice_dns'] ?? '',
-      'bindPort': result.ports,
-    };
+    final entry = MultiDhcpEntry(
+      lanIp: result.values['lanIp'] ?? '',
+      netMask: result.values['netMask'] ?? '',
+      dhcpServer: result.switches['dhcpServer'] ?? false,
+      mainDns: result.values['mainDns'] ?? '',
+      viceDns: result.values['viceDns'] ?? '',
+      ipBegin: result.values['ipBegin'] ?? '',
+      ipEnd: result.values['ipEnd'] ?? '',
+      expireTime: result.values['expireTime'] ?? '',
+      ipv6Mode: result.values['ipv6_mode'] ?? '0',
+      ipv6StartIp: result.values['ipv6_startIp'] ?? '',
+      ipv6EndIp: result.values['ipv6_endIp'] ?? '',
+      ipv6MainDns: result.values['ipv6_main_dns'] ?? '',
+      ipv6ViceDns: result.values['ipv6_vice_dns'] ?? '',
+      bindPort: _encodePorts(result.ports, _dhcpPortNames),
+    );
     setState(() {
       if (index == null) {
         _multiEntries.add(entry);
@@ -735,7 +669,7 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
     NetworkState state,
   ) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    VlanEntry? current;
     if (index != null) {
       current = _vlanEntries[index];
     }
@@ -758,55 +692,55 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
         _DialogField('ipv6_vice_dns', 'IPv6 DNS 2'),
       ],
       initial: <String, String>{
-        'vlanId': _rawStr(current?['vlanId']),
-        'vlanIp': _rawStr(current?['vlanIp']),
-        'vlanNetMask': _rawStr(current?['vlanNetMask']),
-        'vlanIpBegin': _rawStr(current?['vlanIpBegin']),
-        'vlanIpEnd': _rawStr(current?['vlanIpEnd']),
-        'vlanExpireTime': _rawStr(current?['vlanExpireTime']).isEmpty
+        'vlanId': _rawStr(current?.vlanId),
+        'vlanIp': _rawStr(current?.vlanIp),
+        'vlanNetMask': _rawStr(current?.vlanNetMask),
+        'vlanIpBegin': _rawStr(current?.vlanIpBegin),
+        'vlanIpEnd': _rawStr(current?.vlanIpEnd),
+        'vlanExpireTime': _rawStr(current?.vlanExpireTime).isEmpty
             ? '24h'
-            : _rawStr(current?['vlanExpireTime']),
-        'vlanMainDns': _rawStr(current?['vlanMainDns']),
-        'vlanViceDns': _rawStr(current?['vlanViceDns']),
-        'ipv6_mode': _rawStr(current?['ipv6_mode']),
-        'ipv6_startIp': _rawStr(current?['ipv6_startIp']),
-        'ipv6_endIp': _rawStr(current?['ipv6_endIp']),
-        'ipv6_main_dns': _rawStr(current?['ipv6_main_dns']),
-        'ipv6_vice_dns': _rawStr(current?['ipv6_vice_dns']),
+            : _rawStr(current?.vlanExpireTime),
+        'vlanMainDns': _rawStr(current?.vlanMainDns),
+        'vlanViceDns': _rawStr(current?.vlanViceDns),
+        'ipv6_mode': _rawStr(current?.ipv6Mode),
+        'ipv6_startIp': _rawStr(current?.ipv6StartIp),
+        'ipv6_endIp': _rawStr(current?.ipv6EndIp),
+        'ipv6_main_dns': _rawStr(current?.ipv6MainDns),
+        'ipv6_vice_dns': _rawStr(current?.ipv6ViceDns),
       },
       switches: <_DialogSwitch>[
         _DialogSwitch(
           'vlanDhcpServer',
           t.dhcpServer,
-          current?['vlanDhcpServer'] == true,
+          current?.vlanDhcpServer == true,
         ),
       ],
       availablePorts: _decodePorts(
-        _rawStr(state.vlan['supprtList']),
+        _rawStr(state.vlan.supprtList),
         _vlanPortNames,
       ).toList(),
-      initialPorts: (current?['vlanbindPort'] as Set<String>?) ?? <String>{},
+      initialPorts: (current?.vlanbindPort as Set<String>?) ?? <String>{},
     );
     if (result == null || !mounted) {
       return;
     }
-    final entry = <String, dynamic>{
-      'vlanId': result.values['vlanId'] ?? '',
-      'vlanIp': result.values['vlanIp'] ?? '',
-      'vlanNetMask': result.values['vlanNetMask'] ?? '',
-      'vlanDhcpServer': result.switches['vlanDhcpServer'] ?? false,
-      'vlanMainDns': result.values['vlanMainDns'] ?? '',
-      'vlanViceDns': result.values['vlanViceDns'] ?? '',
-      'vlanIpBegin': result.values['vlanIpBegin'] ?? '',
-      'vlanIpEnd': result.values['vlanIpEnd'] ?? '',
-      'vlanExpireTime': result.values['vlanExpireTime'] ?? '',
-      'ipv6_mode': result.values['ipv6_mode'] ?? '0',
-      'ipv6_startIp': result.values['ipv6_startIp'] ?? '',
-      'ipv6_endIp': result.values['ipv6_endIp'] ?? '',
-      'ipv6_main_dns': result.values['ipv6_main_dns'] ?? '',
-      'ipv6_vice_dns': result.values['ipv6_vice_dns'] ?? '',
-      'vlanbindPort': result.ports,
-    };
+    final entry = VlanEntry(
+      vlanId: result.values['vlanId'] ?? '',
+      vlanIp: result.values['vlanIp'] ?? '',
+      vlanNetMask: result.values['vlanNetMask'] ?? '',
+      vlanDhcpServer: result.switches['vlanDhcpServer'] ?? false,
+      vlanMainDns: result.values['vlanMainDns'] ?? '',
+      vlanViceDns: result.values['vlanViceDns'] ?? '',
+      vlanIpBegin: result.values['vlanIpBegin'] ?? '',
+      vlanIpEnd: result.values['vlanIpEnd'] ?? '',
+      vlanExpireTime: result.values['vlanExpireTime'] ?? '',
+      ipv6Mode: result.values['ipv6_mode'] ?? '0',
+      ipv6StartIp: result.values['ipv6_startIp'] ?? '',
+      ipv6EndIp: result.values['ipv6_endIp'] ?? '',
+      ipv6MainDns: result.values['ipv6_main_dns'] ?? '',
+      ipv6ViceDns: result.values['ipv6_vice_dns'] ?? '',
+      vlanbindPort: _encodePorts(result.ports, _vlanPortNames),
+    );
     setState(() {
       if (index == null) {
         _vlanEntries.add(entry);
@@ -821,30 +755,30 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
       return;
     }
     final dhcp = state.dhcp;
-    _lanIpController.text = _rawStr(dhcp['lanIp']);
-    _netMaskController.text = _rawStr(dhcp['netMask']);
-    _ipBeginController.text = _rawStr(dhcp['ipBegin']);
-    _ipEndController.text = _rawStr(dhcp['ipEnd']);
-    _expireTimeController.text = _rawStr(dhcp['expireTime']);
-    _mainDnsController.text = _rawStr(dhcp['main_dns']);
-    _viceDnsController.text = _rawStr(dhcp['vice_dns']);
-    _mtuController.text = _rawStr(dhcp['mtu']);
-    _relayIp1Controller.text = _rawStr(dhcp['relay_server_ip1']);
-    _relayIp2Controller.text = _rawStr(dhcp['relay_server_ip2']);
-    _domainSuffixController.text = _rawStr(dhcp['dns_domain_suffix']);
-    _ipv6StartController.text = _rawStr(dhcp['ipv6_startIp']);
-    _ipv6EndController.text = _rawStr(dhcp['ipv6_endIp']);
-    _ipv6MainDnsController.text = _rawStr(dhcp['ipv6_main_dns']);
-    _ipv6ViceDnsController.text = _rawStr(dhcp['ipv6_vice_dns']);
-    _dhcpEnabled = _isOn(dhcp['dhcpServer']);
-    _relayEnabled = _isOn(dhcp['relay_sw']);
-    final mode = _rawStr(dhcp['ipv6_mode']);
+    _lanIpController.text = _rawStr(dhcp.lanIp);
+    _netMaskController.text = _rawStr(dhcp.netMask);
+    _ipBeginController.text = _rawStr(dhcp.ipBegin);
+    _ipEndController.text = _rawStr(dhcp.ipEnd);
+    _expireTimeController.text = _rawStr(dhcp.expireTime);
+    _mainDnsController.text = _rawStr(dhcp.mainDns);
+    _viceDnsController.text = _rawStr(dhcp.viceDns);
+    _mtuController.text = _rawStr(dhcp.mtu);
+    _relayIp1Controller.text = _rawStr(dhcp.relayServerIp1);
+    _relayIp2Controller.text = _rawStr(dhcp.relayServerIp2);
+    _domainSuffixController.text = _rawStr(dhcp.dnsDomainSuffix);
+    _ipv6StartController.text = _rawStr(dhcp.ipv6StartIp);
+    _ipv6EndController.text = _rawStr(dhcp.ipv6EndIp);
+    _ipv6MainDnsController.text = _rawStr(dhcp.ipv6MainDns);
+    _ipv6ViceDnsController.text = _rawStr(dhcp.ipv6ViceDns);
+    _dhcpEnabled = _isOn(dhcp.dhcpServer);
+    _relayEnabled = _isOn(dhcp.relaySw);
+    final mode = _rawStr(dhcp.ipv6Mode);
     _ipv6Mode = (mode == '1' || mode == '2') ? mode : '0';
-    _dhcpPorts = _decodePorts(_rawStr(dhcp['bindPort0']), _dhcpPortNames);
-    _reserve = _copyMaps(state.staticLease);
-    _bindings = _copyMaps(state.ipMacBinding);
-    _multiEntries = _parseMultiEntries(state.multiDhcp);
-    _vlanEntries = _parseVlanEntries(state.vlan);
+    _dhcpPorts = _decodePorts(_rawStr(dhcp.bindPort0), _dhcpPortNames);
+    _reserve = List<StaticLeaseEntry>.from(state.staticLease);
+    _bindings = List<IpMacBindingEntry>.from(state.ipMacBinding);
+    _multiEntries = List<MultiDhcpEntry>.from(state.multiDhcp.entries);
+    _vlanEntries = List<VlanEntry>.from(state.vlan.entries);
     _seeded = true;
   }
 
@@ -882,7 +816,7 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
         }
         final busy = state.actionLoading;
         final availableDhcpPorts = _decodePorts(
-          _rawStr(state.dhcp['supportList']),
+          _rawStr(state.dhcp.supportList),
           _dhcpPortNames,
         ).toList();
 
@@ -903,7 +837,7 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.dhcpServer,
-                      data: state.dhcp,
+                      data: state.dhcp.toJson(),
                     );
                   },
                 ),
@@ -1047,8 +981,8 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.push_pin_outlined),
-                          title: Text(_txt(_reserve[i]['ip'])),
-                          subtitle: Text(_txt(_reserve[i]['mac'])),
+                          title: Text(_txt(_reserve[i].ip)),
+                          subtitle: Text(_txt(_reserve[i].mac)),
                           trailing: Wrap(
                             spacing: 4,
                             children: [
@@ -1082,8 +1016,12 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
                           : () {
                               context.read<NetworkBloc>().add(
                                 LeaseApplied(
-                                  reserveDatas: List<dynamic>.from(_reserve),
-                                  bindingDatas: List<dynamic>.from(_bindings),
+                                  reserveDatas: _reserve.map((entry) {
+                                    return entry.toJson();
+                                  }).toList(),
+                                  bindingDatas: _bindings.map((entry) {
+                                    return entry.toJson();
+                                  }).toList(),
                                 ),
                               );
                             },
@@ -1114,9 +1052,9 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.lan_outlined),
-                          title: Text(_txt(_multiEntries[i]['lanIp'])),
+                          title: Text(_txt(_multiEntries[i].lanIp)),
                           subtitle: Text(
-                            '${_txt(_multiEntries[i]['ipBegin'])} - ${_txt(_multiEntries[i]['ipEnd'])}',
+                            '${_txt(_multiEntries[i].ipBegin)} - ${_txt(_multiEntries[i].ipEnd)}',
                           ),
                           trailing: Wrap(
                             spacing: 4,
@@ -1178,11 +1116,9 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.hub_outlined),
-                          title: Text(
-                            'VLAN ${_txt(_vlanEntries[i]['vlanId'])}',
-                          ),
+                          title: Text('VLAN ${_txt(_vlanEntries[i].vlanId)}'),
                           subtitle: Text(
-                            '${_txt(_vlanEntries[i]['vlanIp'])} - ${_txt(_vlanEntries[i]['vlanIpBegin'])} - ${_txt(_vlanEntries[i]['vlanIpEnd'])}',
+                            '${_txt(_vlanEntries[i].vlanIp)} - ${_txt(_vlanEntries[i].vlanIpBegin)} - ${_txt(_vlanEntries[i].vlanIpEnd)}',
                           ),
                           trailing: Wrap(
                             spacing: 4,

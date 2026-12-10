@@ -129,7 +129,7 @@ class _NetworkMultiWanScreenState extends State<NetworkMultiWanScreen> {
   }
 
   void _applyMultiWan(BuildContext context, NetworkState state) {
-    final data = _withoutMeta(state.multiWan);
+    final data = _withoutMeta(state.multiWan.toJson());
     for (final entry in _mwControllers.entries) {
       data[entry.key] = entry.value.text.trim();
     }
@@ -143,7 +143,7 @@ class _NetworkMultiWanScreenState extends State<NetworkMultiWanScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _seedMultiWan(state.multiWan);
+    _seedMultiWan(state.multiWan.toJson());
     _seeded = true;
   }
 

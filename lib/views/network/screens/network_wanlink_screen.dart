@@ -147,7 +147,7 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
   }
 
   void _applyWanLink(BuildContext context, NetworkState state) {
-    final data = _withoutMeta(state.wanLinkDetect);
+    final data = _withoutMeta(state.wanLinkDetect.toJson());
     for (final entry in _wlControllers.entries) {
       data[entry.key] = entry.value.text.trim();
     }
@@ -161,10 +161,14 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _seedGenControllers(_wlControllers, state.wanLinkDetect, _wanLinkFields);
-    _wlSwitch = _isOn(state.wanLinkDetect['wanLinkDetectSwitch']);
-    _wlDns4Sw = _isOn(state.wanLinkDetect['dnsv4_server_sw']);
-    _wlDns6Sw = _isOn(state.wanLinkDetect['dnsv6_server_sw']);
+    _seedGenControllers(
+      _wlControllers,
+      state.wanLinkDetect.toJson(),
+      _wanLinkFields,
+    );
+    _wlSwitch = _isOn(state.wanLinkDetect.wanLinkDetectSwitch);
+    _wlDns4Sw = _isOn(state.wanLinkDetect.dnsv4ServerSw);
+    _wlDns6Sw = _isOn(state.wanLinkDetect.dnsv6ServerSw);
     _seeded = true;
   }
 

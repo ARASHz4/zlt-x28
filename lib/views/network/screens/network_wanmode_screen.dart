@@ -104,7 +104,7 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
   }
 
   void _applyNetMode(BuildContext context, NetworkState state) {
-    final data = _withoutMeta(state.netModeSwitch);
+    final data = _withoutMeta(state.netModeSwitch.toJson());
     for (final entry in _nmControllers.entries) {
       data[entry.key] = entry.value.text.trim();
     }
@@ -118,13 +118,17 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    final mode277 = _rawStr(state.netModeSwitch['networkMode']);
+    final mode277 = _rawStr(state.netModeSwitch.networkMode);
     _netMode277 = <String>['1', '2', '3', '4', '5', '7'].contains(mode277)
         ? mode277
         : '1';
-    _ipPassSwitch = _isOn(state.netModeSwitch['ipPassSwitch']);
-    _wanLinkDetectSwitch277 = _isOn(state.netModeSwitch['wanLinkDetectSwitch']);
-    _seedGenControllers(_nmControllers, state.netModeSwitch, _netModeFields);
+    _ipPassSwitch = _isOn(state.netModeSwitch.ipPassSwitch);
+    _wanLinkDetectSwitch277 = _isOn(state.netModeSwitch.wanLinkDetectSwitch);
+    _seedGenControllers(
+      _nmControllers,
+      state.netModeSwitch.toJson(),
+      _netModeFields,
+    );
     _seeded = true;
   }
 

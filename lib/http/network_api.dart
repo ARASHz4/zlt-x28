@@ -1,6 +1,21 @@
 import 'dart:convert';
 
 import 'package:zlt_x28/models/command_result.dart';
+import 'package:zlt_x28/models/wan_link_detect.dart';
+import 'package:zlt_x28/models/network_mode_switch.dart';
+import 'package:zlt_x28/models/multi_wan_config.dart';
+import 'package:zlt_x28/models/broadband_config.dart';
+import 'package:zlt_x28/models/traffic_limit.dart';
+import 'package:zlt_x28/models/network_set_mode.dart';
+import 'package:zlt_x28/models/route_table.dart';
+import 'package:zlt_x28/models/vlan_config.dart';
+import 'package:zlt_x28/models/multi_dhcp_config.dart';
+import 'package:zlt_x28/models/ip_mac_binding.dart';
+import 'package:zlt_x28/models/static_lease.dart';
+import 'package:zlt_x28/models/dhcp_config.dart';
+import 'package:zlt_x28/models/lte_status.dart';
+import 'package:zlt_x28/models/lan_info.dart';
+import 'package:zlt_x28/models/wan_info.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
@@ -9,7 +24,7 @@ import 'package:zlt_x28/http/cmd.dart';
 class NetworkApi extends ApiBase {
   NetworkApi(super.client);
 
-  Future<HttpResponse<CommandResult?>> getWanInfo() async {
+  Future<HttpResponse<WanInfo?>> getWanInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -19,24 +34,15 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.wanInfo.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.wanInfo.value,
+      parse.wanInfoResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getLanInfo() async {
+  Future<HttpResponse<LanInfo?>> getLanInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -44,24 +50,15 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.lanInfo.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.lanInfo.value,
+      parse.lanInfoResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getLteStatus() async {
+  Future<HttpResponse<LteStatus?>> getLteStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -69,21 +66,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.lteStatus.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.lteStatus.value,
+      parse.lteStatusResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> getApnConfig() async {
@@ -250,7 +238,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getDhcpConfig() async {
+  Future<HttpResponse<DhcpConfig?>> getDhcpConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -258,21 +246,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.dhcpConfig.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.dhcpConfig.value,
+      parse.dhcpConfigResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setDhcpConfig({required Map<String, dynamic> data}) async {
@@ -294,7 +273,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getStaticLease() async {
+  Future<HttpResponse<StaticLease?>> getStaticLease() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -302,21 +281,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.staticLease.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.staticLease.value,
+      parse.staticLeaseResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setStaticLease({required List<dynamic> datas}) async {
@@ -338,7 +308,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getIpMacBinding() async {
+  Future<HttpResponse<IpMacBinding?>> getIpMacBinding() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -350,21 +320,12 @@ class NetworkApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.ipMacBinding.value,
+      parse.ipMacBindingResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setIpMacBinding({required List<dynamic> datas}) async {
@@ -401,7 +362,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getMultiDhcpConfig() async {
+  Future<HttpResponse<MultiDhcpConfig?>> getMultiDhcpConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -409,21 +370,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.multiDhcpConfig.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.multiDhcpConfig.value,
+      parse.multiDhcpConfigResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setMultiDhcpConfig({
@@ -447,7 +399,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getVlanConfig() async {
+  Future<HttpResponse<VlanConfig?>> getVlanConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -455,21 +407,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.vlanConfig.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.vlanConfig.value,
+      parse.vlanConfigResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setVlanConfig({required Map<String, dynamic> data}) async {
@@ -491,7 +434,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getRouteTable() async {
+  Future<HttpResponse<RouteTable?>> getRouteTable() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -499,21 +442,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.routeTable.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.routeTable.value,
+      parse.routeTableResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setRouteTable({required List<dynamic> datas}) async {
@@ -535,7 +469,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getNetworkSetMode() async {
+  Future<HttpResponse<NetworkSetMode?>> getNetworkSetMode() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -543,21 +477,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.networkSetMode.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.networkSetMode.value,
+      parse.networkSetModeResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setAutoDial({required Map<String, dynamic> data}) async {
@@ -598,7 +523,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getTrafficLimit() async {
+  Future<HttpResponse<TrafficLimit?>> getTrafficLimit() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -606,21 +531,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.trafficLimit.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.trafficLimit.value,
+      parse.trafficLimitResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setTrafficLimit({
@@ -644,7 +560,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getBroadbandConfig() async {
+  Future<HttpResponse<BroadbandConfig?>> getBroadbandConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -652,21 +568,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.broadbandConfig.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.broadbandConfig.value,
+      parse.broadbandConfigResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setBroadbandConfig({
@@ -690,7 +597,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getMultiWanConfig() async {
+  Future<HttpResponse<MultiWanConfig?>> getMultiWanConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -698,21 +605,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.multiWanConfig.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.multiWanConfig.value,
+      parse.multiWanConfigResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setMultiWanConfig({
@@ -736,7 +634,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getNetworkModeSwitch() async {
+  Future<HttpResponse<NetworkModeSwitch?>> getNetworkModeSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -744,21 +642,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.networkModeSwitch.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.networkModeSwitch.value,
+      parse.networkModeSwitchResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setNetworkModeSwitch({
@@ -782,7 +671,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getWanLinkDetect() async {
+  Future<HttpResponse<WanLinkDetect?>> getWanLinkDetect() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -790,21 +679,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.wanLinkDetect.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.wanLinkDetect.value,
+      parse.wanLinkDetectResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setWanLinkDetect({

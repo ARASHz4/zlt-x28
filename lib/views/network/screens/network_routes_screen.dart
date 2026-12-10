@@ -5,6 +5,7 @@ import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
+import 'package:zlt_x28/models/route_table.dart';
 
 class _DialogField {
   const _DialogField(this.key, this.label);
@@ -43,7 +44,7 @@ class NetworkRoutesScreen extends StatefulWidget {
 }
 
 class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
-  List<Map<String, dynamic>> _routes = <Map<String, dynamic>>[];
+  List<RouteEntry> _routes = <RouteEntry>[];
   bool _seeded = false;
 
   @override
@@ -75,16 +76,6 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
     }
     final text = _rawStr(value).toLowerCase();
     return text == '1' || text == 'true' || text == 'on' || text == 'yes';
-  }
-
-  List<Map<String, dynamic>> _copyMaps(List<dynamic> items) {
-    final result = <Map<String, dynamic>>[];
-    for (final item in items) {
-      if (item is Map) {
-        result.add(Map<String, dynamic>.from(item));
-      }
-    }
-    return result;
   }
 
   Widget _textField(
@@ -233,7 +224,7 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
 
   Future<void> _editRoute(BuildContext context, int? index) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    RouteEntry? current;
     if (index != null) {
       current = _routes[index];
     }
@@ -247,29 +238,29 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
         _DialogField('ifName', 'Interface'),
       ],
       initial: <String, String>{
-        'ip': _rawStr(current?['ip']),
-        'netmask': _rawStr(current?['netmask']),
-        'gateway': _rawStr(current?['gateway']),
-        'ifName': _rawStr(current?['ifName']).isEmpty
+        'ip': _rawStr(current?.ip),
+        'netmask': _rawStr(current?.netmask),
+        'gateway': _rawStr(current?.gateway),
+        'ifName': _rawStr(current?.ifName).isEmpty
             ? 'WAN'
-            : _rawStr(current?['ifName']),
+            : _rawStr(current?.ifName),
       },
       switches: <_DialogSwitch>[
-        _DialogSwitch('valid', t.enabled, _isOn(current?['valid'])),
+        _DialogSwitch('valid', t.enabled, _isOn(current?.valid)),
       ],
     );
     if (result == null || !mounted) {
       return;
     }
-    final entry = <String, dynamic>{
-      'ip': result.values['ip'] ?? '',
-      'netmask': result.values['netmask'] ?? '',
-      'gateway': result.values['gateway'] ?? '',
-      'ifName': (result.values['ifName'] ?? '').isEmpty
+    final entry = RouteEntry(
+      ip: result.values['ip'] ?? '',
+      netmask: result.values['netmask'] ?? '',
+      gateway: result.values['gateway'] ?? '',
+      ifName: (result.values['ifName'] ?? '').isEmpty
           ? 'WAN'
           : result.values['ifName'],
-      'valid': result.switches['valid'] == true ? '1' : '0',
-    };
+      valid: result.switches['valid'] ?? false,
+    );
     setState(() {
       if (index == null) {
         _routes.add(entry);
@@ -313,7 +304,7 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _routes = _copyMaps(state.routeTable);
+    _routes = List<RouteEntry>.from(state.routeTable);
     _seeded = true;
   }
 
@@ -358,7 +349,11 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
                         UiHelpers.showJsonDialog(
                           context,
                           title: t.staticRoutes,
-                          data: <String, dynamic>{'datas': state.routeTable},
+                          data: <String, dynamic>{
+                            'datas': state.routeTable.map((entry) {
+                              return entry.toJson();
+                            }).toList(),
+                          },
                         );
                       },
                     ),
@@ -383,15 +378,15 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(
-                            _isOn(_routes[i]['valid'])
+                            _isOn(_routes[i].valid)
                                 ? Icons.check_circle_outline
                                 : Icons.cancel_outlined,
                           ),
                           title: Text(
-                            '${_txt(_routes[i]['ip'])} / ${_txt(_routes[i]['netmask'])}',
+                            '${_txt(_routes[i].ip)} / ${_txt(_routes[i].netmask)}',
                           ),
                           subtitle: Text(
-                            '${t.gateway}: ${_txt(_routes[i]['gateway'])} - ${_txt(_routes[i]['ifName'])}',
+                            '${t.gateway}: ${_txt(_routes[i].gateway)} - ${_txt(_routes[i].ifName)}',
                           ),
                           trailing: Wrap(
                             spacing: 4,
@@ -425,7 +420,11 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
                           ? null
                           : () {
                               context.read<NetworkBloc>().add(
-                                RouteTableApplied(List<dynamic>.from(_routes)),
+                                RouteTableApplied(
+                                  _routes.map((entry) {
+                                    return entry.toJson();
+                                  }).toList(),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

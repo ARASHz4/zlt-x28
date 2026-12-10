@@ -113,7 +113,7 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
   }
 
   void _applyTraffic(BuildContext context, NetworkState state) {
-    final data = _withoutMeta(state.trafficLimit);
+    final data = _withoutMeta(state.trafficLimit.toJson());
     data['limitSwitch'] = _limitSwitch ? '1' : '0';
     data['limitSize'] = _limitSizeController.text.trim();
     data['flow_limit_unit'] = _flowUnit;
@@ -208,7 +208,7 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
     }
     final isGb = parts.length > 1 && parts[1] == '2';
     final used = (value * (isGb ? 1048576 : 1024)).toString();
-    final data = _withoutMeta(state.trafficLimit);
+    final data = _withoutMeta(state.trafficLimit.toJson());
     data['usedFlow'] = used;
     context.read<NetworkBloc>().add(TrafficResetApplied(data));
   }
@@ -218,33 +218,29 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
       return;
     }
     final traffic = state.trafficLimit;
-    _limitSwitch = _isOn(traffic['limitSwitch']);
-    _flowSmsSwitch = _isOn(traffic['flow_sms_notice_sw']);
-    _natFlowSmsSwitch = _isOn(traffic['national_flow_sms_notice_sw']);
-    _intlFlowSmsSwitch = _isOn(traffic['international_flow_sms_notice_sw']);
-    final unit = _rawStr(traffic['flow_limit_unit']);
+    _limitSwitch = _isOn(traffic.limitSwitch);
+    _flowSmsSwitch = _isOn(traffic.flowSmsNoticeSw);
+    _natFlowSmsSwitch = _isOn(traffic.nationalFlowSmsNoticeSw);
+    _intlFlowSmsSwitch = _isOn(traffic.internationalFlowSmsNoticeSw);
+    final unit = _rawStr(traffic.flowLimitUnit);
     _flowUnit = (unit == '1' || unit == '2') ? unit : '0';
-    _limitSizeController.text = _rawStr(traffic['limitSize']);
-    _startDateController.text = _rawStr(traffic['startDate']);
-    _warnPercentageController.text = _rawStr(traffic['warn_percentage']);
-    _nationLimitController.text = _rawStr(traffic['nation_limit_size']);
-    _nationWarnController.text = _rawStr(traffic['nation_warn_percentage']);
-    _intlLimitController.text = _rawStr(traffic['internation_limit_size']);
-    _intlWarnController.text = _rawStr(traffic['internation_warn_percentage']);
-    _flowNoticeNumberController.text = _rawStr(traffic['flow_notice_number']);
-    _flowNoticeTextController.text = _rawStr(traffic['flow_notice_text']);
+    _limitSizeController.text = _rawStr(traffic.limitSize);
+    _startDateController.text = _rawStr(traffic.startDate);
+    _warnPercentageController.text = _rawStr(traffic.warnPercentage);
+    _nationLimitController.text = _rawStr(traffic.nationLimitSize);
+    _nationWarnController.text = _rawStr(traffic.nationWarnPercentage);
+    _intlLimitController.text = _rawStr(traffic.internationLimitSize);
+    _intlWarnController.text = _rawStr(traffic.internationWarnPercentage);
+    _flowNoticeNumberController.text = _rawStr(traffic.flowNoticeNumber);
+    _flowNoticeTextController.text = _rawStr(traffic.flowNoticeText);
     _nationNoticeNumberController.text = _rawStr(
-      traffic['nation_flow_notice_number'],
+      traffic.nationFlowNoticeNumber,
     );
-    _nationNoticeTextController.text = _rawStr(
-      traffic['nation_flow_notice_text'],
-    );
+    _nationNoticeTextController.text = _rawStr(traffic.nationFlowNoticeText);
     _intlNoticeNumberController.text = _rawStr(
-      traffic['internation_flow_notice_number'],
+      traffic.internationFlowNoticeNumber,
     );
-    _intlNoticeTextController.text = _rawStr(
-      traffic['internation_flow_notice_text'],
-    );
+    _intlNoticeTextController.text = _rawStr(traffic.internationFlowNoticeText);
     _seeded = true;
   }
 
@@ -291,7 +287,7 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.trafficLimit,
-                      data: state.trafficLimit,
+                      data: state.trafficLimit.toJson(),
                     );
                   },
                 ),
@@ -300,15 +296,15 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
                   children: [
                     InfoRow(
                       label: t.monthDownloadFlow,
-                      value: _txt(state.trafficLimit['mon_download_flow']),
+                      value: _txt(state.trafficLimit.monDownloadFlow),
                     ),
                     InfoRow(
                       label: t.monthUploadFlow,
-                      value: _txt(state.trafficLimit['ul_mon_flow']),
+                      value: _txt(state.trafficLimit.ulMonFlow),
                     ),
                     InfoRow(
                       label: t.usedFlow,
-                      value: _txt(state.trafficLimit['dl_mon_flow']),
+                      value: _txt(state.trafficLimit.dlMonFlow),
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,

@@ -5,6 +5,7 @@ import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/http/wifi_api.dart';
 import 'package:zlt_x28/models/sys_status.dart';
 import 'package:zlt_x28/models/device_info.dart';
+import 'package:zlt_x28/models/wan_info.dart';
 
 part 'overview_event.dart';
 part 'overview_state.dart';
@@ -22,15 +23,6 @@ class OverviewBloc extends Bloc<OverviewEvent, OverviewState> {
   final DeviceApi _deviceApi;
   final NetworkApi _networkApi;
   final WifiApi _wifiApi;
-
-  Map<String, dynamic> _normalizeWan(Map<String, dynamic> raw) {
-    final result = Map<String, dynamic>.from(raw);
-    final dns = result['wan_dns']?.toString() ?? '';
-    if ((result['wan_dns1']?.toString() ?? '').isEmpty && dns.isNotEmpty) {
-      result['wan_dns1'] = dns;
-    }
-    return result;
-  }
 
   Future<void> _onStarted(
     OverviewEvent event,
@@ -55,9 +47,7 @@ class OverviewBloc extends Bloc<OverviewEvent, OverviewState> {
         clearError: firstError == null,
         sysStatus: sysRes.data ?? const SysStatus(),
         deviceInfo: devRes.data ?? const DeviceInfo(),
-        wanInfo: _normalizeWan(
-          wanRes.data?.toJson() ?? const <String, dynamic>{},
-        ),
+        wanInfo: wanRes.data ?? const WanInfo(),
         wifi24: wifi24Res.data?.toJson() ?? const <String, dynamic>{},
         wifi5: wifi5Res.data?.toJson() ?? const <String, dynamic>{},
         lastUpdated: DateTime.now(),

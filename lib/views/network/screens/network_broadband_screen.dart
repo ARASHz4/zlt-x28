@@ -162,7 +162,7 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
   }
 
   void _applyBroadband(BuildContext context, NetworkState state) {
-    final data = _withoutMeta(state.broadband);
+    final data = _withoutMeta(state.broadband.toJson());
     for (final entry in _bbControllers.entries) {
       data[entry.key] = entry.value.text.trim();
     }
@@ -175,9 +175,13 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _bbNatEnable = _isOn(state.broadband['NatEnable']);
-    _bbDhcpSw = _isOn(state.broadband['dhcpSw']);
-    _seedGenControllers(_bbControllers, state.broadband, _broadbandFields);
+    _bbNatEnable = _isOn(state.broadband.natEnable);
+    _bbDhcpSw = _isOn(state.broadband.dhcpSw);
+    _seedGenControllers(
+      _bbControllers,
+      state.broadband.toJson(),
+      _broadbandFields,
+    );
     _seeded = true;
   }
 
@@ -237,19 +241,19 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
                   children: [
                     InfoRow(
                       label: 'dhcpAutoGateway',
-                      value: _txt(state.broadband['dhcpAutoGateway']),
+                      value: _txt(state.broadband.dhcpAutoGateway),
                     ),
                     InfoRow(
                       label: 'dhcpAutoNetmask',
-                      value: _txt(state.broadband['dhcpAutoNetmask']),
+                      value: _txt(state.broadband.dhcpAutoNetmask),
                     ),
                     InfoRow(
                       label: 'dhcpAutoDns1',
-                      value: _txt(state.broadband['dhcpAutoDns1']),
+                      value: _txt(state.broadband.dhcpAutoDns1),
                     ),
                     InfoRow(
                       label: 'dhcpAutoDns2',
-                      value: _txt(state.broadband['dhcpAutoDns2']),
+                      value: _txt(state.broadband.dhcpAutoDns2),
                     ),
                   ],
                 ),

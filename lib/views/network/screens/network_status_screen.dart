@@ -88,29 +88,23 @@ class NetworkStatusScreen extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.wanInfo,
-                      data: state.wan,
+                      data: state.wan.toJson(),
                     );
                   },
                 ),
                 child: Column(
                   children: [
-                    InfoRow(
-                      label: t.ipAddress,
-                      value: _txt(state.wan['wan_ip']),
-                    ),
+                    InfoRow(label: t.ipAddress, value: _txt(state.wan.wanIp)),
                     InfoRow(
                       label: t.gateway,
-                      value: _txt(state.wan['wan_gateway']),
+                      value: _txt(state.wan.wanGateway),
                     ),
-                    InfoRow(label: t.dns, value: _txt(state.wan['wan_dns1'])),
+                    InfoRow(label: t.dns, value: _txt(state.wan.wanDns1)),
                     InfoRow(
                       label: t.subnetMask,
-                      value: _txt(state.wan['wan_netmask']),
+                      value: _txt(state.wan.wanNetmask),
                     ),
-                    InfoRow(
-                      label: t.status,
-                      value: _txt(state.wan['wan_status']),
-                    ),
+                    InfoRow(label: t.status, value: _txt(state.wan.wanStatus)),
                   ],
                 ),
               ),
@@ -122,27 +116,21 @@ class NetworkStatusScreen extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.lanInfo,
-                      data: state.lan,
+                      data: state.lan.toJson(),
                     );
                   },
                 ),
                 child: Column(
                   children: [
-                    InfoRow(
-                      label: t.ipAddress,
-                      value: _txt(state.lan['lan_ip']),
-                    ),
+                    InfoRow(label: t.ipAddress, value: _txt(state.lan.lanIp)),
                     InfoRow(
                       label: t.subnetMask,
-                      value: _txt(state.lan['lan_netmask']),
+                      value: _txt(state.lan.lanNetmask),
                     ),
-                    InfoRow(
-                      label: t.macAddress,
-                      value: _txt(state.lan['lan_mac']),
-                    ),
+                    InfoRow(label: t.macAddress, value: _txt(state.lan.lanMac)),
                     InfoRow(
                       label: 'DHCP',
-                      value: _txt(state.lan['lan_dhcp_enable']),
+                      value: _txt(state.lan.lanDhcpEnable),
                     ),
                   ],
                 ),
@@ -155,14 +143,14 @@ class NetworkStatusScreen extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.lteStatus,
-                      data: state.lte,
+                      data: state.lte.toJson(),
                     );
                   },
                 ),
                 child: state.lte.isEmpty
                     ? Text(t.noData)
                     : Column(
-                        children: state.lte.entries.take(12).map((e) {
+                        children: state.lte.toJson().entries.take(12).map((e) {
                           return InfoRow(label: e.key, value: _txt(e.value));
                         }).toList(),
                       ),

@@ -68,10 +68,10 @@ class _NetworkMobileScreenState extends State<NetworkMobileScreen> {
       return;
     }
     final networkSet = state.networkSet;
-    _autoDial = _isOn(networkSet['dialMode']);
-    _flightMode = _isOn(networkSet['flightMode']);
-    _lteCA = _isOn(networkSet['lteCA']);
-    _nrCA = _isOn(networkSet['nrCA']);
+    _autoDial = _isOn(networkSet.dialMode);
+    _flightMode = _isOn(networkSet.flightMode);
+    _lteCA = _isOn(networkSet.lteCA);
+    _nrCA = _isOn(networkSet.nrCA);
     _seeded = true;
   }
 
@@ -113,19 +113,19 @@ class _NetworkMobileScreenState extends State<NetworkMobileScreen> {
                   children: [
                     InfoRow(
                       label: 'networkMode',
-                      value: _txt(state.networkSet['networkMode']),
+                      value: _txt(state.networkSet.networkMode),
                     ),
                     InfoRow(
                       label: 'deviceMode',
-                      value: _txt(state.networkSet['deviceMode']),
+                      value: _txt(state.networkSet.deviceMode),
                     ),
                     InfoRow(
                       label: 'mode5g',
-                      value: _txt(state.networkSet['mode5g']),
+                      value: _txt(state.networkSet.mode5g),
                     ),
                     InfoRow(
                       label: t.roaming,
-                      value: _isOn(state.networkSet['roamingEnable'])
+                      value: _isOn(state.networkSet.roamingEnable)
                           ? t.on
                           : t.off,
                     ),

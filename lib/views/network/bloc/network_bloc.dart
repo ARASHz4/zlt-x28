@@ -1,6 +1,21 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/network_api.dart';
+import 'package:zlt_x28/models/wan_info.dart';
+import 'package:zlt_x28/models/lan_info.dart';
+import 'package:zlt_x28/models/lte_status.dart';
+import 'package:zlt_x28/models/dhcp_config.dart';
+import 'package:zlt_x28/models/multi_dhcp_config.dart';
+import 'package:zlt_x28/models/vlan_config.dart';
+import 'package:zlt_x28/models/static_lease.dart';
+import 'package:zlt_x28/models/ip_mac_binding.dart';
+import 'package:zlt_x28/models/route_table.dart';
+import 'package:zlt_x28/models/network_set_mode.dart';
+import 'package:zlt_x28/models/traffic_limit.dart';
+import 'package:zlt_x28/models/broadband_config.dart';
+import 'package:zlt_x28/models/multi_wan_config.dart';
+import 'package:zlt_x28/models/network_mode_switch.dart';
+import 'package:zlt_x28/models/wan_link_detect.dart';
 
 part 'network_event.dart';
 part 'network_state.dart';
@@ -27,32 +42,6 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
   }
 
   final NetworkApi _networkApi;
-
-  Map<String, dynamic> _normalizeWan(Map<String, dynamic> raw) {
-    final result = Map<String, dynamic>.from(raw);
-    final dns = result['wan_dns']?.toString() ?? '';
-    if ((result['wan_dns1']?.toString() ?? '').isEmpty && dns.isNotEmpty) {
-      result['wan_dns1'] = dns;
-    }
-    if ((result['wan_status']?.toString() ?? '').isEmpty) {
-      final wiredStatus = result['wired_wan_netstatus']?.toString() ?? '';
-      if (wiredStatus.isNotEmpty) {
-        result['wan_status'] = wiredStatus;
-      }
-    }
-    return result;
-  }
-
-  List<dynamic> _datasOf(Map<String, dynamic>? raw) {
-    if (raw == null) {
-      return const <dynamic>[];
-    }
-    final datas = raw['datas'];
-    if (datas is List) {
-      return datas;
-    }
-    return const <dynamic>[];
-  }
 
   Future<void> _onLoad(NetworkEvent event, Emitter<NetworkState> emit) async {
     emit(state.copyWith(loading: true, clearError: true, clearMessage: true));
@@ -108,21 +97,21 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     emit(
       state.copyWith(
         loading: false,
-        wan: _normalizeWan(wanRes.data?.toJson() ?? const <String, dynamic>{}),
-        lan: lanRes.data?.toJson() ?? const <String, dynamic>{},
-        lte: lteRes.data?.toJson() ?? const <String, dynamic>{},
-        dhcp: dhcpRes.data?.toJson() ?? const <String, dynamic>{},
-        multiDhcp: multiRes.data?.toJson() ?? const <String, dynamic>{},
-        vlan: vlanRes.data?.toJson() ?? const <String, dynamic>{},
-        staticLease: _datasOf(leaseRes.data?.toJson()),
-        ipMacBinding: _datasOf(bindingRes.data?.toJson()),
-        routeTable: _datasOf(routeRes.data?.toJson()),
-        networkSet: networkSetRes.data?.toJson() ?? const <String, dynamic>{},
-        trafficLimit: trafficRes.data?.toJson() ?? const <String, dynamic>{},
-        broadband: broadbandRes.data?.toJson() ?? const <String, dynamic>{},
-        multiWan: multiWanRes.data?.toJson() ?? const <String, dynamic>{},
-        netModeSwitch: netModeRes.data?.toJson() ?? const <String, dynamic>{},
-        wanLinkDetect: wanLinkRes.data?.toJson() ?? const <String, dynamic>{},
+        wan: wanRes.data ?? const WanInfo(),
+        lan: lanRes.data ?? const LanInfo(),
+        lte: lteRes.data ?? const LteStatus(<String, dynamic>{}),
+        dhcp: dhcpRes.data ?? const DhcpConfig(),
+        multiDhcp: multiRes.data ?? const MultiDhcpConfig(),
+        vlan: vlanRes.data ?? const VlanConfig(),
+        staticLease: leaseRes.data?.datas ?? const <StaticLeaseEntry>[],
+        ipMacBinding: bindingRes.data?.datas ?? const <IpMacBindingEntry>[],
+        routeTable: routeRes.data?.datas ?? const <RouteEntry>[],
+        networkSet: networkSetRes.data ?? const NetworkSetMode(),
+        trafficLimit: trafficRes.data ?? const TrafficLimit(),
+        broadband: broadbandRes.data ?? const BroadbandConfig(),
+        multiWan: multiWanRes.data ?? const MultiWanConfig(<String, dynamic>{}),
+        netModeSwitch: netModeRes.data ?? const NetworkModeSwitch(),
+        wanLinkDetect: wanLinkRes.data ?? const WanLinkDetect(),
         errorMessage: err,
         clearError: err == null,
       ),

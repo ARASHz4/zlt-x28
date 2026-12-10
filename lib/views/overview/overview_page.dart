@@ -245,24 +245,18 @@ class _OverviewView extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.network,
-                      data: state.wanInfo,
+                      data: state.wanInfo.toJson(),
                     );
                   },
                 ),
                 child: Column(
                   children: [
-                    InfoRow(
-                      label: 'WAN IP',
-                      value: _txt(state.wanInfo['wan_ip']),
-                    ),
+                    InfoRow(label: 'WAN IP', value: _txt(state.wanInfo.wanIp)),
                     InfoRow(
                       label: t.gateway,
-                      value: _txt(state.wanInfo['wan_gateway']),
+                      value: _txt(state.wanInfo.wanGateway),
                     ),
-                    InfoRow(
-                      label: t.dns,
-                      value: _txt(state.wanInfo['wan_dns1']),
-                    ),
+                    InfoRow(label: t.dns, value: _txt(state.wanInfo.wanDns1)),
                     InfoRow(
                       label: t.roaming,
                       value: _txt(state.sysStatus.roamStatus),

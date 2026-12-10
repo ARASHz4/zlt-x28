@@ -26,62 +26,62 @@ class NetworkState extends Equatable {
   const NetworkState.initial()
     : loading = true,
       actionLoading = false,
-      wan = const <String, dynamic>{},
-      lan = const <String, dynamic>{},
-      lte = const <String, dynamic>{},
-      dhcp = const <String, dynamic>{},
-      multiDhcp = const <String, dynamic>{},
-      vlan = const <String, dynamic>{},
-      staticLease = const <dynamic>[],
-      ipMacBinding = const <dynamic>[],
-      routeTable = const <dynamic>[],
-      networkSet = const <String, dynamic>{},
-      trafficLimit = const <String, dynamic>{},
-      broadband = const <String, dynamic>{},
-      multiWan = const <String, dynamic>{},
-      netModeSwitch = const <String, dynamic>{},
-      wanLinkDetect = const <String, dynamic>{},
+      wan = const WanInfo(),
+      lan = const LanInfo(),
+      lte = const LteStatus(<String, dynamic>{}),
+      dhcp = const DhcpConfig(),
+      multiDhcp = const MultiDhcpConfig(),
+      vlan = const VlanConfig(),
+      staticLease = const <StaticLeaseEntry>[],
+      ipMacBinding = const <IpMacBindingEntry>[],
+      routeTable = const <RouteEntry>[],
+      networkSet = const NetworkSetMode(),
+      trafficLimit = const TrafficLimit(),
+      broadband = const BroadbandConfig(),
+      multiWan = const MultiWanConfig(<String, dynamic>{}),
+      netModeSwitch = const NetworkModeSwitch(),
+      wanLinkDetect = const WanLinkDetect(),
       errorMessage = null,
       successMessage = null;
 
   final bool loading;
   final bool actionLoading;
-  final Map<String, dynamic> wan;
-  final Map<String, dynamic> lan;
-  final Map<String, dynamic> lte;
-  final Map<String, dynamic> dhcp;
-  final Map<String, dynamic> multiDhcp;
-  final Map<String, dynamic> vlan;
-  final List<dynamic> staticLease;
-  final List<dynamic> ipMacBinding;
-  final List<dynamic> routeTable;
-  final Map<String, dynamic> networkSet;
-  final Map<String, dynamic> trafficLimit;
-  final Map<String, dynamic> broadband;
-  final Map<String, dynamic> multiWan;
-  final Map<String, dynamic> netModeSwitch;
-  final Map<String, dynamic> wanLinkDetect;
+  final WanInfo wan;
+  final LanInfo lan;
+  final LteStatus lte;
+  final DhcpConfig dhcp;
+  final MultiDhcpConfig multiDhcp;
+  final VlanConfig vlan;
+  final List<StaticLeaseEntry> staticLease;
+  final List<IpMacBindingEntry> ipMacBinding;
+  final List<RouteEntry> routeTable;
+  final NetworkSetMode networkSet;
+  final TrafficLimit trafficLimit;
+  final BroadbandConfig broadband;
+  final MultiWanConfig multiWan;
+  final NetworkModeSwitch netModeSwitch;
+  final WanLinkDetect wanLinkDetect;
   final String? errorMessage;
   final String? successMessage;
 
   NetworkState copyWith({
     bool? loading,
     bool? actionLoading,
-    Map<String, dynamic>? wan,
-    Map<String, dynamic>? lan,
-    Map<String, dynamic>? lte,
-    Map<String, dynamic>? dhcp,
-    Map<String, dynamic>? multiDhcp,
-    Map<String, dynamic>? vlan,
-    List<dynamic>? staticLease,
-    List<dynamic>? ipMacBinding,
-    List<dynamic>? routeTable,
-    Map<String, dynamic>? networkSet,
-    Map<String, dynamic>? trafficLimit,
-    Map<String, dynamic>? broadband,
-    Map<String, dynamic>? multiWan,
-    Map<String, dynamic>? netModeSwitch,
-    Map<String, dynamic>? wanLinkDetect,
+    WanInfo? wan,
+    LanInfo? lan,
+    LteStatus? lte,
+    DhcpConfig? dhcp,
+    MultiDhcpConfig? multiDhcp,
+    VlanConfig? vlan,
+    List<StaticLeaseEntry>? staticLease,
+    List<IpMacBindingEntry>? ipMacBinding,
+    List<RouteEntry>? routeTable,
+    NetworkSetMode? networkSet,
+    TrafficLimit? trafficLimit,
+    BroadbandConfig? broadband,
+    MultiWanConfig? multiWan,
+    NetworkModeSwitch? netModeSwitch,
+    WanLinkDetect? wanLinkDetect,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,

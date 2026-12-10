@@ -49,10 +49,11 @@ General device information and system status (read-only).
 
 | Cmd | Method | API Function | Return Model | Purpose |
 |---:|---|---|---|---|
-| 113 | GET | `getSysStatus` | `SysStatus?` | Read overall system status and uptime |
+| 113 | GET | `getSysStatus` | `SysStatus?` | Read overall system status and uptime — also exposes `current_card_type` and `wlan2g_switch`/`wlan5g_switch` (+ `_0`) and `wifiDown` for the Overview signal/SIM/Wi-Fi rows. |
 | 0 | GET | `getSysInfo` | `SysInfo?` | Read system information (cmd 0) |
 | 207 | GET | `getDeviceInfo` | `DeviceInfo?` | Read device information (incl. device temperature) — Cmd 207; on this firmware/session it sometimes returns NO_AUTH (live observation). |
 | 43 | GET | `getDeviceVersionInfo` | `DeviceVersionInfo?` | Read firmware/hardware/board version |
+| 401 | GET | `getDashboardInfo` | `DashboardInfo?` | Read panel dashboard totals/speeds (sent/received data, sent/receive speed, connections, RSRP) — parser accepts common alias keys and skips empty/`NULL` values. |
 
 ## NetworkApi
 
@@ -60,7 +61,9 @@ Network and internet: WAN/LAN, mobile network, DHCP, routes and traffic.
 
 | Cmd | Method | API Function | Return Model | Purpose |
 |---:|---|---|---|---|
-| 133 | GET | `getWanInfo` | `WanInfo?` | Read WAN information — Reads from cmd 133 (ROUTER_INFO); cmd 206 (WAN_INFO) always fails with "Parameters of the CMD" on this firmware. |
+| 133 | GET | `getWanInfo` | `WanInfo?` | Read WAN information — Reads from cmd 133 (ROUTER_INFO); cmd 206 (WAN_INFO) always fails with "Parameters of the CMD" on this firmware. Expands to mobile (`wan_*`, IPv6 set), wired (`wired_wan_*`) and WLAN (`wlan_wan_*`) groups; `"NULL"` values normalize to null. |
+| 291 | GET | `getMultiWanInfo` | `MultiWanInfo?` | Read multi-WAN info entries (name/APN, IP, gateway, DNS, status) for the Overview table; unknown list keys are tolerated. |
+| 497 | GET | `getMultiWiredWanInfo` | `MultiWiredWanInfo?` | Read multi-wired WAN info entries (IP, netmask, gateway, MAC, DNS1/2, status) for the Overview table. |
 | 208 | GET | `getLanInfo` | `LanInfo?` | Read LAN status |
 | 82 | GET | `getLteStatus` | `LteStatus?` | Read LTE/5G status and signal — Cmd 82 is slow and flaky and may time out. |
 | 213 | GET | `getApnConfig` | `ApnConfig?` | Read main mobile APN configuration |
@@ -85,7 +88,7 @@ Network and internet: WAN/LAN, mobile network, DHCP, routes and traffic.
 | 164 | GET | `getRouteTable` | `RouteTable?` | Read static route table |
 | 164 | POST | `setRouteTable` | `HttpError?` | Apply and save static route table |
 | 218 | GET | `getNetworkSetMode` | `NetworkSetMode?` | Read mobile network settings (auto-dial, flight mode, CA) |
-| 222 | POST | `setAutoDial` | `HttpError?` | Apply and save mobile data auto-dial |
+| 222 | POST | `setAutoDial` | `HttpError?` | Mobile data connect/disconnect (`dialMode` `1` = connect, `0` = disconnect) — also drives the Overview connect/disconnect button and the data switch. |
 | 226 | POST | `setFlightMode` | `HttpError?` | Apply and save flight mode |
 | 337 | GET | `getTrafficLimit` | `TrafficLimit?` | Read traffic limit and usage cycle |
 | 337 | POST | `setTrafficLimit` | `HttpError?` | Apply and save traffic limit and usage cycle |

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:zlt_x28/models/multi_wan_info.dart';
 import 'package:zlt_x28/models/dhcp_client_entry.dart';
 import 'package:zlt_x28/models/global_status.dart';
 import 'package:zlt_x28/models/wan_link_detect.dart';
@@ -731,6 +732,38 @@ class NetworkApi extends ApiBase {
       response.data,
       Cmd.globalStatus.value,
       parse.globalStatusResponse,
+    );
+  }
+
+  Future<HttpResponse<MultiWanInfo?>> getMultiWanInfo() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.multiWanInfo.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.multiWanInfo.value,
+      parse.multiWanInfoResponse,
+    );
+  }
+
+  Future<HttpResponse<MultiWiredWanInfo?>> getMultiWiredWanInfo() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.multiWiredWanInfo.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.multiWiredWanInfo.value,
+      parse.multiWiredWanInfoResponse,
     );
   }
 }

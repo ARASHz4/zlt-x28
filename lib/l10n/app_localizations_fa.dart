@@ -498,6 +498,123 @@ class AppLocalizationsFa extends AppLocalizations {
   String get wpsPbcDone => 'WPS PBC شروع شد';
 
   @override
+  String get simAbsent => 'سیم‌کارت نیست';
+
+  @override
+  String get simPresent => 'سیم‌کارت وارد شده';
+
+  @override
+  String get esimCard => 'eSIM';
+
+  @override
+  String get simCard => 'سیم‌کارت';
+
+  @override
+  String get roamingActive => 'در حال رومینگ';
+
+  @override
+  String get notRoaming => 'بدون رومینگ';
+
+  @override
+  String get sendData => 'داده ارسالی';
+
+  @override
+  String get receiveData => 'داده دریافتی';
+
+  @override
+  String get sentSpeed => 'سرعت ارسال';
+
+  @override
+  String get receiveSpeed => 'سرعت دریافت';
+
+  @override
+  String get connections => 'اتصال‌ها';
+
+  @override
+  String get rsrp => 'RSRP';
+
+  @override
+  String get mobileWan => 'WAN موبایل';
+
+  @override
+  String get wiredWan => 'WAN سیمی';
+
+  @override
+  String get wlanWan => 'WAN وای‌فای';
+
+  @override
+  String get wanMac => 'MAC ‏WAN';
+
+  @override
+  String get ipv6 => 'IPv6';
+
+  @override
+  String get dns2 => 'DNS2';
+
+  @override
+  String get ipv6Dns => 'DNS ‏IPv6';
+
+  @override
+  String get ipv6Dns2 => 'DNS2 ‏IPv6';
+
+  @override
+  String get imsi => 'IMSI';
+
+  @override
+  String get iccid => 'ICCID';
+
+  @override
+  String get msisdn => 'MSISDN';
+
+  @override
+  String get moduleSn => 'شماره سریال ماژول';
+
+  @override
+  String get deviceSn => 'شماره سریال';
+
+  @override
+  String get memory => 'حافظه';
+
+  @override
+  String get flash => 'حافظه فلش';
+
+  @override
+  String get signalNone => 'بدون سیگنال';
+
+  @override
+  String get signalVeryPoor => 'بسیار ضعیف';
+
+  @override
+  String get signalPoor => 'ضعیف';
+
+  @override
+  String get signalFair => 'متوسط';
+
+  @override
+  String get signalGood => 'خوب';
+
+  @override
+  String get signalVeryGood => 'بسیار خوب';
+
+  @override
+  String get wifiPartEnabled => 'بخشی فعال است';
+
+  @override
+  String get multiWanInfo => 'اطلاعات چند WAN';
+
+  @override
+  String get multiWiredWanInfo => 'اطلاعات چند WAN سیمی';
+
+  @override
+  String get dayUnit => 'روز';
+
+  @override
+  String get dashboard => 'داشبورد';
+
+  @override
+  String get netmask => 'ماسک شبکه';
+
+  @override
   String get macDuplicate => 'این آدرس MAC قبلاً وجود دارد';
 
   @override

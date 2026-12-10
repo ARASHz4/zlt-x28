@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:zlt_x28/models/dashboard_info.dart';
 import 'package:zlt_x28/models/device_version_info.dart';
 import 'package:zlt_x28/models/sys_info.dart';
 import 'package:zlt_x28/models/device_info.dart';
@@ -76,6 +77,22 @@ class DeviceApi extends ApiBase {
       response.data,
       Cmd.deviceVersionInfo.value,
       parse.deviceVersionInfoResponse,
+    );
+  }
+
+  Future<HttpResponse<DashboardInfo?>> getDashboardInfo() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.dashboardInfo.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.dashboardInfo.value,
+      parse.dashboardInfoResponse,
     );
   }
 }

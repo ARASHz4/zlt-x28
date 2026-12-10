@@ -16,3 +16,14 @@ class OverviewStarted extends OverviewEvent {
 class OverviewRefreshed extends OverviewEvent {
   const OverviewRefreshed();
 }
+
+class OverviewDialToggled extends OverviewEvent {
+  const OverviewDialToggled(this.connect);
+
+  final bool connect;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[connect];
+  }
+}

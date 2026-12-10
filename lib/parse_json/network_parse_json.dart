@@ -20,6 +20,7 @@ import 'package:zlt_x28/models/wan_info.dart';
 import 'package:zlt_x28/models/wan_link_detect.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 import 'package:flutter/foundation.dart';
+import 'package:zlt_x28/models/multi_wan_info.dart';
 
 class NetworkParseJson extends ParseJson {
   DataSwitch? dataSwitchResponse(dynamic data) {
@@ -314,6 +315,36 @@ class NetworkParseJson extends ParseJson {
         return null;
       }
       return GlobalStatus.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  MultiWanInfo? multiWanInfoResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return MultiWanInfo.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  MultiWiredWanInfo? multiWiredWanInfoResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return MultiWiredWanInfo.fromJson(json);
     } catch (ex) {
       if (kDebugMode) {
         print('parse fail $ex');

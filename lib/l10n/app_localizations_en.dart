@@ -500,6 +500,123 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wpsPbcDone => 'WPS PBC started';
 
   @override
+  String get simAbsent => 'No SIM';
+
+  @override
+  String get simPresent => 'SIM inserted';
+
+  @override
+  String get esimCard => 'eSIM';
+
+  @override
+  String get simCard => 'SIM';
+
+  @override
+  String get roamingActive => 'Roaming';
+
+  @override
+  String get notRoaming => 'Not roaming';
+
+  @override
+  String get sendData => 'Sent Data';
+
+  @override
+  String get receiveData => 'Received Data';
+
+  @override
+  String get sentSpeed => 'Sent Speed';
+
+  @override
+  String get receiveSpeed => 'Receive Speed';
+
+  @override
+  String get connections => 'Connections';
+
+  @override
+  String get rsrp => 'RSRP';
+
+  @override
+  String get mobileWan => 'Mobile WAN';
+
+  @override
+  String get wiredWan => 'Wired WAN';
+
+  @override
+  String get wlanWan => 'WLAN WAN';
+
+  @override
+  String get wanMac => 'WAN MAC';
+
+  @override
+  String get ipv6 => 'IPv6';
+
+  @override
+  String get dns2 => 'DNS2';
+
+  @override
+  String get ipv6Dns => 'IPv6 DNS';
+
+  @override
+  String get ipv6Dns2 => 'IPv6 DNS2';
+
+  @override
+  String get imsi => 'IMSI';
+
+  @override
+  String get iccid => 'ICCID';
+
+  @override
+  String get msisdn => 'MSISDN';
+
+  @override
+  String get moduleSn => 'Module SN';
+
+  @override
+  String get deviceSn => 'Serial No.';
+
+  @override
+  String get memory => 'Memory';
+
+  @override
+  String get flash => 'Flash';
+
+  @override
+  String get signalNone => 'No signal';
+
+  @override
+  String get signalVeryPoor => 'Very poor';
+
+  @override
+  String get signalPoor => 'Poor';
+
+  @override
+  String get signalFair => 'Fair';
+
+  @override
+  String get signalGood => 'Good';
+
+  @override
+  String get signalVeryGood => 'Very good';
+
+  @override
+  String get wifiPartEnabled => 'Partially enabled';
+
+  @override
+  String get multiWanInfo => 'Multi-WAN Info';
+
+  @override
+  String get multiWiredWanInfo => 'Multi-Wired WAN Info';
+
+  @override
+  String get dayUnit => 'day';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get netmask => 'Netmask';
+
+  @override
   String get macDuplicate => 'This MAC address already exists';
 
   @override

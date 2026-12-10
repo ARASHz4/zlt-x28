@@ -1070,6 +1070,240 @@ abstract class AppLocalizations {
   /// **'WPS PBC started'**
   String get wpsPbcDone;
 
+  /// No description provided for @simAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'No SIM'**
+  String get simAbsent;
+
+  /// No description provided for @simPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM inserted'**
+  String get simPresent;
+
+  /// No description provided for @esimCard.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIM'**
+  String get esimCard;
+
+  /// No description provided for @simCard.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM'**
+  String get simCard;
+
+  /// No description provided for @roamingActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Roaming'**
+  String get roamingActive;
+
+  /// No description provided for @notRoaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Not roaming'**
+  String get notRoaming;
+
+  /// No description provided for @sendData.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent Data'**
+  String get sendData;
+
+  /// No description provided for @receiveData.
+  ///
+  /// In en, this message translates to:
+  /// **'Received Data'**
+  String get receiveData;
+
+  /// No description provided for @sentSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent Speed'**
+  String get sentSpeed;
+
+  /// No description provided for @receiveSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive Speed'**
+  String get receiveSpeed;
+
+  /// No description provided for @connections.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections'**
+  String get connections;
+
+  /// No description provided for @rsrp.
+  ///
+  /// In en, this message translates to:
+  /// **'RSRP'**
+  String get rsrp;
+
+  /// No description provided for @mobileWan.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile WAN'**
+  String get mobileWan;
+
+  /// No description provided for @wiredWan.
+  ///
+  /// In en, this message translates to:
+  /// **'Wired WAN'**
+  String get wiredWan;
+
+  /// No description provided for @wlanWan.
+  ///
+  /// In en, this message translates to:
+  /// **'WLAN WAN'**
+  String get wlanWan;
+
+  /// No description provided for @wanMac.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN MAC'**
+  String get wanMac;
+
+  /// No description provided for @ipv6.
+  ///
+  /// In en, this message translates to:
+  /// **'IPv6'**
+  String get ipv6;
+
+  /// No description provided for @dns2.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS2'**
+  String get dns2;
+
+  /// No description provided for @ipv6Dns.
+  ///
+  /// In en, this message translates to:
+  /// **'IPv6 DNS'**
+  String get ipv6Dns;
+
+  /// No description provided for @ipv6Dns2.
+  ///
+  /// In en, this message translates to:
+  /// **'IPv6 DNS2'**
+  String get ipv6Dns2;
+
+  /// No description provided for @imsi.
+  ///
+  /// In en, this message translates to:
+  /// **'IMSI'**
+  String get imsi;
+
+  /// No description provided for @iccid.
+  ///
+  /// In en, this message translates to:
+  /// **'ICCID'**
+  String get iccid;
+
+  /// No description provided for @msisdn.
+  ///
+  /// In en, this message translates to:
+  /// **'MSISDN'**
+  String get msisdn;
+
+  /// No description provided for @moduleSn.
+  ///
+  /// In en, this message translates to:
+  /// **'Module SN'**
+  String get moduleSn;
+
+  /// No description provided for @deviceSn.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial No.'**
+  String get deviceSn;
+
+  /// No description provided for @memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get memory;
+
+  /// No description provided for @flash.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash'**
+  String get flash;
+
+  /// No description provided for @signalNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No signal'**
+  String get signalNone;
+
+  /// No description provided for @signalVeryPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Very poor'**
+  String get signalVeryPoor;
+
+  /// No description provided for @signalPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get signalPoor;
+
+  /// No description provided for @signalFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get signalFair;
+
+  /// No description provided for @signalGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get signalGood;
+
+  /// No description provided for @signalVeryGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Very good'**
+  String get signalVeryGood;
+
+  /// No description provided for @wifiPartEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially enabled'**
+  String get wifiPartEnabled;
+
+  /// No description provided for @multiWanInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-WAN Info'**
+  String get multiWanInfo;
+
+  /// No description provided for @multiWiredWanInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-Wired WAN Info'**
+  String get multiWiredWanInfo;
+
+  /// No description provided for @dayUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'day'**
+  String get dayUnit;
+
+  /// No description provided for @dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboard;
+
+  /// No description provided for @netmask.
+  ///
+  /// In en, this message translates to:
+  /// **'Netmask'**
+  String get netmask;
+
   /// No description provided for @macDuplicate.
   ///
   /// In en, this message translates to:

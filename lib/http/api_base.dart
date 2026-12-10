@@ -59,8 +59,10 @@ class ApiBase {
     final isExplicitFailure =
         success == false || successText == 'false' || successText == '0';
     final isHttpFailure = statusCode >= 400;
+    // A response is only a success when the router explicitly says so.
+    final isNotSuccess = successText != 'true';
 
-    if (!isExplicitFailure && !isAuthError && !isHttpFailure) {
+    if (!isExplicitFailure && !isNotSuccess && !isAuthError && !isHttpFailure) {
       return null;
     }
 

@@ -21,7 +21,7 @@ void main() {
     }
   });
 
-  test('success true and missing success are not explicit failures', () {
+  test('only explicit success true passes; missing success fails', () {
     expect(
       base.routerFailure(200, <String, dynamic>{
         'success': true,
@@ -29,7 +29,10 @@ void main() {
       }, 999),
       isNull,
     );
-    expect(base.routerFailure(200, <String, dynamic>{'cmd': 999}, 999), isNull);
+    expect(
+      base.routerFailure(200, <String, dynamic>{'cmd': 999}, 999),
+      isNotNull,
+    );
   });
 
   test('auth and http errors are failures', () {

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:zlt_x28/models/at_command.dart';
 import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/models/band_lock.dart';
+import 'package:zlt_x28/models/card_type.dart';
 import 'package:zlt_x28/models/cell_lock.dart';
 import 'package:zlt_x28/models/cell_lock_5g.dart';
 import 'package:zlt_x28/models/neighbor_cell.dart';
@@ -267,6 +268,53 @@ class RadioApi extends ApiBase {
       return HttpFailure(failure);
     }
     return HttpSuccess(parse.atCommandResponse(json));
+  }
+
+  Future<HttpResponse<CardType?>> getCardType() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.changeCardType.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.changeCardType.value,
+      parse.cardTypeResponse,
+    );
+  }
+
+  Future<HttpResponse<CommandResult?>> setCardType({
+    required String value,
+  }) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.changeCardType.value,
+          method: 'POST',
+          extra: <String, dynamic>{'current_card_type': value},
+        ),
+      ),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 1000,
+      json,
+      Cmd.changeCardType.value,
+    );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> selectOperator({

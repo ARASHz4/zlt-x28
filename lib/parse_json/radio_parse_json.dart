@@ -1,5 +1,6 @@
 import 'package:zlt_x28/models/at_command.dart';
 import 'package:zlt_x28/models/band_lock.dart';
+import 'package:zlt_x28/models/card_type.dart';
 import 'package:zlt_x28/models/neighbor_cell.dart';
 import 'package:zlt_x28/models/pci_scan.dart';
 import 'package:zlt_x28/models/phy_cell_lock.dart';
@@ -95,6 +96,21 @@ class RadioParseJson extends ParseJson {
         return null;
       }
       return NeighborCell.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  CardType? cardTypeResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return CardType.fromJson(json);
     } catch (ex) {
       if (kDebugMode) {
         print('parse fail $ex');

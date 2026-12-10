@@ -849,6 +849,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netModeUpdated => 'WAN mode updated';
 
   @override
+  String get netMode2g => '2G Only';
+
+  @override
+  String get netMode3g => '3G Only';
+
+  @override
+  String get netMode3g2g => '3G/2G';
+
+  @override
+  String get netMode4g => '4G Only';
+
+  @override
+  String get netMode4gTdd => '4G TDD Only';
+
+  @override
+  String get netMode4gFdd => '4G FDD Only';
+
+  @override
+  String get netMode4g3g => '4G/3G';
+
+  @override
+  String get netMode4g3g2g => '4G/3G/2G';
+
+  @override
+  String get netMode5gNsa => '5G NSA Only';
+
+  @override
+  String get netMode5gSa => '5G SA Only';
+
+  @override
+  String get netMode5gSaNsa4g => '5G (SA+NSA)/4G';
+
+  @override
+  String get netMode5gNsa4g3g => '5G NSA/4G/3G';
+
+  @override
+  String get netMode5gNsa4g3g2g => '5G NSA/4G/3G/2G';
+
+  @override
+  String get netMode5gSaNsa4g3g => '5G SA+NSA/4G/3G';
+
+  @override
+  String get netMode5gSaNsa4g3g2g => '5G SA+NSA/4G/3G/2G';
+
+  @override
+  String get autoMode => 'Automatic';
+
+  @override
+  String get pinInvalid => 'PIN must be 4-8 digits';
+
+  @override
+  String get pukInvalid => 'PUK must be 8 digits';
+
+  @override
+  String get simCardType => 'SIM / eSIM';
+
+  @override
+  String get cardTypeUpdated => 'Card type updated';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get plmnListEmpty => 'Lock list is empty';
+
+  @override
+  String get plmnInvalid => 'Invalid PLMN (5-6 digits)';
+
+  @override
+  String get plmnDuplicate => 'This PLMN is already in the list';
+
+  @override
+  String get plmnListFull => 'Maximum 64 entries';
+
+  @override
+  String get plmnSearchConfirm => 'Search for networks?';
+
+  @override
+  String get signalLevel => 'Signal Level';
+
+  @override
   String get wanLinkUpdated => 'WAN link detection updated';
 
   @override

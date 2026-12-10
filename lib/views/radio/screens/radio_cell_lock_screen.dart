@@ -812,8 +812,8 @@ class _RadioCellLockScreenState extends State<RadioCellLockScreen> {
 
   Widget _neighborCard(BuildContext context, RadioState state) {
     final t = AppLocalizations.of(context)!;
-    final lteCells = state.cells.lteCells;
-    final nrCells = state.cells.nrCells;
+    final cells = state.cells;
+    final is3g = (cells.networkTypeStr ?? '').contains('3G');
     return SectionCard(
       title: t.neighborCells,
       trailing: IconButton(
@@ -822,44 +822,62 @@ class _RadioCellLockScreenState extends State<RadioCellLockScreen> {
           UiHelpers.showJsonDialog(
             context,
             title: t.neighborCells,
-            data: state.cells.toJson(),
+            data: cells.toJson(),
           );
         },
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('LTE Info', style: Theme.of(context).textTheme.titleSmall),
-          if (lteCells.isEmpty)
-            Text(t.noData)
-          else
-            for (final cell in lteCells)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(
-                  'EARFCN ${_txt(cell.arfcn)} • PCI ${_txt(cell.pci)} • RSRP ${_txt(cell.rsrp)}',
+          if (is3g) ...<Widget>[
+            Text('WCDMA Info', style: Theme.of(context).textTheme.titleSmall),
+            if (cells.wcdmaCells.isEmpty)
+              Text(t.noData)
+            else
+              for (final cell in cells.wcdmaCells)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(
+                    'UARFCN ${_txt(cell.uarfcn)} • PSC ${_txt(cell.psc)}',
+                  ),
+                  subtitle: Text(
+                    'RSCP ${_txt(cell.rscp)} • EcIo ${_txt(cell.ecio)}',
+                  ),
                 ),
-                subtitle: Text(
-                  'RSRQ ${_txt(cell.rsrq)} • SINR ${_txt(cell.sinr)}',
+          ] else ...<Widget>[
+            Text('LTE Info', style: Theme.of(context).textTheme.titleSmall),
+            if (cells.lteCells.isEmpty)
+              Text(t.noData)
+            else
+              for (final cell in cells.lteCells)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(
+                    'EARFCN ${_txt(cell.arfcn)} • PCI ${_txt(cell.pci)} • RSRP ${_txt(cell.rsrp)}',
+                  ),
+                  subtitle: Text(
+                    'RSRQ ${_txt(cell.rsrq)} • SINR ${_txt(cell.sinr)}',
+                  ),
                 ),
-              ),
-          const SizedBox(height: 8),
-          Text('NR Info', style: Theme.of(context).textTheme.titleSmall),
-          if (nrCells.isEmpty)
-            Text(t.noData)
-          else
-            for (final cell in nrCells)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(
-                  'EARFCN ${_txt(cell.arfcn)} • PCI ${_txt(cell.pci)} • RSRP ${_txt(cell.rsrp)}',
+            const SizedBox(height: 8),
+            Text('NR Info', style: Theme.of(context).textTheme.titleSmall),
+            if (cells.nrCells.isEmpty)
+              Text(t.noData)
+            else
+              for (final cell in cells.nrCells)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(
+                    'EARFCN ${_txt(cell.arfcn)} • PCI ${_txt(cell.pci)} • RSRP ${_txt(cell.rsrp)}',
+                  ),
+                  subtitle: Text(
+                    'RSRQ ${_txt(cell.rsrq)} • SINR ${_txt(cell.sinr)}',
+                  ),
                 ),
-                subtitle: Text(
-                  'RSRQ ${_txt(cell.rsrq)} • SINR ${_txt(cell.sinr)}',
-                ),
-              ),
+          ],
         ],
       ),
     );

@@ -60,32 +60,76 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
     return confirm == true;
   }
 
-  Future<void> _addPlmn(BuildContext context) async {
+  Future<void> _showPlmnDialog(BuildContext context, {int? editIndex}) async {
     final t = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
+    final controller = TextEditingController(
+      text: editIndex == null ? '' : _plmnLockList[editIndex],
+    );
+    String? errorText;
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(t.addPlmn),
-          content: TextField(
-            controller: controller,
-            decoration: InputDecoration(labelText: 'PLMN'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                dialogContext.navigatorPop();
-              },
-              child: Text(t.cancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                dialogContext.navigatorPop(controller.text.trim());
-              },
-              child: Text(t.confirm),
-            ),
-          ],
+        return StatefulBuilder(
+          builder: (context2, setDialogState) {
+            return AlertDialog(
+              title: Text(editIndex == null ? t.addPlmn : t.edit),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    TextField(
+                      controller: controller,
+                      maxLength: 6,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: 'PLMN'),
+                    ),
+                    if (errorText != null) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Text(
+                        errorText!,
+                        style: TextStyle(
+                          color: Theme.of(context2).colorScheme.error,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () {
+                    dialogContext.navigatorPop();
+                  },
+                  child: Text(t.cancel),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final value = controller.text.trim();
+                    String? error;
+                    if (!RegExp(r'^\d{5,6}$').hasMatch(value)) {
+                      error = t.plmnInvalid;
+                    } else if (_plmnLockList.contains(value) &&
+                        (editIndex == null ||
+                            _plmnLockList[editIndex] != value)) {
+                      error = t.plmnDuplicate;
+                    } else if (editIndex == null &&
+                        _plmnLockList.length >= 64) {
+                      error = t.plmnListFull;
+                    }
+                    if (error != null) {
+                      setDialogState(() {
+                        errorText = error;
+                      });
+                      return;
+                    }
+                    dialogContext.navigatorPop(value);
+                  },
+                  child: Text(t.confirm),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -94,7 +138,11 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
       return;
     }
     setState(() {
-      _plmnLockList.add(result);
+      if (editIndex == null) {
+        _plmnLockList.add(result);
+      } else {
+        _plmnLockList[editIndex] = result;
+      }
     });
   }
 
@@ -131,6 +179,9 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
         }
         if (state.successMessage == 'plmn_lock_updated') {
           context.showSnackBar(message: t.plmnLockUpdated);
+        }
+        if (state.successMessage == 'operator_selected') {
+          context.showSnackBar(message: t.operatorSelected);
         }
         if (state.successMessage == 'rescan_done') {
           context.showSnackBar(message: t.rescanDone);
@@ -179,10 +230,16 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
                     TextButton.icon(
                       onPressed: busy
                           ? null
-                          : () {
-                              context.read<RadioBloc>().add(
-                                const PlmnScanRequested(),
+                          : () async {
+                              final confirmed = await _confirmAction(
+                                context,
+                                t.plmnSearchConfirm,
                               );
+                              if (confirmed && context.mounted) {
+                                context.read<RadioBloc>().add(
+                                  const PlmnScanRequested(),
+                                );
+                              }
                             },
                       icon: const Icon(Icons.radar),
                       label: Text(t.scanNetworks),
@@ -208,6 +265,7 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
                                 entry.name.isEmpty ? entry.plmn : entry.name,
                               ),
                               subtitle: Text(
+                                '${entry.field2.isEmpty ? '' : '${entry.field2} - '}'
                                 '${entry.plmn} - ${entry.ratLabel} - '
                                 '${entry.status == '2'
                                     ? t.plmnCurrent
@@ -216,7 +274,7 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
                                     : t.plmnUnavailable}',
                               ),
                               trailing: TextButton(
-                                onPressed: busy
+                                onPressed: busy || entry.status != '1'
                                     ? null
                                     : () async {
                                         final confirmed = await _confirmAction(
@@ -241,15 +299,17 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
               SectionCard(
                 title: t.plmnLock,
                 subtitle: t.currentSettings,
-                trailing: TextButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () {
-                          _addPlmn(context);
-                        },
-                  icon: const Icon(Icons.add),
-                  label: Text(t.addPlmn),
-                ),
+                trailing: _plmnLockOn
+                    ? TextButton.icon(
+                        onPressed: busy
+                            ? null
+                            : () {
+                                _showPlmnDialog(context);
+                              },
+                        icon: const Icon(Icons.add),
+                        label: Text(t.addPlmn),
+                      )
+                    : null,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -265,24 +325,44 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
                               });
                             },
                     ),
-                    if (_plmnLockList.isEmpty)
+                    if (_plmnLockOn && _plmnLockList.isEmpty)
                       Text(t.noData)
-                    else
+                    else if (_plmnLockOn)
                       for (var i = 0; i < _plmnLockList.length; i++)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.lock_outline),
                           title: Text(_plmnLockList[i]),
-                          trailing: IconButton(
-                            tooltip: t.delete,
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: busy
-                                ? null
-                                : () {
-                                    setState(() {
-                                      _plmnLockList.removeAt(i);
-                                    });
-                                  },
+                          trailing: Wrap(
+                            spacing: 4,
+                            children: <Widget>[
+                              IconButton(
+                                tooltip: t.edit,
+                                icon: const Icon(Icons.edit_outlined),
+                                onPressed: busy
+                                    ? null
+                                    : () {
+                                        _showPlmnDialog(context, editIndex: i);
+                                      },
+                              ),
+                              IconButton(
+                                tooltip: t.delete,
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: busy
+                                    ? null
+                                    : () async {
+                                        final confirmed = await _confirmAction(
+                                          context,
+                                          t.deleteMessageConfirm,
+                                        );
+                                        if (confirmed && context.mounted) {
+                                          setState(() {
+                                            _plmnLockList.removeAt(i);
+                                          });
+                                        }
+                                      },
+                              ),
+                            ],
                           ),
                         ),
                     const SizedBox(height: 12),
@@ -290,6 +370,10 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
                       onPressed: busy
                           ? null
                           : () {
+                              if (_plmnLockOn && _plmnLockList.isEmpty) {
+                                context.showError(message: t.plmnListEmpty);
+                                return;
+                              }
                               context.read<RadioBloc>().add(
                                 PlmnLockApplied(
                                   enabled: _plmnLockOn,

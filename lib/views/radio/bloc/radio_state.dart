@@ -14,6 +14,7 @@ class RadioState extends Equatable {
     required this.plmnLock,
     required this.simStatus,
     required this.unlockSim,
+    required this.currentCardType,
     this.atResultMap,
     this.scanResult,
     this.operatorResult,
@@ -34,6 +35,7 @@ class RadioState extends Equatable {
       plmnLock = const PlmnLock(),
       simStatus = const SimStatus(),
       unlockSim = const UnlockSim(),
+      currentCardType = null,
       atResultMap = null,
       scanResult = null,
       operatorResult = null,
@@ -52,6 +54,7 @@ class RadioState extends Equatable {
   final PlmnLock plmnLock;
   final SimStatus simStatus;
   final UnlockSim unlockSim;
+  final String? currentCardType;
   final AtCommand? atResultMap;
   final PciScan? scanResult;
   final CommandResult? operatorResult;
@@ -71,6 +74,7 @@ class RadioState extends Equatable {
     PlmnLock? plmnLock,
     SimStatus? simStatus,
     UnlockSim? unlockSim,
+    String? currentCardType,
     AtCommand? atResultMap,
     PciScan? scanResult,
     CommandResult? operatorResult,
@@ -79,6 +83,7 @@ class RadioState extends Equatable {
     bool clearError = false,
     bool clearMessage = false,
     bool clearScanResult = false,
+    bool clearAtResultMap = false,
   }) {
     return RadioState(
       loading: loading ?? this.loading,
@@ -93,7 +98,8 @@ class RadioState extends Equatable {
       plmnLock: plmnLock ?? this.plmnLock,
       simStatus: simStatus ?? this.simStatus,
       unlockSim: unlockSim ?? this.unlockSim,
-      atResultMap: atResultMap ?? this.atResultMap,
+      currentCardType: currentCardType ?? this.currentCardType,
+      atResultMap: clearAtResultMap ? null : (atResultMap ?? this.atResultMap),
       scanResult: clearScanResult ? null : (scanResult ?? this.scanResult),
       operatorResult: operatorResult ?? this.operatorResult,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -118,6 +124,7 @@ class RadioState extends Equatable {
       plmnLock,
       simStatus,
       unlockSim,
+      currentCardType,
       atResultMap,
       scanResult,
       operatorResult,

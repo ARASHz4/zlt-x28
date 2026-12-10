@@ -35,6 +35,8 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     on<PlmnSelected>(_onPlmnSelected);
     on<PlmnLockApplied>(_onPlmnLockApplied);
     on<SimPinApplied>(_onSimPinApplied);
+    on<CardTypeApplied>(_onCardTypeApplied);
+    on<AtResultCleared>(_onAtCleared);
     on<UnlockSimApplied>(_onUnlockSimApplied);
     on<RescanRequested>(_onRescanRequested);
   }
@@ -59,6 +61,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     final plmnLockRes = await _radioApi.getPlmnLock();
     final simStatusRes = await _radioApi.getSimStatus();
     final unlockSimRes = await _radioApi.getUnlockSim();
+    final cardTypeRes = await _radioApi.getCardType();
 
     String? err;
     if (signalRes.isFailure) {
@@ -95,6 +98,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
         plmnLock: plmnLockRes.data ?? const PlmnLock(),
         simStatus: simStatusRes.data ?? const SimStatus(),
         unlockSim: unlockSimRes.data ?? const UnlockSim(),
+        currentCardType: cardTypeRes.data?.currentCardType,
       ),
     );
   }
@@ -330,7 +334,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
         operatorResult: res.data,
       ),
     );
-    add(const RadioRefreshed());
+    add(const PlmnScanRequested());
   }
 
   Future<void> _onPlmnLockApplied(
@@ -361,6 +365,47 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     add(const RadioRefreshed());
   }
 
+  Future<void> _onCardTypeApplied(
+    CardTypeApplied event,
+    Emitter<RadioState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _radioApi.setCardType(value: event.value);
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final flag = res.data?.raw['flag']?.toString() ?? '';
+    if (flag != '1') {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: 'Card type change failed',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'card_type_updated',
+        clearError: true,
+      ),
+    );
+    add(const RadioRefreshed());
+  }
+
+  void _onAtCleared(AtResultCleared event, Emitter<RadioState> emit) {
+    emit(state.copyWith(atResult: '', clearAtResultMap: true));
+  }
+
   Future<void> _onSimPinApplied(
     SimPinApplied event,
     Emitter<RadioState> emit,
@@ -370,9 +415,12 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     );
     final res = await _radioApi.sendModemPin(data: event.data);
     if (res != null) {
+      // Refresh remaining attempts like the panel does after a failure.
+      final fresh = await _radioApi.getSimStatus();
       emit(
         state.copyWith(
           actionLoading: false,
+          simStatus: fresh.data ?? state.simStatus,
           errorMessage: res.displayMessage(),
         ),
       );

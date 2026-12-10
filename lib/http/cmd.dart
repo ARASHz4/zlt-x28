@@ -93,6 +93,7 @@ enum Cmd {
     269,
   ), // no API uses it; only excluded from token refresh in the interceptor
   sendAtCommand(270),
+  changeCardType(246),
   telecomDm(271),
   vpnGeneric(272),
   endcInfo(273),

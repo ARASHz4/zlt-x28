@@ -102,6 +102,10 @@ class _RadioOperatorScreenState extends State<RadioOperatorScreen> {
                                   context.showError(message: t.plmnRequired);
                                   return;
                                 }
+                                if (!RegExp(r'^\d{5,6}$').hasMatch(plmn)) {
+                                  context.showError(message: t.plmnInvalid);
+                                  return;
+                                }
                                 context.read<RadioBloc>().add(
                                   RadioOperatorSelected(plmn),
                                 );
@@ -115,25 +119,39 @@ class _RadioOperatorScreenState extends State<RadioOperatorScreen> {
                       decoration: InputDecoration(labelText: t.atCommand),
                     ),
                     const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: busy
-                            ? null
-                            : () {
-                                final cmd = _atController.text.trim();
-                                if (cmd.isEmpty) {
-                                  context.showError(
-                                    message: t.atCommandRequired,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    final cmd = _atController.text.trim();
+                                    if (cmd.isEmpty) {
+                                      context.showError(
+                                        message: t.atCommandRequired,
+                                      );
+                                      return;
+                                    }
+                                    context.read<RadioBloc>().add(
+                                      RadioAtCommandSent(cmd),
+                                    );
+                                  },
+                            child: Text(busy ? t.loading : t.runAtCommand),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () {
+                                  context.read<RadioBloc>().add(
+                                    const AtResultCleared(),
                                   );
-                                  return;
-                                }
-                                context.read<RadioBloc>().add(
-                                  RadioAtCommandSent(cmd),
-                                );
-                              },
-                        child: Text(busy ? t.loading : t.runAtCommand),
-                      ),
+                                },
+                          child: Text(t.clear),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     Container(

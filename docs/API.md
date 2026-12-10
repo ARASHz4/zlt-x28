@@ -129,9 +129,9 @@ Mobile radio: signal, band/cell/operator lock, scans and SIM.
 
 | Cmd | Method | API Function | Return Model | Purpose |
 |---:|---|---|---|---|
-| 205 | GET | `getNetworkSignal` | `NetworkSignal?` | Read network signal strength |
-| 256 | GET | `getNetworkMode` | `NetworkMode?` | Read network mode (auto/LTE/5G) |
-| 256 | POST | `setNetworkMode` | `HttpError?` | Apply and save network mode (auto/LTE/5G) |
+| 205 | GET | `getNetworkSignal` | `NetworkSignal?` | Read network signal strength — Full panel sysInfo payload (4G/5G paired RSRP/RSSI/RSRQ/SINR/PCI/EARFCN/ENODEBID/CELL_ID/CQI/MCS/bandwidth/QAM/rank/TAC, ECGI/NCGI, signal_lvl, dial_time, flow counters, 3G branch fields). |
+| 256 | GET | `getNetworkMode` | `NetworkMode?` | Read network mode — Includes `display_mode` hex support mask used to build the mode dropdown (TDD/FDD bits extracted, largest supported value labelled Auto, like the panel). |
+| 256 | POST | `setNetworkMode` | `HttpError?` | Apply and save network mode (selected dropdown value). |
 | 161 | GET | `getBandLock` | `BandLock?` | Read 4G/5G band lock — Provides the all_band_4g/all_band_5g support masks and the current band_4g_mask/band_5g_mask selection. |
 | 161 | POST | `setBandLock` | `HttpError?` | Apply and save 4G/5G band lock — Band masks are BigInt (bit i = Band i+1); unknown bits outside the support mask are preserved. |
 | 160 | GET | `getCellLock` | `PhyCellLock?` | Read physical cell lock state for 4G+5G (lock switches, freq/PCI/band lists, lock flags, current FREQ/PCI) — No `subcmd`: sending `subcmd: 0` returns only the 4G subset. |
@@ -148,6 +148,8 @@ Mobile radio: signal, band/cell/operator lock, scans and SIM.
 | 134 | GET | `getSimStatus` | `SimStatus?` | Read SIM card and PIN status |
 | 51 | POST | `sendModemPin` | `HttpError?` | SIM PIN/PUK operations (enable/change/unblock) |
 | 340 | GET | `getUnlockSim` | `UnlockSim?` | Read unlock SIM with NCK/PUK code |
+| 246 | GET | `getCardType` | `CardType?` | Read current card type (`current_card_type`: 0=SIM, 1=eSIM). |
+| 246 | POST | `setCardType` | `CommandResult?` | Switch SIM/eSIM card type — panel checks response `flag == "1"` before reloading. |
 | 340 | POST | `unlockSim` | `HttpError?` | unlock SIM with NCK/PUK code |
 | 288 | POST | `rescanNetwork` | `HttpError?` | rescan the mobile network |
 

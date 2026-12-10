@@ -1760,6 +1760,168 @@ abstract class AppLocalizations {
   /// **'WAN mode updated'**
   String get netModeUpdated;
 
+  /// No description provided for @netMode2g.
+  ///
+  /// In en, this message translates to:
+  /// **'2G Only'**
+  String get netMode2g;
+
+  /// No description provided for @netMode3g.
+  ///
+  /// In en, this message translates to:
+  /// **'3G Only'**
+  String get netMode3g;
+
+  /// No description provided for @netMode3g2g.
+  ///
+  /// In en, this message translates to:
+  /// **'3G/2G'**
+  String get netMode3g2g;
+
+  /// No description provided for @netMode4g.
+  ///
+  /// In en, this message translates to:
+  /// **'4G Only'**
+  String get netMode4g;
+
+  /// No description provided for @netMode4gTdd.
+  ///
+  /// In en, this message translates to:
+  /// **'4G TDD Only'**
+  String get netMode4gTdd;
+
+  /// No description provided for @netMode4gFdd.
+  ///
+  /// In en, this message translates to:
+  /// **'4G FDD Only'**
+  String get netMode4gFdd;
+
+  /// No description provided for @netMode4g3g.
+  ///
+  /// In en, this message translates to:
+  /// **'4G/3G'**
+  String get netMode4g3g;
+
+  /// No description provided for @netMode4g3g2g.
+  ///
+  /// In en, this message translates to:
+  /// **'4G/3G/2G'**
+  String get netMode4g3g2g;
+
+  /// No description provided for @netMode5gNsa.
+  ///
+  /// In en, this message translates to:
+  /// **'5G NSA Only'**
+  String get netMode5gNsa;
+
+  /// No description provided for @netMode5gSa.
+  ///
+  /// In en, this message translates to:
+  /// **'5G SA Only'**
+  String get netMode5gSa;
+
+  /// No description provided for @netMode5gSaNsa4g.
+  ///
+  /// In en, this message translates to:
+  /// **'5G (SA+NSA)/4G'**
+  String get netMode5gSaNsa4g;
+
+  /// No description provided for @netMode5gNsa4g3g.
+  ///
+  /// In en, this message translates to:
+  /// **'5G NSA/4G/3G'**
+  String get netMode5gNsa4g3g;
+
+  /// No description provided for @netMode5gNsa4g3g2g.
+  ///
+  /// In en, this message translates to:
+  /// **'5G NSA/4G/3G/2G'**
+  String get netMode5gNsa4g3g2g;
+
+  /// No description provided for @netMode5gSaNsa4g3g.
+  ///
+  /// In en, this message translates to:
+  /// **'5G SA+NSA/4G/3G'**
+  String get netMode5gSaNsa4g3g;
+
+  /// No description provided for @netMode5gSaNsa4g3g2g.
+  ///
+  /// In en, this message translates to:
+  /// **'5G SA+NSA/4G/3G/2G'**
+  String get netMode5gSaNsa4g3g2g;
+
+  /// No description provided for @autoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get autoMode;
+
+  /// No description provided for @pinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN must be 4-8 digits'**
+  String get pinInvalid;
+
+  /// No description provided for @pukInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'PUK must be 8 digits'**
+  String get pukInvalid;
+
+  /// No description provided for @simCardType.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM / eSIM'**
+  String get simCardType;
+
+  /// No description provided for @cardTypeUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Card type updated'**
+  String get cardTypeUpdated;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @plmnListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock list is empty'**
+  String get plmnListEmpty;
+
+  /// No description provided for @plmnInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid PLMN (5-6 digits)'**
+  String get plmnInvalid;
+
+  /// No description provided for @plmnDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This PLMN is already in the list'**
+  String get plmnDuplicate;
+
+  /// No description provided for @plmnListFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum 64 entries'**
+  String get plmnListFull;
+
+  /// No description provided for @plmnSearchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for networks?'**
+  String get plmnSearchConfirm;
+
+  /// No description provided for @signalLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal Level'**
+  String get signalLevel;
+
   /// No description provided for @wanLinkUpdated.
   ///
   /// In en, this message translates to:

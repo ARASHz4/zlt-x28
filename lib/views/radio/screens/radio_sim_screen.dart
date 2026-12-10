@@ -17,6 +17,7 @@ class RadioSimScreen extends StatefulWidget {
 
 class _RadioSimScreenState extends State<RadioSimScreen> {
   final TextEditingController _unlockCodeController = TextEditingController();
+  String _cardTypeSelected = '0';
   bool _seeded = false;
 
   @override
@@ -151,7 +152,8 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
       return;
     }
     final pin = values[t.currentPin] ?? '';
-    if (pin.isEmpty) {
+    if (!_isPin(pin)) {
+      context.showError(message: t.pinInvalid);
       return;
     }
     context.read<RadioBloc>().add(
@@ -174,7 +176,11 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
     final current = values[t.currentPin] ?? '';
     final next = values[t.newPinLabel] ?? '';
     final confirm = values[t.confirmNewPin] ?? '';
-    if (current.isEmpty || next.isEmpty || next != confirm) {
+    if (!_isPin(current) || !_isPin(next)) {
+      context.showError(message: t.pinInvalid);
+      return;
+    }
+    if (next != confirm) {
       context.showError(message: t.invalidWpsPin);
       return;
     }
@@ -201,7 +207,8 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
       return;
     }
     final pin = values[t.currentPin] ?? '';
-    if (pin.isEmpty) {
+    if (!_isPin(pin)) {
+      context.showError(message: t.pinInvalid);
       return;
     }
     context.read<RadioBloc>().add(
@@ -222,7 +229,15 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
     final puk = values[t.pukCode] ?? '';
     final next = values[t.newPinLabel] ?? '';
     final confirm = values[t.confirmNewPin] ?? '';
-    if (puk.isEmpty || next.isEmpty || next != confirm) {
+    if (!_isPuk(puk)) {
+      context.showError(message: t.pukInvalid);
+      return;
+    }
+    if (!_isPin(next)) {
+      context.showError(message: t.pinInvalid);
+      return;
+    }
+    if (next != confirm) {
       context.showError(message: t.invalidWpsPin);
       return;
     }
@@ -235,8 +250,16 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
     if (_seeded || state.loading) {
       return;
     }
-
+    _cardTypeSelected = _txtRaw(state.currentCardType) == '1' ? '1' : '0';
     _seeded = true;
+  }
+
+  bool _isPin(String value) {
+    return RegExp(r'^\d{4,8}$').hasMatch(value);
+  }
+
+  bool _isPuk(String value) {
+    return RegExp(r'^\d{8}$').hasMatch(value);
   }
 
   @override
@@ -253,6 +276,10 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
         if (state.successMessage == 'unlock_done') {
           context.showSnackBar(message: t.unlockDone);
         }
+        if (state.successMessage == 'card_type_updated') {
+          context.showSnackBar(message: t.cardTypeUpdated);
+          _seeded = false;
+        }
         if (!state.loading) {
           _seedFromState(state);
         }
@@ -261,6 +288,7 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
         final busy = state.actionLoading;
 
         return RefreshIndicator(
@@ -355,6 +383,53 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
                   },
                 ),
               ),
+              if (state.currentCardType != null)
+                SectionCard(
+                  title: t.simCardType,
+                  subtitle: t.currentSettings,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SegmentedButton<String>(
+                        segments: <ButtonSegment<String>>[
+                          ButtonSegment<String>(
+                            value: '0',
+                            icon: const Icon(Icons.sim_card_outlined),
+                            label: Text(t.storageSim),
+                          ),
+                          ButtonSegment<String>(
+                            value: '1',
+                            icon: const Icon(Icons.sim_card_download_outlined),
+                            label: const Text('eSIM'),
+                          ),
+                        ],
+                        selected: <String>{_cardTypeSelected},
+                        onSelectionChanged: busy
+                            ? null
+                            : (selection) {
+                                setState(() {
+                                  _cardTypeSelected = selection.first;
+                                });
+                              },
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed:
+                            busy ||
+                                _cardTypeSelected ==
+                                    _txtRaw(state.currentCardType)
+                            ? null
+                            : () {
+                                context.read<RadioBloc>().add(
+                                  CardTypeApplied(_cardTypeSelected),
+                                );
+                              },
+                        icon: const Icon(Icons.save_outlined),
+                        label: Text(busy ? t.loading : t.applySettings),
+                      ),
+                    ],
+                  ),
+                ),
               SectionCard(
                 title: t.networkUnlock,
                 subtitle: t.currentSettings,

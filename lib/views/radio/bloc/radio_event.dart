@@ -137,6 +137,19 @@ class UnlockSimApplied extends RadioEvent {
   }
 }
 
+class CardTypeApplied extends RadioEvent {
+  const CardTypeApplied(this.value);
+  final String value;
+  @override
+  List<Object?> get props {
+    return <Object?>[value];
+  }
+}
+
+class AtResultCleared extends RadioEvent {
+  const AtResultCleared();
+}
+
 class RescanRequested extends RadioEvent {
   const RescanRequested();
 }

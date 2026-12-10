@@ -1,4 +1,5 @@
 import 'package:zlt_x28/models/neighbor_info_cell.dart';
+import 'package:zlt_x28/models/wcdma_info_cell.dart';
 
 class NeighborCell {
   const NeighborCell({
@@ -8,6 +9,8 @@ class NeighborCell {
     this.eci,
     this.lteInfo,
     this.nrInfo,
+    this.wcdmaInfo,
+    this.networkTypeStr,
   });
 
   final String? pcid4g;
@@ -16,6 +19,8 @@ class NeighborCell {
   final String? eci;
   final String? lteInfo;
   final String? nrInfo;
+  final String? wcdmaInfo;
+  final String? networkTypeStr;
 
   List<NeighborInfoCell> get lteCells {
     return _parseInfo(lteInfo);
@@ -23,6 +28,33 @@ class NeighborCell {
 
   List<NeighborInfoCell> get nrCells {
     return _parseInfo(nrInfo);
+  }
+
+  List<WcdmaInfoCell> get wcdmaCells {
+    final text = (wcdmaInfo ?? '').trim();
+    if (text.isEmpty) {
+      return const <WcdmaInfoCell>[];
+    }
+    final result = <WcdmaInfoCell>[];
+    for (final row in text.split(';')) {
+      final trimmed = row.trim();
+      if (trimmed.isEmpty) {
+        continue;
+      }
+      final parts = trimmed.split(',').map((part) {
+        return part.trim();
+      }).toList();
+      String at(int index) {
+        return index < parts.length && parts[index].isNotEmpty
+            ? parts[index]
+            : '-';
+      }
+
+      result.add(
+        WcdmaInfoCell(uarfcn: at(0), psc: at(1), rscp: at(2), ecio: at(3)),
+      );
+    }
+    return result;
   }
 
   static List<NeighborInfoCell> _parseInfo(String? value) {
@@ -66,6 +98,8 @@ class NeighborCell {
       eci: json['eci']?.toString(),
       lteInfo: json['lte_info']?.toString(),
       nrInfo: json['nr_info']?.toString(),
+      wcdmaInfo: json['wcdmaInfo']?.toString(),
+      networkTypeStr: json['network_type_str']?.toString(),
     );
   }
 
@@ -89,6 +123,12 @@ class NeighborCell {
     if (nrInfo != null) {
       result['nr_info'] = nrInfo;
     }
+    if (wcdmaInfo != null) {
+      result['wcdmaInfo'] = wcdmaInfo;
+    }
+    if (networkTypeStr != null) {
+      result['network_type_str'] = networkTypeStr;
+    }
     return result;
   }
 
@@ -99,6 +139,8 @@ class NeighborCell {
     String? eci,
     String? lteInfo,
     String? nrInfo,
+    String? wcdmaInfo,
+    String? networkTypeStr,
   }) {
     return NeighborCell(
       pcid4g: pcid4g ?? this.pcid4g,
@@ -107,6 +149,8 @@ class NeighborCell {
       eci: eci ?? this.eci,
       lteInfo: lteInfo ?? this.lteInfo,
       nrInfo: nrInfo ?? this.nrInfo,
+      wcdmaInfo: wcdmaInfo ?? this.wcdmaInfo,
+      networkTypeStr: networkTypeStr ?? this.networkTypeStr,
     );
   }
 }

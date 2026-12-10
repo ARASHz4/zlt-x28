@@ -848,6 +848,87 @@ class AppLocalizationsFa extends AppLocalizations {
   String get netModeUpdated => 'حالت WAN به‌روز شد';
 
   @override
+  String get netMode2g => 'فقط 2G';
+
+  @override
+  String get netMode3g => 'فقط 3G';
+
+  @override
+  String get netMode3g2g => '3G/2G';
+
+  @override
+  String get netMode4g => 'فقط 4G';
+
+  @override
+  String get netMode4gTdd => 'فقط 4G TDD';
+
+  @override
+  String get netMode4gFdd => 'فقط 4G FDD';
+
+  @override
+  String get netMode4g3g => '4G/3G';
+
+  @override
+  String get netMode4g3g2g => '4G/3G/2G';
+
+  @override
+  String get netMode5gNsa => 'فقط 5G NSA';
+
+  @override
+  String get netMode5gSa => 'فقط 5G SA';
+
+  @override
+  String get netMode5gSaNsa4g => '5G (SA+NSA)/4G';
+
+  @override
+  String get netMode5gNsa4g3g => '5G NSA/4G/3G';
+
+  @override
+  String get netMode5gNsa4g3g2g => '5G NSA/4G/3G/2G';
+
+  @override
+  String get netMode5gSaNsa4g3g => '5G SA+NSA/4G/3G';
+
+  @override
+  String get netMode5gSaNsa4g3g2g => '5G SA+NSA/4G/3G/2G';
+
+  @override
+  String get autoMode => 'خودکار';
+
+  @override
+  String get pinInvalid => 'PIN باید ۴ تا ۸ رقم باشد';
+
+  @override
+  String get pukInvalid => 'PUK باید ۸ رقم باشد';
+
+  @override
+  String get simCardType => 'سیم‌کارت / eSIM';
+
+  @override
+  String get cardTypeUpdated => 'نوع کارت به‌روز شد';
+
+  @override
+  String get clear => 'پاک‌کردن';
+
+  @override
+  String get plmnListEmpty => 'لیست قفل خالی است';
+
+  @override
+  String get plmnInvalid => 'PLMN نامعتبر است (۵ تا ۶ رقم)';
+
+  @override
+  String get plmnDuplicate => 'این PLMN قبلاً در لیست هست';
+
+  @override
+  String get plmnListFull => 'حداکثر ۶۴ ورودی';
+
+  @override
+  String get plmnSearchConfirm => 'جستجوی شبکه‌ها؟';
+
+  @override
+  String get signalLevel => 'سطح سیگنال';
+
+  @override
   String get wanLinkUpdated => 'تشخیص لینک WAN به‌روز شد';
 
   @override

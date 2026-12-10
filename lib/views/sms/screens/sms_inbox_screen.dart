@@ -44,7 +44,7 @@ class SmsInboxScreen extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.smsInboxInfo,
-                      data: state.smsInfo,
+                      data: state.smsInfo.toJson(),
                     );
                   },
                   icon: const Icon(Icons.code),
@@ -53,23 +53,23 @@ class SmsInboxScreen extends StatelessWidget {
                   children: [
                     InfoRow(
                       label: t.smsUnread,
-                      value: smsTxt(state.smsInfo['local_unread']),
+                      value: smsTxt(state.smsInfo.localUnread),
                     ),
                     InfoRow(
                       label: 'Inbox Unread',
-                      value: smsTxt(state.smsInfo['sms_unread_nums']),
+                      value: smsTxt(state.smsInfo.smsUnreadNums),
                     ),
                     InfoRow(
                       label: 'Inbox Count',
-                      value: smsTxt(state.smsInfo['sms_dev_unread_num']),
+                      value: smsTxt(state.smsInfo.smsDevUnreadNum),
                     ),
                     InfoRow(
                       label: 'Outbox Count',
-                      value: smsTxt(state.smsInfo['sms_dev_outbox_num']),
+                      value: smsTxt(state.smsInfo.smsDevOutboxNum),
                     ),
                     InfoRow(
                       label: 'Drafts',
-                      value: smsTxt(state.smsInfo['sms_dev_drafts_num']),
+                      value: smsTxt(state.smsInfo.smsDevDraftsNum),
                     ),
                   ],
                 ),

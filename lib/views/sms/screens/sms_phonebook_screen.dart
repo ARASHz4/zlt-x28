@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/sms/bloc/sms_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/phone_book.dart';
 
 class SmsPhonebookScreen extends StatefulWidget {
   const SmsPhonebookScreen({super.key});
@@ -54,25 +55,23 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
 
   Future<void> _showContactDialog(
     BuildContext context,
-    Map<String, dynamic>? initial,
+    PhoneBookEntry? initial,
   ) async {
     final t = AppLocalizations.of(context)!;
-    final nameController = TextEditingController(
-      text: _rawStr(initial?['name']),
-    );
+    final nameController = TextEditingController(text: _rawStr(initial?.name));
     final mobileController = TextEditingController(
-      text: _rawStr(initial?['mobilNumber']),
+      text: _rawStr(initial?.mobilNumber),
     );
     final homeController = TextEditingController(
-      text: _rawStr(initial?['homeNumber']),
+      text: _rawStr(initial?.homeNumber),
     );
     final officeController = TextEditingController(
-      text: _rawStr(initial?['officeNumber']),
+      text: _rawStr(initial?.officeNumber),
     );
     final emailController = TextEditingController(
-      text: _rawStr(initial?['email']),
+      text: _rawStr(initial?.email),
     );
-    var groupValue = _rawStr(initial?['group']);
+    var groupValue = _rawStr(initial?.group);
     if (!<String>[
       'common',
       'family',
@@ -81,7 +80,7 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
     ].contains(groupValue)) {
       groupValue = 'common';
     }
-    var locationValue = _rawStr(initial?['location']);
+    var locationValue = _rawStr(initial?.location);
     if (locationValue != '0' && locationValue != '1') {
       locationValue = '1';
     }
@@ -199,8 +198,8 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
       return;
     }
     final data = <String, dynamic>{...result};
-    if (initial != null && initial['Id'] != null) {
-      data['Id'] = initial['Id'];
+    if (initial != null && initial.id != null) {
+      data['Id'] = initial.id;
     }
     context.read<SmsBloc>().add(
       PhoneBookSaved(subcmd: initial == null ? 0 : 1, data: data),
@@ -209,7 +208,7 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
 
   Future<void> _confirmDeleteContact(
     BuildContext context,
-    dynamic entry,
+    PhoneBookEntry entry,
   ) async {
     final t = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
@@ -235,8 +234,8 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
         );
       },
     );
-    if (confirm == true && context.mounted && entry is Map) {
-      final id = entry['Id']?.toString() ?? '';
+    if (confirm == true && context.mounted) {
+      final id = entry.id ?? '';
       if (id.isNotEmpty) {
         context.read<SmsBloc>().add(PhoneBookDeleted(id));
       }
@@ -303,9 +302,9 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
                                 leading: const Icon(Icons.person_outline),
-                                title: Text(_txt(entry['name'])),
+                                title: Text(_txt(entry.name)),
                                 subtitle: Text(
-                                  '${_rawStr(entry['mobilNumber'])} ${_rawStr(entry['group'])}',
+                                  '${_rawStr(entry.mobilNumber)} ${_rawStr(entry.group)}',
                                 ),
                                 trailing: Wrap(
                                   spacing: 4,
@@ -318,9 +317,7 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
                                           : () {
                                               _showContactDialog(
                                                 context,
-                                                Map<String, dynamic>.from(
-                                                  entry,
-                                                ),
+                                                entry,
                                               );
                                             },
                                     ),
@@ -341,10 +338,7 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
                                 onTap: state.actionLoading
                                     ? null
                                     : () {
-                                        _showContactDialog(
-                                          context,
-                                          Map<String, dynamic>.from(entry),
-                                        );
+                                        _showContactDialog(context, entry);
                                       },
                               ),
                         ],

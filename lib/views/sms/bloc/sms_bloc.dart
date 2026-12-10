@@ -4,6 +4,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/sms_api.dart';
 import 'package:zlt_x28/models/sms_list.dart';
+import 'package:zlt_x28/models/sms_info.dart';
+import 'package:zlt_x28/models/sms_setting.dart';
+import 'package:zlt_x28/models/phone_book.dart';
+import 'package:zlt_x28/models/command_result.dart';
 
 part 'sms_event.dart';
 part 'sms_state.dart';
@@ -65,11 +69,11 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     final phoneBook = await _fetchPhoneBook();
 
     String? errorMessage;
-    Map<String, dynamic> info = const <String, dynamic>{};
+    var info = const SmsInfo();
     if (res.isFailure) {
       errorMessage = res.error?.displayMessage() ?? 'Error';
     } else {
-      info = res.data!.toJson();
+      info = res.data ?? const SmsInfo();
     }
     errorMessage ??= inboxResult.$2;
     errorMessage ??= outboxResult.$2;
@@ -81,7 +85,7 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
         smsInfo: info,
         inbox: inbox,
         outbox: outbox,
-        smsSetting: settingRes.data?.toJson() ?? const <String, dynamic>{},
+        smsSetting: settingRes.data ?? const SmsSetting(),
         phoneBook: phoneBook.$1,
         phoneBookTotal: phoneBook.$2,
         errorMessage: errorMessage,
@@ -139,7 +143,7 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       state.copyWith(
         actionLoading: false,
         successMessage: 'ussd_sent',
-        ussdResult: res.data!.toJson(),
+        ussdResult: res.data ?? const CommandResult(raw: <String, dynamic>{}),
         clearError: true,
       ),
     );
@@ -223,8 +227,8 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     add(const SmsRefreshed());
   }
 
-  Future<(List<dynamic>, int, String?)> _fetchPhoneBook() async {
-    final all = <dynamic>[];
+  Future<(List<PhoneBookEntry>, int, String?)> _fetchPhoneBook() async {
+    final all = <PhoneBookEntry>[];
     var page = 1;
     var total = 0;
     String? failure;
@@ -236,15 +240,12 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
         }
         break;
       }
-      final raw = res.data!.toJson();
-      total =
-          int.tryParse(raw['dev_used_record_number']?.toString() ?? '') ??
-          total;
-      final data = raw['data'];
-      if (data is! List || data.isEmpty) {
+      final book = res.data!;
+      total = book.total;
+      if (book.datas.isEmpty) {
         break;
       }
-      all.addAll(data);
+      all.addAll(book.datas);
       if (total > 0 && all.length >= total) {
         break;
       }

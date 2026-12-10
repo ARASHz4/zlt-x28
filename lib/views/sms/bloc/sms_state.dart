@@ -19,12 +19,12 @@ class SmsState extends Equatable {
   const SmsState.initial()
     : loading = true,
       actionLoading = false,
-      smsInfo = const <String, dynamic>{},
-      ussdResult = const <String, dynamic>{},
+      smsInfo = const SmsInfo(),
+      ussdResult = const CommandResult(raw: <String, dynamic>{}),
       inbox = const <SmsEntry>[],
       outbox = const <SmsEntry>[],
-      smsSetting = const <String, dynamic>{},
-      phoneBook = const <dynamic>[],
+      smsSetting = const SmsSetting(),
+      phoneBook = const <PhoneBookEntry>[],
       phoneBookTotal = 0,
       draftPhone = '',
       draftMessage = '',
@@ -33,12 +33,12 @@ class SmsState extends Equatable {
 
   final bool loading;
   final bool actionLoading;
-  final Map<String, dynamic> smsInfo;
-  final Map<String, dynamic> ussdResult;
+  final SmsInfo smsInfo;
+  final CommandResult ussdResult;
   final List<SmsEntry> inbox;
   final List<SmsEntry> outbox;
-  final Map<String, dynamic> smsSetting;
-  final List<dynamic> phoneBook;
+  final SmsSetting smsSetting;
+  final List<PhoneBookEntry> phoneBook;
   final int phoneBookTotal;
   final String draftPhone;
   final String draftMessage;
@@ -48,12 +48,12 @@ class SmsState extends Equatable {
   SmsState copyWith({
     bool? loading,
     bool? actionLoading,
-    Map<String, dynamic>? smsInfo,
-    Map<String, dynamic>? ussdResult,
+    SmsInfo? smsInfo,
+    CommandResult? ussdResult,
     List<SmsEntry>? inbox,
     List<SmsEntry>? outbox,
-    Map<String, dynamic>? smsSetting,
-    List<dynamic>? phoneBook,
+    SmsSetting? smsSetting,
+    List<PhoneBookEntry>? phoneBook,
     int? phoneBookTotal,
     String? draftPhone,
     String? draftMessage,

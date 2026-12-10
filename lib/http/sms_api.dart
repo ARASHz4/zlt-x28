@@ -6,31 +6,25 @@ import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
 import 'package:zlt_x28/http/cmd.dart';
+import 'package:zlt_x28/models/sms_info.dart';
+import 'package:zlt_x28/models/sms_setting.dart';
+import 'package:zlt_x28/models/phone_book.dart';
 
 class SmsApi extends ApiBase {
   SmsApi(super.client);
 
-  Future<HttpResponse<CommandResult?>> getSmsInfo() async {
+  Future<HttpResponse<SmsInfo?>> getSmsInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(client.commandData(cmd: Cmd.sms.value, method: 'GET')),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.sms.value,
+      parse.smsInfoResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<SmsList?>> getSmsList({
@@ -145,7 +139,7 @@ class SmsApi extends ApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getSmsSetting() async {
+  Future<HttpResponse<SmsSetting?>> getSmsSetting() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -153,21 +147,12 @@ class SmsApi extends ApiBase {
         client.commandData(cmd: Cmd.smsSetting.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.smsSetting.value,
+      parse.smsSettingResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setSmsSetting({required Map<String, dynamic> data}) async {
@@ -189,7 +174,7 @@ class SmsApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getPhoneBook({
+  Future<HttpResponse<PhoneBook?>> getPhoneBook({
     int subcmd = 0,
     int perPage = 10,
     int pageNum = 1,
@@ -211,21 +196,12 @@ class SmsApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.phoneBook.value,
+      parse.phoneBookResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setPhoneBook({required Map<String, dynamic> data}) async {

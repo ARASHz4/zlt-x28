@@ -64,7 +64,7 @@ class _SmsSendScreenState extends State<SmsSendScreen> {
           UiHelpers.showJsonDialog(
             context,
             title: t.ussdTitle,
-            data: state.ussdResult,
+            data: state.ussdResult.toJson(),
           );
         }
         if (!state.loading) {

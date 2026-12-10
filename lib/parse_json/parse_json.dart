@@ -1,4 +1,7 @@
 import 'package:zlt_x28/models/command_result.dart';
+import 'package:zlt_x28/models/phone_book.dart';
+import 'package:zlt_x28/models/sms_setting.dart';
+import 'package:zlt_x28/models/sms_info.dart';
 import 'package:zlt_x28/models/unlock_sim.dart';
 import 'package:zlt_x28/models/sim_status.dart';
 import 'package:zlt_x28/models/plmn_lock.dart';
@@ -510,6 +513,30 @@ class ParseJson {
   UnlockSim? unlockSimResponse(Map<String, dynamic> json) {
     try {
       return UnlockSim.fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  SmsInfo? smsInfoResponse(Map<String, dynamic> json) {
+    try {
+      return SmsInfo.fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  SmsSetting? smsSettingResponse(Map<String, dynamic> json) {
+    try {
+      return SmsSetting.fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  PhoneBook? phoneBookResponse(Map<String, dynamic> json) {
+    try {
+      return PhoneBook.fromJson(json);
     } catch (_) {
       return null;
     }

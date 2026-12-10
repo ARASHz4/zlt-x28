@@ -1,0 +1,51 @@
+class SmsSetting {
+  const SmsSetting({
+    this.smsSw,
+    this.smscSw,
+    this.redirectSw,
+    this.dmCsca,
+    this.maxSize,
+    this.redirectPhone,
+  });
+
+  final String? smsSw;
+  final String? smscSw;
+  final String? redirectSw;
+  final String? dmCsca;
+  final String? maxSize;
+  final String? redirectPhone;
+
+  factory SmsSetting.fromJson(Map<String, dynamic> json) {
+    return SmsSetting(
+      smsSw: json['smsSw']?.toString(),
+      smscSw: json['smscSw']?.toString(),
+      redirectSw: json['redirect_sw']?.toString(),
+      dmCsca: json['dmCsca']?.toString(),
+      maxSize: json['maxSize']?.toString(),
+      redirectPhone: json['redirect_phone']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final result = <String, dynamic>{};
+    if (smsSw != null) {
+      result['smsSw'] = smsSw;
+    }
+    if (smscSw != null) {
+      result['smscSw'] = smscSw;
+    }
+    if (redirectSw != null) {
+      result['redirect_sw'] = redirectSw;
+    }
+    if (dmCsca != null) {
+      result['dmCsca'] = dmCsca;
+    }
+    if (maxSize != null) {
+      result['maxSize'] = maxSize;
+    }
+    if (redirectPhone != null) {
+      result['redirect_phone'] = redirectPhone;
+    }
+    return result;
+  }
+}

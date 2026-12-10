@@ -54,12 +54,12 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
       return;
     }
     final setting = state.smsSetting;
-    _smsSwOn = _isOn(setting['smsSw']);
-    _smscEnabled = _rawStr(setting['smscSw']) == '1';
-    _redirectSwOn = _isOn(setting['redirect_sw']);
-    _dmCscaController.text = _rawStr(setting['dmCsca']);
-    _maxSizeController.text = _rawStr(setting['maxSize']);
-    _redirectPhoneController.text = _rawStr(setting['redirect_phone']);
+    _smsSwOn = _isOn(setting.smsSw);
+    _smscEnabled = _rawStr(setting.smscSw) == '1';
+    _redirectSwOn = _isOn(setting.redirectSw);
+    _dmCscaController.text = _rawStr(setting.dmCsca);
+    _maxSizeController.text = _rawStr(setting.maxSize);
+    _redirectPhoneController.text = _rawStr(setting.redirectPhone);
     _settingSeeded = true;
   }
 
@@ -120,7 +120,7 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.smsSettings,
-                      data: state.smsSetting,
+                      data: state.smsSetting.toJson(),
                     );
                   },
                 ),
@@ -173,11 +173,9 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
                       onPressed: state.actionLoading
                           ? null
                           : () {
-                              final setting =
-                                  Map<String, dynamic>.from(state.smsSetting)
-                                    ..remove('success')
-                                    ..remove('cmd')
-                                    ..remove('message');
+                              final setting = Map<String, dynamic>.from(
+                                state.smsSetting.toJson(),
+                              );
                               setting['smsSw'] = _smsSwOn ? '1' : '0';
                               if (_smscEnabled) {
                                 setting['dmCsca'] = _dmCscaController.text

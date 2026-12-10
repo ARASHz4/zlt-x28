@@ -20,13 +20,27 @@ class AuthParseJson extends ParseJson {
     }
   }
 
-  LoginResult? loginResult(dynamic data) {
+  LoginResult? loginResult(
+    dynamic data, {
+    required String sessionId,
+    required String token,
+  }) {
     try {
       final json = decode(data);
       if (json == null) {
         return null;
       }
-      return LoginResult.fromJson(json);
+      final merged = <String, dynamic>{
+        ...json,
+        if ((json['sessionId'] == null ||
+                json['sessionId'].toString().isEmpty) &&
+            json['success'] == true)
+          'sessionId': sessionId,
+        if (token.isNotEmpty &&
+            (json['token'] == null || json['token'].toString().isEmpty))
+          'token': token,
+      };
+      return LoginResult.fromJson(merged);
     } catch (ex) {
       if (kDebugMode) {
         print('parse fail $ex');

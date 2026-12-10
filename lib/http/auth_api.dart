@@ -46,7 +46,7 @@ class AuthApi extends ApiBase {
       return HttpFailure(failure);
     }
 
-    return HttpSuccess(parse.nextLoginResponse(json));
+    return HttpSuccess(parse.nextLoginResponse(response.data));
   }
 
   Future<HttpResponse<ResetLoginTime?>> resetLoginTime() async {
@@ -72,7 +72,7 @@ class AuthApi extends ApiBase {
     if (failure != null) {
       return HttpFailure(failure);
     }
-    final result = parse.resetLoginTimeResponse(json);
+    final result = parse.resetLoginTimeResponse(response.data);
     final token = result?.token ?? '';
     if (token.isNotEmpty) {
       client.setSession(token: token);
@@ -132,18 +132,12 @@ class AuthApi extends ApiBase {
       return HttpFailure(failure);
     }
 
-    final merged = <String, dynamic>{
-      ...json,
-      if ((json['sessionId'] == null || json['sessionId'].toString().isEmpty) &&
-          json['success'] == true)
-        'sessionId': newSessionId,
-      if (token.isNotEmpty &&
-          (json['token'] == null || json['token'].toString().isEmpty))
-        'token': token,
-    };
-
-    final result = parse.loginResult(merged);
-    final envelope = parse.commandResult(merged);
+    final result = parse.loginResult(
+      response.data,
+      sessionId: newSessionId,
+      token: token,
+    );
+    final envelope = parse.commandResult(response.data);
     final loggedIn =
         envelope?.success == true &&
         (result?.sessionId ?? '').isNotEmpty &&

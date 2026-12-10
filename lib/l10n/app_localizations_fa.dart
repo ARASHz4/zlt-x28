@@ -1462,9 +1462,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get dhcpSettings => 'تنظیمات DHCP';
 
   @override
-  String get bandCellLock => 'قفل باند و سلول';
-
-  @override
   String get generalSettings => 'عمومی';
 
   @override

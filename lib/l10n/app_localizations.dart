@@ -2984,12 +2984,6 @@ abstract class AppLocalizations {
   /// **'DHCP Settings'**
   String get dhcpSettings;
 
-  /// No description provided for @bandCellLock.
-  ///
-  /// In en, this message translates to:
-  /// **'Band & Cell Lock'**
-  String get bandCellLock;
-
   /// No description provided for @generalSettings.
   ///
   /// In en, this message translates to:

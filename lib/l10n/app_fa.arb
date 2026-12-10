@@ -481,7 +481,6 @@
   "temperature": "دمای دستگاه",
   "statusScreen": "وضعیت",
   "dhcpSettings": "تنظیمات DHCP",
-  "bandCellLock": "قفل باند و سلول",
   "generalSettings": "عمومی",
   "protectionSettings": "محافظت",
   "filtersSettings": "فیلترها",

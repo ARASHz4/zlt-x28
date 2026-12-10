@@ -43,7 +43,8 @@ import 'package:zlt_x28/views/network/screens/network_wanlink_screen.dart';
 import 'package:zlt_x28/views/network/screens/network_wanmode_screen.dart';
 import 'package:zlt_x28/views/overview/overview_page.dart';
 import 'package:zlt_x28/views/radio/bloc/radio_bloc.dart';
-import 'package:zlt_x28/views/radio/screens/radio_lock_screen.dart';
+import 'package:zlt_x28/views/radio/screens/radio_band_lock_screen.dart';
+import 'package:zlt_x28/views/radio/screens/radio_cell_lock_screen.dart';
 import 'package:zlt_x28/views/radio/screens/radio_mode_screen.dart';
 import 'package:zlt_x28/views/radio/screens/radio_operator_screen.dart';
 import 'package:zlt_x28/views/radio/screens/radio_plmn_screen.dart';
@@ -410,8 +411,10 @@ class _HomeShellViewState extends State<_HomeShellView> {
             child = const RadioSignalScreen();
           } else if (screenId == 'mode') {
             child = const RadioModeScreen();
-          } else if (screenId == 'lock') {
-            child = const RadioLockScreen();
+          } else if (screenId == 'bandLock') {
+            child = const RadioBandLockScreen();
+          } else if (screenId == 'cellLock') {
+            child = const RadioCellLockScreen();
           } else if (screenId == 'operator') {
             child = const RadioOperatorScreen();
           } else if (screenId == 'sim') {
@@ -684,10 +687,16 @@ class _HomeShellViewState extends State<_HomeShellView> {
             radioScreen('mode'),
           ),
           (
+            Icons.tune_outlined,
+            Icons.tune,
+            t.bandLock,
+            radioScreen('bandLock'),
+          ),
+          (
             Icons.lock_outlined,
             Icons.lock,
-            t.bandCellLock,
-            radioScreen('lock'),
+            t.cellLockSection,
+            radioScreen('cellLock'),
           ),
           (
             Icons.swap_horiz_outlined,

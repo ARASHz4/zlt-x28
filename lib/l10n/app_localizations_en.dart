@@ -1462,9 +1462,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dhcpSettings => 'DHCP Settings';
 
   @override
-  String get bandCellLock => 'Band & Cell Lock';
-
-  @override
   String get generalSettings => 'General';
 
   @override

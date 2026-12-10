@@ -24,36 +24,36 @@ class WifiState extends Equatable {
   const WifiState.initial()
     : loading = true,
       actionLoading = false,
-      wifi24 = const <String, dynamic>{},
-      wifi5 = const <String, dynamic>{},
-      wireless = const <String, dynamic>{},
-      wifi5gMain = const <String, dynamic>{},
-      wifi24Slots = const <Map<String, dynamic>>[],
-      wifi5gSlots = const <Map<String, dynamic>>[],
-      advance24 = const <String, dynamic>{},
-      advance5g = const <String, dynamic>{},
+      wifi24 = const WifiInfo(),
+      wifi5 = const WifiInfo(),
+      wireless = const WirelessConfig(),
+      wifi5gMain = const Wireless5gConfig(),
+      wifi24Slots = const <WirelessConfig>[],
+      wifi5gSlots = const <Wireless5gConfig>[],
+      advance24 = const WirelessAdvance(),
+      advance5g = const Wireless5gAdvance(),
       tpcSwitch = '0',
-      wps = const <String, dynamic>{},
-      macFilter24 = const <String, dynamic>{},
-      macFilter5g = const <String, dynamic>{},
+      wps = const WpsConfig(),
+      macFilter24 = const MacFilterConfig(),
+      macFilter5g = const MacFilterConfig(),
       wpsRandomPin = null,
       errorMessage = null,
       successMessage = null;
 
   final bool loading;
   final bool actionLoading;
-  final Map<String, dynamic> wifi24;
-  final Map<String, dynamic> wifi5;
-  final Map<String, dynamic> wireless;
-  final Map<String, dynamic> wifi5gMain;
-  final List<Map<String, dynamic>> wifi24Slots;
-  final List<Map<String, dynamic>> wifi5gSlots;
-  final Map<String, dynamic> advance24;
-  final Map<String, dynamic> advance5g;
+  final WifiInfo wifi24;
+  final WifiInfo wifi5;
+  final WirelessConfig wireless;
+  final Wireless5gConfig wifi5gMain;
+  final List<WirelessConfig> wifi24Slots;
+  final List<Wireless5gConfig> wifi5gSlots;
+  final WirelessAdvance advance24;
+  final Wireless5gAdvance advance5g;
   final String tpcSwitch;
-  final Map<String, dynamic> wps;
-  final Map<String, dynamic> macFilter24;
-  final Map<String, dynamic> macFilter5g;
+  final WpsConfig wps;
+  final MacFilterConfig macFilter24;
+  final MacFilterConfig macFilter5g;
   final String? wpsRandomPin;
   final String? errorMessage;
   final String? successMessage;
@@ -61,18 +61,18 @@ class WifiState extends Equatable {
   WifiState copyWith({
     bool? loading,
     bool? actionLoading,
-    Map<String, dynamic>? wifi24,
-    Map<String, dynamic>? wifi5,
-    Map<String, dynamic>? wireless,
-    Map<String, dynamic>? wifi5gMain,
-    List<Map<String, dynamic>>? wifi24Slots,
-    List<Map<String, dynamic>>? wifi5gSlots,
-    Map<String, dynamic>? advance24,
-    Map<String, dynamic>? advance5g,
+    WifiInfo? wifi24,
+    WifiInfo? wifi5,
+    WirelessConfig? wireless,
+    Wireless5gConfig? wifi5gMain,
+    List<WirelessConfig>? wifi24Slots,
+    List<Wireless5gConfig>? wifi5gSlots,
+    WirelessAdvance? advance24,
+    Wireless5gAdvance? advance5g,
     String? tpcSwitch,
-    Map<String, dynamic>? wps,
-    Map<String, dynamic>? macFilter24,
-    Map<String, dynamic>? macFilter5g,
+    WpsConfig? wps,
+    MacFilterConfig? macFilter24,
+    MacFilterConfig? macFilter5g,
     String? wpsRandomPin,
     String? errorMessage,
     String? successMessage,

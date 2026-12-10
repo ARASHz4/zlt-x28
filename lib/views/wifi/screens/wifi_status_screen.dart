@@ -5,6 +5,7 @@ import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
+import 'package:zlt_x28/models/wifi_info.dart';
 
 class WifiStatusScreen extends StatelessWidget {
   const WifiStatusScreen({super.key});
@@ -20,27 +21,23 @@ class WifiStatusScreen extends StatelessWidget {
     return text;
   }
 
-  Widget _wifiStatusCard(
-    BuildContext context,
-    String title,
-    Map<String, dynamic> data,
-  ) {
+  Widget _wifiStatusCard(BuildContext context, String title, WifiInfo data) {
     final t = AppLocalizations.of(context)!;
     return SectionCard(
       title: title,
       trailing: IconButton(
         icon: const Icon(Icons.code),
         onPressed: () {
-          UiHelpers.showJsonDialog(context, title: title, data: data);
+          UiHelpers.showJsonDialog(context, title: title, data: data.toJson());
         },
       ),
       child: Column(
         children: [
-          InfoRow(label: t.ssid, value: _txt(data['wifi_ssid'])),
-          InfoRow(label: t.enabled, value: _txt(data['wifi_enable'])),
-          InfoRow(label: t.channel, value: _txt(data['wifi_channel'])),
-          InfoRow(label: t.mode, value: _txt(data['wifi_mode'])),
-          InfoRow(label: 'Security', value: _txt(data['wifi_wpa'])),
+          InfoRow(label: t.ssid, value: _txt(data.wifiSsid)),
+          InfoRow(label: t.enabled, value: _txt(data.wifiEnable)),
+          InfoRow(label: t.channel, value: _txt(data.wifiChannel)),
+          InfoRow(label: t.mode, value: _txt(data.wifiMode)),
+          InfoRow(label: 'Security', value: _txt(data.wifiWpa)),
         ],
       ),
     );

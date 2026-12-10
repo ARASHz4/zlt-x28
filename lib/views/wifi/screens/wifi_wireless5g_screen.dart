@@ -173,12 +173,12 @@ class _WifiWireless5gScreenState extends State<WifiWireless5gScreen> {
       return;
     }
     final main5g = state.wifi5gMain;
-    _ssid5gController.text = _b64Decode(_rawStr(main5g['ssid']));
-    _key5gController.text = _rawStr(main5g['key']);
-    _channel5gController.text = _rawStr(main5g['wifi5Channel']);
-    _wifi5gOpen = _isOn(main5g['wifiOpen']);
-    _broadcast5g = _isOn(main5g['broadcast']);
-    _auth5g = _rawStr(main5g['authenticationType']);
+    _ssid5gController.text = _b64Decode(_rawStr(main5g.ssid));
+    _key5gController.text = _rawStr(main5g.key);
+    _channel5gController.text = _rawStr(main5g.wifi5Channel);
+    _wifi5gOpen = _isOn(main5g.wifiOpen);
+    _broadcast5g = _isOn(main5g.broadcast);
+    _auth5g = _rawStr(main5g.authenticationType);
     _seeded = true;
   }
 
@@ -220,7 +220,7 @@ class _WifiWireless5gScreenState extends State<WifiWireless5gScreen> {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.wifi5g,
-                      data: state.wifi5gMain,
+                      data: state.wifi5gMain.toJson(),
                     );
                   },
                 ),
@@ -258,7 +258,9 @@ class _WifiWireless5gScreenState extends State<WifiWireless5gScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.wifi5gMain);
+                              final data = _withoutMeta(
+                                state.wifi5gMain.toJson(),
+                              );
                               data['subcmd'] = 0;
                               data['wifiOpen'] = _wifi5gOpen ? '1' : '0';
                               data['broadcast'] = _broadcast5g ? '1' : '0';

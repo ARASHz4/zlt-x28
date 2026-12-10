@@ -288,19 +288,19 @@ class _OverviewView extends StatelessWidget {
                   children: [
                     InfoRow(
                       label: '${t.wifi24g} ${t.ssid}',
-                      value: _txt(state.wifi24['wifi_ssid']),
+                      value: _txt(state.wifi24.wifiSsid),
                     ),
                     InfoRow(
                       label: '${t.wifi24g} ${t.status}',
-                      value: _txt(state.wifi24['wifi_enable']),
+                      value: _txt(state.wifi24.wifiEnable),
                     ),
                     InfoRow(
                       label: '${t.wifi5g} ${t.ssid}',
-                      value: _txt(state.wifi5['wifi_ssid']),
+                      value: _txt(state.wifi5.wifiSsid),
                     ),
                     InfoRow(
                       label: '${t.wifi5g} ${t.status}',
-                      value: _txt(state.wifi5['wifi_enable']),
+                      value: _txt(state.wifi5.wifiEnable),
                     ),
                   ],
                 ),

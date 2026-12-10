@@ -246,10 +246,9 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
   }
 
   void _applySlot24(BuildContext context, WifiState state, int index) {
-    Map<String, dynamic> raw = const <String, dynamic>{};
-    if (index < state.wifi24Slots.length) {
-      raw = state.wifi24Slots[index];
-    }
+    final raw = index < state.wifi24Slots.length
+        ? state.wifi24Slots[index].toJson()
+        : const <String, dynamic>{};
     final data = _withoutMeta(raw);
     data['subcmd'] = index + 1;
     data['wifiOpen'] = _slotOpen24[index] ? '1' : '0';
@@ -263,10 +262,9 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
   }
 
   void _applySlot5g(BuildContext context, WifiState state, int index) {
-    Map<String, dynamic> raw = const <String, dynamic>{};
-    if (index < state.wifi5gSlots.length) {
-      raw = state.wifi5gSlots[index];
-    }
+    final raw = index < state.wifi5gSlots.length
+        ? state.wifi5gSlots[index].toJson()
+        : const <String, dynamic>{};
     final data = _withoutMeta(raw);
     data['subcmd'] = index + 1;
     data['wifiOpen'] = _slotOpen5g[index] ? '1' : '0';
@@ -286,19 +284,19 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
     for (var i = 0; i < 3; i++) {
       if (i < state.wifi24Slots.length) {
         final slot = state.wifi24Slots[i];
-        _slotSsid24[i].text = _b64Decode(_rawStr(slot['ssid']));
-        _slotKey24[i].text = _rawStr(slot['key']);
-        _slotOpen24[i] = _isOn(slot['wifiOpen']);
-        _slotBroadcast24[i] = _isOn(slot['broadcast']);
-        _slotAuth24[i] = _rawStr(slot['authenticationType']);
+        _slotSsid24[i].text = _b64Decode(_rawStr(slot.ssid));
+        _slotKey24[i].text = _rawStr(slot.key);
+        _slotOpen24[i] = _isOn(slot.wifiOpen);
+        _slotBroadcast24[i] = _isOn(slot.broadcast);
+        _slotAuth24[i] = _rawStr(slot.authenticationType);
       }
       if (i < state.wifi5gSlots.length) {
         final slot = state.wifi5gSlots[i];
-        _slotSsid5g[i].text = _b64Decode(_rawStr(slot['ssid']));
-        _slotKey5g[i].text = _rawStr(slot['key']);
-        _slotOpen5g[i] = _isOn(slot['wifiOpen']);
-        _slotBroadcast5g[i] = _isOn(slot['broadcast']);
-        _slotAuth5g[i] = _rawStr(slot['authenticationType']);
+        _slotSsid5g[i].text = _b64Decode(_rawStr(slot.ssid));
+        _slotKey5g[i].text = _rawStr(slot.key);
+        _slotOpen5g[i] = _isOn(slot.wifiOpen);
+        _slotBroadcast5g[i] = _isOn(slot.broadcast);
+        _slotAuth5g[i] = _rawStr(slot.authenticationType);
       }
     }
     _seeded = true;

@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/mac_filter_config.dart';
 
 class WifiMacFilterScreen extends StatefulWidget {
   const WifiMacFilterScreen({super.key});
@@ -16,10 +17,10 @@ class WifiMacFilterScreen extends StatefulWidget {
 
 class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
   String _macMode24 = 'close';
-  List<Map<String, dynamic>> _macList24 = <Map<String, dynamic>>[];
+  List<MacFilterEntry> _macList24 = <MacFilterEntry>[];
   String _macMode5g = 'close';
-  List<Map<String, dynamic>> _macList5g = <Map<String, dynamic>>[];
-  List<Map<String, dynamic>> _macTargetList = <Map<String, dynamic>>[];
+  List<MacFilterEntry> _macList5g = <MacFilterEntry>[];
+  List<MacFilterEntry> _macTargetList = <MacFilterEntry>[];
   bool _seeded = false;
 
   @override
@@ -55,19 +56,6 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
     return pairs.join(':').toUpperCase();
   }
 
-  List<Map<String, dynamic>> _macEntriesOf(Map<String, dynamic> datas) {
-    final result = <Map<String, dynamic>>[];
-    final list = datas['maclist'];
-    if (list is List) {
-      for (final item in list) {
-        if (item is Map) {
-          result.add(Map<String, dynamic>.from(item));
-        }
-      }
-    }
-    return result;
-  }
-
   Widget _textField(
     TextEditingController controller,
     String label, {
@@ -84,12 +72,12 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
 
   Future<void> _showMacDialog(
     BuildContext context, {
-    Map<String, dynamic>? initial,
+    MacFilterEntry? initial,
   }) async {
     final t = AppLocalizations.of(context)!;
-    final macController = TextEditingController(text: _rawStr(initial?['mac']));
+    final macController = TextEditingController(text: _rawStr(initial?.mac));
     final remarksController = TextEditingController(
-      text: _rawStr(initial?['remarks']),
+      text: _rawStr(initial?.remarks),
     );
     final result = await showDialog<Map<String, String>>(
       context: context,
@@ -134,10 +122,7 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
       context.showError(message: t.invalidMac);
       return;
     }
-    final entry = <String, dynamic>{
-      'mac': mac,
-      'remarks': result['remarks'] ?? '',
-    };
+    final entry = MacFilterEntry(mac: mac, remarks: result['remarks'] ?? '');
     setState(() {
       if (initial == null) {
         _macTargetList.add(entry);
@@ -154,7 +139,7 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
     BuildContext context, {
     required String title,
     required String mode,
-    required List<Map<String, dynamic>> entries,
+    required List<MacFilterEntry> entries,
     required bool is24,
     required bool busy,
   }) {
@@ -215,8 +200,8 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.badge_outlined),
-                title: Text(_txt(entries[i]['mac'])),
-                subtitle: Text(_rawStr(entries[i]['remarks'])),
+                title: Text(_txt(entries[i].mac)),
+                subtitle: Text(_rawStr(entries[i].remarks)),
                 trailing: Wrap(
                   spacing: 4,
                   children: [
@@ -254,7 +239,9 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
                         subcmd: is24 ? '1' : '0',
                         datas: <String, dynamic>{
                           'macfilter': is24 ? _macMode24 : _macMode5g,
-                          'maclist': entries,
+                          'maclist': entries.map((entry) {
+                            return entry.toJson();
+                          }).toList(),
                         },
                       ),
                     );
@@ -271,14 +258,14 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _macMode24 = _rawStr(state.macFilter24['macfilter']).isEmpty
+    _macMode24 = _rawStr(state.macFilter24.macfilter).isEmpty
         ? 'close'
-        : _rawStr(state.macFilter24['macfilter']);
-    _macList24 = _macEntriesOf(state.macFilter24);
-    _macMode5g = _rawStr(state.macFilter5g['macfilter']).isEmpty
+        : _rawStr(state.macFilter24.macfilter);
+    _macList24 = List<MacFilterEntry>.from(state.macFilter24.maclist);
+    _macMode5g = _rawStr(state.macFilter5g.macfilter).isEmpty
         ? 'close'
-        : _rawStr(state.macFilter5g['macfilter']);
-    _macList5g = _macEntriesOf(state.macFilter5g);
+        : _rawStr(state.macFilter5g.macfilter);
+    _macList5g = List<MacFilterEntry>.from(state.macFilter5g.maclist);
     _seeded = true;
   }
 

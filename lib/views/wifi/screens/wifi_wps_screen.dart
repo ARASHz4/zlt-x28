@@ -95,7 +95,7 @@ class _WifiWpsScreenState extends State<WifiWpsScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _wpsEnabled = _isOn(state.wps['wlan2g_wps_switch']);
+    _wpsEnabled = _isOn(state.wps.wlan2gWpsSwitch);
     _seeded = true;
   }
 

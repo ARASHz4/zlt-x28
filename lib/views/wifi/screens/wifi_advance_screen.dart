@@ -217,21 +217,25 @@ class _WifiAdvanceScreenState extends State<WifiAdvanceScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _seedAdvance(_adv24Controllers, _adv24Switches, state.advance24, <String>[
-      'wifiOpen',
-      'wifiwmm',
-      'performance',
-      'wifiPMF',
-      'apIsolateSw',
-    ]);
-    _seedAdvance(_adv5gControllers, _adv5gSwitches, state.advance5g, <String>[
-      'wifiOpen',
-      'wifiwmm',
-      'performance',
-      'wifiPMF',
-      'apIsolateSw',
-      'dfsSwitch',
-    ]);
+    _seedAdvance(
+      _adv24Controllers,
+      _adv24Switches,
+      state.advance24.toJson(),
+      <String>['wifiOpen', 'wifiwmm', 'performance', 'wifiPMF', 'apIsolateSw'],
+    );
+    _seedAdvance(
+      _adv5gControllers,
+      _adv5gSwitches,
+      state.advance5g.toJson(),
+      <String>[
+        'wifiOpen',
+        'wifiwmm',
+        'performance',
+        'wifiPMF',
+        'apIsolateSw',
+        'dfsSwitch',
+      ],
+    );
     _tpcOn = _isOn(state.tpcSwitch);
     _seeded = true;
   }
@@ -279,7 +283,7 @@ class _WifiAdvanceScreenState extends State<WifiAdvanceScreen> {
                 onApply: () {
                   _applyAdvance(
                     context,
-                    state.advance24,
+                    state.advance24.toJson(),
                     _adv24Controllers,
                     _adv24Switches,
                     false,
@@ -300,7 +304,7 @@ class _WifiAdvanceScreenState extends State<WifiAdvanceScreen> {
                 onApply: () {
                   _applyAdvance(
                     context,
-                    state.advance5g,
+                    state.advance5g.toJson(),
                     _adv5gControllers,
                     _adv5gSwitches,
                     true,

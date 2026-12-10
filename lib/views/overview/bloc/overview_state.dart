@@ -17,8 +17,8 @@ class OverviewState extends Equatable {
       sysStatus = const SysStatus(),
       deviceInfo = const DeviceInfo(),
       wanInfo = const WanInfo(),
-      wifi24 = const <String, dynamic>{},
-      wifi5 = const <String, dynamic>{},
+      wifi24 = const WifiInfo(),
+      wifi5 = const WifiInfo(),
       errorMessage = null,
       lastUpdated = null;
 
@@ -26,8 +26,8 @@ class OverviewState extends Equatable {
   final SysStatus sysStatus;
   final DeviceInfo deviceInfo;
   final WanInfo wanInfo;
-  final Map<String, dynamic> wifi24;
-  final Map<String, dynamic> wifi5;
+  final WifiInfo wifi24;
+  final WifiInfo wifi5;
   final String? errorMessage;
   final DateTime? lastUpdated;
 
@@ -36,8 +36,8 @@ class OverviewState extends Equatable {
     SysStatus? sysStatus,
     DeviceInfo? deviceInfo,
     WanInfo? wanInfo,
-    Map<String, dynamic>? wifi24,
-    Map<String, dynamic>? wifi5,
+    WifiInfo? wifi24,
+    WifiInfo? wifi5,
     String? errorMessage,
     DateTime? lastUpdated,
     bool clearError = false,

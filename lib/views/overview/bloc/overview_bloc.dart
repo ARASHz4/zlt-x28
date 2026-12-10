@@ -6,6 +6,7 @@ import 'package:zlt_x28/http/wifi_api.dart';
 import 'package:zlt_x28/models/sys_status.dart';
 import 'package:zlt_x28/models/device_info.dart';
 import 'package:zlt_x28/models/wan_info.dart';
+import 'package:zlt_x28/models/wifi_info.dart';
 
 part 'overview_event.dart';
 part 'overview_state.dart';
@@ -48,8 +49,8 @@ class OverviewBloc extends Bloc<OverviewEvent, OverviewState> {
         sysStatus: sysRes.data ?? const SysStatus(),
         deviceInfo: devRes.data ?? const DeviceInfo(),
         wanInfo: wanRes.data ?? const WanInfo(),
-        wifi24: wifi24Res.data?.toJson() ?? const <String, dynamic>{},
-        wifi5: wifi5Res.data?.toJson() ?? const <String, dynamic>{},
+        wifi24: wifi24Res.data ?? const WifiInfo(),
+        wifi5: wifi5Res.data ?? const WifiInfo(),
         lastUpdated: DateTime.now(),
       ),
     );

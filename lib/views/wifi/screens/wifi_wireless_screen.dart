@@ -195,17 +195,17 @@ class _WifiWirelessScreenState extends State<WifiWirelessScreen> {
       return;
     }
     final wireless = state.wireless;
-    final cipher = _rawStr(wireless['cipherSuite']);
-    var ssid24 = _b64Decode(_rawStr(wireless['ssid']));
-    var ssid5 = _b64Decode(_rawStr(wireless['ssid5G']));
+    final cipher = _rawStr(wireless.cipherSuite);
+    var ssid24 = _b64Decode(_rawStr(wireless.ssid));
+    var ssid5 = _b64Decode(_rawStr(wireless.ssid5G));
     _ssid24Controller.text = ssid24;
     _ssid5Controller.text = ssid5;
-    _key24Controller.text = _rawStr(wireless['key']);
-    _channel24Controller.text = _rawStr(wireless['wifi24Channel']);
-    _masterEnabled = _isOn(wireless['wifiMasterSwitch']);
-    _sameSsid = _isOn(wireless['wifiSames']);
-    _wmmEnabled = _isOn(wireless['wifiwmm']);
-    _authType = _rawStr(wireless['authenticationType']);
+    _key24Controller.text = _rawStr(wireless.key);
+    _channel24Controller.text = _rawStr(wireless.wifi24Channel);
+    _masterEnabled = _isOn(wireless.wifiMasterSwitch);
+    _sameSsid = _isOn(wireless.wifiSames);
+    _wmmEnabled = _isOn(wireless.wifiwmm);
+    _authType = _rawStr(wireless.authenticationType);
     _cipherSuite = cipher.isEmpty ? '1' : cipher;
     _seeded = true;
   }
@@ -253,7 +253,7 @@ class _WifiWirelessScreenState extends State<WifiWirelessScreen> {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.wirelessConfig,
-                      data: state.wireless,
+                      data: state.wireless.toJson(),
                     );
                   },
                 ),
@@ -262,30 +262,30 @@ class _WifiWirelessScreenState extends State<WifiWirelessScreen> {
                   children: [
                     InfoRow(
                       label: t.masterSwitch,
-                      value: _onOff(t, state.wireless['wifiMasterSwitch']),
+                      value: _onOff(t, state.wireless.wifiMasterSwitch),
                     ),
                     InfoRow(
                       label: t.sameSsid,
-                      value: _onOff(t, state.wireless['wifiSames']),
+                      value: _onOff(t, state.wireless.wifiSames),
                     ),
                     InfoRow(
                       label: t.wmm,
-                      value: _onOff(t, state.wireless['wifiwmm']),
+                      value: _onOff(t, state.wireless.wifiwmm),
                     ),
                     InfoRow(
                       label: t.authenticationType,
                       value: _authLabel(
                         t,
-                        _rawStr(state.wireless['authenticationType']),
+                        _rawStr(state.wireless.authenticationType),
                       ),
                     ),
                     InfoRow(
                       label: '${t.wifi24g} ${t.ssid}',
-                      value: _txt(state.wifi24['wifi_ssid']),
+                      value: _txt(state.wifi24.wifiSsid),
                     ),
                     InfoRow(
                       label: '${t.wifi5g} ${t.ssid}',
-                      value: _txt(state.wifi5['wifi_ssid']),
+                      value: _txt(state.wifi5.wifiSsid),
                     ),
                     const SizedBox(height: 12),
                     const Divider(height: 1),
@@ -371,7 +371,9 @@ class _WifiWirelessScreenState extends State<WifiWirelessScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.wireless);
+                              final data = _withoutMeta(
+                                state.wireless.toJson(),
+                              );
                               data['wifiMasterSwitch'] = _masterEnabled
                                   ? '1'
                                   : '0';

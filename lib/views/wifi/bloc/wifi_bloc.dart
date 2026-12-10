@@ -1,6 +1,13 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/wifi_api.dart';
+import 'package:zlt_x28/models/wifi_info.dart';
+import 'package:zlt_x28/models/wireless_config.dart';
+import 'package:zlt_x28/models/wireless_5g_config.dart';
+import 'package:zlt_x28/models/wireless_advance.dart';
+import 'package:zlt_x28/models/wireless_5g_advance.dart';
+import 'package:zlt_x28/models/wps_config.dart';
+import 'package:zlt_x28/models/mac_filter_config.dart';
 
 part 'wifi_event.dart';
 part 'wifi_state.dart';
@@ -25,17 +32,6 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
 
   final WifiApi _wifiApi;
 
-  Map<String, dynamic> _datasMap(Map<String, dynamic>? raw) {
-    if (raw == null) {
-      return <String, dynamic>{'macfilter': 'close', 'maclist': <dynamic>[]};
-    }
-    final datas = raw['datas'];
-    if (datas is Map) {
-      return Map<String, dynamic>.from(datas);
-    }
-    return <String, dynamic>{'macfilter': 'close', 'maclist': <dynamic>[]};
-  }
-
   Future<void> _onLoad(WifiEvent event, Emitter<WifiState> emit) async {
     emit(
       state.copyWith(
@@ -50,21 +46,21 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     final wireless = await _wifiApi.getWirelessConfig();
     final wifi5gMain = await _wifiApi.getWireless5gConfig(subcmd: 0);
     String? slotError;
-    final slots24 = <Map<String, dynamic>>[];
+    final slots24 = <WirelessConfig>[];
     for (final subcmd in <int>[1, 2, 3]) {
       final res = await _wifiApi.getWirelessConfig(subcmd: subcmd);
       if (res.isFailure && slotError == null) {
         slotError = res.error?.displayMessage();
       }
-      slots24.add(res.data?.toJson() ?? const <String, dynamic>{});
+      slots24.add(res.data ?? const WirelessConfig());
     }
-    final slots5g = <Map<String, dynamic>>[];
+    final slots5g = <Wireless5gConfig>[];
     for (final subcmd in <int>[1, 2, 3]) {
       final res = await _wifiApi.getWireless5gConfig(subcmd: subcmd);
       if (res.isFailure && slotError == null) {
         slotError = res.error?.displayMessage();
       }
-      slots5g.add(res.data?.toJson() ?? const <String, dynamic>{});
+      slots5g.add(res.data ?? const Wireless5gConfig());
     }
     final advance24 = await _wifiApi.getWirelessAdvance();
     final advance5g = await _wifiApi.getWireless5gAdvance();
@@ -101,18 +97,18 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     emit(
       state.copyWith(
         loading: false,
-        wifi24: wifi24.data?.toJson() ?? const <String, dynamic>{},
-        wifi5: wifi5.data?.toJson() ?? const <String, dynamic>{},
-        wireless: wireless.data?.toJson() ?? const <String, dynamic>{},
-        wifi5gMain: wifi5gMain.data?.toJson() ?? const <String, dynamic>{},
+        wifi24: wifi24.data ?? const WifiInfo(),
+        wifi5: wifi5.data ?? const WifiInfo(),
+        wireless: wireless.data ?? const WirelessConfig(),
+        wifi5gMain: wifi5gMain.data ?? const Wireless5gConfig(),
         wifi24Slots: slots24,
         wifi5gSlots: slots5g,
-        advance24: advance24.data?.toJson() ?? const <String, dynamic>{},
-        advance5g: advance5g.data?.toJson() ?? const <String, dynamic>{},
-        tpcSwitch: tpc.data?.toJson()['tpcSwitch']?.toString() ?? '0',
-        wps: wps.data?.toJson() ?? const <String, dynamic>{},
-        macFilter24: _datasMap(mac24.data?.toJson()),
-        macFilter5g: _datasMap(mac5.data?.toJson()),
+        advance24: advance24.data ?? const WirelessAdvance(),
+        advance5g: advance5g.data ?? const Wireless5gAdvance(),
+        tpcSwitch: tpc.data?.tpcSwitch ?? '0',
+        wps: wps.data ?? const WpsConfig(),
+        macFilter24: mac24.data ?? const MacFilterConfig(),
+        macFilter5g: mac5.data ?? const MacFilterConfig(),
         errorMessage: err,
         clearError: err == null,
       ),

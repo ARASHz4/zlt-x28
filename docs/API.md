@@ -289,7 +289,19 @@ Advanced panel features: management, platforms, VPN and voice.
 | 281 | GET | `getIpsec` | `Ipsec?` | Read IPsec tunnel |
 | 281 | POST | `setIpsec` | `HttpError?` | Apply and save IPsec tunnel |
 | 281 | GET | `getIpsecStatus` | `IpsecStatus?` | Read IPsec connection status |
-| 342 | POST | `scanPci` | `PciScan?` | scan nearby PCIs (result displayed) — The result (pcid_4g/pcid_5g) is displayed on the PCI lock screen. |
+| 342 | POST | `scanPci` | `PciScan?` | Scan nearby cells like the panel PCI scan — default neighborhood scan, `scanAll: true` sends `sccan_pci: 1` (disconnect scan); 200s timeout; results shown as typed `cells4g`/`cells5g` on the PCI lock screen. |
+| 363 | POST | `setAntennaDirection` | `CommandResult?` | Set antenna direction (`subcmd: 2`, `mamualDirection` panel typo preserved); panel checks response `flag == "0"`. |
+| 254 | GET | `getSliceConfig` | `SliceConfig?` | Read network slicing config. |
+| 254 | POST | `setSliceConfig` | `HttpError?` | Apply slicing config — only `slice_sw` when off, like the panel. |
+| 247 | GET | `getEsimInfo` | `EsimInfo?` | Read eSIM info (vendor, EID, ICCID, IMEI, status). |
+| 249 | GET | `resetEsimInfo` | `CommandResult?` | Reset eSIM profile — panel checks `flag`/`isSuccess` codes. |
+| 250 | GET | `downloadEsimInfo` | `CommandResult?` | Download eSIM profile — panel checks `flag`/`isSuccess` codes. |
+| 261 | GET | `getEsimUrlSetting` | `EsimUrlSetting?` | Read eSIM server URL. |
+| 261 | POST | `setEsimUrlSetting` | `HttpError?` | Save eSIM server URL. |
+| 314 | GET | `getMeshSetting` | `MeshSetting?` | Read mesh switch/role/current mode (`networking: "0"`). |
+| 314 | POST | `setMeshSetting` | `HttpError?` | Apply mesh switch + role. |
+| 425 | GET | `getVpnOnlyOne` | `VpnOnlyOne?` | Read which VPN tunnel types are active (mutual-exclusion guard). |
+| 398 | GET | `getL2tpv3Status` | `L2tpv3Status?` | Read L2TPv3 tunnel status bitmask. |
 
 ## SystemApi
 

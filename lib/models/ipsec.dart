@@ -20,8 +20,6 @@ class Ipsec {
     this.ikeLifeTime,
     this.ikeDpddelay,
     this.ikeDpdtimeout,
-    this.localId,
-    this.peerId,
     this.preshare,
     this.vpnMode,
     this.ipsecSwitch,
@@ -49,8 +47,6 @@ class Ipsec {
   final String? ikeLifeTime;
   final String? ikeDpddelay;
   final String? ikeDpdtimeout;
-  final String? localId;
-  final String? peerId;
   final String? preshare;
   final String? vpnMode;
   final bool? ipsecSwitch;
@@ -87,8 +83,6 @@ class Ipsec {
       ikeLifeTime: json['ikeLifeTime']?.toString(),
       ikeDpddelay: json['ikeDpddelay']?.toString(),
       ikeDpdtimeout: json['ikeDpdtimeout']?.toString(),
-      localId: json['localId']?.toString(),
-      peerId: json['peerId']?.toString(),
       preshare: json['preshare']?.toString(),
       vpnMode: json['vpnMode']?.toString(),
       ipsecSwitch: json['ipsecSwitch'] == null
@@ -163,12 +157,6 @@ class Ipsec {
     if (ikeDpdtimeout != null) {
       result['ikeDpdtimeout'] = ikeDpdtimeout;
     }
-    if (localId != null) {
-      result['localId'] = localId;
-    }
-    if (peerId != null) {
-      result['peerId'] = peerId;
-    }
     if (preshare != null) {
       result['preshare'] = preshare;
     }
@@ -208,8 +196,6 @@ class Ipsec {
     String? ikeLifeTime,
     String? ikeDpddelay,
     String? ikeDpdtimeout,
-    String? localId,
-    String? peerId,
     String? preshare,
     String? vpnMode,
     bool? ipsecSwitch,
@@ -237,8 +223,6 @@ class Ipsec {
       ikeLifeTime: ikeLifeTime ?? this.ikeLifeTime,
       ikeDpddelay: ikeDpddelay ?? this.ikeDpddelay,
       ikeDpdtimeout: ikeDpdtimeout ?? this.ikeDpdtimeout,
-      localId: localId ?? this.localId,
-      peerId: peerId ?? this.peerId,
       preshare: preshare ?? this.preshare,
       vpnMode: vpnMode ?? this.vpnMode,
       ipsecSwitch: ipsecSwitch ?? this.ipsecSwitch,

@@ -32,6 +32,10 @@ import 'package:zlt_x28/models/voip_advance.dart';
 import 'package:zlt_x28/models/antenna_status.dart';
 import 'package:zlt_x28/models/ipsec_status.dart';
 import 'package:zlt_x28/models/pci_scan.dart';
+import 'package:zlt_x28/models/slice_config.dart';
+import 'package:zlt_x28/models/esim_info.dart';
+import 'package:zlt_x28/models/mesh_setting.dart';
+import 'package:zlt_x28/models/vpn_only_one.dart';
 
 part 'advance_event.dart';
 part 'advance_state.dart';
@@ -69,6 +73,13 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     on<VoiceBasicApplied>(_onVoiceBasicApplied);
     on<VoipAdvanceApplied>(_onVoipAdvanceApplied);
     on<PciScanRequested>(_onPciScan);
+    on<PciLockModeApplied>(_onPciLockModeApplied);
+    on<AntennaDirectionApplied>(_onAntennaDirectionApplied);
+    on<SliceApplied>(_onSliceApplied);
+    on<MeshApplied>(_onMeshApplied);
+    on<EsimResetRequested>(_onEsimReset);
+    on<EsimDownloadRequested>(_onEsimDownload);
+    on<EsimUrlApplied>(_onEsimUrlApplied);
   }
 
   final AdvanceApi _advanceApi;
@@ -104,6 +115,12 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     final voipAdvanceRes = await _advanceApi.getVoipAdvance();
     final antennaRes = await _advanceApi.getAntennaStatus();
     final ipsecStatusRes = await _advanceApi.getIpsecStatus();
+    final sliceRes = await _advanceApi.getSliceConfig();
+    final esimInfoRes = await _advanceApi.getEsimInfo();
+    final esimUrlRes = await _advanceApi.getEsimUrlSetting();
+    final meshRes = await _advanceApi.getMeshSetting();
+    final vpnOnlyRes = await _advanceApi.getVpnOnlyOne();
+    final l2tpStatusRes = await _advanceApi.getL2tpv3Status();
 
     String? err;
     if (displaySolutionRes.isFailure) {
@@ -164,6 +181,18 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
       err = antennaRes.error?.displayMessage();
     } else if (ipsecStatusRes.isFailure) {
       err = ipsecStatusRes.error?.displayMessage();
+    } else if (sliceRes.isFailure) {
+      err = sliceRes.error?.displayMessage();
+    } else if (esimInfoRes.isFailure) {
+      err = esimInfoRes.error?.displayMessage();
+    } else if (esimUrlRes.isFailure) {
+      err = esimUrlRes.error?.displayMessage();
+    } else if (meshRes.isFailure) {
+      err = meshRes.error?.displayMessage();
+    } else if (vpnOnlyRes.isFailure) {
+      err = vpnOnlyRes.error?.displayMessage();
+    } else if (l2tpStatusRes.isFailure) {
+      err = l2tpStatusRes.error?.displayMessage();
     }
     emit(
       state.copyWith(
@@ -199,6 +228,12 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
         antenna: antennaRes.data ?? const AntennaStatus(),
         ipsecStatus:
             ipsecStatusRes.data ?? const IpsecStatus(<String, dynamic>{}),
+        sliceConfig: sliceRes.data ?? const SliceConfig(),
+        esimInfo: esimInfoRes.data ?? const EsimInfo(),
+        esimUrlSetting: esimUrlRes.data ?? const EsimUrlSetting(),
+        meshSetting: meshRes.data ?? const MeshSetting(),
+        vpnOnlyOne: vpnOnlyRes.data ?? const VpnOnlyOne(),
+        l2tpv3Status: l2tpStatusRes.data?.status ?? '',
         errorMessage: err,
         clearError: err == null,
       ),
@@ -428,6 +463,60 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     await _finish(emit, res);
   }
 
+  bool _vpnBlocked(String kind, bool enabling) {
+    if (!enabling) {
+      return false;
+    }
+    final only = state.vpnOnlyOne;
+    bool on(String? value) {
+      return value?.trim() == '1';
+    }
+
+    if (kind == 'generic') {
+      return on(only.greSwitch) ||
+          on(only.l2tpv3Switch) ||
+          on(only.vxlanSwitch) ||
+          on(only.ipsecSwitch);
+    }
+    if (kind == 'gre') {
+      return on(only.vpnSwitch) ||
+          on(only.l2tpv3Switch) ||
+          on(only.vxlanSwitch) ||
+          on(only.ipsecSwitch);
+    }
+    if (kind == 'l2tpv3') {
+      return on(only.vpnSwitch) ||
+          on(only.greSwitch) ||
+          on(only.vxlanSwitch) ||
+          on(only.ipsecSwitch);
+    }
+    if (kind == 'vxlan') {
+      return on(only.vpnSwitch) ||
+          on(only.greSwitch) ||
+          on(only.l2tpv3Switch) ||
+          on(only.ipsecSwitch);
+    }
+    if (kind == 'ipsec') {
+      return on(only.greSwitch) ||
+          on(only.vxlanSwitch) ||
+          on(only.l2tpv3Switch) ||
+          (on(only.vpnSwitch) &&
+              (state.vpnGeneric.vpnMode?.trim() ?? '') == '1');
+    }
+    return false;
+  }
+
+  Future<void> _guardedFinish(Emitter<AdvanceState> emit, bool blocked) async {
+    if (blocked) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: 'Another VPN tunnel is already active',
+        ),
+      );
+    }
+  }
+
   Future<void> _onVpnGenericApplied(
     VpnGenericApplied event,
     Emitter<AdvanceState> emit,
@@ -435,6 +524,10 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
+    if (_vpnBlocked('generic', event.data.vpnSwitch == true)) {
+      await _guardedFinish(emit, true);
+      return;
+    }
     final res = await _advanceApi.setVpnGeneric(data: event.data);
     await _finish(emit, res);
   }
@@ -446,6 +539,10 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
+    if (_vpnBlocked('l2tpv3', event.data.l2tpv3Switch?.trim() == '1')) {
+      await _guardedFinish(emit, true);
+      return;
+    }
     final res = await _advanceApi.setL2tpv3(data: event.data);
     await _finish(emit, res);
   }
@@ -457,6 +554,10 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
+    if (_vpnBlocked('gre', event.data.greSwitch == true)) {
+      await _guardedFinish(emit, true);
+      return;
+    }
     final res = await _advanceApi.setGre(data: event.data);
     await _finish(emit, res);
   }
@@ -468,6 +569,10 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
+    if (_vpnBlocked('ipsec', event.data.ipsecSwitch == true)) {
+      await _guardedFinish(emit, true);
+      return;
+    }
     final res = await _advanceApi.setIpsec(data: event.data);
     await _finish(emit, res);
   }
@@ -479,6 +584,10 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
+    if (_vpnBlocked('vxlan', event.data.vxlanSwitch == true)) {
+      await _guardedFinish(emit, true);
+      return;
+    }
     final res = await _advanceApi.setVxlan(data: event.data);
     await _finish(emit, res);
   }
@@ -516,6 +625,189 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     await _finish(emit, res);
   }
 
+  Future<void> _onPciLockModeApplied(
+    PciLockModeApplied event,
+    Emitter<AdvanceState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _advanceApi.setPciLockMode(lockMode: event.lockMode);
+    await _finish(emit, res);
+  }
+
+  Future<void> _onAntennaDirectionApplied(
+    AntennaDirectionApplied event,
+    Emitter<AdvanceState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _advanceApi.setAntennaDirection(
+      direction: event.direction,
+    );
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final flag = res.data?.raw['flag']?.toString() ?? '';
+    if (flag != '0') {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: 'Antenna change failed',
+        ),
+      );
+      return;
+    }
+    await _finish(emit, null);
+  }
+
+  Future<void> _onSliceApplied(
+    SliceApplied event,
+    Emitter<AdvanceState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _advanceApi.setSliceConfig(data: event.data);
+    await _finish(emit, res);
+  }
+
+  Future<void> _onMeshApplied(
+    MeshApplied event,
+    Emitter<AdvanceState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _advanceApi.setMeshSetting(data: event.data);
+    await _finish(emit, res);
+  }
+
+  Future<void> _onEsimUrlApplied(
+    EsimUrlApplied event,
+    Emitter<AdvanceState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _advanceApi.setEsimUrlSetting(url: event.url);
+    await _finish(emit, res);
+  }
+
+  Future<void> _onEsimReset(
+    EsimResetRequested event,
+    Emitter<AdvanceState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _advanceApi.resetEsimInfo();
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final flag = res.data?.raw['flag']?.toString() ?? '';
+    final code = res.data?.raw['isSuccess']?.toString() ?? '';
+    if (flag != '1' || code != '0') {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: _esimResetError(code),
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'esim_done',
+        clearError: true,
+      ),
+    );
+    add(const AdvanceRefreshed());
+  }
+
+  String _esimResetError(String code) {
+    if (code == '-1') {
+      return 'eSIM ICCID Error: 1200';
+    }
+    if (code == '-2') {
+      return 'eSIM ICCID Error: 1201';
+    }
+    if (code == '-3' || code == '-4') {
+      return 'eSIM ICCID Error: 120C';
+    }
+    if (code == '1') {
+      return 'eSIM ICCID: ICCID OrAid Not Found';
+    }
+    if (code == '2') {
+      return 'eSIM: Profile Not In Disabled State';
+    }
+    if (code == '3') {
+      return 'eSIM ICCID: Disallowed By Policy';
+    }
+    if (code == '4') {
+      return 'eSIM: Wrong Profile Reenabling';
+    }
+    if (code == '5') {
+      return 'eSIM ICCID: Cat Busy';
+    }
+    if (code == '127') {
+      return 'eSIM ICCID: Undefined Error';
+    }
+    return 'eSIM Error: Unknow';
+  }
+
+  Future<void> _onEsimDownload(
+    EsimDownloadRequested event,
+    Emitter<AdvanceState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _advanceApi.downloadEsimInfo();
+    if (res.isFailure) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.error?.displayMessage() ?? 'Error',
+        ),
+      );
+      return;
+    }
+    final flag = res.data?.raw['flag']?.toString() ?? '';
+    final code = res.data?.raw['isSuccess']?.toString() ?? '';
+    if (flag != '1' || code != '0') {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: 'eSIM Download Error: $code',
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'esim_done',
+        clearError: true,
+      ),
+    );
+    add(const AdvanceRefreshed());
+  }
+
   Future<void> _onPciScan(
     PciScanRequested event,
     Emitter<AdvanceState> emit,
@@ -523,7 +815,7 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _advanceApi.scanPci();
+    final res = await _advanceApi.scanPci(scanAll: event.scanAll);
     if (res.isFailure) {
       emit(
         state.copyWith(

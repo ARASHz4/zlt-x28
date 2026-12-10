@@ -6,6 +6,7 @@ class VoiceAdvance {
     this.slicRxGain,
     this.digtiSw,
     this.polaritySw,
+    this.digitRules,
   });
 
   final String? dialDelay;
@@ -14,6 +15,7 @@ class VoiceAdvance {
   final String? slicRxGain;
   final bool? digtiSw;
   final bool? polaritySw;
+  final String? digitRules;
 
   static bool _on(dynamic value) {
     if (value == true || value == 1) {
@@ -31,6 +33,7 @@ class VoiceAdvance {
       slicRxGain: json['slicRxGain']?.toString(),
       digtiSw: json['digtiSw'] == null ? null : _on(json['digtiSw']),
       polaritySw: json['polaritySw'] == null ? null : _on(json['polaritySw']),
+      digitRules: json['digitRules']?.toString(),
     );
   }
 
@@ -54,6 +57,9 @@ class VoiceAdvance {
     if (polaritySw != null) {
       result['polaritySw'] = polaritySw == true ? '1' : '0';
     }
+    if (digitRules != null) {
+      result['digitRules'] = digitRules;
+    }
     return result;
   }
 
@@ -64,6 +70,7 @@ class VoiceAdvance {
     String? slicRxGain,
     bool? digtiSw,
     bool? polaritySw,
+    String? digitRules,
   }) {
     return VoiceAdvance(
       dialDelay: dialDelay ?? this.dialDelay,
@@ -72,6 +79,7 @@ class VoiceAdvance {
       slicRxGain: slicRxGain ?? this.slicRxGain,
       digtiSw: digtiSw ?? this.digtiSw,
       polaritySw: polaritySw ?? this.polaritySw,
+      digitRules: digitRules ?? this.digitRules,
     );
   }
 }

@@ -27,7 +27,6 @@ class VoiceBasic {
     this.voipSw,
     this.proxySw,
     this.altServerSw,
-    this.callWaitSw,
     this.voiceAutoSw,
   });
 
@@ -58,7 +57,6 @@ class VoiceBasic {
   final bool? voipSw;
   final bool? proxySw;
   final bool? altServerSw;
-  final bool? callWaitSw;
   final bool? voiceAutoSw;
 
   static bool _on(dynamic value) {
@@ -100,7 +98,6 @@ class VoiceBasic {
       altServerSw: json['altServerSw'] == null
           ? null
           : _on(json['altServerSw']),
-      callWaitSw: json['callWaitSw'] == null ? null : _on(json['callWaitSw']),
       voiceAutoSw: json['voiceAutoSw'] == null
           ? null
           : _on(json['voiceAutoSw']),
@@ -166,18 +163,6 @@ class VoiceBasic {
     if (altDomainPort != null) {
       result['altDomainPort'] = altDomainPort;
     }
-    if (voipVersion != null) {
-      result['voipVersion'] = voipVersion;
-    }
-    if (voipRegStatus != null) {
-      result['voipRegStatus'] = voipRegStatus;
-    }
-    if (volteRegStatus != null) {
-      result['volteRegStatus'] = volteRegStatus;
-    }
-    if (voipAuthStatus != null) {
-      result['voipAuthStatus'] = voipAuthStatus;
-    }
     if (volteSw != null) {
       result['volteSw'] = volteSw == true ? '1' : '0';
     }
@@ -189,9 +174,6 @@ class VoiceBasic {
     }
     if (altServerSw != null) {
       result['altServerSw'] = altServerSw == true ? '1' : '0';
-    }
-    if (callWaitSw != null) {
-      result['callWaitSw'] = callWaitSw == true ? '1' : '0';
     }
     if (voiceAutoSw != null) {
       result['voiceAutoSw'] = voiceAutoSw == true ? '1' : '0';
@@ -227,7 +209,6 @@ class VoiceBasic {
     bool? voipSw,
     bool? proxySw,
     bool? altServerSw,
-    bool? callWaitSw,
     bool? voiceAutoSw,
   }) {
     return VoiceBasic(
@@ -258,7 +239,6 @@ class VoiceBasic {
       voipSw: voipSw ?? this.voipSw,
       proxySw: proxySw ?? this.proxySw,
       altServerSw: altServerSw ?? this.altServerSw,
-      callWaitSw: callWaitSw ?? this.callWaitSw,
       voiceAutoSw: voiceAutoSw ?? this.voiceAutoSw,
     );
   }

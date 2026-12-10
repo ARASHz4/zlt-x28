@@ -24,11 +24,17 @@ import 'package:zlt_x28/models/voice_advance.dart';
 import 'package:zlt_x28/models/voip_advance.dart';
 
 class _SectionSpec {
-  const _SectionSpec(this.id, this.fields, this.switchKeys);
+  const _SectionSpec(
+    this.id,
+    this.fields,
+    this.switchKeys, {
+    this.options = const <String, List<String>>{},
+  });
 
   final String id;
   final List<String> fields;
   final List<String> switchKeys;
+  final Map<String, List<String>> options;
 }
 
 const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
@@ -37,11 +43,6 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
     'nrSwitch',
     'srs_sw',
   ]),
-  _SectionSpec('warmControl', <String>[
-    'fanSpeedStatus',
-    'warmSwitch',
-    'windSpeed',
-  ], <String>[]),
   _SectionSpec(
     'snmp',
     <String>[
@@ -57,6 +58,18 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'trapIp',
     ],
     <String>['enable'],
+    options: <String, List<String>>{
+      'authType': <String>[
+        'None',
+        'MD5',
+        'SHA',
+        'SHA-224',
+        'SHA-256',
+        'SHA-384',
+        'SHA-512',
+      ],
+      'privType': <String>['None', 'DES', 'AES-128', 'AES-192', 'AES-256'],
+    },
   ),
   _SectionSpec(
     'tr069',
@@ -64,25 +77,12 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'url',
       'userName',
       'passwd',
-      'apn',
-      'tr069_auth_type',
-      'tr069_version',
       'connectionRequestPort',
       'linkUserName',
       'linkPasswd',
-      'caFile',
-      'caPwd',
       'noticeInterval',
-      'editDisabled',
-      'needCa',
     ],
-    <String>[
-      'enabled',
-      'acsAuthEnabled',
-      'cpeAuthEnabled',
-      'autoUpdate',
-      'noticeEnabled',
-    ],
+    <String>['enabled', 'acsAuthEnabled', 'cpeAuthEnabled', 'noticeEnabled'],
   ),
   _SectionSpec(
     'tr369',
@@ -92,7 +92,6 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'loginName',
       'loginPsw',
       'version',
-      'tr369_version',
       'transProto',
       'mtp',
       'publishTopic',
@@ -102,6 +101,13 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'endPointID',
     ],
     <String>['enabled'],
+    options: <String, List<String>>{
+      'mtp': <String>['MQTT', 'CoAP', 'STOMP', 'WebSocket'],
+      'version': <String>['3.1', '3.1.1', '5.0'],
+      'transProto': <String>['TCP/IP', 'TLS', 'WebSocket', 'WebSocketTLS'],
+      'publishTopicFormat': <String>['TOPIC', 'TOPIC-SN'],
+      'subscriTopicFormat': <String>['TOPIC', 'TOPIC-SN'],
+    },
   ),
   _SectionSpec(
     'portal',
@@ -116,7 +122,6 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'fragmentPath',
       'fragmentPing',
       'heartTime',
-      'whiteList',
     ],
     <String>['protalSw'],
   ),
@@ -124,36 +129,28 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
   _SectionSpec('linkDm', <String>['interval'], <String>['dmp']),
   _SectionSpec(
     'mqtt',
-    <String>[
-      'mqttIp',
-      'mqttPort',
-      'mqttUsername',
-      'mqttPassword',
-      'mqttPublishTopic',
-      'mqttSubscribeTopic',
-      'mqttPublishCount',
-    ],
-    <String>['mqttSw', 'mqttPublishSw', 'mqttSubscribeSw'],
+    <String>['mqttIp', 'mqttPort', 'mqttUsername', 'mqttPassword'],
+    <String>['mqttSw'],
   ),
   _SectionSpec(
     'ddns',
     <String>['service', 'hostname', 'username', 'password'],
     <String>['enable'],
+    options: <String, List<String>>{
+      'service': <String>['no-ip', 'changeip', 'dyndns', 'duckdns'],
+    },
   ),
   _SectionSpec(
     'sipAlg',
     <String>['sipPort', 'sipStartPort', 'sipEndPort'],
-    <String>['sipSwich', 'sipRedirectSwitch'],
+    <String>['sipSwich'],
   ),
   _SectionSpec(
     'vpnGeneric',
     <String>[
       'vpn_mode',
       'vpn_url',
-      'vpn_peer_ip',
-      'vpn_local_ip',
       'vpn_mtu',
-      'vpn_defualt',
       'username',
       'passwd',
       'presharedKey',
@@ -163,20 +160,23 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'lac_tunnel_name',
       'lac_challenge_pass',
     ],
-    <String>['vpn_switch', 'vpn_nat', 'lns_auth_enable', 'lac_auth_enable'],
+    <String>[
+      'vpn_switch',
+      'vpn_nat',
+      'lns_auth_enable',
+      'lac_auth_enable',
+      'vpn_defualt',
+      'lnsCheckup',
+      'IPSec',
+    ],
+    options: <String, List<String>>{
+      'vpn_mode': <String>['0', '1'],
+    },
   ),
   _SectionSpec(
     'gre',
-    <String>[
-      'greIpValue',
-      'peerIpValue',
-      'tunnel',
-      'url',
-      'workLevel',
-      'greDefaultGW',
-      'greStatus',
-    ],
-    <String>['greSwitch', 'greNatSwitch', 'l2tpv3Switch'],
+    <String>['greIpValue', 'peerIpValue', 'url'],
+    <String>['greSwitch'],
   ),
   _SectionSpec(
     'vxlan',
@@ -206,12 +206,19 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'ikeLifeTime',
       'ikeDpddelay',
       'ikeDpdtimeout',
-      'localId',
-      'peerId',
       'preshare',
-      'vpnMode',
     ],
-    <String>['ipsecSwitch', 'ikeDpdSwitch', 'vpnSwitch'],
+    <String>['ipsecSwitch', 'ikeDpdSwitch'],
+    options: <String, List<String>>{
+      'connectType': <String>['tunnel', 'transport'],
+      'ikeVersion': <String>['1', '2'],
+      'ikeEncrypt': <String>['des', '3des', 'aes128', 'aes192', 'aes256'],
+      'encrypt': <String>['des', '3des', 'aes128', 'aes192', 'aes256'],
+      'ikeDic': <String>['md5', 'sha1', 'sha256'],
+      'dic': <String>['md5', 'sha1', 'sha256'],
+      'ikeGroup': <String>['modp768', 'modp1024', 'modp1536', 'modp2048'],
+      'group': <String>['none', 'modp768', 'modp1024', 'modp1536', 'modp2048'],
+    },
   ),
   _SectionSpec(
     'voiceBasic',
@@ -235,21 +242,22 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'altProxyAddress',
       'altProxyPort',
       'altDomainPort',
-      'voipVersion',
     ],
-    <String>[
-      'volteSw',
-      'voipSw',
-      'proxySw',
-      'altServerSw',
-      'callWaitSw',
-      'voiceAutoSw',
-    ],
+    <String>['volteSw', 'voipSw', 'proxySw', 'altServerSw', 'voiceAutoSw'],
+    options: <String, List<String>>{
+      'voiceType': <String>['0', '1'],
+      'pdpType': <String>['IP', 'IPV6', 'IPV4V6'],
+    },
   ),
   _SectionSpec(
     'voiceAdvance',
-    <String>['dialDelay', 'hotLine', 'slicTxGain', 'slicRxGain'],
+    <String>['dialDelay', 'hotLine', 'slicTxGain', 'slicRxGain', 'digitRules'],
     <String>['digtiSw', 'polaritySw'],
+    options: <String, List<String>>{
+      'slicTxGain': <String>['-2', '-1', '0', '1', '2'],
+      'slicRxGain': <String>['-2', '-1', '0', '1', '2'],
+      'dialDelay': <String>['3', '4', '5', '6', '7', '8', '9', '10'],
+    },
   ),
   _SectionSpec(
     'voipAdvance',
@@ -283,6 +291,13 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'vadSw',
       'udpInfoSw',
     ],
+    options: <String, List<String>>{
+      'parckLabel': <String>['0', '1', '2'],
+      'dtmfMode': <String>['1', '0', '2', '9'],
+      'firstCompression': <String>['1', '0', '2'],
+      'secondCompression': <String>['1', '0', '2'],
+      'thridCompression': <String>['1', '0', '2'],
+    },
   ),
 ];
 
@@ -528,12 +543,37 @@ class _AdvanceVoiceScreenState extends State<AdvanceVoiceScreen> {
               });
             }),
           for (final field in spec.fields) ...[
-            _textField(
-              controllers[field]!,
-              field,
-              enabled: !busy,
-              obscure: field.toLowerCase().contains('pass'),
-            ),
+            if (spec.options[field] != null)
+              DropdownButtonFormField<String>(
+                key: ValueKey<String>(
+                  '${spec.id}-$field-${controllers[field]!.text}',
+                ),
+                initialValue:
+                    spec.options[field]!.contains(controllers[field]!.text)
+                    ? controllers[field]!.text
+                    : spec.options[field]!.first,
+                decoration: InputDecoration(labelText: field),
+                items: spec.options[field]!.map((value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        if (value != null) {
+                          controllers[field]!.text = value;
+                        }
+                      },
+              )
+            else
+              _textField(
+                controllers[field]!,
+                field,
+                enabled: !busy,
+                obscure: field.toLowerCase().contains('pass'),
+              ),
             const SizedBox(height: 12),
           ],
           FilledButton.icon(

@@ -158,7 +158,15 @@ enum Cmd {
   selfCheck(484),
   multiWanConfig(496),
   wifiSchedule(503),
-  gameTraffic(506);
+  gameTraffic(506),
+  sliceConfig(254),
+  getEsimInfo(247),
+  resetEsimInfo(249),
+  downloadEsimInfo(250),
+  esimUrlSetting(261),
+  meshSetting(314),
+  vpnOnlyOne(425),
+  getL2tpv3Status(398);
 
   const Cmd(this.value);
 

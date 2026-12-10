@@ -18,7 +18,77 @@ class AdvanceRefreshed extends AdvanceEvent {
 }
 
 class PciScanRequested extends AdvanceEvent {
-  const PciScanRequested();
+  const PciScanRequested({this.scanAll = false});
+
+  final bool scanAll;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[scanAll];
+  }
+}
+
+class PciLockModeApplied extends AdvanceEvent {
+  const PciLockModeApplied(this.lockMode);
+
+  final String lockMode;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[lockMode];
+  }
+}
+
+class AntennaDirectionApplied extends AdvanceEvent {
+  const AntennaDirectionApplied(this.direction);
+
+  final String direction;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[direction];
+  }
+}
+
+class SliceApplied extends AdvanceEvent {
+  const SliceApplied(this.data);
+
+  final SliceConfig data;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class MeshApplied extends AdvanceEvent {
+  const MeshApplied(this.data);
+
+  final MeshSetting data;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
+class EsimResetRequested extends AdvanceEvent {
+  const EsimResetRequested();
+}
+
+class EsimDownloadRequested extends AdvanceEvent {
+  const EsimDownloadRequested();
+}
+
+class EsimUrlApplied extends AdvanceEvent {
+  const EsimUrlApplied(this.url);
+
+  final String url;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[url];
+  }
 }
 
 class DisplaySolutionApplied extends AdvanceEvent {

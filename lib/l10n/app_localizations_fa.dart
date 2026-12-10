@@ -1100,6 +1100,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get ruleListFull => 'حداکثر ۳۲ قانون';
 
   @override
+  String get maxNumReached => 'حداکثر تعداد ورودی رسیده است';
+
+  @override
+  String get connectedLabel => 'متصل است';
+
+  @override
+  String get disconnectedLabel => 'قطع است';
+
+  @override
   String get parentalUrl => 'کنترل URL';
 
   @override
@@ -1393,6 +1402,148 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get warmControl => 'کنترل دما/فن';
+
+  @override
+  String get warmOff => 'خاموش';
+
+  @override
+  String get warmManual => 'دستی';
+
+  @override
+  String get warmAuto => 'خودکار';
+
+  @override
+  String get warmThreshold => 'آستانهٔ دما (50-90)';
+
+  @override
+  String get sliceSettings => 'اسلایس شبکه';
+
+  @override
+  String get portLabel => 'پورت';
+
+  @override
+  String get protocolIdLabel => 'شناسهٔ پروتکل';
+
+  @override
+  String get sliceDnn => 'DNN';
+
+  @override
+  String get sliceAppId => 'شناسهٔ اپلیکیشن';
+
+  @override
+  String get sliceFqdn => 'FQDN';
+
+  @override
+  String get sliceOneRequired =>
+      'حداقل یکی از DNN، شناسهٔ اپلیکیشن یا FQDN را وارد کنید';
+
+  @override
+  String get meshSettings => 'مش';
+
+  @override
+  String get meshRole => 'نقش مش';
+
+  @override
+  String get meshAuto => 'خودکار';
+
+  @override
+  String get meshController => 'کنترلر';
+
+  @override
+  String get meshAgent => 'ایجنت';
+
+  @override
+  String get meshCurMode => 'حالت فعلی';
+
+  @override
+  String get meshInit => 'در حال مقداردهی';
+
+  @override
+  String get meshControllerMode => 'کنترلر';
+
+  @override
+  String get meshAgentMode => 'ایجنت';
+
+  @override
+  String get esimTitle => 'مدیریت eSIM';
+
+  @override
+  String get esimDone => 'عملیات eSIM انجام شد';
+
+  @override
+  String get esimStatusLabel => 'وضعیت eSIM';
+
+  @override
+  String get esimProfileYes => 'پروفایل فعال';
+
+  @override
+  String get esimProfileNo => 'پروفایل غیرفعال';
+
+  @override
+  String get esimEmpty => 'پروفایلی وجود ندارد';
+
+  @override
+  String get resetEsim => 'ریست eSIM';
+
+  @override
+  String get downloadEsim => 'دانلود eSIM';
+
+  @override
+  String get esimUrlLabel => 'آدرس eSIM';
+
+  @override
+  String get esimIccid => 'ICCID';
+
+  @override
+  String get esimEidLabel => 'EID';
+
+  @override
+  String get esimSdk => 'نسخهٔ SDK';
+
+  @override
+  String get antennaDirection => 'جهت آنتن';
+
+  @override
+  String get antennaAuto => 'خودکار';
+
+  @override
+  String get antennaAll => 'همهٔ جهت‌ها';
+
+  @override
+  String get antennaFront => 'جلو';
+
+  @override
+  String get antennaBack => 'عقب';
+
+  @override
+  String get antennaCurrent => 'فعلی';
+
+  @override
+  String get pciLockMode => 'حالت قفل';
+
+  @override
+  String get pciModeEcgi => 'قفل ECGI';
+
+  @override
+  String get pciModeEci => 'قفل ECI';
+
+  @override
+  String get pciAutoLock => 'قفل خودکار';
+
+  @override
+  String get pciManualLock => 'قفل دستی';
+
+  @override
+  String get pciOff => 'خاموش';
+
+  @override
+  String get whiteListTitle => 'لیست سفید';
+
+  @override
+  String get whiteListEntry => 'ورودی لیست سفید';
+
+  @override
+  String get vpnOnlyOneActive => 'تونل VPN دیگری فعال است';
 
   @override
   String get sleepSettings => 'تنظیمات خواب (Sleep)';

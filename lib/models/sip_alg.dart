@@ -4,14 +4,12 @@ class SipAlg {
     this.sipStartPort,
     this.sipEndPort,
     this.sipSwich,
-    this.sipRedirectSwitch,
   });
 
   final String? sipPort;
   final String? sipStartPort;
   final String? sipEndPort;
   final bool? sipSwich;
-  final bool? sipRedirectSwitch;
 
   static bool _on(dynamic value) {
     if (value == true || value == 1) {
@@ -27,9 +25,6 @@ class SipAlg {
       sipStartPort: json['sipStartPort']?.toString(),
       sipEndPort: json['sipEndPort']?.toString(),
       sipSwich: json['sipSwich'] == null ? null : _on(json['sipSwich']),
-      sipRedirectSwitch: json['sipRedirectSwitch'] == null
-          ? null
-          : _on(json['sipRedirectSwitch']),
     );
   }
 
@@ -47,9 +42,6 @@ class SipAlg {
     if (sipSwich != null) {
       result['sipSwich'] = sipSwich == true ? '1' : '0';
     }
-    if (sipRedirectSwitch != null) {
-      result['sipRedirectSwitch'] = sipRedirectSwitch == true ? '1' : '0';
-    }
     return result;
   }
 
@@ -58,14 +50,12 @@ class SipAlg {
     String? sipStartPort,
     String? sipEndPort,
     bool? sipSwich,
-    bool? sipRedirectSwitch,
   }) {
     return SipAlg(
       sipPort: sipPort ?? this.sipPort,
       sipStartPort: sipStartPort ?? this.sipStartPort,
       sipEndPort: sipEndPort ?? this.sipEndPort,
       sipSwich: sipSwich ?? this.sipSwich,
-      sipRedirectSwitch: sipRedirectSwitch ?? this.sipRedirectSwitch,
     );
   }
 }

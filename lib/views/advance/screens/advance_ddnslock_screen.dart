@@ -24,11 +24,17 @@ import 'package:zlt_x28/models/voice_advance.dart';
 import 'package:zlt_x28/models/voip_advance.dart';
 
 class _SectionSpec {
-  const _SectionSpec(this.id, this.fields, this.switchKeys);
+  const _SectionSpec(
+    this.id,
+    this.fields,
+    this.switchKeys, {
+    this.options = const <String, List<String>>{},
+  });
 
   final String id;
   final List<String> fields;
   final List<String> switchKeys;
+  final Map<String, List<String>> options;
 }
 
 const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
@@ -37,11 +43,6 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
     'nrSwitch',
     'srs_sw',
   ]),
-  _SectionSpec('warmControl', <String>[
-    'fanSpeedStatus',
-    'warmSwitch',
-    'windSpeed',
-  ], <String>[]),
   _SectionSpec(
     'snmp',
     <String>[
@@ -57,6 +58,18 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'trapIp',
     ],
     <String>['enable'],
+    options: <String, List<String>>{
+      'authType': <String>[
+        'None',
+        'MD5',
+        'SHA',
+        'SHA-224',
+        'SHA-256',
+        'SHA-384',
+        'SHA-512',
+      ],
+      'privType': <String>['None', 'DES', 'AES-128', 'AES-192', 'AES-256'],
+    },
   ),
   _SectionSpec(
     'tr069',
@@ -64,25 +77,12 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'url',
       'userName',
       'passwd',
-      'apn',
-      'tr069_auth_type',
-      'tr069_version',
       'connectionRequestPort',
       'linkUserName',
       'linkPasswd',
-      'caFile',
-      'caPwd',
       'noticeInterval',
-      'editDisabled',
-      'needCa',
     ],
-    <String>[
-      'enabled',
-      'acsAuthEnabled',
-      'cpeAuthEnabled',
-      'autoUpdate',
-      'noticeEnabled',
-    ],
+    <String>['enabled', 'acsAuthEnabled', 'cpeAuthEnabled', 'noticeEnabled'],
   ),
   _SectionSpec(
     'tr369',
@@ -92,7 +92,6 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'loginName',
       'loginPsw',
       'version',
-      'tr369_version',
       'transProto',
       'mtp',
       'publishTopic',
@@ -102,6 +101,13 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'endPointID',
     ],
     <String>['enabled'],
+    options: <String, List<String>>{
+      'mtp': <String>['MQTT', 'CoAP', 'STOMP', 'WebSocket'],
+      'version': <String>['3.1', '3.1.1', '5.0'],
+      'transProto': <String>['TCP/IP', 'TLS', 'WebSocket', 'WebSocketTLS'],
+      'publishTopicFormat': <String>['TOPIC', 'TOPIC-SN'],
+      'subscriTopicFormat': <String>['TOPIC', 'TOPIC-SN'],
+    },
   ),
   _SectionSpec(
     'portal',
@@ -116,7 +122,6 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'fragmentPath',
       'fragmentPing',
       'heartTime',
-      'whiteList',
     ],
     <String>['protalSw'],
   ),
@@ -124,36 +129,28 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
   _SectionSpec('linkDm', <String>['interval'], <String>['dmp']),
   _SectionSpec(
     'mqtt',
-    <String>[
-      'mqttIp',
-      'mqttPort',
-      'mqttUsername',
-      'mqttPassword',
-      'mqttPublishTopic',
-      'mqttSubscribeTopic',
-      'mqttPublishCount',
-    ],
-    <String>['mqttSw', 'mqttPublishSw', 'mqttSubscribeSw'],
+    <String>['mqttIp', 'mqttPort', 'mqttUsername', 'mqttPassword'],
+    <String>['mqttSw'],
   ),
   _SectionSpec(
     'ddns',
     <String>['service', 'hostname', 'username', 'password'],
     <String>['enable'],
+    options: <String, List<String>>{
+      'service': <String>['no-ip', 'changeip', 'dyndns', 'duckdns'],
+    },
   ),
   _SectionSpec(
     'sipAlg',
     <String>['sipPort', 'sipStartPort', 'sipEndPort'],
-    <String>['sipSwich', 'sipRedirectSwitch'],
+    <String>['sipSwich'],
   ),
   _SectionSpec(
     'vpnGeneric',
     <String>[
       'vpn_mode',
       'vpn_url',
-      'vpn_peer_ip',
-      'vpn_local_ip',
       'vpn_mtu',
-      'vpn_defualt',
       'username',
       'passwd',
       'presharedKey',
@@ -163,20 +160,23 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'lac_tunnel_name',
       'lac_challenge_pass',
     ],
-    <String>['vpn_switch', 'vpn_nat', 'lns_auth_enable', 'lac_auth_enable'],
+    <String>[
+      'vpn_switch',
+      'vpn_nat',
+      'lns_auth_enable',
+      'lac_auth_enable',
+      'vpn_defualt',
+      'lnsCheckup',
+      'IPSec',
+    ],
+    options: <String, List<String>>{
+      'vpn_mode': <String>['0', '1'],
+    },
   ),
   _SectionSpec(
     'gre',
-    <String>[
-      'greIpValue',
-      'peerIpValue',
-      'tunnel',
-      'url',
-      'workLevel',
-      'greDefaultGW',
-      'greStatus',
-    ],
-    <String>['greSwitch', 'greNatSwitch', 'l2tpv3Switch'],
+    <String>['greIpValue', 'peerIpValue', 'url'],
+    <String>['greSwitch'],
   ),
   _SectionSpec(
     'vxlan',
@@ -206,12 +206,19 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'ikeLifeTime',
       'ikeDpddelay',
       'ikeDpdtimeout',
-      'localId',
-      'peerId',
       'preshare',
-      'vpnMode',
     ],
-    <String>['ipsecSwitch', 'ikeDpdSwitch', 'vpnSwitch'],
+    <String>['ipsecSwitch', 'ikeDpdSwitch'],
+    options: <String, List<String>>{
+      'connectType': <String>['tunnel', 'transport'],
+      'ikeVersion': <String>['1', '2'],
+      'ikeEncrypt': <String>['des', '3des', 'aes128', 'aes192', 'aes256'],
+      'encrypt': <String>['des', '3des', 'aes128', 'aes192', 'aes256'],
+      'ikeDic': <String>['md5', 'sha1', 'sha256'],
+      'dic': <String>['md5', 'sha1', 'sha256'],
+      'ikeGroup': <String>['modp768', 'modp1024', 'modp1536', 'modp2048'],
+      'group': <String>['none', 'modp768', 'modp1024', 'modp1536', 'modp2048'],
+    },
   ),
   _SectionSpec(
     'voiceBasic',
@@ -235,21 +242,22 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'altProxyAddress',
       'altProxyPort',
       'altDomainPort',
-      'voipVersion',
     ],
-    <String>[
-      'volteSw',
-      'voipSw',
-      'proxySw',
-      'altServerSw',
-      'callWaitSw',
-      'voiceAutoSw',
-    ],
+    <String>['volteSw', 'voipSw', 'proxySw', 'altServerSw', 'voiceAutoSw'],
+    options: <String, List<String>>{
+      'voiceType': <String>['0', '1'],
+      'pdpType': <String>['IP', 'IPV6', 'IPV4V6'],
+    },
   ),
   _SectionSpec(
     'voiceAdvance',
-    <String>['dialDelay', 'hotLine', 'slicTxGain', 'slicRxGain'],
+    <String>['dialDelay', 'hotLine', 'slicTxGain', 'slicRxGain', 'digitRules'],
     <String>['digtiSw', 'polaritySw'],
+    options: <String, List<String>>{
+      'slicTxGain': <String>['-2', '-1', '0', '1', '2'],
+      'slicRxGain': <String>['-2', '-1', '0', '1', '2'],
+      'dialDelay': <String>['3', '4', '5', '6', '7', '8', '9', '10'],
+    },
   ),
   _SectionSpec(
     'voipAdvance',
@@ -283,6 +291,13 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'vadSw',
       'udpInfoSw',
     ],
+    options: <String, List<String>>{
+      'parckLabel': <String>['0', '1', '2'],
+      'dtmfMode': <String>['1', '0', '2', '9'],
+      'firstCompression': <String>['1', '0', '2'],
+      'secondCompression': <String>['1', '0', '2'],
+      'thridCompression': <String>['1', '0', '2'],
+    },
   ),
 ];
 
@@ -300,7 +315,9 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
       <String, Map<String, TextEditingController>>{};
   final Map<String, bool> _switchValues = <String, bool>{};
   final Map<String, GlobalKey> _sectionKeys = <String, GlobalKey>{};
-  bool _pciLockOn = false;
+  String _pciSwitch = '0';
+  bool _pciScanned = false;
+  String _antennaDirection = 'auto';
   String _pciLockMode = '0';
   List<String> _pci4gList = <String>[];
   List<String> _pci5gList = <String>[];
@@ -532,12 +549,37 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
               });
             }),
           for (final field in spec.fields) ...[
-            _textField(
-              controllers[field]!,
-              field,
-              enabled: !busy,
-              obscure: field.toLowerCase().contains('pass'),
-            ),
+            if (spec.options[field] != null)
+              DropdownButtonFormField<String>(
+                key: ValueKey<String>(
+                  '${spec.id}-$field-${controllers[field]!.text}',
+                ),
+                initialValue:
+                    spec.options[field]!.contains(controllers[field]!.text)
+                    ? controllers[field]!.text
+                    : spec.options[field]!.first,
+                decoration: InputDecoration(labelText: field),
+                items: spec.options[field]!.map((value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        if (value != null) {
+                          controllers[field]!.text = value;
+                        }
+                      },
+              )
+            else
+              _textField(
+                controllers[field]!,
+                field,
+                enabled: !busy,
+                obscure: field.toLowerCase().contains('pass'),
+              ),
             const SizedBox(height: 12),
           ],
           FilledButton.icon(
@@ -649,11 +691,277 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
         .toList();
   }
 
+  int _pciMaxNum(AdvanceState state) {
+    final value = int.tryParse(_rawStr(state.pciLock.maxNum));
+    if (value == null || value <= 0) {
+      return 10;
+    }
+    return value;
+  }
+
+  bool _validatePciValue(
+    BuildContext context,
+    AdvanceState state,
+    String value, {
+    required bool is5g,
+    int? excludeIndex,
+  }) {
+    final t = AppLocalizations.of(context)!;
+    if (!RegExp(r'^\d+$').hasMatch(value)) {
+      context.showError(message: t.invalidNumber);
+      return false;
+    }
+    final number = int.tryParse(value) ?? 0;
+    final int limit;
+    if (_pciLockMode == '1') {
+      limit = is5g ? 68719476735 : 268435455;
+    } else {
+      limit = is5g ? 1007 : 503;
+    }
+    if (number < 0 || number > limit) {
+      context.showError(message: t.invalidNumber);
+      return false;
+    }
+    final list = is5g ? _pci5gList : _pci4gList;
+    for (var i = 0; i < list.length; i++) {
+      if (i != excludeIndex && list[i] == value) {
+        context.showError(message: t.sameCellRecord);
+        return false;
+      }
+    }
+    if (excludeIndex == null && list.length >= _pciMaxNum(state)) {
+      context.showError(message: t.maxNumReached);
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _showPciEntryDialog(
+    BuildContext context, {
+    required bool is5g,
+    int? editIndex,
+  }) async {
+    final t = AppLocalizations.of(context)!;
+    final state = context.read<AdvanceBloc>().state;
+    final list = is5g ? _pci5gList : _pci4gList;
+    final controller = TextEditingController(
+      text: editIndex == null ? '' : list[editIndex],
+    );
+    String? errorText;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context2, setDialogState) {
+            return AlertDialog(
+              title: Text(editIndex == null ? t.add : t.edit),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  TextField(
+                    controller: controller,
+                    keyboardType: TextInputType.number,
+                    maxLength: 20,
+                    decoration: InputDecoration(
+                      labelText: is5g ? '5G PCI/ECI' : '4G PCI/ECI',
+                    ),
+                  ),
+                  if (errorText != null) ...<Widget>[
+                    const SizedBox(height: 8),
+                    Text(
+                      errorText!,
+                      style: TextStyle(
+                        color: Theme.of(context2).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () {
+                    dialogContext.navigatorPop();
+                  },
+                  child: Text(t.cancel),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final value = controller.text.trim();
+                    // Validate against a scratch check mirroring the
+                    // snackbar messages used by _validatePciValue.
+                    var valid = true;
+                    final number = int.tryParse(value);
+                    final int limit;
+                    if (_pciLockMode == '1') {
+                      limit = is5g ? 68719476735 : 268435455;
+                    } else {
+                      limit = is5g ? 1007 : 503;
+                    }
+                    String? error;
+                    if (number == null || number < 0 || number > limit) {
+                      error = t.invalidNumber;
+                      valid = false;
+                    } else {
+                      var duplicate = false;
+                      for (var i = 0; i < list.length; i++) {
+                        if (i != editIndex && list[i] == value) {
+                          duplicate = true;
+                        }
+                      }
+                      if (duplicate) {
+                        error = t.sameCellRecord;
+                        valid = false;
+                      } else if (editIndex == null &&
+                          list.length >= _pciMaxNum(state)) {
+                        error = t.maxNumReached;
+                        valid = false;
+                      }
+                    }
+                    if (!valid) {
+                      setDialogState(() {
+                        errorText = error;
+                      });
+                      return;
+                    }
+                    setState(() {
+                      if (editIndex == null) {
+                        list.add(value);
+                      } else {
+                        list[editIndex] = value;
+                      }
+                    });
+                    dialogContext.navigatorPop();
+                  },
+                  child: Text(t.confirm),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    controller.dispose();
+  }
+
+  Widget _pciListSection(
+    BuildContext context,
+    AppLocalizations t, {
+    required String label,
+    required bool is5g,
+    required bool busy,
+  }) {
+    final list = is5g ? _pci5gList : _pci4gList;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+            ),
+            TextButton.icon(
+              onPressed: busy
+                  ? null
+                  : () {
+                      _showPciEntryDialog(context, is5g: is5g);
+                    },
+              icon: const Icon(Icons.add),
+              label: Text(t.add),
+            ),
+          ],
+        ),
+        if (list.isEmpty)
+          Text(t.noData)
+        else
+          for (var i = 0; i < list.length; i++)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              title: Text(list[i]),
+              trailing: Wrap(
+                spacing: 4,
+                children: <Widget>[
+                  IconButton(
+                    tooltip: t.edit,
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: busy
+                        ? null
+                        : () {
+                            _showPciEntryDialog(
+                              context,
+                              is5g: is5g,
+                              editIndex: i,
+                            );
+                          },
+                  ),
+                  IconButton(
+                    tooltip: t.delete,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            final confirmed = await showDialog<bool>(
+                              context: context,
+                              builder: (dialogContext) {
+                                return AlertDialog(
+                                  title: Text(t.delete),
+                                  content: Text(t.deleteMessageConfirm),
+                                  actions: <Widget>[
+                                    TextButton(
+                                      onPressed: () {
+                                        dialogContext.navigatorPop(false);
+                                      },
+                                      child: Text(t.cancel),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () {
+                                        dialogContext.navigatorPop(true);
+                                      },
+                                      child: Text(t.confirm),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                            if (confirmed == true && context.mounted) {
+                              setState(() {
+                                list.removeAt(i);
+                              });
+                            }
+                          },
+                  ),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+
+  String _antennaLabel(AppLocalizations t, String value) {
+    if (value == 'auto') {
+      return t.antennaAuto;
+    }
+    if (value == 'all') {
+      return t.antennaAll;
+    }
+    if (value == 'front') {
+      return t.antennaFront;
+    }
+    if (value == 'back') {
+      return t.antennaBack;
+    }
+    return value.toUpperCase();
+  }
+
   void _seedFromState(AdvanceState state) {
     if (_seeded || state.loading) {
       return;
     }
-    _pciLockOn = _isOn(state.pciLock.pciSwitch);
+    final pciSwitch = _rawStr(state.pciLock.pciSwitch);
+    _pciSwitch = <String>['0', '1', '2'].contains(pciSwitch) ? pciSwitch : '0';
+    final manual = _rawStr(state.antenna.manualStatus);
+    _antennaDirection = manual.isEmpty ? 'auto' : manual;
     _pciLockMode = _rawStr(state.pciLock.lockMode).isEmpty
         ? '0'
         : _rawStr(state.pciLock.lockMode);
@@ -747,115 +1055,184 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                 subtitle: t.currentSettings,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _switchTile('pciSwitch', _pciLockOn, busy, (value) {
-                      setState(() {
-                        _pciLockOn = value;
-                      });
-                    }),
-                    InfoRow(label: 'lockMode', value: _txt(_pciLockMode)),
-                    const SizedBox(height: 8),
-                    Text('4G: ', style: Theme.of(context).textTheme.titleSmall),
-                    if (_pci4gList.isEmpty)
-                      Text(t.noData)
-                    else
-                      for (var i = 0; i < _pci4gList.length; i++)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(_pci4gList[i]),
-                          trailing: IconButton(
-                            tooltip: t.delete,
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: busy
-                                ? null
-                                : () {
-                                    setState(() {
-                                      _pci4gList.removeAt(i);
-                                    });
-                                  },
-                          ),
+                  children: <Widget>[
+                    SegmentedButton<String>(
+                      segments: <ButtonSegment<String>>[
+                        ButtonSegment<String>(
+                          value: '0',
+                          label: Text(t.pciOff),
                         ),
-                    const SizedBox(height: 8),
-                    Text('5G: ', style: Theme.of(context).textTheme.titleSmall),
-                    if (_pci5gList.isEmpty)
-                      Text(t.noData)
-                    else
-                      for (var i = 0; i < _pci5gList.length; i++)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(_pci5gList[i]),
-                          trailing: IconButton(
-                            tooltip: t.delete,
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: busy
-                                ? null
-                                : () {
-                                    setState(() {
-                                      _pci5gList.removeAt(i);
-                                    });
-                                  },
-                          ),
+                        ButtonSegment<String>(
+                          value: '1',
+                          label: Text(t.pciAutoLock),
                         ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: busy
+                        ButtonSegment<String>(
+                          value: '2',
+                          label: Text(t.pciManualLock),
+                        ),
+                      ],
+                      selected: <String>{_pciSwitch},
+                      onSelectionChanged: busy
                           ? null
-                          : () {
-                              context.read<AdvanceBloc>().add(
-                                const PciScanRequested(),
-                              );
+                          : (selection) {
+                              setState(() {
+                                _pciSwitch = selection.first;
+                              });
                             },
-                      icon: const Icon(Icons.radar),
-                      label: Text(t.scanPci),
                     ),
-                    if (state.pciScan.isNotEmpty) ...[
+                    if (_pciSwitch != '0') ...<Widget>[
                       const SizedBox(height: 12),
-                      Text(
-                        t.pciScanTitle,
-                        style: Theme.of(context).textTheme.titleSmall,
+                      DropdownButtonFormField<String>(
+                        key: ValueKey<String>(_pciLockMode),
+                        initialValue: _pciLockMode,
+                        decoration: InputDecoration(labelText: t.pciLockMode),
+                        items: <DropdownMenuItem<String>>[
+                          DropdownMenuItem<String>(
+                            value: '0',
+                            child: Text(t.pciModeEcgi),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: '1',
+                            child: Text(t.pciModeEci),
+                          ),
+                        ],
+                        onChanged: busy
+                            ? null
+                            : (value) {
+                                if (value == null || value == _pciLockMode) {
+                                  return;
+                                }
+                                setState(() {
+                                  _pciLockMode = value;
+                                });
+                                context.read<AdvanceBloc>().add(
+                                  PciLockModeApplied(value),
+                                );
+                              },
                       ),
-                      for (final pci in _splitCsv(state.pciScan.pcid4g))
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text('4G PCI $pci'),
-                          trailing: TextButton(
-                            onPressed: busy
-                                ? null
-                                : () {
-                                    setState(() {
-                                      if (!_pci4gList.contains(pci)) {
-                                        _pci4gList.add(pci);
-                                      }
-                                    });
-                                  },
-                            child: Text(t.addToLockList),
-                          ),
+                      const SizedBox(height: 12),
+                      _pciListSection(
+                        context,
+                        t,
+                        label: '4G: ',
+                        is5g: false,
+                        busy: busy,
+                      ),
+                      const SizedBox(height: 8),
+                      _pciListSection(
+                        context,
+                        t,
+                        label: '5G: ',
+                        is5g: true,
+                        busy: busy,
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: busy
+                            ? null
+                            : () {
+                                setState(() {
+                                  _pciScanned = true;
+                                });
+                                context.read<AdvanceBloc>().add(
+                                  const PciScanRequested(),
+                                );
+                              },
+                        icon: const Icon(Icons.radar),
+                        label: Text(t.scanNeighborhood),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: busy
+                            ? null
+                            : () {
+                                setState(() {
+                                  _pciScanned = true;
+                                });
+                                context.read<AdvanceBloc>().add(
+                                  const PciScanRequested(scanAll: true),
+                                );
+                              },
+                        icon: const Icon(Icons.wifi_find_outlined),
+                        label: Text(t.scanAllCells),
+                      ),
+                      if (_pciScanned) ...<Widget>[
+                        const SizedBox(height: 12),
+                        Text(
+                          t.pciScanTitle,
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
-                      for (final pci in _splitCsv(state.pciScan.pcid5g))
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text('5G PCI $pci'),
-                          trailing: TextButton(
-                            onPressed: busy
-                                ? null
-                                : () {
-                                    setState(() {
-                                      if (!_pci5gList.contains(pci)) {
-                                        _pci5gList.add(pci);
-                                      }
-                                    });
-                                  },
-                            child: Text(t.addToLockList),
-                          ),
-                        ),
+                        if (state.pciScan.cells4g.isEmpty &&
+                            state.pciScan.cells5g.isEmpty)
+                          Text(t.noCellData)
+                        else ...<Widget>[
+                          for (final cell in state.pciScan.cells4g)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                              title: Text(
+                                'PCI ${_txt(cell.pci)} • RSRP ${_txt(cell.rsrp)} • EARFCN ${_txt(cell.earfcn)}',
+                              ),
+                              subtitle: Text('ECI ${_txt(cell.cellId)}'),
+                              trailing: TextButton(
+                                onPressed: busy
+                                    ? null
+                                    : () {
+                                        final value = _pciLockMode == '1'
+                                            ? cell.cellId
+                                            : cell.pci;
+                                        if (_validatePciValue(
+                                          context,
+                                          state,
+                                          value,
+                                          is5g: false,
+                                        )) {
+                                          setState(() {
+                                            _pci4gList.add(value);
+                                          });
+                                        }
+                                      },
+                                child: Text(t.addToLockList),
+                              ),
+                            ),
+                          for (final cell in state.pciScan.cells5g)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                              title: Text(
+                                'PCI ${_txt(cell.pci)} • RSRP ${_txt(cell.rsrp)} • EARFCN ${_txt(cell.earfcn)}',
+                              ),
+                              subtitle: Text('NCI ${_txt(cell.cellId)}'),
+                              trailing: TextButton(
+                                onPressed: busy
+                                    ? null
+                                    : () {
+                                        final value = _pciLockMode == '1'
+                                            ? cell.cellId
+                                            : cell.pci;
+                                        if (_validatePciValue(
+                                          context,
+                                          state,
+                                          value,
+                                          is5g: true,
+                                        )) {
+                                          setState(() {
+                                            _pci5gList.add(value);
+                                          });
+                                        }
+                                      },
+                                child: Text(t.addToLockList),
+                              ),
+                            ),
+                        ],
+                      ],
                     ],
                     const SizedBox(height: 12),
                     _applyButton(busy, () {
                       context.read<AdvanceBloc>().add(
                         PciLockApplied(
                           state.pciLock.copyWith(
-                            pciSwitch: _pciLockOn ? '1' : '0',
-                            lockMode: _pciLockMode,
+                            pciSwitch: _pciSwitch,
                             pci4gList: _pci4gList.join(','),
                             pci5gList: _pci5gList.join(','),
                           ),
@@ -869,7 +1246,8 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                 key: _keyFor('antenna'),
                 title: t.antennaStatusTitle,
                 child: Column(
-                  children: [
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
                     InfoRow(
                       label: 'antenna_status',
                       value: _txt(state.antenna.antennaStatus),
@@ -878,14 +1256,50 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                       label: 'manual_status',
                       value: _txt(state.antenna.manualStatus),
                     ),
-                    InfoRow(
-                      label: 'antennaMode',
-                      value: _txt(state.antenna.antennaMode),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey<String>(_antennaDirection),
+                      initialValue: _antennaDirection,
+                      decoration: InputDecoration(
+                        labelText: t.antennaDirection,
+                      ),
+                      items:
+                          <String>[
+                            'auto',
+                            'all',
+                            'front',
+                            'back',
+                            '36all 45all',
+                            '36all 45A',
+                            '36all 45B',
+                            '36A 45all',
+                            '36A 45A',
+                            '36B 45all',
+                            '36B 45A',
+                            '36B 45B',
+                          ].map((value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(_antennaLabel(t, value)),
+                            );
+                          }).toList(),
+                      onChanged: busy
+                          ? null
+                          : (value) {
+                              if (value == null) {
+                                return;
+                              }
+                              setState(() {
+                                _antennaDirection = value;
+                              });
+                            },
                     ),
-                    InfoRow(
-                      label: 'antennaSw',
-                      value: _txt(state.antenna.antennaSw),
-                    ),
+                    const SizedBox(height: 12),
+                    _applyButton(busy, () {
+                      context.read<AdvanceBloc>().add(
+                        AntennaDirectionApplied(_antennaDirection),
+                      );
+                    }),
                   ],
                 ),
               ),

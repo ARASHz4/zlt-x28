@@ -34,6 +34,12 @@ class AdvanceState extends Equatable {
     required this.antenna,
     required this.ipsecStatus,
     required this.pciScan,
+    required this.sliceConfig,
+    required this.esimInfo,
+    required this.esimUrlSetting,
+    required this.meshSetting,
+    required this.vpnOnlyOne,
+    required this.l2tpv3Status,
     this.errorMessage,
     this.successMessage,
   });
@@ -71,6 +77,12 @@ class AdvanceState extends Equatable {
       antenna = const AntennaStatus(),
       ipsecStatus = const IpsecStatus(<String, dynamic>{}),
       pciScan = const PciScan(),
+      sliceConfig = const SliceConfig(),
+      esimInfo = const EsimInfo(),
+      esimUrlSetting = const EsimUrlSetting(),
+      meshSetting = const MeshSetting(),
+      vpnOnlyOne = const VpnOnlyOne(),
+      l2tpv3Status = '',
       errorMessage = null,
       successMessage = null;
 
@@ -104,6 +116,12 @@ class AdvanceState extends Equatable {
   final AntennaStatus antenna;
   final IpsecStatus ipsecStatus;
   final PciScan pciScan;
+  final SliceConfig sliceConfig;
+  final EsimInfo esimInfo;
+  final EsimUrlSetting esimUrlSetting;
+  final MeshSetting meshSetting;
+  final VpnOnlyOne vpnOnlyOne;
+  final String l2tpv3Status;
   final bool loading;
   final bool actionLoading;
   final String? errorMessage;
@@ -142,6 +160,12 @@ class AdvanceState extends Equatable {
     AntennaStatus? antenna,
     IpsecStatus? ipsecStatus,
     PciScan? pciScan,
+    SliceConfig? sliceConfig,
+    EsimInfo? esimInfo,
+    EsimUrlSetting? esimUrlSetting,
+    MeshSetting? meshSetting,
+    VpnOnlyOne? vpnOnlyOne,
+    String? l2tpv3Status,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -180,6 +204,12 @@ class AdvanceState extends Equatable {
       antenna: antenna ?? this.antenna,
       ipsecStatus: ipsecStatus ?? this.ipsecStatus,
       pciScan: pciScan ?? this.pciScan,
+      sliceConfig: sliceConfig ?? this.sliceConfig,
+      esimInfo: esimInfo ?? this.esimInfo,
+      esimUrlSetting: esimUrlSetting ?? this.esimUrlSetting,
+      meshSetting: meshSetting ?? this.meshSetting,
+      vpnOnlyOne: vpnOnlyOne ?? this.vpnOnlyOne,
+      l2tpv3Status: l2tpv3Status ?? this.l2tpv3Status,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage: clearMessage
           ? null
@@ -222,6 +252,12 @@ class AdvanceState extends Equatable {
       antenna,
       ipsecStatus,
       pciScan,
+      sliceConfig,
+      esimInfo,
+      esimUrlSetting,
+      meshSetting,
+      vpnOnlyOne,
+      l2tpv3Status,
       errorMessage ?? '',
       successMessage ?? '',
     ];

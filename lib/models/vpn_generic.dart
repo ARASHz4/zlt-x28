@@ -20,6 +20,8 @@ class VpnGeneric {
     this.vpnNat,
     this.lnsAuthEnable,
     this.lacAuthEnable,
+    this.lnsCheckup,
+    this.ipSec,
   });
 
   final String? vpnMode;
@@ -42,6 +44,8 @@ class VpnGeneric {
   final bool? vpnNat;
   final bool? lnsAuthEnable;
   final bool? lacAuthEnable;
+  final bool? lnsCheckup;
+  final bool? ipSec;
 
   static bool _on(dynamic value) {
     if (value == true || value == 1) {
@@ -77,6 +81,8 @@ class VpnGeneric {
       lacAuthEnable: json['lac_auth_enable'] == null
           ? null
           : _on(json['lac_auth_enable']),
+      lnsCheckup: json['lnsCheckup'] == null ? null : _on(json['lnsCheckup']),
+      ipSec: json['IPSec'] == null ? null : _on(json['IPSec']),
     );
   }
 
@@ -142,6 +148,12 @@ class VpnGeneric {
     if (lacAuthEnable != null) {
       result['lac_auth_enable'] = lacAuthEnable == true ? '1' : '0';
     }
+    if (lnsCheckup != null) {
+      result['lnsCheckup'] = lnsCheckup == true ? '1' : '0';
+    }
+    if (ipSec != null) {
+      result['IPSec'] = ipSec == true ? '1' : '0';
+    }
     return result;
   }
 
@@ -166,6 +178,8 @@ class VpnGeneric {
     bool? vpnNat,
     bool? lnsAuthEnable,
     bool? lacAuthEnable,
+    bool? lnsCheckup,
+    bool? ipSec,
   }) {
     return VpnGeneric(
       vpnMode: vpnMode ?? this.vpnMode,
@@ -188,6 +202,8 @@ class VpnGeneric {
       vpnNat: vpnNat ?? this.vpnNat,
       lnsAuthEnable: lnsAuthEnable ?? this.lnsAuthEnable,
       lacAuthEnable: lacAuthEnable ?? this.lacAuthEnable,
+      lnsCheckup: lnsCheckup ?? this.lnsCheckup,
+      ipSec: ipSec ?? this.ipSec,
     );
   }
 }

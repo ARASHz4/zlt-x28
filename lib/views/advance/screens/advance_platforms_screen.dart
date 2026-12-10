@@ -13,6 +13,8 @@ import 'package:zlt_x28/models/portal.dart';
 import 'package:zlt_x28/models/telecom_dm.dart';
 import 'package:zlt_x28/models/link_dm.dart';
 import 'package:zlt_x28/models/mqtt.dart';
+import 'package:zlt_x28/models/slice_config.dart';
+import 'package:zlt_x28/models/mesh_setting.dart';
 import 'package:zlt_x28/models/ddns.dart';
 import 'package:zlt_x28/models/sip_alg.dart';
 import 'package:zlt_x28/models/vpn_generic.dart';
@@ -24,11 +26,17 @@ import 'package:zlt_x28/models/voice_advance.dart';
 import 'package:zlt_x28/models/voip_advance.dart';
 
 class _SectionSpec {
-  const _SectionSpec(this.id, this.fields, this.switchKeys);
+  const _SectionSpec(
+    this.id,
+    this.fields,
+    this.switchKeys, {
+    this.options = const <String, List<String>>{},
+  });
 
   final String id;
   final List<String> fields;
   final List<String> switchKeys;
+  final Map<String, List<String>> options;
 }
 
 const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
@@ -37,11 +45,6 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
     'nrSwitch',
     'srs_sw',
   ]),
-  _SectionSpec('warmControl', <String>[
-    'fanSpeedStatus',
-    'warmSwitch',
-    'windSpeed',
-  ], <String>[]),
   _SectionSpec(
     'snmp',
     <String>[
@@ -57,6 +60,18 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'trapIp',
     ],
     <String>['enable'],
+    options: <String, List<String>>{
+      'authType': <String>[
+        'None',
+        'MD5',
+        'SHA',
+        'SHA-224',
+        'SHA-256',
+        'SHA-384',
+        'SHA-512',
+      ],
+      'privType': <String>['None', 'DES', 'AES-128', 'AES-192', 'AES-256'],
+    },
   ),
   _SectionSpec(
     'tr069',
@@ -64,25 +79,12 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'url',
       'userName',
       'passwd',
-      'apn',
-      'tr069_auth_type',
-      'tr069_version',
       'connectionRequestPort',
       'linkUserName',
       'linkPasswd',
-      'caFile',
-      'caPwd',
       'noticeInterval',
-      'editDisabled',
-      'needCa',
     ],
-    <String>[
-      'enabled',
-      'acsAuthEnabled',
-      'cpeAuthEnabled',
-      'autoUpdate',
-      'noticeEnabled',
-    ],
+    <String>['enabled', 'acsAuthEnabled', 'cpeAuthEnabled', 'noticeEnabled'],
   ),
   _SectionSpec(
     'tr369',
@@ -92,7 +94,6 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'loginName',
       'loginPsw',
       'version',
-      'tr369_version',
       'transProto',
       'mtp',
       'publishTopic',
@@ -102,6 +103,13 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'endPointID',
     ],
     <String>['enabled'],
+    options: <String, List<String>>{
+      'mtp': <String>['MQTT', 'CoAP', 'STOMP', 'WebSocket'],
+      'version': <String>['3.1', '3.1.1', '5.0'],
+      'transProto': <String>['TCP/IP', 'TLS', 'WebSocket', 'WebSocketTLS'],
+      'publishTopicFormat': <String>['TOPIC', 'TOPIC-SN'],
+      'subscriTopicFormat': <String>['TOPIC', 'TOPIC-SN'],
+    },
   ),
   _SectionSpec(
     'portal',
@@ -116,7 +124,6 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'fragmentPath',
       'fragmentPing',
       'heartTime',
-      'whiteList',
     ],
     <String>['protalSw'],
   ),
@@ -124,36 +131,28 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
   _SectionSpec('linkDm', <String>['interval'], <String>['dmp']),
   _SectionSpec(
     'mqtt',
-    <String>[
-      'mqttIp',
-      'mqttPort',
-      'mqttUsername',
-      'mqttPassword',
-      'mqttPublishTopic',
-      'mqttSubscribeTopic',
-      'mqttPublishCount',
-    ],
-    <String>['mqttSw', 'mqttPublishSw', 'mqttSubscribeSw'],
+    <String>['mqttIp', 'mqttPort', 'mqttUsername', 'mqttPassword'],
+    <String>['mqttSw'],
   ),
   _SectionSpec(
     'ddns',
     <String>['service', 'hostname', 'username', 'password'],
     <String>['enable'],
+    options: <String, List<String>>{
+      'service': <String>['no-ip', 'changeip', 'dyndns', 'duckdns'],
+    },
   ),
   _SectionSpec(
     'sipAlg',
     <String>['sipPort', 'sipStartPort', 'sipEndPort'],
-    <String>['sipSwich', 'sipRedirectSwitch'],
+    <String>['sipSwich'],
   ),
   _SectionSpec(
     'vpnGeneric',
     <String>[
       'vpn_mode',
       'vpn_url',
-      'vpn_peer_ip',
-      'vpn_local_ip',
       'vpn_mtu',
-      'vpn_defualt',
       'username',
       'passwd',
       'presharedKey',
@@ -163,20 +162,23 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'lac_tunnel_name',
       'lac_challenge_pass',
     ],
-    <String>['vpn_switch', 'vpn_nat', 'lns_auth_enable', 'lac_auth_enable'],
+    <String>[
+      'vpn_switch',
+      'vpn_nat',
+      'lns_auth_enable',
+      'lac_auth_enable',
+      'vpn_defualt',
+      'lnsCheckup',
+      'IPSec',
+    ],
+    options: <String, List<String>>{
+      'vpn_mode': <String>['0', '1'],
+    },
   ),
   _SectionSpec(
     'gre',
-    <String>[
-      'greIpValue',
-      'peerIpValue',
-      'tunnel',
-      'url',
-      'workLevel',
-      'greDefaultGW',
-      'greStatus',
-    ],
-    <String>['greSwitch', 'greNatSwitch', 'l2tpv3Switch'],
+    <String>['greIpValue', 'peerIpValue', 'url'],
+    <String>['greSwitch'],
   ),
   _SectionSpec(
     'vxlan',
@@ -206,12 +208,19 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'ikeLifeTime',
       'ikeDpddelay',
       'ikeDpdtimeout',
-      'localId',
-      'peerId',
       'preshare',
-      'vpnMode',
     ],
-    <String>['ipsecSwitch', 'ikeDpdSwitch', 'vpnSwitch'],
+    <String>['ipsecSwitch', 'ikeDpdSwitch'],
+    options: <String, List<String>>{
+      'connectType': <String>['tunnel', 'transport'],
+      'ikeVersion': <String>['1', '2'],
+      'ikeEncrypt': <String>['des', '3des', 'aes128', 'aes192', 'aes256'],
+      'encrypt': <String>['des', '3des', 'aes128', 'aes192', 'aes256'],
+      'ikeDic': <String>['md5', 'sha1', 'sha256'],
+      'dic': <String>['md5', 'sha1', 'sha256'],
+      'ikeGroup': <String>['modp768', 'modp1024', 'modp1536', 'modp2048'],
+      'group': <String>['none', 'modp768', 'modp1024', 'modp1536', 'modp2048'],
+    },
   ),
   _SectionSpec(
     'voiceBasic',
@@ -235,21 +244,22 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'altProxyAddress',
       'altProxyPort',
       'altDomainPort',
-      'voipVersion',
     ],
-    <String>[
-      'volteSw',
-      'voipSw',
-      'proxySw',
-      'altServerSw',
-      'callWaitSw',
-      'voiceAutoSw',
-    ],
+    <String>['volteSw', 'voipSw', 'proxySw', 'altServerSw', 'voiceAutoSw'],
+    options: <String, List<String>>{
+      'voiceType': <String>['0', '1'],
+      'pdpType': <String>['IP', 'IPV6', 'IPV4V6'],
+    },
   ),
   _SectionSpec(
     'voiceAdvance',
-    <String>['dialDelay', 'hotLine', 'slicTxGain', 'slicRxGain'],
+    <String>['dialDelay', 'hotLine', 'slicTxGain', 'slicRxGain', 'digitRules'],
     <String>['digtiSw', 'polaritySw'],
+    options: <String, List<String>>{
+      'slicTxGain': <String>['-2', '-1', '0', '1', '2'],
+      'slicRxGain': <String>['-2', '-1', '0', '1', '2'],
+      'dialDelay': <String>['3', '4', '5', '6', '7', '8', '9', '10'],
+    },
   ),
   _SectionSpec(
     'voipAdvance',
@@ -283,6 +293,13 @@ const List<_SectionSpec> _genericSpecs = <_SectionSpec>[
       'vadSw',
       'udpInfoSw',
     ],
+    options: <String, List<String>>{
+      'parckLabel': <String>['0', '1', '2'],
+      'dtmfMode': <String>['1', '0', '2', '9'],
+      'firstCompression': <String>['1', '0', '2'],
+      'secondCompression': <String>['1', '0', '2'],
+      'thridCompression': <String>['1', '0', '2'],
+    },
   ),
 ];
 
@@ -302,6 +319,16 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
   final Map<String, GlobalKey> _sectionKeys = <String, GlobalKey>{};
   bool _oneNetOn = false;
   bool _dmOn = false;
+  bool _sliceOn = false;
+  final TextEditingController _sliceDnnController = TextEditingController();
+  final TextEditingController _sliceAppIdController = TextEditingController();
+  final TextEditingController _sliceFqdnController = TextEditingController();
+  final TextEditingController _sliceIpController = TextEditingController();
+  final TextEditingController _slicePortController = TextEditingController();
+  final TextEditingController _sliceProIdController = TextEditingController();
+  bool _meshOn = false;
+  String _meshRole = '0';
+  final TextEditingController _esimUrlController = TextEditingController();
   bool _seeded = false;
 
   @override
@@ -311,6 +338,13 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
         controller.dispose();
       }
     }
+    _sliceDnnController.dispose();
+    _sliceAppIdController.dispose();
+    _sliceFqdnController.dispose();
+    _sliceIpController.dispose();
+    _slicePortController.dispose();
+    _sliceProIdController.dispose();
+    _esimUrlController.dispose();
     super.dispose();
   }
 
@@ -319,6 +353,11 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
       return '';
     }
     return value.toString().trim();
+  }
+
+  String _txt(dynamic value) {
+    final text = _rawStr(value);
+    return text.isEmpty ? '-' : text;
   }
 
   bool _isOn(dynamic value) {
@@ -519,12 +558,37 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
               });
             }),
           for (final field in spec.fields) ...[
-            _textField(
-              controllers[field]!,
-              field,
-              enabled: !busy,
-              obscure: field.toLowerCase().contains('pass'),
-            ),
+            if (spec.options[field] != null)
+              DropdownButtonFormField<String>(
+                key: ValueKey<String>(
+                  '${spec.id}-$field-${controllers[field]!.text}',
+                ),
+                initialValue:
+                    spec.options[field]!.contains(controllers[field]!.text)
+                    ? controllers[field]!.text
+                    : spec.options[field]!.first,
+                decoration: InputDecoration(labelText: field),
+                items: spec.options[field]!.map((value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        if (value != null) {
+                          controllers[field]!.text = value;
+                        }
+                      },
+              )
+            else
+              _textField(
+                controllers[field]!,
+                field,
+                enabled: !busy,
+                obscure: field.toLowerCase().contains('pass'),
+              ),
             const SizedBox(height: 12),
           ],
           FilledButton.icon(
@@ -626,6 +690,17 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
     }
     _oneNetOn = _isOn(state.oneNet.onenet);
     _dmOn = _isOn(state.dmPlatform.dm);
+    _sliceOn = state.sliceConfig.sliceSw ?? false;
+    _sliceDnnController.text = _rawStr(state.sliceConfig.sliceDnn);
+    _sliceAppIdController.text = _rawStr(state.sliceConfig.sliceAppid);
+    _sliceFqdnController.text = _rawStr(state.sliceConfig.sliceFqdn);
+    _sliceIpController.text = _rawStr(state.sliceConfig.ip);
+    _slicePortController.text = _rawStr(state.sliceConfig.port);
+    _sliceProIdController.text = _rawStr(state.sliceConfig.proid);
+    _meshOn = state.meshSetting.meshSwitch ?? false;
+    _esimUrlController.text = _rawStr(state.esimUrlSetting.esimUrl);
+    final role = _rawStr(state.meshSetting.meshRole);
+    _meshRole = <String>['0', '1', '2'].contains(role) ? role : '0';
     for (final section in _controllers.values) {
       for (final controller in section.values) {
         controller.dispose();
@@ -660,6 +735,10 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
         }
         if (state.successMessage == 'saved') {
           context.showSnackBar(message: t.saved);
+          _seeded = false;
+        }
+        if (state.successMessage == 'esim_done') {
+          context.showSnackBar(message: t.esimDone);
           _seeded = false;
         }
         if (!state.loading) {
@@ -746,6 +825,276 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
                 onApply: () {
                   _applyGeneric(context, 'mqtt', state);
                 },
+              ),
+              SectionCard(
+                title: t.sliceSettings,
+                subtitle: t.currentSettings,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _switchTile(t.enabled, _sliceOn, busy, (value) {
+                      setState(() {
+                        _sliceOn = value;
+                      });
+                    }),
+                    if (_sliceOn) ...<Widget>[
+                      _textField(
+                        _sliceDnnController,
+                        t.sliceDnn,
+                        enabled: !busy,
+                      ),
+                      const SizedBox(height: 12),
+                      _textField(
+                        _sliceAppIdController,
+                        t.sliceAppId,
+                        enabled: !busy,
+                      ),
+                      const SizedBox(height: 12),
+                      _textField(
+                        _sliceFqdnController,
+                        t.sliceFqdn,
+                        enabled: !busy,
+                      ),
+                      const SizedBox(height: 12),
+                      _textField(
+                        _sliceIpController,
+                        t.ipAddress,
+                        enabled: !busy,
+                      ),
+                      const SizedBox(height: 12),
+                      _textField(
+                        _slicePortController,
+                        t.portLabel,
+                        enabled: !busy,
+                      ),
+                      const SizedBox(height: 12),
+                      _textField(
+                        _sliceProIdController,
+                        t.protocolIdLabel,
+                        enabled: !busy,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    _applyButton(busy, () {
+                      if (_sliceOn) {
+                        final dnn = _sliceDnnController.text.trim();
+                        final appId = _sliceAppIdController.text.trim();
+                        final fqdn = _sliceFqdnController.text.trim();
+                        final ip = _sliceIpController.text.trim();
+                        final port = int.tryParse(
+                          _slicePortController.text.trim(),
+                        );
+                        final proId = int.tryParse(
+                          _sliceProIdController.text.trim(),
+                        );
+                        if (dnn.isEmpty && appId.isEmpty && fqdn.isEmpty) {
+                          context.showError(message: t.sliceOneRequired);
+                          return;
+                        }
+                        if (ip.isEmpty ||
+                            port == null ||
+                            port < 1 ||
+                            port > 65535 ||
+                            proId == null ||
+                            proId < 0 ||
+                            proId > 255) {
+                          context.showError(message: t.invalidNumber);
+                          return;
+                        }
+                      }
+                      context.read<AdvanceBloc>().add(
+                        SliceApplied(
+                          SliceConfig(
+                            sliceSw: _sliceOn,
+                            sliceDnn: _sliceDnnController.text.trim(),
+                            sliceAppid: _sliceAppIdController.text.trim(),
+                            sliceFqdn: _sliceFqdnController.text.trim(),
+                            ip: _sliceIpController.text.trim(),
+                            port: _slicePortController.text.trim(),
+                            proid: _sliceProIdController.text.trim(),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+              SectionCard(
+                title: t.meshSettings,
+                subtitle: t.currentSettings,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    InfoRow(
+                      label: t.meshCurMode,
+                      value: _rawStr(state.meshSetting.curMode) == '1'
+                          ? t.meshControllerMode
+                          : _rawStr(state.meshSetting.curMode) == '2'
+                          ? t.meshAgentMode
+                          : t.meshInit,
+                    ),
+                    _switchTile(t.meshSettings, _meshOn, busy, (value) {
+                      setState(() {
+                        _meshOn = value;
+                      });
+                    }),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey<String>(_meshRole),
+                      initialValue: _meshRole,
+                      decoration: InputDecoration(labelText: t.meshRole),
+                      items: <DropdownMenuItem<String>>[
+                        DropdownMenuItem<String>(
+                          value: '0',
+                          child: Text(t.meshAuto),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '1',
+                          child: Text(t.meshController),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: '2',
+                          child: Text(t.meshAgent),
+                        ),
+                      ],
+                      onChanged: busy
+                          ? null
+                          : (value) {
+                              if (value == null) {
+                                return;
+                              }
+                              setState(() {
+                                _meshRole = value;
+                              });
+                            },
+                    ),
+                    const SizedBox(height: 12),
+                    _applyButton(busy, () {
+                      context.read<AdvanceBloc>().add(
+                        MeshApplied(
+                          MeshSetting(meshSwitch: _meshOn, meshRole: _meshRole),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+              SectionCard(
+                title: t.esimTitle,
+                subtitle: t.currentSettings,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    InfoRow(
+                      label: t.esimStatusLabel,
+                      value: _rawStr(state.esimInfo.e).isEmpty
+                          ? t.esimEmpty
+                          : _rawStr(state.esimInfo.esimStatus) == '1'
+                          ? t.esimProfileYes
+                          : t.esimProfileNo,
+                    ),
+                    InfoRow(
+                      label: 'vendor',
+                      value: _txt(state.esimInfo.vendor),
+                    ),
+                    InfoRow(
+                      label: t.esimSdk,
+                      value: _txt(state.esimInfo.esimSdkVersion),
+                    ),
+                    InfoRow(
+                      label: t.esimEidLabel,
+                      value: _txt(state.esimInfo.e),
+                    ),
+                    InfoRow(
+                      label: t.esimIccid,
+                      value: _txt(state.esimInfo.iccid),
+                    ),
+                    InfoRow(label: 'IMEI', value: _txt(state.esimInfo.imei)),
+                    const SizedBox(height: 12),
+                    _textField(
+                      _esimUrlController,
+                      t.esimUrlLabel,
+                      enabled: !busy,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: busy
+                                ? null
+                                : () async {
+                                    Future<bool> confirmStep() async {
+                                      final result = await showDialog<bool>(
+                                        context: context,
+                                        builder: (dialogContext) {
+                                          return AlertDialog(
+                                            title: Text(t.resetEsim),
+                                            content: Text(
+                                              t.deleteMessageConfirm,
+                                            ),
+                                            actions: <Widget>[
+                                              TextButton(
+                                                onPressed: () {
+                                                  dialogContext.navigatorPop(
+                                                    false,
+                                                  );
+                                                },
+                                                child: Text(t.cancel),
+                                              ),
+                                              FilledButton(
+                                                onPressed: () {
+                                                  dialogContext.navigatorPop(
+                                                    true,
+                                                  );
+                                                },
+                                                child: Text(t.confirm),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                      return result ?? false;
+                                    }
+
+                                    final first = await confirmStep();
+                                    if (!first || !context.mounted) {
+                                      return;
+                                    }
+                                    final second = await confirmStep();
+                                    if (second && context.mounted) {
+                                      context.read<AdvanceBloc>().add(
+                                        const EsimResetRequested(),
+                                      );
+                                    }
+                                  },
+                            icon: const Icon(Icons.restart_alt_outlined),
+                            label: Text(t.resetEsim),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    context.read<AdvanceBloc>().add(
+                                      const EsimDownloadRequested(),
+                                    );
+                                  },
+                            icon: const Icon(Icons.download_outlined),
+                            label: Text(t.downloadEsim),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    _applyButton(busy, () {
+                      context.read<AdvanceBloc>().add(
+                        EsimUrlApplied(_esimUrlController.text.trim()),
+                      );
+                    }),
+                  ],
+                ),
               ),
             ],
           ),

@@ -5,7 +5,6 @@ class Tr369 {
     this.loginName,
     this.loginPsw,
     this.version,
-    this.tr369Version,
     this.transProto,
     this.mtp,
     this.publishTopic,
@@ -21,7 +20,6 @@ class Tr369 {
   final String? loginName;
   final String? loginPsw;
   final String? version;
-  final String? tr369Version;
   final String? transProto;
   final String? mtp;
   final String? publishTopic;
@@ -46,7 +44,6 @@ class Tr369 {
       loginName: json['loginName']?.toString(),
       loginPsw: json['loginPsw']?.toString(),
       version: json['version']?.toString(),
-      tr369Version: json['tr369_version']?.toString(),
       transProto: json['transProto']?.toString(),
       mtp: json['mtp']?.toString(),
       publishTopic: json['publishTopic']?.toString(),
@@ -74,9 +71,6 @@ class Tr369 {
     }
     if (version != null) {
       result['version'] = version;
-    }
-    if (tr369Version != null) {
-      result['tr369_version'] = tr369Version;
     }
     if (transProto != null) {
       result['transProto'] = transProto;
@@ -111,7 +105,6 @@ class Tr369 {
     String? loginName,
     String? loginPsw,
     String? version,
-    String? tr369Version,
     String? transProto,
     String? mtp,
     String? publishTopic,
@@ -127,7 +120,6 @@ class Tr369 {
       loginName: loginName ?? this.loginName,
       loginPsw: loginPsw ?? this.loginPsw,
       version: version ?? this.version,
-      tr369Version: tr369Version ?? this.tr369Version,
       transProto: transProto ?? this.transProto,
       mtp: mtp ?? this.mtp,
       publishTopic: publishTopic ?? this.publishTopic,

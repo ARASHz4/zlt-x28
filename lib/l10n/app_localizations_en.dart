@@ -1101,6 +1101,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ruleListFull => 'Maximum 32 rules';
 
   @override
+  String get maxNumReached => 'Maximum number of entries reached';
+
+  @override
+  String get connectedLabel => 'Connected';
+
+  @override
+  String get disconnectedLabel => 'Disconnected';
+
+  @override
   String get parentalUrl => 'URL Control';
 
   @override
@@ -1393,6 +1402,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warmControl => 'Warm Control';
+
+  @override
+  String get warmOff => 'Off';
+
+  @override
+  String get warmManual => 'Manual';
+
+  @override
+  String get warmAuto => 'Automatic';
+
+  @override
+  String get warmThreshold => 'Temperature Threshold (50-90)';
+
+  @override
+  String get sliceSettings => 'Network Slicing';
+
+  @override
+  String get portLabel => 'Port';
+
+  @override
+  String get protocolIdLabel => 'Protocol ID';
+
+  @override
+  String get sliceDnn => 'DNN';
+
+  @override
+  String get sliceAppId => 'App ID';
+
+  @override
+  String get sliceFqdn => 'FQDN';
+
+  @override
+  String get sliceOneRequired => 'Enter at least one of DNN, App ID or FQDN';
+
+  @override
+  String get meshSettings => 'Mesh';
+
+  @override
+  String get meshRole => 'Mesh Role';
+
+  @override
+  String get meshAuto => 'Auto';
+
+  @override
+  String get meshController => 'Controller';
+
+  @override
+  String get meshAgent => 'Agent';
+
+  @override
+  String get meshCurMode => 'Current Mode';
+
+  @override
+  String get meshInit => 'Initializing';
+
+  @override
+  String get meshControllerMode => 'Controller';
+
+  @override
+  String get meshAgentMode => 'Agent';
+
+  @override
+  String get esimTitle => 'eSIM Management';
+
+  @override
+  String get esimDone => 'eSIM operation completed';
+
+  @override
+  String get esimStatusLabel => 'eSIM Status';
+
+  @override
+  String get esimProfileYes => 'Profile Active';
+
+  @override
+  String get esimProfileNo => 'Profile Inactive';
+
+  @override
+  String get esimEmpty => 'No eSIM Profile';
+
+  @override
+  String get resetEsim => 'Reset eSIM';
+
+  @override
+  String get downloadEsim => 'Download eSIM';
+
+  @override
+  String get esimUrlLabel => 'eSIM URL';
+
+  @override
+  String get esimIccid => 'ICCID';
+
+  @override
+  String get esimEidLabel => 'EID';
+
+  @override
+  String get esimSdk => 'SDK Version';
+
+  @override
+  String get antennaDirection => 'Antenna Direction';
+
+  @override
+  String get antennaAuto => 'Automatic';
+
+  @override
+  String get antennaAll => 'All Directions';
+
+  @override
+  String get antennaFront => 'Front';
+
+  @override
+  String get antennaBack => 'Back';
+
+  @override
+  String get antennaCurrent => 'Current';
+
+  @override
+  String get pciLockMode => 'Lock Mode';
+
+  @override
+  String get pciModeEcgi => 'ECGI Lock';
+
+  @override
+  String get pciModeEci => 'ECI Lock';
+
+  @override
+  String get pciAutoLock => 'Auto Lock';
+
+  @override
+  String get pciManualLock => 'Manual Lockout';
+
+  @override
+  String get pciOff => 'Off';
+
+  @override
+  String get whiteListTitle => 'White List';
+
+  @override
+  String get whiteListEntry => 'White list entry';
+
+  @override
+  String get vpnOnlyOneActive => 'Another VPN tunnel is already active';
 
   @override
   String get sleepSettings => 'Sleep Settings';

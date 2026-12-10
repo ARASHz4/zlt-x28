@@ -93,7 +93,7 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
     MultiIpPassthroughEntry? initial,
   ) async {
     final t = AppLocalizations.of(context)!;
-    final modeController = TextEditingController(text: _rawStr(initial?.mode));
+    var modeValue = _rawStr(initial?.mode) == '1' ? '1' : '0';
     final macController = TextEditingController(text: _rawStr(initial?.mac));
     var flagValue = initial?.flag == true;
     final result = await showDialog<MultiIpPassthroughEntry>(
@@ -117,9 +117,28 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                       });
                     },
                   ),
-                  _textField(modeController, 'mode'),
+                  DropdownButtonFormField<String>(
+                    initialValue: modeValue,
+                    decoration: InputDecoration(labelText: 'mode'),
+                    items: const <DropdownMenuItem<String>>[
+                      DropdownMenuItem<String>(value: '0', child: Text('0')),
+                      DropdownMenuItem<String>(value: '1', child: Text('1')),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) {
+                        return;
+                      }
+                      setDialogState(() {
+                        modeValue = value;
+                      });
+                    },
+                  ),
                   const SizedBox(height: 12),
-                  _textField(macController, t.macAddress),
+                  _textField(
+                    macController,
+                    t.macAddress,
+                    enabled: modeValue == '0',
+                  ),
                 ],
               ),
               actions: [
@@ -134,7 +153,7 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                     dialogContext.navigatorPop(
                       MultiIpPassthroughEntry(
                         flag: flagValue,
-                        mode: modeController.text.trim(),
+                        mode: modeValue,
                         mac: macController.text.trim(),
                       ),
                     );
@@ -147,7 +166,6 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
         );
       },
     );
-    modeController.dispose();
     macController.dispose();
     return result;
   }
@@ -317,23 +335,6 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                 key: _keyFor('multiIpPassthrough'),
                 title: t.multiIpPassthroughSettings,
                 subtitle: t.currentSettings,
-                trailing: TextButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () async {
-                          final result = await _showMultiIpDialog(
-                            context,
-                            null,
-                          );
-                          if (result != null) {
-                            setState(() {
-                              _multiIpEntries.add(result);
-                            });
-                          }
-                        },
-                  icon: const Icon(Icons.add),
-                  label: Text(t.add),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -370,17 +371,6 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                                             _multiIpEntries[i] = result;
                                           });
                                         }
-                                      },
-                              ),
-                              IconButton(
-                                tooltip: t.delete,
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        setState(() {
-                                          _multiIpEntries.removeAt(i);
-                                        });
                                       },
                               ),
                             ],

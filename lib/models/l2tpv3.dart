@@ -1,15 +1,37 @@
 class L2tpEntry {
-  const L2tpEntry({this.name, this.localIP, this.peerIP});
+  const L2tpEntry({
+    this.name,
+    this.localIP,
+    this.peerIP,
+    this.number,
+    this.tunnelID,
+    this.peertunnelID,
+    this.sessionID,
+    this.peersessionID,
+    this.state,
+  });
 
   final String? name;
   final String? localIP;
   final String? peerIP;
+  final String? number;
+  final String? tunnelID;
+  final String? peertunnelID;
+  final String? sessionID;
+  final String? peersessionID;
+  final String? state;
 
   factory L2tpEntry.fromJson(Map<String, dynamic> json) {
     return L2tpEntry(
       name: json['name']?.toString(),
       localIP: json['localIP']?.toString(),
       peerIP: json['peerIP']?.toString(),
+      number: json['number']?.toString(),
+      tunnelID: json['tunnelID']?.toString(),
+      peertunnelID: json['peertunnelID']?.toString(),
+      sessionID: json['sessionID']?.toString(),
+      peersessionID: json['peersessionID']?.toString(),
+      state: json['state']?.toString(),
     );
   }
 
@@ -24,14 +46,48 @@ class L2tpEntry {
     if (peerIP != null) {
       result['peerIP'] = peerIP;
     }
+    if (number != null) {
+      result['number'] = number;
+    }
+    if (tunnelID != null) {
+      result['tunnelID'] = tunnelID;
+    }
+    if (peertunnelID != null) {
+      result['peertunnelID'] = peertunnelID;
+    }
+    if (sessionID != null) {
+      result['sessionID'] = sessionID;
+    }
+    if (peersessionID != null) {
+      result['peersessionID'] = peersessionID;
+    }
+    if (state != null) {
+      result['state'] = state;
+    }
     return result;
   }
 
-  L2tpEntry copyWith({String? name, String? localIP, String? peerIP}) {
+  L2tpEntry copyWith({
+    String? name,
+    String? localIP,
+    String? peerIP,
+    String? number,
+    String? tunnelID,
+    String? peertunnelID,
+    String? sessionID,
+    String? peersessionID,
+    String? state,
+  }) {
     return L2tpEntry(
       name: name ?? this.name,
       localIP: localIP ?? this.localIP,
       peerIP: peerIP ?? this.peerIP,
+      number: number ?? this.number,
+      tunnelID: tunnelID ?? this.tunnelID,
+      peertunnelID: peertunnelID ?? this.peertunnelID,
+      sessionID: sessionID ?? this.sessionID,
+      peersessionID: peersessionID ?? this.peersessionID,
+      state: state ?? this.state,
     );
   }
 }

@@ -2264,6 +2264,24 @@ abstract class AppLocalizations {
   /// **'Maximum 32 rules'**
   String get ruleListFull;
 
+  /// No description provided for @maxNumReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum number of entries reached'**
+  String get maxNumReached;
+
+  /// No description provided for @connectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connectedLabel;
+
+  /// No description provided for @disconnectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get disconnectedLabel;
+
   /// No description provided for @parentalUrl.
   ///
   /// In en, this message translates to:
@@ -2851,6 +2869,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warm Control'**
   String get warmControl;
+
+  /// No description provided for @warmOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get warmOff;
+
+  /// No description provided for @warmManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get warmManual;
+
+  /// No description provided for @warmAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get warmAuto;
+
+  /// No description provided for @warmThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature Threshold (50-90)'**
+  String get warmThreshold;
+
+  /// No description provided for @sliceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Slicing'**
+  String get sliceSettings;
+
+  /// No description provided for @portLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get portLabel;
+
+  /// No description provided for @protocolIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol ID'**
+  String get protocolIdLabel;
+
+  /// No description provided for @sliceDnn.
+  ///
+  /// In en, this message translates to:
+  /// **'DNN'**
+  String get sliceDnn;
+
+  /// No description provided for @sliceAppId.
+  ///
+  /// In en, this message translates to:
+  /// **'App ID'**
+  String get sliceAppId;
+
+  /// No description provided for @sliceFqdn.
+  ///
+  /// In en, this message translates to:
+  /// **'FQDN'**
+  String get sliceFqdn;
+
+  /// No description provided for @sliceOneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one of DNN, App ID or FQDN'**
+  String get sliceOneRequired;
+
+  /// No description provided for @meshSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesh'**
+  String get meshSettings;
+
+  /// No description provided for @meshRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesh Role'**
+  String get meshRole;
+
+  /// No description provided for @meshAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get meshAuto;
+
+  /// No description provided for @meshController.
+  ///
+  /// In en, this message translates to:
+  /// **'Controller'**
+  String get meshController;
+
+  /// No description provided for @meshAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get meshAgent;
+
+  /// No description provided for @meshCurMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Mode'**
+  String get meshCurMode;
+
+  /// No description provided for @meshInit.
+  ///
+  /// In en, this message translates to:
+  /// **'Initializing'**
+  String get meshInit;
+
+  /// No description provided for @meshControllerMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Controller'**
+  String get meshControllerMode;
+
+  /// No description provided for @meshAgentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get meshAgentMode;
+
+  /// No description provided for @esimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIM Management'**
+  String get esimTitle;
+
+  /// No description provided for @esimDone.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIM operation completed'**
+  String get esimDone;
+
+  /// No description provided for @esimStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIM Status'**
+  String get esimStatusLabel;
+
+  /// No description provided for @esimProfileYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Active'**
+  String get esimProfileYes;
+
+  /// No description provided for @esimProfileNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Inactive'**
+  String get esimProfileNo;
+
+  /// No description provided for @esimEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No eSIM Profile'**
+  String get esimEmpty;
+
+  /// No description provided for @resetEsim.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset eSIM'**
+  String get resetEsim;
+
+  /// No description provided for @downloadEsim.
+  ///
+  /// In en, this message translates to:
+  /// **'Download eSIM'**
+  String get downloadEsim;
+
+  /// No description provided for @esimUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIM URL'**
+  String get esimUrlLabel;
+
+  /// No description provided for @esimIccid.
+  ///
+  /// In en, this message translates to:
+  /// **'ICCID'**
+  String get esimIccid;
+
+  /// No description provided for @esimEidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EID'**
+  String get esimEidLabel;
+
+  /// No description provided for @esimSdk.
+  ///
+  /// In en, this message translates to:
+  /// **'SDK Version'**
+  String get esimSdk;
+
+  /// No description provided for @antennaDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Antenna Direction'**
+  String get antennaDirection;
+
+  /// No description provided for @antennaAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get antennaAuto;
+
+  /// No description provided for @antennaAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Directions'**
+  String get antennaAll;
+
+  /// No description provided for @antennaFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get antennaFront;
+
+  /// No description provided for @antennaBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get antennaBack;
+
+  /// No description provided for @antennaCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get antennaCurrent;
+
+  /// No description provided for @pciLockMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Mode'**
+  String get pciLockMode;
+
+  /// No description provided for @pciModeEcgi.
+  ///
+  /// In en, this message translates to:
+  /// **'ECGI Lock'**
+  String get pciModeEcgi;
+
+  /// No description provided for @pciModeEci.
+  ///
+  /// In en, this message translates to:
+  /// **'ECI Lock'**
+  String get pciModeEci;
+
+  /// No description provided for @pciAutoLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Lock'**
+  String get pciAutoLock;
+
+  /// No description provided for @pciManualLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Lockout'**
+  String get pciManualLock;
+
+  /// No description provided for @pciOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get pciOff;
+
+  /// No description provided for @whiteListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'White List'**
+  String get whiteListTitle;
+
+  /// No description provided for @whiteListEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'White list entry'**
+  String get whiteListEntry;
+
+  /// No description provided for @vpnOnlyOneActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Another VPN tunnel is already active'**
+  String get vpnOnlyOneActive;
 
   /// No description provided for @sleepSettings.
   ///

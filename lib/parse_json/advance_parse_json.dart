@@ -12,7 +12,11 @@ import 'package:zlt_x28/models/mqtt.dart';
 import 'package:zlt_x28/models/multi_ip_passthrough.dart';
 import 'package:zlt_x28/models/one_net.dart';
 import 'package:zlt_x28/models/pci_lock.dart';
+import 'package:zlt_x28/models/esim_info.dart';
 import 'package:zlt_x28/models/pci_scan.dart';
+import 'package:zlt_x28/models/mesh_setting.dart';
+import 'package:zlt_x28/models/slice_config.dart';
+import 'package:zlt_x28/models/vpn_only_one.dart';
 import 'package:zlt_x28/models/portal.dart';
 import 'package:zlt_x28/models/rsrp_threshold.dart';
 import 'package:zlt_x28/models/sip_alg.dart';
@@ -474,6 +478,96 @@ class AdvanceParseJson extends ParseJson {
         return null;
       }
       return PciScan.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  SliceConfig? sliceConfigResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return SliceConfig.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  EsimInfo? esimInfoResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return EsimInfo.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  EsimUrlSetting? esimUrlSettingResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return EsimUrlSetting.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  MeshSetting? meshSettingResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return MeshSetting.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  VpnOnlyOne? vpnOnlyOneResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return VpnOnlyOne.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  L2tpv3Status? l2tpv3StatusResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return L2tpv3Status.fromJson(json);
     } catch (ex) {
       if (kDebugMode) {
         print('parse fail $ex');

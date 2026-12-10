@@ -1,41 +1,31 @@
 class WarmControl {
-  const WarmControl({this.fanSpeedStatus, this.warmSwitch, this.windSpeed});
+  const WarmControl({this.warmSwitch, this.warmValue});
 
-  final String? fanSpeedStatus;
   final String? warmSwitch;
-  final String? windSpeed;
+  final String? warmValue;
 
   factory WarmControl.fromJson(Map<String, dynamic> json) {
     return WarmControl(
-      fanSpeedStatus: json['fanSpeedStatus']?.toString(),
       warmSwitch: json['warmSwitch']?.toString(),
-      windSpeed: json['windSpeed']?.toString(),
+      warmValue: json['warmValue']?.toString(),
     );
   }
 
   Map<String, dynamic> toJson() {
     final result = <String, dynamic>{};
-    if (fanSpeedStatus != null) {
-      result['fanSpeedStatus'] = fanSpeedStatus;
-    }
     if (warmSwitch != null) {
       result['warmSwitch'] = warmSwitch;
     }
-    if (windSpeed != null) {
-      result['windSpeed'] = windSpeed;
+    if (warmValue != null) {
+      result['warmValue'] = warmValue;
     }
     return result;
   }
 
-  WarmControl copyWith({
-    String? fanSpeedStatus,
-    String? warmSwitch,
-    String? windSpeed,
-  }) {
+  WarmControl copyWith({String? warmSwitch, String? warmValue}) {
     return WarmControl(
-      fanSpeedStatus: fanSpeedStatus ?? this.fanSpeedStatus,
       warmSwitch: warmSwitch ?? this.warmSwitch,
-      windSpeed: windSpeed ?? this.windSpeed,
+      warmValue: warmValue ?? this.warmValue,
     );
   }
 }

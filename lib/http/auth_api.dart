@@ -99,16 +99,9 @@ class AuthApi extends ApiBase {
       ),
     );
 
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    final failure = parse.failureFor(
+      response.data,
+      response.statusCode,
       Cmd.login.value,
       notifySessionExpired: false,
     );
@@ -116,18 +109,12 @@ class AuthApi extends ApiBase {
       return HttpFailure(failure);
     }
 
-    final merged = <String, dynamic>{
-      ...json,
-      if ((json['sessionId'] == null || json['sessionId'].toString().isEmpty) &&
-          json['success'] == true)
-        'sessionId': newSessionId,
-      if (token.isNotEmpty &&
-          (json['token'] == null || json['token'].toString().isEmpty))
-        'token': token,
-    };
-
-    final result = parse.loginResult(merged);
-    final envelope = parse.commandResult(merged);
+    final result = parse.loginResult(
+      response.data,
+      fallbackSessionId: newSessionId,
+      fallbackToken: token,
+    );
+    final envelope = parse.commandResult(response.data);
     final loggedIn =
         envelope?.success == true &&
         (result?.sessionId ?? '').isNotEmpty &&
@@ -136,8 +123,8 @@ class AuthApi extends ApiBase {
     if (!loggedIn) {
       final message = envelope?.message ?? '';
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode ?? 200, <String, dynamic>{
-          ...json,
+        httpErrorFromResponse(response.statusCode, <String, dynamic>{
+          ...parse.toMap(response.data) ?? const <String, dynamic>{},
           'message': message.isNotEmpty ? message : 'Login failed',
         }),
       );

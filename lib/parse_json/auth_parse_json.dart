@@ -16,13 +16,27 @@ class AuthParseJson extends ParseJson {
     }
   }
 
-  LoginResult? loginResult(dynamic data) {
+  LoginResult? loginResult(
+    dynamic data, {
+    String fallbackSessionId = '',
+    String fallbackToken = '',
+  }) {
     try {
       final json = toMap(data);
       if (json == null) {
         return null;
       }
-      return LoginResult.fromJson(json);
+      final merged = <String, dynamic>{
+        ...json,
+        if ((json['sessionId'] == null ||
+                json['sessionId'].toString().isEmpty) &&
+            json['success'] == true)
+          'sessionId': fallbackSessionId,
+        if (fallbackToken.isNotEmpty &&
+            (json['token'] == null || json['token'].toString().isEmpty))
+          'token': fallbackToken,
+      };
+      return LoginResult.fromJson(merged);
     } catch (_) {
       return null;
     }

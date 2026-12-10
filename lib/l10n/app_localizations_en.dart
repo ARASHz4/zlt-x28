@@ -469,6 +469,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wifiApplied => 'Wi-Fi settings updated';
 
   @override
+  String get wifiNotReady => 'Wi-Fi is not ready';
+
+  @override
+  String get ssidDuplicate => 'This SSID already exists';
+
+  @override
+  String get ssidRequired => 'SSID is required';
+
+  @override
+  String get wifiKey => 'Security Key';
+
+  @override
+  String get mainSsidDisabled => 'Enable the main SSID first';
+
+  @override
+  String get connectNum => 'Connect RSSI';
+
+  @override
+  String get connectNumTooLow =>
+      'Connect RSSI must not be lower than the eliminate threshold';
+
+  @override
+  String get saveTpc => 'Save TPC';
+
+  @override
+  String get wpsBandDisabled => 'Enable this Wi-Fi band first';
+
+  @override
+  String get wpsPbcDone => 'WPS PBC started';
+
+  @override
+  String get macDuplicate => 'This MAC address already exists';
+
+  @override
+  String get macListFull => 'MAC list is full';
+
+  @override
+  String get clearAll => 'Clear All';
+
+  @override
+  String get confirmDelete => 'Are you sure you want to delete this item?';
+
+  @override
+  String get wifiEditLocked => 'Editing is not available in client mode';
+
+  @override
+  String get authWpaWpa2Mixed => 'WPA/WPA2-PSK';
+
+  @override
+  String get authWep => 'WEP';
+
+  @override
+  String get autoLabel => 'Auto';
+
+  @override
+  String get clientLinkStatus => 'Client Link Status';
+
+  @override
+  String get reconnectCount => 'Reconnect Count';
+
+  @override
+  String get wpsPbc => 'WPS PBC';
+
+  @override
+  String get wpsConnected => 'WPS connected successfully';
+
+  @override
+  String get wpsWaiting => 'Waiting for connection...';
+
+  @override
+  String get wifiPowerTitle => 'Wi-Fi Power';
+
+  @override
+  String get powerUpdated => 'Wi-Fi power updated';
+
+  @override
+  String get syncToOtherBand => 'Sync to other band';
+
+  @override
+  String get bandWidth20 => '20 MHz';
+
+  @override
+  String get bandWidth40 => '40 MHz';
+
+  @override
+  String get bandWidth2040 => '20/40 MHz';
+
+  @override
+  String get bandWidth80 => '80 MHz';
+
+  @override
+  String get bandWidth160 => '160 MHz';
+
+  @override
   String get dataSwitchApplied => 'Data switch updated';
 
   @override
@@ -979,6 +1073,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get additionalSsids => 'Additional SSIDs';
+
+  @override
+  String get connectedClients => 'Connected Clients';
 
   @override
   String get wpsSettings => 'WPS Settings';

@@ -97,33 +97,60 @@ class TpcApplied extends WifiEvent {
 }
 
 class WpsSwitchApplied extends WifiEvent {
-  const WpsSwitchApplied(this.enabled);
+  const WpsSwitchApplied(this.enabled, {this.is5g = false});
 
   final bool enabled;
+  final bool is5g;
 
   @override
   List<Object?> get props {
-    return <Object?>[enabled];
+    return <Object?>[enabled, is5g];
   }
 }
 
 class WpsPinApplied extends WifiEvent {
-  const WpsPinApplied(this.pin);
+  const WpsPinApplied(this.pin, {this.is5g = false});
 
   final String pin;
+  final bool is5g;
 
   @override
   List<Object?> get props {
-    return <Object?>[pin];
+    return <Object?>[pin, is5g];
   }
 }
 
 class WpsRandomPinRequested extends WifiEvent {
-  const WpsRandomPinRequested();
+  const WpsRandomPinRequested({this.is5g = false});
+
+  final bool is5g;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[is5g];
+  }
 }
 
-class WpsPinCancelled extends WifiEvent {
-  const WpsPinCancelled();
+class WpsPbcRequested extends WifiEvent {
+  const WpsPbcRequested({required this.is5g});
+
+  final bool is5g;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[is5g];
+  }
+}
+
+class PowerApplied extends WifiEvent {
+  const PowerApplied(this.value);
+
+  final String value;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[value];
+  }
 }
 
 class MacFilterApplied extends WifiEvent {

@@ -7,12 +7,13 @@ class Wireless5gAdvance {
     this.bandWidth,
     this.maxNum,
     this.eliminateNum,
-    this.domainEdit,
+    this.connectNum,
     this.wifiOpen,
     this.wifiwmm,
     this.performance,
-    this.wifiPMF,
-    this.apIsolateSw,
+    this.maxNumLimit,
+    this.wifiMode,
+    this.dfsSwitch,
   });
 
   final String? countryCode;
@@ -22,12 +23,13 @@ class Wireless5gAdvance {
   final String? bandWidth;
   final String? maxNum;
   final String? eliminateNum;
-  final String? domainEdit;
+  final String? connectNum;
   final bool? wifiOpen;
   final bool? wifiwmm;
   final bool? performance;
-  final bool? wifiPMF;
-  final bool? apIsolateSw;
+  final String? maxNumLimit;
+  final String? wifiMode;
+  final String? dfsSwitch;
 
   static bool _on(dynamic value) {
     if (value == true || value == 1) {
@@ -46,16 +48,15 @@ class Wireless5gAdvance {
       bandWidth: json['bandWidth']?.toString(),
       maxNum: json['maxNum']?.toString(),
       eliminateNum: json['eliminateNum']?.toString(),
-      domainEdit: json['domainEdit']?.toString(),
+      connectNum: json['connectNum']?.toString(),
       wifiOpen: json['wifiOpen'] == null ? null : _on(json['wifiOpen']),
       wifiwmm: json['wifiwmm'] == null ? null : _on(json['wifiwmm']),
       performance: json['performance'] == null
           ? null
           : _on(json['performance']),
-      wifiPMF: json['wifiPMF'] == null ? null : _on(json['wifiPMF']),
-      apIsolateSw: json['apIsolateSw'] == null
-          ? null
-          : _on(json['apIsolateSw']),
+      maxNumLimit: json['maxNumLimit']?.toString(),
+      wifiMode: json['wifiMode']?.toString(),
+      dfsSwitch: json['dfsSwitch']?.toString(),
     );
   }
 
@@ -82,23 +83,26 @@ class Wireless5gAdvance {
     if (eliminateNum != null) {
       result['eliminateNum'] = eliminateNum;
     }
-    if (domainEdit != null) {
-      result['domainEdit'] = domainEdit;
+    if (connectNum != null) {
+      result['connectNum'] = connectNum;
     }
     if (wifiOpen != null) {
-      result['wifiOpen'] = wifiOpen;
+      result['wifiOpen'] = wifiOpen == true ? '1' : '0';
     }
     if (wifiwmm != null) {
-      result['wifiwmm'] = wifiwmm;
+      result['wifiwmm'] = wifiwmm == true ? '1' : '0';
     }
     if (performance != null) {
-      result['performance'] = performance;
+      result['performance'] = performance == true ? '1' : '0';
     }
-    if (wifiPMF != null) {
-      result['wifiPMF'] = wifiPMF;
+    if (maxNumLimit != null) {
+      result['maxNumLimit'] = maxNumLimit;
     }
-    if (apIsolateSw != null) {
-      result['apIsolateSw'] = apIsolateSw;
+    if (wifiMode != null) {
+      result['wifiMode'] = wifiMode;
+    }
+    if (dfsSwitch != null) {
+      result['dfsSwitch'] = dfsSwitch;
     }
     return result;
   }
@@ -111,12 +115,13 @@ class Wireless5gAdvance {
     String? bandWidth,
     String? maxNum,
     String? eliminateNum,
-    String? domainEdit,
+    String? connectNum,
     bool? wifiOpen,
     bool? wifiwmm,
     bool? performance,
-    bool? wifiPMF,
-    bool? apIsolateSw,
+    String? maxNumLimit,
+    String? wifiMode,
+    String? dfsSwitch,
   }) {
     return Wireless5gAdvance(
       countryCode: countryCode ?? this.countryCode,
@@ -126,12 +131,13 @@ class Wireless5gAdvance {
       bandWidth: bandWidth ?? this.bandWidth,
       maxNum: maxNum ?? this.maxNum,
       eliminateNum: eliminateNum ?? this.eliminateNum,
-      domainEdit: domainEdit ?? this.domainEdit,
+      connectNum: connectNum ?? this.connectNum,
       wifiOpen: wifiOpen ?? this.wifiOpen,
       wifiwmm: wifiwmm ?? this.wifiwmm,
       performance: performance ?? this.performance,
-      wifiPMF: wifiPMF ?? this.wifiPMF,
-      apIsolateSw: apIsolateSw ?? this.apIsolateSw,
+      maxNumLimit: maxNumLimit ?? this.maxNumLimit,
+      wifiMode: wifiMode ?? this.wifiMode,
+      dfsSwitch: dfsSwitch ?? this.dfsSwitch,
     );
   }
 }

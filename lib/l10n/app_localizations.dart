@@ -1010,6 +1010,192 @@ abstract class AppLocalizations {
   /// **'Wi-Fi settings updated'**
   String get wifiApplied;
 
+  /// No description provided for @wifiNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi is not ready'**
+  String get wifiNotReady;
+
+  /// No description provided for @ssidDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This SSID already exists'**
+  String get ssidDuplicate;
+
+  /// No description provided for @ssidRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'SSID is required'**
+  String get ssidRequired;
+
+  /// No description provided for @wifiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Security Key'**
+  String get wifiKey;
+
+  /// No description provided for @mainSsidDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable the main SSID first'**
+  String get mainSsidDisabled;
+
+  /// No description provided for @connectNum.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect RSSI'**
+  String get connectNum;
+
+  /// No description provided for @connectNumTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect RSSI must not be lower than the eliminate threshold'**
+  String get connectNumTooLow;
+
+  /// No description provided for @saveTpc.
+  ///
+  /// In en, this message translates to:
+  /// **'Save TPC'**
+  String get saveTpc;
+
+  /// No description provided for @wpsBandDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable this Wi-Fi band first'**
+  String get wpsBandDisabled;
+
+  /// No description provided for @wpsPbcDone.
+  ///
+  /// In en, this message translates to:
+  /// **'WPS PBC started'**
+  String get wpsPbcDone;
+
+  /// No description provided for @macDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This MAC address already exists'**
+  String get macDuplicate;
+
+  /// No description provided for @macListFull.
+  ///
+  /// In en, this message translates to:
+  /// **'MAC list is full'**
+  String get macListFull;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get clearAll;
+
+  /// No description provided for @confirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this item?'**
+  String get confirmDelete;
+
+  /// No description provided for @wifiEditLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing is not available in client mode'**
+  String get wifiEditLocked;
+
+  /// No description provided for @authWpaWpa2Mixed.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA/WPA2-PSK'**
+  String get authWpaWpa2Mixed;
+
+  /// No description provided for @authWep.
+  ///
+  /// In en, this message translates to:
+  /// **'WEP'**
+  String get authWep;
+
+  /// No description provided for @autoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get autoLabel;
+
+  /// No description provided for @clientLinkStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Client Link Status'**
+  String get clientLinkStatus;
+
+  /// No description provided for @reconnectCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect Count'**
+  String get reconnectCount;
+
+  /// No description provided for @wpsPbc.
+  ///
+  /// In en, this message translates to:
+  /// **'WPS PBC'**
+  String get wpsPbc;
+
+  /// No description provided for @wpsConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'WPS connected successfully'**
+  String get wpsConnected;
+
+  /// No description provided for @wpsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for connection...'**
+  String get wpsWaiting;
+
+  /// No description provided for @wifiPowerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Power'**
+  String get wifiPowerTitle;
+
+  /// No description provided for @powerUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi power updated'**
+  String get powerUpdated;
+
+  /// No description provided for @syncToOtherBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync to other band'**
+  String get syncToOtherBand;
+
+  /// No description provided for @bandWidth20.
+  ///
+  /// In en, this message translates to:
+  /// **'20 MHz'**
+  String get bandWidth20;
+
+  /// No description provided for @bandWidth40.
+  ///
+  /// In en, this message translates to:
+  /// **'40 MHz'**
+  String get bandWidth40;
+
+  /// No description provided for @bandWidth2040.
+  ///
+  /// In en, this message translates to:
+  /// **'20/40 MHz'**
+  String get bandWidth2040;
+
+  /// No description provided for @bandWidth80.
+  ///
+  /// In en, this message translates to:
+  /// **'80 MHz'**
+  String get bandWidth80;
+
+  /// No description provided for @bandWidth160.
+  ///
+  /// In en, this message translates to:
+  /// **'160 MHz'**
+  String get bandWidth160;
+
   /// No description provided for @dataSwitchApplied.
   ///
   /// In en, this message translates to:
@@ -2023,6 +2209,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Additional SSIDs'**
   String get additionalSsids;
+
+  /// No description provided for @connectedClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Clients'**
+  String get connectedClients;
 
   /// No description provided for @wpsSettings.
   ///

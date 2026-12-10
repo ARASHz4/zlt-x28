@@ -61,11 +61,13 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
     String label, {
     bool enabled = true,
     bool obscure = false,
+    int? maxLength,
   }) {
     return TextField(
       controller: controller,
       enabled: enabled,
       obscureText: obscure,
+      maxLength: maxLength,
       decoration: InputDecoration(labelText: label),
     );
   }
@@ -89,7 +91,7 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
             children: [
               _textField(macController, t.macAddress),
               const SizedBox(height: 12),
-              _textField(remarksController, t.remarks),
+              _textField(remarksController, t.remarks, maxLength: 50),
             ],
           ),
           actions: [
@@ -122,6 +124,19 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
       context.showError(message: t.invalidMac);
       return;
     }
+    for (final entry in _macTargetList) {
+      if (entry == initial) {
+        continue;
+      }
+      if (_normalizeMac(_rawStr(entry.mac)) == mac) {
+        context.showError(message: t.macDuplicate, isWarning: true);
+        return;
+      }
+    }
+    if (initial == null && _macTargetList.length >= 1024) {
+      context.showError(message: t.macListFull, isWarning: true);
+      return;
+    }
     final entry = MacFilterEntry(mac: mac, remarks: result['remarks'] ?? '');
     setState(() {
       if (initial == null) {
@@ -142,6 +157,7 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
     required List<MacFilterEntry> entries,
     required bool is24,
     required bool busy,
+    required VoidCallback onSync,
   }) {
     final t = AppLocalizations.of(context)!;
     return SectionCard(
@@ -220,15 +236,63 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
                       icon: const Icon(Icons.delete_outline),
                       onPressed: busy
                           ? null
-                          : () {
-                              setState(() {
-                                entries.removeAt(i);
-                              });
+                          : () async {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) {
+                                  return AlertDialog(
+                                    title: Text(t.delete),
+                                    content: Text(t.confirmDelete),
+                                    actions: <Widget>[
+                                      TextButton(
+                                        onPressed: () {
+                                          dialogContext.navigatorPop(false);
+                                        },
+                                        child: Text(t.cancel),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () {
+                                          dialogContext.navigatorPop(true);
+                                        },
+                                        child: Text(t.delete),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                              if (confirmed == true) {
+                                setState(() {
+                                  entries.removeAt(i);
+                                });
+                              }
                             },
                     ),
                   ],
                 ),
               ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: <Widget>[
+              OutlinedButton.icon(
+                onPressed: busy
+                    ? null
+                    : () {
+                        setState(() {
+                          entries.clear();
+                        });
+                      },
+                icon: const Icon(Icons.clear_all_outlined),
+                label: Text(t.clearAll),
+              ),
+              OutlinedButton.icon(
+                onPressed: busy ? null : onSync,
+                icon: const Icon(Icons.sync_outlined),
+                label: Text(t.syncToOtherBand),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: busy
@@ -304,6 +368,30 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
                 entries: _macList24,
                 is24: true,
                 busy: busy,
+                onSync: () {
+                  setState(() {
+                    _macList5g = List<MacFilterEntry>.from(_macList24);
+                    _macMode5g = _macMode24;
+                  });
+                  context.read<WifiBloc>().add(
+                    MacFilterApplied(
+                      subcmd: '0',
+                      data: MacFilterConfig(
+                        macfilter: _macMode24,
+                        maclist: List<MacFilterEntry>.from(_macList24),
+                      ),
+                    ),
+                  );
+                  context.read<WifiBloc>().add(
+                    MacFilterApplied(
+                      subcmd: '1',
+                      data: MacFilterConfig(
+                        macfilter: _macMode24,
+                        maclist: List<MacFilterEntry>.from(_macList24),
+                      ),
+                    ),
+                  );
+                },
               ),
               _macFilterSection(
                 context,
@@ -312,6 +400,30 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
                 entries: _macList5g,
                 is24: false,
                 busy: busy,
+                onSync: () {
+                  setState(() {
+                    _macList24 = List<MacFilterEntry>.from(_macList5g);
+                    _macMode24 = _macMode5g;
+                  });
+                  context.read<WifiBloc>().add(
+                    MacFilterApplied(
+                      subcmd: '1',
+                      data: MacFilterConfig(
+                        macfilter: _macMode5g,
+                        maclist: List<MacFilterEntry>.from(_macList5g),
+                      ),
+                    ),
+                  );
+                  context.read<WifiBloc>().add(
+                    MacFilterApplied(
+                      subcmd: '0',
+                      data: MacFilterConfig(
+                        macfilter: _macMode5g,
+                        maclist: List<MacFilterEntry>.from(_macList5g),
+                      ),
+                    ),
+                  );
+                },
               ),
             ],
           ),

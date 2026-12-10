@@ -71,6 +71,7 @@ import 'package:zlt_x28/views/system/screens/system_upgrade_screen.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/views/wifi/screens/wifi_advance_screen.dart';
 import 'package:zlt_x28/views/wifi/screens/wifi_macfilter_screen.dart';
+import 'package:zlt_x28/views/wifi/screens/wifi_power_screen.dart';
 import 'package:zlt_x28/views/wifi/screens/wifi_ssids_screen.dart';
 import 'package:zlt_x28/views/wifi/screens/wifi_status_screen.dart';
 import 'package:zlt_x28/views/wifi/screens/wifi_wireless5g_screen.dart';
@@ -399,6 +400,8 @@ class _HomeShellViewState extends State<_HomeShellView> {
             child = const WifiAdvanceScreen();
           } else if (screenId == 'wps') {
             child = const WifiWpsScreen();
+          } else if (screenId == 'power') {
+            child = const WifiPowerScreen();
           } else {
             child = const WifiMacFilterScreen();
           }
@@ -608,6 +611,12 @@ class _HomeShellViewState extends State<_HomeShellView> {
               Icons.filter_alt,
               t.macFilter,
               wifiScreen('macfilter'),
+            ),
+            (
+              Icons.battery_charging_full_outlined,
+              Icons.battery_charging_full,
+              t.wifiPowerTitle,
+              wifiScreen('power'),
             ),
           ],
         );

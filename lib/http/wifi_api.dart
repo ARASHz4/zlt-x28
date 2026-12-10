@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
+
 import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/models/mac_filter_config.dart';
 import 'package:zlt_x28/models/wps_config.dart';
@@ -8,7 +10,12 @@ import 'package:zlt_x28/models/wireless_5g_advance.dart';
 import 'package:zlt_x28/models/wireless_advance.dart';
 import 'package:zlt_x28/models/wireless_5g_config.dart';
 import 'package:zlt_x28/models/wireless_config.dart';
+import 'package:zlt_x28/models/wifi_clients.dart';
 import 'package:zlt_x28/models/wifi_info.dart';
+import 'package:zlt_x28/models/wifi_init_status.dart';
+import 'package:zlt_x28/models/wifi_power.dart';
+import 'package:zlt_x28/models/wlan_para.dart';
+import 'package:zlt_x28/models/wps_success_state.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
@@ -88,7 +95,10 @@ class WifiApi extends ApiBase {
     return HttpSuccess<WifiInfo?>(info.copyWith(wifiSsid: decoded));
   }
 
-  Future<HttpResponse<WirelessConfig?>> getWirelessConfig({int? subcmd}) async {
+  Future<HttpResponse<WirelessConfig?>> getWirelessConfig({
+    int? subcmd,
+    bool advance = false,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -96,7 +106,10 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wirelessConfig.value,
           method: 'GET',
-          extra: <String, dynamic>{'subcmd': ?subcmd},
+          extra: <String, dynamic>{
+            'subcmd': ?subcmd,
+            if (advance) 'wifi_advance': 1,
+          },
         ),
       ),
     );
@@ -119,7 +132,16 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wirelessConfig.value,
           method: 'POST',
-          extra: <String, dynamic>{...data.toJson(), 'subcmd': ?subcmd},
+          // Mirrors the panel main/slot save: exactly these keys.
+          extra: <String, dynamic>{
+            'wifiOpen': data.wifiOpen ?? '0',
+            'broadcast': data.broadcast ?? '0',
+            'ssid': data.ssid ?? '',
+            'key': data.key ?? '',
+            'authenticationType': data.authenticationType ?? '0',
+            if (data.wifiSames != null) 'wifiSames': data.wifiSames,
+            'subcmd': subcmd ?? 0,
+          },
         ),
       ),
     );
@@ -132,6 +154,7 @@ class WifiApi extends ApiBase {
 
   Future<HttpResponse<Wireless5gConfig?>> getWireless5gConfig({
     int subcmd = 0,
+    bool advance = false,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -140,7 +163,10 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wireless5gConfig.value,
           method: 'GET',
-          extra: <String, dynamic>{'subcmd': subcmd},
+          extra: <String, dynamic>{
+            'subcmd': subcmd,
+            if (advance) 'wifi_advance': 1,
+          },
         ),
       ),
     );
@@ -157,13 +183,28 @@ class WifiApi extends ApiBase {
     int? subcmd,
   }) async {
     final http = await client.dio();
+    final slot = subcmd ?? 0;
+    final same = data.wifiSames == true;
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
           cmd: Cmd.wireless5gConfig.value,
           method: 'POST',
-          extra: <String, dynamic>{...data.toJson(), 'subcmd': ?subcmd},
+          // Mirrors the panel 5G main save; slot saves omit wifiSames.
+          extra: <String, dynamic>{
+            'wifiOpen': data.wifiOpen ?? '0',
+            'broadcast': data.broadcast ?? '0',
+            'ssid': data.ssid ?? '',
+            'key': data.key ?? '',
+            'authenticationType': data.authenticationType ?? '0',
+            if (slot == 0) 'wifiSames': same ? '1' : '0',
+            if (slot == 0 && same) ...<String, dynamic>{
+              'wifiOpen_24': data.wifiOpen24 ?? '0',
+              'broadcast_24': data.broadcast24 ?? '0',
+            },
+            'subcmd': slot,
+          },
         ),
       ),
     );
@@ -198,7 +239,19 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wirelessAdvance.value,
           method: 'POST',
-          extra: data.toJson(),
+          extra: <String, dynamic>{
+            'wifiOpen': data.wifiOpen == true ? '1' : '0',
+            'wifiwmm': data.wifiwmm == true ? '1' : '0',
+            'performance': data.performance == true ? '1' : '0',
+            'txPower': data.txPower ?? '',
+            'channel': data.channel ?? '',
+            'countryCode': data.countryCode ?? '',
+            'wifiWorkMode': data.wifiWorkMode ?? '',
+            'bandWidth': data.bandWidth ?? '',
+            'maxNum': data.maxNum ?? '',
+            'eliminateNum': data.eliminateNum ?? '',
+            'connectNum': data.connectNum ?? '',
+          },
         ),
       ),
     );
@@ -235,7 +288,20 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wireless5gAdvance.value,
           method: 'POST',
-          extra: data.toJson(),
+          extra: <String, dynamic>{
+            'wifiOpen': data.wifiOpen == true ? '1' : '0',
+            'wifiwmm': data.wifiwmm == true ? '1' : '0',
+            'performance': data.performance == true ? '1' : '0',
+            'txPower': data.txPower ?? '',
+            'channel': data.channel ?? '',
+            'countryCode': data.countryCode ?? '',
+            'wifiWorkMode': data.wifiWorkMode ?? '',
+            'bandWidth': data.bandWidth ?? '',
+            'maxNum': data.maxNum ?? '',
+            'eliminateNum': data.eliminateNum ?? '',
+            'connectNum': data.connectNum ?? '',
+            'dfsSwitch': data.dfsSwitch ?? '1',
+          },
         ),
       ),
     );
@@ -281,7 +347,7 @@ class WifiApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<WpsConfig?>> getWpsConfig() async {
+  Future<HttpResponse<WpsConfig?>> getWpsConfig({int subcmd = 0}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -289,7 +355,7 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wpsConfig.value,
           method: 'GET',
-          extra: <String, dynamic>{'subcmd': 0},
+          extra: <String, dynamic>{'subcmd': subcmd},
         ),
       ),
     );
@@ -301,7 +367,10 @@ class WifiApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setWpsConfig({required WpsConfig data}) async {
+  Future<HttpError?> setWpsConfig({
+    required WpsConfig data,
+    int subcmd = 0,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -309,7 +378,15 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wpsConfig.value,
           method: 'POST',
-          extra: <String, dynamic>{...data.toJson(), 'subcmd': 0},
+          extra: subcmd == 1
+              ? <String, dynamic>{
+                  'wlan5g_wps_switch': data.wlan5gWpsSwitch ?? '0',
+                  'subcmd': 1,
+                }
+              : <String, dynamic>{
+                  'wlan2g_wps_switch': data.wlan2gWpsSwitch ?? '0',
+                  'subcmd': 0,
+                },
         ),
       ),
     );
@@ -327,7 +404,7 @@ class WifiApi extends ApiBase {
       data: jsonEncode(
         client.commandData(
           cmd: Cmd.wpsPin.value,
-          method: 'POST',
+          method: 'GET',
           extra: <String, dynamic>{'subcmd': subcmd, 'wpsPin': ?pin},
         ),
       ),
@@ -335,12 +412,18 @@ class WifiApi extends ApiBase {
     return commandFailure(response.statusCode, response.data, Cmd.wpsPin.value);
   }
 
-  Future<HttpResponse<CommandResult?>> openRandomPin() async {
+  Future<HttpResponse<CommandResult?>> openRandomPin({
+    bool is5g = false,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: Cmd.openRandomPin.value, method: 'POST'),
+        client.commandData(
+          cmd: Cmd.openRandomPin.value,
+          method: 'POST',
+          extra: is5g ? <String, dynamic>{'wpsType': 1} : <String, dynamic>{},
+        ),
       ),
     );
     final json = decodeMap(response.data);
@@ -405,6 +488,154 @@ class WifiApi extends ApiBase {
       response.statusCode,
       response.data,
       Cmd.macFilter.value,
+    );
+  }
+
+  Future<HttpResponse<WifiInitStatus?>> getWifiInitStatus() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.wifiInitStatus.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.wifiInitStatus.value,
+      parse.wifiInitStatusResponse,
+    );
+  }
+
+  Future<HttpResponse<InitPage?>> getInitPage() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.initPage.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.initPage.value,
+      parse.initPageResponse,
+    );
+  }
+
+  Future<HttpResponse<WifiClientList?>> getWifiClients24() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.wifi24gListInfo.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.wifi24gListInfo.value,
+      parse.wifiClients24Response,
+    );
+  }
+
+  Future<HttpResponse<WifiClientList?>> getWifiClients5g() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.wifi5gListInfo.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.wifi5gListInfo.value,
+      parse.wifiClients5gResponse,
+    );
+  }
+
+  Future<HttpResponse<WifiPower?>> getWirelessPower() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.wirelessPower.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.wirelessPower.value,
+      parse.wifiPowerResponse,
+    );
+  }
+
+  Future<HttpError?> setWirelessPower({required String value}) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.wirelessPower.value,
+          method: 'POST',
+          extra: <String, dynamic>{'txPower': value, 'txPower5g': value},
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.wirelessPower.value,
+    );
+  }
+
+  Future<HttpResponse<WpsSuccessState?>> getWpsSuccessState() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.wpsSuccessFlag.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.wpsSuccessFlag.value,
+      parse.wpsSuccessStateResponse,
+    );
+  }
+
+  Future<HttpError?> clearWpsSuccessState() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.wpsSuccessFlag.value,
+          method: 'POST',
+          extra: <String, dynamic>{'wps_is_success_state': '0'},
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.wpsSuccessFlag.value,
+    );
+  }
+
+  Future<HttpResponse<WlanPara?>> getWlanPara() async {
+    final http = await client.dio();
+    final response = await http.get(
+      '/tmp_wlan_para.json',
+      options: Options(responseType: ResponseType.plain),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.wirelessConfig.value,
+      parse.wlanParaResponse,
     );
   }
 }

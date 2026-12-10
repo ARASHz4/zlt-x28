@@ -106,21 +106,30 @@ Network and internet: WAN/LAN, mobile network, DHCP, routes and traffic.
 |---:|---|---|---|---|
 | 209 | GET | `getWifiInfo` | `WifiInfo?` | Read 2.4G Wi-Fi information — `wifi_ssid` is empty in this payload on this firmware, so it is filled from the base64 `ssid` of the wireless configuration. |
 | 210 | GET | `getWifi5gInfo` | `WifiInfo?` | Read 5G Wi-Fi information — Same empty-`wifi_ssid` fallback: 5G wireless config main slot, then combined config `ssid5G`. |
-| 2 | GET | `getWirelessConfig` | `WirelessConfig?` | Read 2.4G wireless settings (SSID, password, channel) |
-| 2 | POST | `setWirelessConfig` | `HttpError?` | Apply and save 2.4G wireless settings (SSID, password, channel) |
-| 211 | GET | `getWireless5gConfig` | `Wireless5gConfig?` | Read 5G wireless settings (SSID, password, channel) |
-| 211 | POST | `setWireless5gConfig` | `HttpError?` | Apply and save 5G wireless settings (SSID, password, channel) |
-| 230 | GET | `getWirelessAdvance` | `WirelessAdvance?` | Read 2.4G wireless advanced settings |
-| 230 | POST | `setWirelessAdvance` | `HttpError?` | Apply and save 2.4G wireless advanced settings |
-| 231 | GET | `getWireless5gAdvance` | `Wireless5gAdvance?` | Read 5G wireless advanced settings |
-| 231 | POST | `setWireless5gAdvance` | `HttpError?` | Apply and save 5G wireless advanced settings |
-| 242 | GET | `getWlan5gTpc` | `Wlan5gTpc?` | Read 5G transmit power control (TPC) |
+| 417 | GET | `getWifiInitStatus` | `WifiInitStatus?` | Read Wi-Fi init status (`wifiStatus`) — checked before every Wi-Fi save, like the panel gate. |
+| 80 | GET | `getInitPage` | `InitPage?` | Read init-page flags (`wlan5g_preferred`) used to show the 2.4G same-SSID option. |
+| 224 | GET | `getWifiClients24` | `WifiClientList?` | Read connected 2.4G clients (`wlan24g_wifi_info`). |
+| 225 | GET | `getWifiClients5g` | `WifiClientList?` | Read connected 5G clients (`wlan5g_wifi_info`). |
+| 411 | GET | `getWirelessPower` | `WifiPower?` | Read Wi-Fi transmit power (`txPower`/`txPower5g`, percent). |
+| 411 | POST | `setWirelessPower` | `HttpError?` | Apply one power choice (15/50/100%) to both bands (`{txPower, txPower5g}`). |
+| 325 | GET | `getWpsSuccessState` | `WpsSuccessState?` | Read WPS success flag (`wps_is_success_state`) while polling after a random-PIN request. |
+| 325 | POST | `clearWpsSuccessState` | `HttpError?` | Clear the WPS success flag after a successful connection. |
+| — | GET | `getWlanPara` | `WlanPara?` | Fetch `/tmp_wlan_para.json` option lists (auth, country, tx power, work mode, bandwidth, channels); screens fall back to built-in labels when unavailable. |
+| 2 | GET | `getWirelessConfig` | `WirelessConfig?` | Read 2.4G wireless settings — optional `subcmd` 0–3 slots and `wifi_advance: 1` panel info fields (work mode, channel, bandwidth, client link status). |
+| 2 | POST | `setWirelessConfig` | `HttpError?` | Panel-exact save `{wifiOpen, broadcast, ssid, key, authenticationType[, wifiSames], subcmd}` (main=0, slots=1–3). |
+| 211 | GET | `getWireless5gConfig` | `Wireless5gConfig?` | Read 5G wireless settings — optional slot `subcmd` and `wifi_advance: 1` info fields. |
+| 211 | POST | `setWireless5gConfig` | `HttpError?` | Panel-exact 5G main save; slot saves omit `wifiSames`; same-SSID propagates `wifiOpen_24`/`broadcast_24` to 2.4G. |
+| 230 | GET | `getWirelessAdvance` | `WirelessAdvance?` | Read 2.4G wireless advanced settings (incl. `connectNum`, `maxNum24Limit`). |
+| 230 | POST | `setWirelessAdvance` | `HttpError?` | Apply and save 2.4G wireless advanced settings (string `'1'`/`'0'` switches). |
+| 231 | GET | `getWireless5gAdvance` | `Wireless5gAdvance?` | Read 5G wireless advanced settings (incl. `connectNum`, `maxNumLimit`, inverted `dfsSwitch`). |
+| 231 | POST | `setWireless5gAdvance` | `HttpError?` | Apply and save 5G wireless advanced settings — `dfsSwitch` uses inverted panel wire semantics (`'0'` = enabled). |
+| 242 | GET | `getWlan5gTpc` | `Wlan5gTpc?` | Read 5G transmit power control (TPC) — saved independently from the other 5G advance settings. |
 | 242 | POST | `setWlan5gTpc` | `HttpError?` | Apply and save 5G transmit power control (TPC) |
-| 132 | GET | `getWpsConfig` | `WpsConfig?` | Read WPS settings |
-| 132 | POST | `setWpsConfig` | `HttpError?` | Apply and save WPS settings |
-| 243 | POST | `setWpsPin` | `HttpError?` | Apply and save send WPS PIN to the device |
-| 244 | POST | `openRandomPin` | `CommandResult?` | generate a random WPS PIN and display it |
-| 278 | GET | `getMacFilter` | `MacFilterConfig?` | Read Wi-Fi MAC filter |
+| 132 | GET | `getWpsConfig` | `WpsConfig?` | Read WPS settings — `subcmd` 0 = 2.4G, 1 = 5G. |
+| 132 | POST | `setWpsConfig` | `HttpError?` | Apply WPS switch for the selected band (`wlan2g_wps_switch` / `wlan5g_wps_switch`). |
+| 243 | GET | `setWpsPin` | `HttpError?` | Send WPS PIN (`subcmd` 0/1 with `wpsPin`) or trigger PBC (`subcmd` 2/3, no PIN) — panel sends these without `method`, i.e. GET. |
+| 244 | POST | `openRandomPin` | `CommandResult?` | Generate a random WPS PIN (`random_ping` in payload); 5G passes `wpsType: 1`. |
+| 278 | GET | `getMacFilter` | `MacFilterConfig?` | Read Wi-Fi MAC filter (`subcmd` 1 = 2.4G, 0 = 5G) |
 | 278 | POST | `setMacFilter` | `HttpError?` | Apply and save Wi-Fi MAC filter |
 
 ## RadioApi

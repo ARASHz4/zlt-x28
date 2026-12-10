@@ -16,6 +16,13 @@ class WifiState extends Equatable {
     required this.wps,
     required this.macFilter24,
     required this.macFilter5g,
+    required this.initPage,
+    required this.wlanPara,
+    required this.clients24,
+    required this.clients5g,
+    required this.wps5g,
+    required this.wifiPower,
+    required this.wpsWaiting,
     this.wpsRandomPin,
     this.errorMessage,
     this.successMessage,
@@ -36,6 +43,13 @@ class WifiState extends Equatable {
       wps = const WpsConfig(),
       macFilter24 = const MacFilterConfig(),
       macFilter5g = const MacFilterConfig(),
+      initPage = const InitPage(),
+      wlanPara = null,
+      clients24 = const <ConnectedClient>[],
+      clients5g = const <ConnectedClient>[],
+      wps5g = const WpsConfig(),
+      wifiPower = const WifiPower(),
+      wpsWaiting = false,
       wpsRandomPin = null,
       errorMessage = null,
       successMessage = null;
@@ -54,6 +68,13 @@ class WifiState extends Equatable {
   final WpsConfig wps;
   final MacFilterConfig macFilter24;
   final MacFilterConfig macFilter5g;
+  final InitPage initPage;
+  final WlanPara? wlanPara;
+  final List<ConnectedClient> clients24;
+  final List<ConnectedClient> clients5g;
+  final WpsConfig wps5g;
+  final WifiPower wifiPower;
+  final bool wpsWaiting;
   final String? wpsRandomPin;
   final String? errorMessage;
   final String? successMessage;
@@ -73,6 +94,13 @@ class WifiState extends Equatable {
     WpsConfig? wps,
     MacFilterConfig? macFilter24,
     MacFilterConfig? macFilter5g,
+    InitPage? initPage,
+    WlanPara? wlanPara,
+    List<ConnectedClient>? clients24,
+    List<ConnectedClient>? clients5g,
+    WpsConfig? wps5g,
+    WifiPower? wifiPower,
+    bool? wpsWaiting,
     String? wpsRandomPin,
     String? errorMessage,
     String? successMessage,
@@ -95,6 +123,13 @@ class WifiState extends Equatable {
       wps: wps ?? this.wps,
       macFilter24: macFilter24 ?? this.macFilter24,
       macFilter5g: macFilter5g ?? this.macFilter5g,
+      initPage: initPage ?? this.initPage,
+      wlanPara: wlanPara ?? this.wlanPara,
+      clients24: clients24 ?? this.clients24,
+      clients5g: clients5g ?? this.clients5g,
+      wps5g: wps5g ?? this.wps5g,
+      wifiPower: wifiPower ?? this.wifiPower,
+      wpsWaiting: wpsWaiting ?? this.wpsWaiting,
       wpsRandomPin: clearRandomPin ? null : (wpsRandomPin ?? this.wpsRandomPin),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage: clearMessage
@@ -120,6 +155,13 @@ class WifiState extends Equatable {
       wps,
       macFilter24,
       macFilter5g,
+      initPage,
+      wlanPara,
+      clients24,
+      clients5g,
+      wps5g,
+      wifiPower,
+      wpsWaiting,
       wpsRandomPin ?? '',
       errorMessage ?? '',
       successMessage ?? '',

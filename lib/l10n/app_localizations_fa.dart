@@ -468,6 +468,99 @@ class AppLocalizationsFa extends AppLocalizations {
   String get wifiApplied => 'تنظیمات وای‌فای اعمال شد';
 
   @override
+  String get wifiNotReady => 'وای‌فای آماده نیست';
+
+  @override
+  String get ssidDuplicate => 'این SSID قبلاً وجود دارد';
+
+  @override
+  String get ssidRequired => 'نام SSID الزامی است';
+
+  @override
+  String get wifiKey => 'کلید امنیتی';
+
+  @override
+  String get mainSsidDisabled => 'ابتدا SSID اصلی را فعال کنید';
+
+  @override
+  String get connectNum => 'RSSI اتصال';
+
+  @override
+  String get connectNumTooLow => 'RSSI اتصال نباید کمتر از آستانه حذف باشد';
+
+  @override
+  String get saveTpc => 'ذخیره TPC';
+
+  @override
+  String get wpsBandDisabled => 'ابتدا این باند وای‌فای را فعال کنید';
+
+  @override
+  String get wpsPbcDone => 'WPS PBC شروع شد';
+
+  @override
+  String get macDuplicate => 'این آدرس MAC قبلاً وجود دارد';
+
+  @override
+  String get macListFull => 'لیست MAC پر است';
+
+  @override
+  String get clearAll => 'پاک کردن همه';
+
+  @override
+  String get confirmDelete => 'آیا از حذف این مورد مطمئن هستید؟';
+
+  @override
+  String get wifiEditLocked => 'در حالت کلاینت امکان ویرایش نیست';
+
+  @override
+  String get authWpaWpa2Mixed => 'WPA/WPA2-PSK';
+
+  @override
+  String get authWep => 'WEP';
+
+  @override
+  String get autoLabel => 'خودکار';
+
+  @override
+  String get clientLinkStatus => 'وضعیت لینک کلاینت';
+
+  @override
+  String get reconnectCount => 'تعداد اتصال مجدد';
+
+  @override
+  String get wpsPbc => 'WPS PBC';
+
+  @override
+  String get wpsConnected => 'اتصال WPS موفق بود';
+
+  @override
+  String get wpsWaiting => 'در انتظار اتصال...';
+
+  @override
+  String get wifiPowerTitle => 'توان وای‌فای';
+
+  @override
+  String get powerUpdated => 'توان وای‌فای به‌روز شد';
+
+  @override
+  String get syncToOtherBand => 'همگام‌سازی با باند دیگر';
+
+  @override
+  String get bandWidth20 => '20 مگاهرتز';
+
+  @override
+  String get bandWidth40 => '40 مگاهرتز';
+
+  @override
+  String get bandWidth2040 => '20/40 مگاهرتز';
+
+  @override
+  String get bandWidth80 => '80 مگاهرتز';
+
+  @override
+  String get bandWidth160 => '160 مگاهرتز';
+
+  @override
   String get dataSwitchApplied => 'سوییچ دیتا به‌روز شد';
 
   @override
@@ -978,6 +1071,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get additionalSsids => 'SSIDهای اضافی';
+
+  @override
+  String get connectedClients => 'کلاینت‌های متصل';
 
   @override
   String get wpsSettings => 'تنظیمات WPS';

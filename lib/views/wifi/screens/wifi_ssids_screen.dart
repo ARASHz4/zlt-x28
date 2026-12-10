@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/extensions.dart';
@@ -8,6 +6,7 @@ import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/models/wireless_config.dart';
 import 'package:zlt_x28/models/wireless_5g_config.dart';
+import 'package:zlt_x28/utils/base64_text.dart';
 
 class WifiSsidsScreen extends StatefulWidget {
   const WifiSsidsScreen({super.key});
@@ -75,45 +74,27 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
     return text == '1' || text == 'true' || text == 'on' || text == 'yes';
   }
 
-  String _b64Decode(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) {
-      return '';
-    }
-    var padded = trimmed;
-    final remainder = padded.length % 4;
-    if (remainder != 0) {
-      padded = padded.padRight(padded.length + (4 - remainder), '=');
-    }
-    try {
-      return utf8.decode(base64Decode(padded));
-    } catch (_) {
-      return value;
-    }
-  }
-
-  String _b64Encode(String value) {
-    return base64Encode(utf8.encode(value));
-  }
-
   String _authLabel(AppLocalizations t, String code) {
     if (code == '0') {
       return t.authOpen;
     }
     if (code == '1') {
-      return t.authShared;
-    }
-    if (code == '2') {
       return t.authWpaPsk;
     }
-    if (code == '3') {
+    if (code == '2') {
       return t.authWpa2Psk;
+    }
+    if (code == '3') {
+      return t.authWpaWpa2Mixed;
     }
     if (code == '4') {
       return t.authWpa3Sae;
     }
     if (code == '5') {
       return t.authWpa23Mixed;
+    }
+    if (code == '6') {
+      return t.authWep;
     }
     return code;
   }
@@ -124,7 +105,7 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
     bool enabled,
   ) {
     final t = AppLocalizations.of(context)!;
-    final options = <String>['0', '1', '2', '3', '4', '5'];
+    final options = <String>['0', '1', '2', '3', '4', '5', '6'];
     if (value.isNotEmpty && !options.contains(value)) {
       options.insert(0, value);
     }
@@ -235,6 +216,30 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
   }
 
   void _applySlot24(BuildContext context, WifiState state, int index) {
+    final t = AppLocalizations.of(context)!;
+    final ssid = _slotSsid24[index].text.trim();
+    if (_slotOpen24[index] && ssid.isEmpty) {
+      context.showError(message: t.ssidRequired);
+      return;
+    }
+    final taken = <String>{};
+    final mainSsid = Base64Text.decode(state.wireless.ssid);
+    if (mainSsid.isNotEmpty) {
+      taken.add(mainSsid);
+    }
+    for (var i = 0; i < state.wifi24Slots.length; i++) {
+      if (i == index) {
+        continue;
+      }
+      final slotSsid = Base64Text.decode(state.wifi24Slots[i].ssid);
+      if (slotSsid.isNotEmpty) {
+        taken.add(slotSsid);
+      }
+    }
+    if (ssid.isNotEmpty && taken.contains(ssid)) {
+      context.showError(message: t.ssidDuplicate, isWarning: true);
+      return;
+    }
     final base = index < state.wifi24Slots.length
         ? state.wifi24Slots[index]
         : const WirelessConfig();
@@ -244,15 +249,40 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
         data: base.copyWith(
           wifiOpen: _slotOpen24[index] ? '1' : '0',
           broadcast: _slotBroadcast24[index] ? '1' : '0',
-          ssid: _b64Encode(_slotSsid24[index].text.trim()),
-          key: _slotKey24[index].text.trim(),
+          ssid: Base64Text.encode(ssid),
+          key: _slotAuth24[index] == '0' ? '' : _slotKey24[index].text.trim(),
           authenticationType: _slotAuth24[index],
+          wifiSames: state.wireless.wifiSames ?? '0',
         ),
       ),
     );
   }
 
   void _applySlot5g(BuildContext context, WifiState state, int index) {
+    final t = AppLocalizations.of(context)!;
+    final ssid = _slotSsid5g[index].text.trim();
+    if (_slotOpen5g[index] && ssid.isEmpty) {
+      context.showError(message: t.ssidRequired);
+      return;
+    }
+    final taken = <String>{};
+    final mainSsid = Base64Text.decode(state.wifi5gMain.ssid);
+    if (mainSsid.isNotEmpty) {
+      taken.add(mainSsid);
+    }
+    for (var i = 0; i < state.wifi5gSlots.length; i++) {
+      if (i == index) {
+        continue;
+      }
+      final slotSsid = Base64Text.decode(state.wifi5gSlots[i].ssid);
+      if (slotSsid.isNotEmpty) {
+        taken.add(slotSsid);
+      }
+    }
+    if (ssid.isNotEmpty && taken.contains(ssid)) {
+      context.showError(message: t.ssidDuplicate, isWarning: true);
+      return;
+    }
     final base = index < state.wifi5gSlots.length
         ? state.wifi5gSlots[index]
         : const Wireless5gConfig();
@@ -262,8 +292,8 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
         data: base.copyWith(
           wifiOpen: _slotOpen5g[index] ? '1' : '0',
           broadcast: _slotBroadcast5g[index] ? '1' : '0',
-          ssid: _b64Encode(_slotSsid5g[index].text.trim()),
-          key: _slotKey5g[index].text.trim(),
+          ssid: Base64Text.encode(ssid),
+          key: _slotAuth5g[index] == '0' ? '' : _slotKey5g[index].text.trim(),
           authenticationType: _slotAuth5g[index],
         ),
       ),
@@ -277,7 +307,7 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
     for (var i = 0; i < 3; i++) {
       if (i < state.wifi24Slots.length) {
         final slot = state.wifi24Slots[i];
-        _slotSsid24[i].text = _b64Decode(_rawStr(slot.ssid));
+        _slotSsid24[i].text = Base64Text.decode(slot.ssid);
         _slotKey24[i].text = _rawStr(slot.key);
         _slotOpen24[i] = _isOn(slot.wifiOpen);
         _slotBroadcast24[i] = _isOn(slot.broadcast);
@@ -285,7 +315,7 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
       }
       if (i < state.wifi5gSlots.length) {
         final slot = state.wifi5gSlots[i];
-        _slotSsid5g[i].text = _b64Decode(_rawStr(slot.ssid));
+        _slotSsid5g[i].text = Base64Text.decode(slot.ssid);
         _slotKey5g[i].text = _rawStr(slot.key);
         _slotOpen5g[i] = _isOn(slot.wifiOpen);
         _slotBroadcast5g[i] = _isOn(slot.broadcast);
@@ -315,6 +345,10 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
           return LoadingBlock(label: t.loading);
         }
         final busy = state.actionLoading;
+        final main24Closed = state.wireless.wifiOpen != '1';
+        final main5gClosed = state.wifi5gMain.wifiOpen != '1';
+        final busy24 = busy || main24Closed;
+        final busy5g = busy || main5gClosed;
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -329,6 +363,16 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
                 title: '${t.wifi24g} - ${t.additionalSsids}',
                 child: Column(
                   children: [
+                    if (main24Closed)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: Text(
+                          t.mainSsidDisabled,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
                     for (var i = 0; i < 3; i++)
                       _slotTile(
                         context,
@@ -338,7 +382,7 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
                         open: _slotOpen24[i],
                         broadcast: _slotBroadcast24[i],
                         auth: _slotAuth24[i],
-                        busy: busy,
+                        busy: busy24,
                         onOpenChanged: (value) {
                           setState(() {
                             _slotOpen24[i] = value;
@@ -365,6 +409,16 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
                 title: '${t.wifi5g} - ${t.additionalSsids}',
                 child: Column(
                   children: [
+                    if (main5gClosed)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: Text(
+                          t.mainSsidDisabled,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
                     for (var i = 0; i < 3; i++)
                       _slotTile(
                         context,
@@ -374,7 +428,7 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
                         open: _slotOpen5g[i],
                         broadcast: _slotBroadcast5g[i],
                         auth: _slotAuth5g[i],
-                        busy: busy,
+                        busy: busy5g,
                         onOpenChanged: (value) {
                           setState(() {
                             _slotOpen5g[i] = value;

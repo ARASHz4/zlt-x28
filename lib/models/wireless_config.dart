@@ -11,6 +11,14 @@ class WirelessConfig {
     this.cipherSuite,
     this.wifiOpen,
     this.broadcast,
+    this.wifiMode,
+    this.isEdit,
+    this.wifiWorkMode,
+    this.channel,
+    this.bandWidth,
+    this.ssidList = const <String>[],
+    this.clientLinkStatus,
+    this.reconnectCount,
   });
 
   final String? ssid;
@@ -24,6 +32,28 @@ class WirelessConfig {
   final String? cipherSuite;
   final String? wifiOpen;
   final String? broadcast;
+  final String? wifiMode;
+  final String? isEdit;
+  final String? wifiWorkMode;
+  final String? channel;
+  final String? bandWidth;
+  final List<String> ssidList;
+  final String? clientLinkStatus;
+  final String? reconnectCount;
+
+  static List<String> _ssidList(dynamic value) {
+    final result = <String>[];
+    if (value is List) {
+      for (final item in value) {
+        result.add(item.toString());
+      }
+    } else if (value is Map) {
+      for (final item in value.values) {
+        result.add(item.toString());
+      }
+    }
+    return result;
+  }
 
   factory WirelessConfig.fromJson(Map<String, dynamic> json) {
     return WirelessConfig(
@@ -38,6 +68,14 @@ class WirelessConfig {
       cipherSuite: json['cipherSuite']?.toString(),
       wifiOpen: json['wifiOpen']?.toString(),
       broadcast: json['broadcast']?.toString(),
+      wifiMode: json['wifiMode']?.toString(),
+      isEdit: json['isEdit']?.toString(),
+      wifiWorkMode: json['wifiWorkMode']?.toString(),
+      channel: json['channel']?.toString(),
+      bandWidth: json['bandWidth']?.toString(),
+      ssidList: _ssidList(json['ssidList']),
+      clientLinkStatus: json['wan_wlan2g_client_link_status']?.toString(),
+      reconnectCount: json['wan_wlan_client_reconnect_count']?.toString(),
     );
   }
 
@@ -76,6 +114,28 @@ class WirelessConfig {
     if (broadcast != null) {
       result['broadcast'] = broadcast;
     }
+    if (wifiMode != null) {
+      result['wifiMode'] = wifiMode;
+    }
+    if (isEdit != null) {
+      result['isEdit'] = isEdit;
+    }
+    if (wifiWorkMode != null) {
+      result['wifiWorkMode'] = wifiWorkMode;
+    }
+    if (channel != null) {
+      result['channel'] = channel;
+    }
+    if (bandWidth != null) {
+      result['bandWidth'] = bandWidth;
+    }
+    result['ssidList'] = ssidList;
+    if (clientLinkStatus != null) {
+      result['wan_wlan2g_client_link_status'] = clientLinkStatus;
+    }
+    if (reconnectCount != null) {
+      result['wan_wlan_client_reconnect_count'] = reconnectCount;
+    }
     return result;
   }
 
@@ -91,6 +151,14 @@ class WirelessConfig {
     String? cipherSuite,
     String? wifiOpen,
     String? broadcast,
+    String? wifiMode,
+    String? isEdit,
+    String? wifiWorkMode,
+    String? channel,
+    String? bandWidth,
+    List<String>? ssidList,
+    String? clientLinkStatus,
+    String? reconnectCount,
   }) {
     return WirelessConfig(
       ssid: ssid ?? this.ssid,
@@ -104,6 +172,14 @@ class WirelessConfig {
       cipherSuite: cipherSuite ?? this.cipherSuite,
       wifiOpen: wifiOpen ?? this.wifiOpen,
       broadcast: broadcast ?? this.broadcast,
+      wifiMode: wifiMode ?? this.wifiMode,
+      isEdit: isEdit ?? this.isEdit,
+      wifiWorkMode: wifiWorkMode ?? this.wifiWorkMode,
+      channel: channel ?? this.channel,
+      bandWidth: bandWidth ?? this.bandWidth,
+      ssidList: ssidList ?? this.ssidList,
+      clientLinkStatus: clientLinkStatus ?? this.clientLinkStatus,
+      reconnectCount: reconnectCount ?? this.reconnectCount,
     );
   }
 }

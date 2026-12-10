@@ -15,13 +15,16 @@ class WifiWpsScreen extends StatefulWidget {
 }
 
 class _WifiWpsScreenState extends State<WifiWpsScreen> {
-  bool _wpsEnabled = false;
-  final TextEditingController _wpsPinController = TextEditingController();
+  bool _wps24Enabled = false;
+  bool _wps5gEnabled = false;
+  final TextEditingController _pin24Controller = TextEditingController();
+  final TextEditingController _pin5gController = TextEditingController();
   bool _seeded = false;
 
   @override
   void dispose() {
-    _wpsPinController.dispose();
+    _pin24Controller.dispose();
+    _pin5gController.dispose();
     super.dispose();
   }
 
@@ -81,13 +84,92 @@ class _WifiWpsScreenState extends State<WifiWpsScreen> {
     TextEditingController controller,
     String label, {
     bool enabled = true,
-    bool obscure = false,
   }) {
     return TextField(
       controller: controller,
       enabled: enabled,
-      obscureText: obscure,
+      keyboardType: TextInputType.number,
+      maxLength: 8,
       decoration: InputDecoration(labelText: label),
+    );
+  }
+
+  Widget _bandSection(
+    BuildContext context, {
+    required String title,
+    required bool is5g,
+    required bool enabled,
+    required TextEditingController pinController,
+    required bool bandOpen,
+    required bool busy,
+    required void Function(bool) onSwitch,
+  }) {
+    final t = AppLocalizations.of(context)!;
+    final sectionBusy = busy || !bandOpen;
+    return SectionCard(
+      title: title,
+      subtitle: t.currentSettings,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (!bandOpen)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                t.wpsBandDisabled,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          _switchTile(t.wpsSettings, enabled, sectionBusy, onSwitch),
+          const SizedBox(height: 12),
+          _textField(pinController, t.wpsPin, enabled: !sectionBusy),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: <Widget>[
+              FilledButton.icon(
+                onPressed: sectionBusy
+                    ? null
+                    : () {
+                        final pin = pinController.text.trim();
+                        if (!_validWpsPin(pin)) {
+                          context.showError(message: t.invalidWpsPin);
+                          return;
+                        }
+                        context.read<WifiBloc>().add(
+                          WpsPinApplied(pin, is5g: is5g),
+                        );
+                      },
+                icon: const Icon(Icons.pin_outlined),
+                label: Text(t.applyPin),
+              ),
+              OutlinedButton.icon(
+                onPressed: sectionBusy
+                    ? null
+                    : () {
+                        context.read<WifiBloc>().add(
+                          WpsRandomPinRequested(is5g: is5g),
+                        );
+                      },
+                icon: const Icon(Icons.casino_outlined),
+                label: Text(t.generatePin),
+              ),
+              OutlinedButton.icon(
+                onPressed: sectionBusy
+                    ? null
+                    : () {
+                        context.read<WifiBloc>().add(
+                          WpsPbcRequested(is5g: is5g),
+                        );
+                      },
+                icon: const Icon(Icons.push_pin_outlined),
+                label: Text(t.wpsPbc),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -95,7 +177,8 @@ class _WifiWpsScreenState extends State<WifiWpsScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _wpsEnabled = _isOn(state.wps.wlan2gWpsSwitch);
+    _wps24Enabled = _isOn(state.wps.wlan2gWpsSwitch);
+    _wps5gEnabled = _isOn(state.wps5g.wlan5gWpsSwitch);
     _seeded = true;
   }
 
@@ -113,8 +196,11 @@ class _WifiWpsScreenState extends State<WifiWpsScreen> {
         if (state.successMessage == 'wps_pin_sent') {
           context.showSnackBar(message: t.wpsPinSent);
         }
-        if (state.successMessage == 'wps_pin_cancelled') {
-          context.showSnackBar(message: t.wpsPinCancelled);
+        if (state.successMessage == 'wps_pbc_done') {
+          context.showSnackBar(message: t.wpsPbcDone);
+        }
+        if (state.successMessage == 'wps_connected') {
+          context.showSnackBar(message: t.wpsConnected);
         }
         if (state.successMessage == 'wps_pin_generated' &&
             (state.wpsRandomPin ?? '').isNotEmpty) {
@@ -124,7 +210,7 @@ class _WifiWpsScreenState extends State<WifiWpsScreen> {
               return AlertDialog(
                 title: Text(t.wpsPinGenerated),
                 content: SelectableText(state.wpsRandomPin!),
-                actions: [
+                actions: <Widget>[
                   TextButton(
                     onPressed: () {
                       dialogContext.navigatorPop();
@@ -144,6 +230,7 @@ class _WifiWpsScreenState extends State<WifiWpsScreen> {
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
         final busy = state.actionLoading;
 
         return RefreshIndicator(
@@ -154,68 +241,57 @@ class _WifiWpsScreenState extends State<WifiWpsScreen> {
           child: ListView(
             addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
-            children: [
-              SectionCard(
-                title: t.wpsSettings,
-                subtitle: t.currentSettings,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _switchTile(t.wpsSettings, _wpsEnabled, busy, (value) {
-                      setState(() {
-                        _wpsEnabled = value;
-                      });
-                      context.read<WifiBloc>().add(WpsSwitchApplied(value));
-                    }),
-                    const SizedBox(height: 12),
-                    _textField(_wpsPinController, t.wpsPin, enabled: !busy),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  final pin = _wpsPinController.text.trim();
-                                  if (!_validWpsPin(pin)) {
-                                    context.showError(message: t.invalidWpsPin);
-                                    return;
-                                  }
-                                  context.read<WifiBloc>().add(
-                                    WpsPinApplied(pin),
-                                  );
-                                },
-                          icon: const Icon(Icons.pin_outlined),
-                          label: Text(t.applyPin),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<WifiBloc>().add(
-                                    const WpsRandomPinRequested(),
-                                  );
-                                },
-                          icon: const Icon(Icons.casino_outlined),
-                          label: Text(t.generatePin),
-                        ),
-                        OutlinedButton(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  context.read<WifiBloc>().add(
-                                    const WpsPinCancelled(),
-                                  );
-                                },
-                          child: Text(t.cancelPin),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+            children: <Widget>[
+              _bandSection(
+                context,
+                title: '${t.wifi24g} - ${t.wpsSettings}',
+                is5g: false,
+                enabled: _wps24Enabled,
+                pinController: _pin24Controller,
+                bandOpen: state.wireless.wifiOpen == '1',
+                busy: busy,
+                onSwitch: (value) {
+                  setState(() {
+                    _wps24Enabled = value;
+                  });
+                  context.read<WifiBloc>().add(
+                    WpsSwitchApplied(value, is5g: false),
+                  );
+                },
               ),
+              _bandSection(
+                context,
+                title: '${t.wifi5g} - ${t.wpsSettings}',
+                is5g: true,
+                enabled: _wps5gEnabled,
+                pinController: _pin5gController,
+                bandOpen: state.wifi5gMain.wifiOpen == '1',
+                busy: busy,
+                onSwitch: (value) {
+                  setState(() {
+                    _wps5gEnabled = value;
+                  });
+                  context.read<WifiBloc>().add(
+                    WpsSwitchApplied(value, is5g: true),
+                  );
+                },
+              ),
+              if (state.wpsWaiting)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(t.wpsWaiting),
+                    ],
+                  ),
+                ),
             ],
           ),
         );

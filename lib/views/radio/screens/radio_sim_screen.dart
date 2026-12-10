@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/radio/bloc/radio_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/modem_pin_request.dart';
 
 class RadioSimScreen extends StatefulWidget {
   const RadioSimScreen({super.key});
@@ -154,11 +155,9 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
       return;
     }
     context.read<RadioBloc>().add(
-      SimPinApplied(<String, dynamic>{
-        'pin': pin,
-        'enable': currentlyOn ? '0' : '1',
-        'subcmd': '1',
-      }),
+      SimPinApplied(
+        ModemPinRequest(pin: pin, enable: currentlyOn ? '0' : '1', subcmd: '1'),
+      ),
     );
   }
 
@@ -180,12 +179,14 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
       return;
     }
     context.read<RadioBloc>().add(
-      SimPinApplied(<String, dynamic>{
-        'pin': current,
-        'pinPasswordChange': next,
-        'enable': '2',
-        'subcmd': '4',
-      }),
+      SimPinApplied(
+        ModemPinRequest(
+          pin: current,
+          pinPasswordChange: next,
+          enable: '2',
+          subcmd: '4',
+        ),
+      ),
     );
   }
 
@@ -204,7 +205,7 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
       return;
     }
     context.read<RadioBloc>().add(
-      SimPinApplied(<String, dynamic>{'pin': pin, 'subcmd': '2'}),
+      SimPinApplied(ModemPinRequest(pin: pin, subcmd: '2')),
     );
   }
 
@@ -226,7 +227,7 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
       return;
     }
     context.read<RadioBloc>().add(
-      SimPinApplied(<String, dynamic>{'puk': puk, 'pin': next, 'subcmd': '3'}),
+      SimPinApplied(ModemPinRequest(puk: puk, pin: next, subcmd: '3')),
     );
   }
 

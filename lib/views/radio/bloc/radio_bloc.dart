@@ -12,6 +12,7 @@ import 'package:zlt_x28/models/sim_status.dart';
 import 'package:zlt_x28/models/unlock_sim.dart';
 import 'package:zlt_x28/models/at_command.dart';
 import 'package:zlt_x28/models/command_result.dart';
+import 'package:zlt_x28/models/modem_pin_request.dart';
 
 part 'radio_event.dart';
 part 'radio_state.dart';
@@ -122,7 +123,12 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _radioApi.setBandLock(data: event.data);
+    final res = await _radioApi.setBandLock(
+      band4gEnabled: event.band4gEnabled,
+      lock4gBand: event.lock4gBand,
+      band5gEnabled: event.band5gEnabled,
+      lock5gBand: event.lock5gBand,
+    );
     if (res != null) {
       emit(
         state.copyWith(
@@ -307,10 +313,10 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _radioApi.setPlmnLock(
-      data: <String, dynamic>{
-        'lockPlmn': event.enabled ? '1' : '0',
-        'lockPlmnList': event.entries.join(','),
-      },
+      data: PlmnLock(
+        lockPlmn: event.enabled ? '1' : '0',
+        lockPlmnList: event.entries.join(','),
+      ),
     );
     if (res != null) {
       emit(
@@ -355,9 +361,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _radioApi.unlockSim(
-      data: <String, dynamic>{'unlock_nck_code': event.code},
-    );
+    final res = await _radioApi.unlockSim(code: event.code);
     if (res != null) {
       emit(
         state.copyWith(

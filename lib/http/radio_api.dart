@@ -16,6 +16,7 @@ import 'package:zlt_x28/models/plmn_lock.dart';
 import 'package:zlt_x28/models/sim_status.dart';
 import 'package:zlt_x28/models/unlock_sim.dart';
 import 'package:zlt_x28/parse_json/radio_parse_json.dart';
+import 'package:zlt_x28/models/modem_pin_request.dart';
 
 class RadioApi extends ApiBase {
   RadioApi(super.client);
@@ -107,7 +108,12 @@ class RadioApi extends ApiBase {
     return HttpSuccess(parse.bandLockResponse(json));
   }
 
-  Future<HttpError?> setBandLock({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setBandLock({
+    required bool band4gEnabled,
+    required String lock4gBand,
+    required bool band5gEnabled,
+    required String lock5gBand,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -115,7 +121,12 @@ class RadioApi extends ApiBase {
         client.commandData(
           cmd: Cmd.bandLock.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{
+            'band4gRadio': band4gEnabled ? '1' : '0',
+            'lock4gBand': lock4gBand,
+            'band5gRadio': band5gEnabled ? '1' : '0',
+            'lock5gBand': lock5gBand,
+          },
         ),
       ),
     );
@@ -155,7 +166,7 @@ class RadioApi extends ApiBase {
     return HttpSuccess(parse.cellLockResponse(json));
   }
 
-  Future<HttpError?> setCellLock({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setCellLock({required CellLock data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -163,7 +174,7 @@ class RadioApi extends ApiBase {
         client.commandData(
           cmd: Cmd.cellLock.value,
           method: 'POST',
-          extra: <String, dynamic>{'subcmd': 0, ...data},
+          extra: <String, dynamic>{'subcmd': 0, ...data.toJson()},
         ),
       ),
     );
@@ -366,7 +377,7 @@ class RadioApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setPlmnLock({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setPlmnLock({required PlmnLock data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -374,7 +385,7 @@ class RadioApi extends ApiBase {
         client.commandData(
           cmd: Cmd.plmnLock.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -401,7 +412,7 @@ class RadioApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> sendModemPin({required Map<String, dynamic> data}) async {
+  Future<HttpError?> sendModemPin({required ModemPinRequest data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -409,7 +420,7 @@ class RadioApi extends ApiBase {
         client.commandData(
           cmd: Cmd.sendModemPin.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -436,7 +447,7 @@ class RadioApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> unlockSim({required Map<String, dynamic> data}) async {
+  Future<HttpError?> unlockSim({required String code}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -444,7 +455,7 @@ class RadioApi extends ApiBase {
         client.commandData(
           cmd: Cmd.unlockSim.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'unlock_nck_code': code},
         ),
       ),
     );

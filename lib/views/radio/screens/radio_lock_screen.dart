@@ -6,6 +6,7 @@ import 'package:zlt_x28/views/radio/bloc/radio_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
 import 'package:zlt_x28/utils/band_mask.dart';
+import 'package:zlt_x28/models/cell_lock.dart';
 
 class RadioLockScreen extends StatefulWidget {
   const RadioLockScreen({super.key});
@@ -255,9 +256,9 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
                                   return;
                                 }
                                 context.read<RadioBloc>().add(
-                                  RadioBandLockApplied(<String, dynamic>{
-                                    'band4gRadio': _band4Enabled ? '1' : '0',
-                                    'lock4gBand': bandMaskFromIndexes(
+                                  RadioBandLockApplied(
+                                    band4gEnabled: _band4Enabled,
+                                    lock4gBand: bandMaskFromIndexes(
                                       _band4Selected,
                                       preserveHex:
                                           _txtRaw(state.band.band4gMask)
@@ -266,8 +267,8 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
                                           : _txtRaw(state.band.lockBand4g),
                                       supportHex: _txtRaw(state.band.allBand4g),
                                     ),
-                                    'band5gRadio': _band5Enabled ? '1' : '0',
-                                    'lock5gBand': bandMaskFromIndexes(
+                                    band5gEnabled: _band5Enabled,
+                                    lock5gBand: bandMaskFromIndexes(
                                       _band5Selected,
                                       preserveHex:
                                           _txtRaw(state.band.band5gMask)
@@ -276,7 +277,7 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
                                           : _txtRaw(state.band.lockBand5g),
                                       supportHex: _txtRaw(state.band.allBand5g),
                                     ),
-                                  }),
+                                  ),
                                 );
                               },
                         child: Text(busy ? t.loading : t.applyBandLock),
@@ -360,13 +361,15 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
                             ? null
                             : () {
                                 context.read<RadioBloc>().add(
-                                  RadioCellLockApplied(<String, dynamic>{
-                                    'lte_lock_sw': _cellLockEnabled ? '1' : '0',
-                                    'lte_lock_freq': _cellFreqController.text
-                                        .trim(),
-                                    'lte_lock_pci': _cellPciController.text
-                                        .trim(),
-                                  }),
+                                  RadioCellLockApplied(
+                                    CellLock(
+                                      lteLockSw: _cellLockEnabled ? '1' : '0',
+                                      lteLockFreq: _cellFreqController.text
+                                          .trim(),
+                                      lteLockPci: _cellPciController.text
+                                          .trim(),
+                                    ),
+                                  ),
                                 );
                               },
                         child: Text(busy ? t.loading : t.applyCellLock),

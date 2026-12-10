@@ -26,17 +26,25 @@ class RadioModeApplied extends RadioEvent {
 }
 
 class RadioBandLockApplied extends RadioEvent {
-  const RadioBandLockApplied(this.data);
-  final Map<String, dynamic> data;
+  const RadioBandLockApplied({
+    required this.band4gEnabled,
+    required this.lock4gBand,
+    required this.band5gEnabled,
+    required this.lock5gBand,
+  });
+  final bool band4gEnabled;
+  final String lock4gBand;
+  final bool band5gEnabled;
+  final String lock5gBand;
   @override
   List<Object?> get props {
-    return <Object?>[data];
+    return <Object?>[band4gEnabled, lock4gBand, band5gEnabled, lock5gBand];
   }
 }
 
 class RadioCellLockApplied extends RadioEvent {
   const RadioCellLockApplied(this.data);
-  final Map<String, dynamic> data;
+  final CellLock data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -96,7 +104,7 @@ class PlmnLockApplied extends RadioEvent {
 class SimPinApplied extends RadioEvent {
   const SimPinApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final ModemPinRequest data;
 
   @override
   List<Object?> get props {

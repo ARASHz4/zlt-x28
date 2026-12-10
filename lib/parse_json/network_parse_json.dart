@@ -1,4 +1,6 @@
 import 'package:zlt_x28/models/apn_config.dart';
+import 'package:zlt_x28/models/dhcp_client_entry.dart';
+import 'package:zlt_x28/models/global_status.dart';
 import 'package:zlt_x28/models/broadband_config.dart';
 import 'package:zlt_x28/models/data_roaming.dart';
 import 'package:zlt_x28/models/data_switch.dart';
@@ -282,6 +284,36 @@ class NetworkParseJson extends ParseJson {
         return null;
       }
       return WanLinkDetect.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  DhcpClientList? dhcpClientListResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return DhcpClientList.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  GlobalStatus? globalStatusResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return GlobalStatus.fromJson(json);
     } catch (ex) {
       if (kDebugMode) {
         print('parse fail $ex');

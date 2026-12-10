@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:zlt_x28/models/dhcp_client_entry.dart';
+import 'package:zlt_x28/models/global_status.dart';
 import 'package:zlt_x28/models/wan_link_detect.dart';
 import 'package:zlt_x28/models/network_mode_switch.dart';
 import 'package:zlt_x28/models/multi_wan_config.dart';
@@ -697,6 +699,38 @@ class NetworkApi extends ApiBase {
       response.statusCode,
       response.data,
       Cmd.wanLinkDetect.value,
+    );
+  }
+
+  Future<HttpResponse<DhcpClientList?>> getDhcpClients() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.dhcpClientInfo.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.dhcpClientInfo.value,
+      parse.dhcpClientListResponse,
+    );
+  }
+
+  Future<HttpResponse<GlobalStatus?>> getGlobalStatus() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.globalStatus.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.globalStatus.value,
+      parse.globalStatusResponse,
     );
   }
 }

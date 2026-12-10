@@ -746,6 +746,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get destination => 'مقصد';
 
   @override
+  String get sourceAddress => 'آدرس مبدأ';
+
+  @override
   String get addRoute => 'افزودن مسیر';
 
   @override
@@ -1074,6 +1077,87 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get fwMasterSwitch => 'سوییچ اصلی فایروال';
+
+  @override
+  String get fwLevel => 'سطح فایروال';
+
+  @override
+  String get fwLevelLow => 'پایین';
+
+  @override
+  String get fwLevelMedium => 'متوسط';
+
+  @override
+  String get fwLevelHigh => 'بالا';
+
+  @override
+  String get acceptRule => 'پذیرفته شود';
+
+  @override
+  String get batchAddMacs => 'افزودن گروهی';
+
+  @override
+  String get ruleListFull => 'حداکثر ۳۲ قانون';
+
+  @override
+  String get parentalUrl => 'کنترل URL';
+
+  @override
+  String get parentalTime => 'کنترل زمان';
+
+  @override
+  String get parentalSpeed => 'کنترل سرعت';
+
+  @override
+  String get aclFilter => 'فیلتر ACL';
+
+  @override
+  String get staticArp => 'اتصال استاتیک ARP';
+
+  @override
+  String get selectDevice => 'انتخاب دستگاه';
+
+  @override
+  String get thisDevice => 'این دستگاه';
+
+  @override
+  String get scheduleDays => 'روزهای هفته';
+
+  @override
+  String get weekdayMon => 'دوشنبه';
+
+  @override
+  String get weekdayTue => 'سه‌شنبه';
+
+  @override
+  String get weekdayWed => 'چهارشنبه';
+
+  @override
+  String get weekdayThu => 'پنج‌شنبه';
+
+  @override
+  String get weekdayFri => 'جمعه';
+
+  @override
+  String get weekdaySat => 'شنبه';
+
+  @override
+  String get weekdaySun => 'یکشنبه';
+
+  @override
+  String get maxSpeedLabel => 'حداکثر سرعت (KB/s)';
+
+  @override
+  String get confirmPortChange => 'این تغییر پورت اعمال شود؟';
+
+  @override
+  String get httpProtocol => 'پروتکل';
+
+  @override
+  String get deviceLocked => 'رزرو شده توسط DHCP';
+
+  @override
+  String get clearAllRules => 'پاک‌کردن همهٔ قوانین';
 
   @override
   String get dmzSettings => 'تنظیمات DMZ';

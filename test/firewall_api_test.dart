@@ -20,7 +20,6 @@ Map<String, dynamic> withoutMeta(Map<String, dynamic> raw) {
   return result;
 }
 
-
 void main() {
   const envSessionId = String.fromEnvironment('ZLT_SESSION_ID');
   const envHost = String.fromEnvironment('ZLT_HOST');
@@ -150,7 +149,10 @@ void main() {
       final fw = await api.getFirewallSwitch();
       if (fw.isSuccess) {
         await check('setFirewallSwitch', () {
-          return api.setFirewallSwitch(enabled: fw.data?.fwSwitch == '1');
+          return api.setFirewallSwitch(
+            enabled: fw.data?.fwSwitch == '1',
+            level: fw.data?.level ?? 'low',
+          );
         });
       }
       final dmz = await api.getDmz();
@@ -162,7 +164,13 @@ void main() {
       final remote = await api.getRemoteWebPort();
       if (remote.isSuccess) {
         await check('setRemoteWebPort', () {
-          return api.setRemoteWebPort(data: remote.data!);
+          final isHttps = remote.data?.httpType == '2';
+          return api.setRemoteWebPort(
+            isHttps: isHttps,
+            port: isHttps
+                ? (remote.data?.remoteHttpsPort ?? '')
+                : (remote.data?.remotePort ?? ''),
+          );
         });
       }
       final upnp = await api.getUpnpStatus();

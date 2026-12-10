@@ -1,3 +1,4 @@
+import 'package:zlt_x28/models/acl_entry.dart';
 import 'package:zlt_x28/models/ddos.dart';
 import 'package:zlt_x28/models/default_filter.dart';
 import 'package:zlt_x28/models/dmz.dart';
@@ -5,6 +6,10 @@ import 'package:zlt_x28/models/firewall_mac_filter.dart';
 import 'package:zlt_x28/models/firewall_switch.dart';
 import 'package:zlt_x28/models/game_traffic.dart';
 import 'package:zlt_x28/models/ip_port_filter.dart';
+import 'package:zlt_x28/models/parent_speed_entry.dart';
+import 'package:zlt_x28/models/parent_time_entry.dart';
+import 'package:zlt_x28/models/parent_url_entry.dart';
+import 'package:zlt_x28/models/static_arp_entry.dart';
 import 'package:zlt_x28/models/mac_default_filter.dart';
 import 'package:zlt_x28/models/parent_control.dart';
 import 'package:zlt_x28/models/port_filter.dart';
@@ -222,6 +227,81 @@ class FirewallParseJson extends ParseJson {
         return null;
       }
       return SpeedLimit.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  AclFilter? aclFilterResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return AclFilter.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  StaticArpBinding? staticArpBindingResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return StaticArpBinding.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  ParentalUrl? parentalUrlResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return ParentalUrl.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  ParentalTime? parentalTimeResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return ParentalTime.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  ParentalSpeed? parentalSpeedResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return ParentalSpeed.fromJson(json);
     } catch (ex) {
       if (kDebugMode) {
         print('parse fail $ex');

@@ -7,12 +7,14 @@ import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/models/ip_mac_binding.dart';
 import 'package:zlt_x28/models/speed_limit.dart';
 import 'package:zlt_x28/models/game_traffic.dart';
+import 'package:zlt_x28/models/static_arp_entry.dart';
 
 class _FwField {
-  const _FwField(this.key, this.label);
+  const _FwField(this.key, this.label, {this.options = const <String>[]});
 
   final String key;
   final String label;
+  final List<String> options;
 }
 
 class _FwSwitchSpec {
@@ -37,6 +39,7 @@ class _FirewallBindingSpeedScreenState
   List<IpMacBindingEntry> _bindings = <IpMacBindingEntry>[];
   List<SpeedLimitEntry> _speedLimit = <SpeedLimitEntry>[];
   List<GameTrafficEntry> _gameTraffic = <GameTrafficEntry>[];
+  List<StaticArpEntry> _staticArp = <StaticArpEntry>[];
   bool _seeded = false;
 
   @override
@@ -111,6 +114,15 @@ class _FirewallBindingSpeedScreenState
     for (final item in switches) {
       switchValues[item.key] = item.initial;
     }
+    final dropdownValues = <String, String>{};
+    for (final field in fields) {
+      if (field.options.isNotEmpty) {
+        final initialValue = initial[field.key] ?? '';
+        dropdownValues[field.key] = field.options.contains(initialValue)
+            ? initialValue
+            : field.options.first;
+      }
+    }
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) {
@@ -124,7 +136,27 @@ class _FirewallBindingSpeedScreenState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final field in fields) ...[
-                      _textField(controllers[field.key]!, field.label),
+                      if (field.options.isNotEmpty)
+                        DropdownButtonFormField<String>(
+                          initialValue: dropdownValues[field.key],
+                          decoration: InputDecoration(labelText: field.label),
+                          items: field.options.map((value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value == null) {
+                              return;
+                            }
+                            setDialogState(() {
+                              dropdownValues[field.key] = value;
+                            });
+                          },
+                        )
+                      else
+                        _textField(controllers[field.key]!, field.label),
                       const SizedBox(height: 12),
                     ],
                     for (final item in switches)
@@ -157,6 +189,9 @@ class _FirewallBindingSpeedScreenState
                     for (final entry in switchValues.entries) {
                       values[entry.key] = entry.value;
                     }
+                    for (final entry in dropdownValues.entries) {
+                      values[entry.key] = entry.value;
+                    }
                     dialogContext.navigatorPop(values);
                   },
                   child: Text(t.confirm),
@@ -183,14 +218,56 @@ class _FirewallBindingSpeedScreenState
     required void Function(int) onEdit,
     required VoidCallback onApply,
     required bool busy,
+    VoidCallback? onClearAll,
+    bool Function(dynamic)? isLocked,
   }) {
     final t = AppLocalizations.of(context)!;
     return SectionCard(
       title: title,
-      trailing: TextButton.icon(
-        onPressed: busy ? null : onAdd,
-        icon: const Icon(Icons.add),
-        label: Text(t.add),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (onClearAll != null && entries.isNotEmpty)
+            IconButton(
+              tooltip: t.clearAllRules,
+              icon: const Icon(Icons.delete_sweep_outlined),
+              onPressed: busy
+                  ? null
+                  : () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogContext) {
+                          return AlertDialog(
+                            title: Text(t.clearAllRules),
+                            content: Text(t.deleteMessageConfirm),
+                            actions: <Widget>[
+                              TextButton(
+                                onPressed: () {
+                                  dialogContext.navigatorPop(false);
+                                },
+                                child: Text(t.cancel),
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  dialogContext.navigatorPop(true);
+                                },
+                                child: Text(t.confirm),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                      if (confirmed == true && context.mounted) {
+                        onClearAll();
+                      }
+                    },
+            ),
+          TextButton.icon(
+            onPressed: busy ? null : onAdd,
+            icon: const Icon(Icons.add),
+            label: Text(t.add),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,31 +280,37 @@ class _FirewallBindingSpeedScreenState
                 contentPadding: EdgeInsets.zero,
                 title: Text(titleOf(entries[i])),
                 subtitle: Text(subtitleOf(entries[i])),
-                trailing: Wrap(
-                  spacing: 4,
-                  children: [
-                    IconButton(
-                      tooltip: t.edit,
-                      icon: const Icon(Icons.edit_outlined),
-                      onPressed: busy
-                          ? null
-                          : () {
-                              onEdit(i);
-                            },
-                    ),
-                    IconButton(
-                      tooltip: t.delete,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: busy
-                          ? null
-                          : () {
-                              setState(() {
-                                entries.removeAt(i);
-                              });
-                            },
-                    ),
-                  ],
-                ),
+                trailing: isLocked != null && isLocked(entries[i])
+                    ? IconButton(
+                        tooltip: t.deviceLocked,
+                        icon: const Icon(Icons.lock_outline),
+                        onPressed: null,
+                      )
+                    : Wrap(
+                        spacing: 4,
+                        children: [
+                          IconButton(
+                            tooltip: t.edit,
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    onEdit(i);
+                                  },
+                          ),
+                          IconButton(
+                            tooltip: t.delete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    setState(() {
+                                      entries.removeAt(i);
+                                    });
+                                  },
+                          ),
+                        ],
+                      ),
               ),
           const SizedBox(height: 12),
           _applyButton(busy, onApply),
@@ -248,7 +331,7 @@ class _FirewallBindingSpeedScreenState
       fields: <_FwField>[
         _FwField('ip', t.ipAddress),
         _FwField('mac', t.macAddress),
-        _FwField('ippro', 'ippro'),
+        _FwField('ippro', 'ippro', options: const <String>['IPV4', 'IPV6']),
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
@@ -301,8 +384,8 @@ class _FirewallBindingSpeedScreenState
       title: index == null ? t.add : t.edit,
       fields: <_FwField>[
         _FwField('ip', t.ipAddress),
-        _FwField('maxSpeed', 'maxSpeed'),
-        _FwField('ippro', 'ippro'),
+        _FwField('maxSpeed', t.maxSpeedLabel),
+        _FwField('ippro', 'ippro', options: const <String>['IPV4', 'IPV6']),
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
@@ -313,6 +396,9 @@ class _FirewallBindingSpeedScreenState
             : _rawStr(current?.ippro),
         'remark': _rawStr(current?.remark),
       },
+      switches: <_FwSwitchSpec>[
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule ?? true),
+      ],
     );
     if (result == null || !mounted) {
       return;
@@ -324,7 +410,7 @@ class _FirewallBindingSpeedScreenState
       ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      enableRule: current?.enableRule ?? true,
+      enableRule: result['enableRule'] == true,
     );
     setState(() {
       if (index == null) {
@@ -346,7 +432,7 @@ class _FirewallBindingSpeedScreenState
       title: index == null ? t.add : t.edit,
       fields: <_FwField>[
         _FwField('destIp', t.destination),
-        _FwField('ippro', 'ippro'),
+        _FwField('ippro', 'ippro', options: const <String>['IPV4', 'IPV6']),
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
@@ -356,6 +442,9 @@ class _FirewallBindingSpeedScreenState
             : _rawStr(current?.ippro),
         'remark': _rawStr(current?.remark),
       },
+      switches: <_FwSwitchSpec>[
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule ?? true),
+      ],
     );
     if (result == null || !mounted) {
       return;
@@ -366,13 +455,99 @@ class _FirewallBindingSpeedScreenState
           ? 'IPV4'
           : _rawStr(result['ippro']),
       destIp: _rawStr(result['destIp']),
-      enableRule: current?.enableRule ?? true,
+      enableRule: result['enableRule'] == true,
     );
     setState(() {
       if (index == null) {
         _gameTraffic.add(entry);
       } else {
         _gameTraffic[index] = entry;
+      }
+    });
+  }
+
+  bool _isInvalidMac(String mac) {
+    final parts = mac.split(':');
+    if (parts.length != 6) {
+      return true;
+    }
+    final first = int.tryParse(parts[0], radix: 16) ?? 0;
+    if (first % 2 == 1) {
+      return true;
+    }
+    return mac == 'FF:FF:FF:FF:FF:FF' ||
+        mac == '00:00:00:00:00:00' ||
+        mac == '01:00:00:00:00:00';
+  }
+
+  Future<void> _editStaticArp(BuildContext context, int? index) async {
+    final t = AppLocalizations.of(context)!;
+    StaticArpEntry? current;
+    if (index != null) {
+      current = _staticArp[index];
+    }
+    final result = await _showRuleDialog(
+      context,
+      title: index == null ? t.add : t.edit,
+      fields: <_FwField>[
+        _FwField('ip', t.ipAddress),
+        _FwField('mac', t.macAddress),
+        _FwField('ippro', 'ippro', options: const <String>['IPV4', 'IPV6']),
+        _FwField('remark', t.remarks),
+      ],
+      initial: <String, String>{
+        'ip': _rawStr(current?.ip),
+        'mac': _rawStr(current?.mac),
+        'ippro': _rawStr(current?.ippro).isEmpty
+            ? 'IPV4'
+            : _rawStr(current?.ippro),
+        'remark': _rawStr(current?.remark),
+      },
+      switches: <_FwSwitchSpec>[
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule ?? true),
+      ],
+    );
+    if (result == null || !mounted || !context.mounted) {
+      return;
+    }
+    final ip = _rawStr(result['ip']);
+    final mac = _normalizeMac(_rawStr(result['mac']));
+    if (ip.isEmpty) {
+      context.showError(message: t.requiredField);
+      return;
+    }
+    if (mac.isEmpty || _isInvalidMac(mac)) {
+      context.showError(message: t.invalidMac);
+      return;
+    }
+    if (index == null && _staticArp.length >= 32) {
+      context.showError(message: t.ruleListFull);
+      return;
+    }
+    final entry = StaticArpEntry(
+      ip: ip,
+      remark: _rawStr(result['remark']),
+      mac: mac,
+      ippro: _rawStr(result['ippro']).isEmpty
+          ? 'IPV4'
+          : _rawStr(result['ippro']),
+      enableRule: result['enableRule'] == true,
+    );
+    for (var i = 0; i < _staticArp.length; i++) {
+      final other = _staticArp[i];
+      if (i != index &&
+          other.ip == entry.ip &&
+          other.mac == entry.mac &&
+          other.ippro == entry.ippro) {
+        context.showError(message: t.sameCellRecord);
+        return;
+      }
+    }
+    setState(() {
+      if (index == null) {
+        _staticArp.add(entry);
+      } else {
+        _staticArp[index] = entry;
       }
     });
   }
@@ -384,6 +559,7 @@ class _FirewallBindingSpeedScreenState
     _bindings = List<IpMacBindingEntry>.from(state.ipMacBinding);
     _speedLimit = List<SpeedLimitEntry>.from(state.speedLimit);
     _gameTraffic = List<GameTrafficEntry>.from(state.gameTraffic);
+    _staticArp = List<StaticArpEntry>.from(state.staticArpBinding);
     _seeded = true;
   }
 
@@ -406,6 +582,7 @@ class _FirewallBindingSpeedScreenState
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
         final busy = state.actionLoading;
 
         return RefreshIndicator(
@@ -437,6 +614,9 @@ class _FirewallBindingSpeedScreenState
                   context.read<FirewallBloc>().add(BindingApplied(_bindings));
                 },
                 busy: busy,
+                isLocked: (entry) {
+                  return entry is IpMacBindingEntry && entry.flag == '1';
+                },
               ),
               _ruleSection(
                 context,
@@ -460,6 +640,11 @@ class _FirewallBindingSpeedScreenState
                   );
                 },
                 busy: busy,
+                onClearAll: () {
+                  setState(() {
+                    _speedLimit.clear();
+                  });
+                },
               ),
               _ruleSection(
                 context,
@@ -483,6 +668,39 @@ class _FirewallBindingSpeedScreenState
                   );
                 },
                 busy: busy,
+                onClearAll: () {
+                  setState(() {
+                    _gameTraffic.clear();
+                  });
+                },
+              ),
+              _ruleSection(
+                context,
+                title: t.staticArp,
+                entries: _staticArp,
+                titleOf: (entry) {
+                  return '${_txt(entry.ip)} -> ${_txt(entry.mac)}';
+                },
+                subtitleOf: (entry) {
+                  return '${_rawStr(entry.ippro)} ${_rawStr(entry.remark)}';
+                },
+                onAdd: () {
+                  _editStaticArp(context, null);
+                },
+                onEdit: (index) {
+                  _editStaticArp(context, index);
+                },
+                onApply: () {
+                  context.read<FirewallBloc>().add(
+                    StaticArpApplied(_staticArp),
+                  );
+                },
+                busy: busy,
+                onClearAll: () {
+                  setState(() {
+                    _staticArp.clear();
+                  });
+                },
               ),
             ],
           ),

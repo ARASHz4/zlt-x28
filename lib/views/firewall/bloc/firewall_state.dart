@@ -23,6 +23,13 @@ class FirewallState extends Equatable {
     required this.defaultFilter,
     required this.macDefaultFilter,
     required this.urlDefaultFilter,
+    required this.aclFilter,
+    required this.staticArpBinding,
+    required this.parentalUrl,
+    required this.parentalTime,
+    required this.parentalSpeed,
+    required this.dhcpClients,
+    required this.localIp,
     this.errorMessage,
     this.successMessage,
   });
@@ -49,6 +56,13 @@ class FirewallState extends Equatable {
       defaultFilter = const <DefaultFilterEntry>[],
       macDefaultFilter = const <MacDefaultFilterEntry>[],
       urlDefaultFilter = const <UrlDefaultFilterEntry>[],
+      aclFilter = const <AclEntry>[],
+      staticArpBinding = const <StaticArpEntry>[],
+      parentalUrl = const <ParentUrlEntry>[],
+      parentalTime = const <ParentTimeEntry>[],
+      parentalSpeed = const <ParentSpeedEntry>[],
+      dhcpClients = const <DhcpClientEntry>[],
+      localIp = '',
       errorMessage = null,
       successMessage = null;
 
@@ -73,6 +87,13 @@ class FirewallState extends Equatable {
   final List<DefaultFilterEntry> defaultFilter;
   final List<MacDefaultFilterEntry> macDefaultFilter;
   final List<UrlDefaultFilterEntry> urlDefaultFilter;
+  final List<AclEntry> aclFilter;
+  final List<StaticArpEntry> staticArpBinding;
+  final List<ParentUrlEntry> parentalUrl;
+  final List<ParentTimeEntry> parentalTime;
+  final List<ParentSpeedEntry> parentalSpeed;
+  final List<DhcpClientEntry> dhcpClients;
+  final String localIp;
   final String? errorMessage;
   final String? successMessage;
 
@@ -98,6 +119,13 @@ class FirewallState extends Equatable {
     List<DefaultFilterEntry>? defaultFilter,
     List<MacDefaultFilterEntry>? macDefaultFilter,
     List<UrlDefaultFilterEntry>? urlDefaultFilter,
+    List<AclEntry>? aclFilter,
+    List<StaticArpEntry>? staticArpBinding,
+    List<ParentUrlEntry>? parentalUrl,
+    List<ParentTimeEntry>? parentalTime,
+    List<ParentSpeedEntry>? parentalSpeed,
+    List<DhcpClientEntry>? dhcpClients,
+    String? localIp,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -125,6 +153,13 @@ class FirewallState extends Equatable {
       defaultFilter: defaultFilter ?? this.defaultFilter,
       macDefaultFilter: macDefaultFilter ?? this.macDefaultFilter,
       urlDefaultFilter: urlDefaultFilter ?? this.urlDefaultFilter,
+      aclFilter: aclFilter ?? this.aclFilter,
+      staticArpBinding: staticArpBinding ?? this.staticArpBinding,
+      parentalUrl: parentalUrl ?? this.parentalUrl,
+      parentalTime: parentalTime ?? this.parentalTime,
+      parentalSpeed: parentalSpeed ?? this.parentalSpeed,
+      dhcpClients: dhcpClients ?? this.dhcpClients,
+      localIp: localIp ?? this.localIp,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage: clearMessage
           ? null
@@ -156,6 +191,13 @@ class FirewallState extends Equatable {
       defaultFilter,
       macDefaultFilter,
       urlDefaultFilter,
+      aclFilter,
+      staticArpBinding,
+      parentalUrl,
+      parentalTime,
+      parentalSpeed,
+      dhcpClients,
+      localIp,
       errorMessage ?? '',
       successMessage ?? '',
     ];

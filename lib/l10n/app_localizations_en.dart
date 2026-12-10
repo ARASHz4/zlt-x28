@@ -747,6 +747,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get destination => 'Destination';
 
   @override
+  String get sourceAddress => 'Source Address';
+
+  @override
   String get addRoute => 'Add Route';
 
   @override
@@ -1075,6 +1078,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fwMasterSwitch => 'Firewall Master Switch';
+
+  @override
+  String get fwLevel => 'Firewall Level';
+
+  @override
+  String get fwLevelLow => 'Low';
+
+  @override
+  String get fwLevelMedium => 'Medium';
+
+  @override
+  String get fwLevelHigh => 'High';
+
+  @override
+  String get acceptRule => 'Accept';
+
+  @override
+  String get batchAddMacs => 'Batch Add';
+
+  @override
+  String get ruleListFull => 'Maximum 32 rules';
+
+  @override
+  String get parentalUrl => 'URL Control';
+
+  @override
+  String get parentalTime => 'Time Control';
+
+  @override
+  String get parentalSpeed => 'Speed Control';
+
+  @override
+  String get aclFilter => 'ACL Filter';
+
+  @override
+  String get staticArp => 'Static ARP Binding';
+
+  @override
+  String get selectDevice => 'Select Device';
+
+  @override
+  String get thisDevice => 'This device';
+
+  @override
+  String get scheduleDays => 'Schedule Days';
+
+  @override
+  String get weekdayMon => 'Mon';
+
+  @override
+  String get weekdayTue => 'Tue';
+
+  @override
+  String get weekdayWed => 'Wed';
+
+  @override
+  String get weekdayThu => 'Thu';
+
+  @override
+  String get weekdayFri => 'Fri';
+
+  @override
+  String get weekdaySat => 'Sat';
+
+  @override
+  String get weekdaySun => 'Sun';
+
+  @override
+  String get maxSpeedLabel => 'Max Speed (KB/s)';
+
+  @override
+  String get confirmPortChange => 'Apply this port change?';
+
+  @override
+  String get httpProtocol => 'Protocol';
+
+  @override
+  String get deviceLocked => 'Reserved by DHCP';
+
+  @override
+  String get clearAllRules => 'Clear All Rules';
 
   @override
   String get dmzSettings => 'DMZ Settings';

@@ -4,7 +4,6 @@ class SpeedLimitEntry {
     this.maxSpeed,
     this.ippro,
     this.remark,
-    this.destIp,
     this.enableRule,
   });
 
@@ -12,8 +11,6 @@ class SpeedLimitEntry {
   final String? maxSpeed;
   final String? ippro;
   final String? remark;
-  final String? destIp;
-
   final bool? enableRule;
   static bool _on(dynamic value) {
     if (value == true || value == 1) {
@@ -29,7 +26,6 @@ class SpeedLimitEntry {
       maxSpeed: json['maxSpeed']?.toString(),
       ippro: json['ippro']?.toString(),
       remark: json['remark']?.toString(),
-      destIp: json['destIp']?.toString(),
       enableRule: json['enableRule'] == null ? null : _on(json['enableRule']),
     );
   }
@@ -48,9 +44,6 @@ class SpeedLimitEntry {
     if (remark != null) {
       result['remark'] = remark;
     }
-    if (destIp != null) {
-      result['destIp'] = destIp;
-    }
     if (enableRule != null) {
       result['enableRule'] = enableRule;
     }
@@ -62,7 +55,6 @@ class SpeedLimitEntry {
     String? maxSpeed,
     String? ippro,
     String? remark,
-    String? destIp,
     bool? enableRule,
   }) {
     return SpeedLimitEntry(
@@ -70,7 +62,6 @@ class SpeedLimitEntry {
       maxSpeed: maxSpeed ?? this.maxSpeed,
       ippro: ippro ?? this.ippro,
       remark: remark ?? this.remark,
-      destIp: destIp ?? this.destIp,
       enableRule: enableRule ?? this.enableRule,
     );
   }

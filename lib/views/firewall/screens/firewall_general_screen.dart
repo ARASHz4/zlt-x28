@@ -17,12 +17,10 @@ class FirewallGeneralScreen extends StatefulWidget {
 
 class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
   bool _fwOn = false;
+  String _fwLevel = 'low';
   bool _dmzOn = false;
   final TextEditingController _dmzIpController = TextEditingController();
   final TextEditingController _remotePortController = TextEditingController();
-  final TextEditingController _remoteHttpsPortController =
-      TextEditingController();
-  final TextEditingController _httpTypeController = TextEditingController();
   bool _upnpOn = false;
   bool _seeded = false;
 
@@ -30,8 +28,6 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
   void dispose() {
     _dmzIpController.dispose();
     _remotePortController.dispose();
-    _remoteHttpsPortController.dispose();
-    _httpTypeController.dispose();
     super.dispose();
   }
 
@@ -94,13 +90,15 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
       return;
     }
     _fwOn = _isOn(state.fwSwitch.fwSwitch);
+    final level = _rawStr(state.fwSwitch.level);
+    _fwLevel = <String>['low', 'medium', 'high'].contains(level)
+        ? level
+        : 'low';
     _dmzOn = _isOn(state.dmz.enabled);
     _dmzIpController.text = _rawStr(state.dmz.ip);
-    _remotePortController.text = _rawStr(state.remoteWebPort.remotePort);
-    _remoteHttpsPortController.text = _rawStr(
-      state.remoteWebPort.remoteHttpsPort,
-    );
-    _httpTypeController.text = _rawStr(state.remoteWebPort.httpType);
+    _remotePortController.text = _rawStr(state.remoteWebPort.httpType) == '2'
+        ? _rawStr(state.remoteWebPort.remoteHttpsPort)
+        : _rawStr(state.remoteWebPort.remotePort);
     _upnpOn = _isOn(state.upnp.upnpSwitch);
     _seeded = true;
   }
@@ -124,6 +122,7 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
         final busy = state.actionLoading;
 
         return RefreshIndicator(
@@ -146,8 +145,42 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
                         _fwOn = value;
                       });
                     }),
+                    if (_fwOn) ...<Widget>[
+                      DropdownButtonFormField<String>(
+                        key: ValueKey<String>(_fwLevel),
+                        initialValue: _fwLevel,
+                        decoration: InputDecoration(labelText: t.fwLevel),
+                        items: <DropdownMenuItem<String>>[
+                          DropdownMenuItem<String>(
+                            value: 'low',
+                            child: Text(t.fwLevelLow),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: 'medium',
+                            child: Text(t.fwLevelMedium),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: 'high',
+                            child: Text(t.fwLevelHigh),
+                          ),
+                        ],
+                        onChanged: busy
+                            ? null
+                            : (value) {
+                                if (value == null) {
+                                  return;
+                                }
+                                setState(() {
+                                  _fwLevel = value;
+                                });
+                              },
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     _applyButton(busy, () {
-                      context.read<FirewallBloc>().add(FwSwitchApplied(_fwOn));
+                      context.read<FirewallBloc>().add(
+                        FwSwitchApplied(enabled: _fwOn, level: _fwLevel),
+                      );
                     }),
                   ],
                 ),
@@ -170,7 +203,7 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
                         DmzApplied(
                           Dmz(
                             enabled: _dmzOn ? '1' : '0',
-                            ip: _dmzIpController.text.trim(),
+                            ip: _dmzOn ? _dmzIpController.text.trim() : '',
                           ),
                         ),
                       );
@@ -184,33 +217,56 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _textField(
-                      _httpTypeController,
-                      'http_type',
-                      enabled: !busy,
+                    InfoRow(
+                      label: t.httpProtocol,
+                      value: _rawStr(state.remoteWebPort.httpType) == '2'
+                          ? 'HTTPS'
+                          : 'HTTP',
                     ),
-                    const SizedBox(height: 12),
                     _textField(
                       _remotePortController,
                       'remotePort',
                       enabled: !busy,
                     ),
                     const SizedBox(height: 12),
-                    _textField(
-                      _remoteHttpsPortController,
-                      'remoteHttpsPort',
-                      enabled: !busy,
-                    ),
-                    const SizedBox(height: 12),
-                    _applyButton(busy, () {
+                    _applyButton(busy, () async {
+                      final port = _remotePortController.text.trim();
+                      final portValue = int.tryParse(port);
+                      if (portValue == null ||
+                          portValue < 1 ||
+                          portValue > 65535) {
+                        context.showError(message: t.invalidNumber);
+                        return;
+                      }
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogContext) {
+                          return AlertDialog(
+                            content: Text(t.confirmPortChange),
+                            actions: <Widget>[
+                              TextButton(
+                                onPressed: () {
+                                  dialogContext.navigatorPop(false);
+                                },
+                                child: Text(t.cancel),
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  dialogContext.navigatorPop(true);
+                                },
+                                child: Text(t.confirm),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                      if (confirmed != true || !context.mounted) {
+                        return;
+                      }
                       context.read<FirewallBloc>().add(
                         RemoteWebPortApplied(
-                          state.remoteWebPort.copyWith(
-                            httpType: _httpTypeController.text.trim(),
-                            remotePort: _remotePortController.text.trim(),
-                            remoteHttpsPort: _remoteHttpsPortController.text
-                                .trim(),
-                          ),
+                          data: state.remoteWebPort,
+                          port: port,
                         ),
                       );
                     }),

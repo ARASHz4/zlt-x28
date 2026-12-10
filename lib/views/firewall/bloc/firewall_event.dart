@@ -18,13 +18,14 @@ class FirewallRefreshed extends FirewallEvent {
 }
 
 class FwSwitchApplied extends FirewallEvent {
-  const FwSwitchApplied(this.enabled);
+  const FwSwitchApplied({required this.enabled, required this.level});
 
   final bool enabled;
+  final String level;
 
   @override
   List<Object?> get props {
-    return <Object?>[enabled];
+    return <Object?>[enabled, level];
   }
 }
 
@@ -40,13 +41,69 @@ class DmzApplied extends FirewallEvent {
 }
 
 class RemoteWebPortApplied extends FirewallEvent {
-  const RemoteWebPortApplied(this.data);
+  const RemoteWebPortApplied({required this.data, required this.port});
 
   final RemoteWebPort data;
+  final String port;
 
   @override
   List<Object?> get props {
-    return <Object?>[data];
+    return <Object?>[data, port];
+  }
+}
+
+class AclApplied extends FirewallEvent {
+  const AclApplied(this.datas);
+
+  final List<AclEntry> datas;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[datas];
+  }
+}
+
+class StaticArpApplied extends FirewallEvent {
+  const StaticArpApplied(this.datas);
+
+  final List<StaticArpEntry> datas;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[datas];
+  }
+}
+
+class ParentalUrlApplied extends FirewallEvent {
+  const ParentalUrlApplied(this.datas);
+
+  final List<ParentUrlEntry> datas;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[datas];
+  }
+}
+
+class ParentalTimeApplied extends FirewallEvent {
+  const ParentalTimeApplied(this.datas);
+
+  final List<ParentTimeEntry> datas;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[datas];
+  }
+}
+
+class ParentalSpeedApplied extends FirewallEvent {
+  const ParentalSpeedApplied(this.datas);
+
+  final List<ParentSpeedEntry> datas;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[datas];
   }
 }
 

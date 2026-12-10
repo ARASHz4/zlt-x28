@@ -181,11 +181,11 @@ Firewall, access rules and filters.
 | Cmd | Method | API Function | Return Model | Purpose |
 |---:|---|---|---|---|
 | 367 | GET | `getFirewallSwitch` | `FirewallSwitch?` | Read master firewall switch |
-| 367 | POST | `setFirewallSwitch` | `HttpError?` | Apply and save master firewall switch |
+| 367 | POST | `setFirewallSwitch` | `HttpError?` | Apply and save master firewall switch + level (`low`/`medium`/`high`), like the panel. |
 | 172 | GET | `getDmz` | `Dmz?` | Read DMZ and its IP |
 | 172 | POST | `setDmz` | `HttpError?` | Apply and save DMZ and its IP |
 | 334 | GET | `getRemoteWebPort` | `RemoteWebPort?` | Read remote web/HTTPS panel ports |
-| 334 | POST | `setRemoteWebPort` | `HttpError?` | Apply and save remote web/HTTPS panel ports |
+| 334 | POST | `setRemoteWebPort` | `HttpError?` | Apply and save the remote web port — like the panel, only the one key for the active `http_type` (`remotePort` or `remoteHttpsPort`) is sent. |
 | 333 | GET | `getUpnpStatus` | `UpnpStatus?` | Read UPnP |
 | 333 | POST | `setUpnpStatus` | `HttpError?` | Apply and save UPnP |
 | 275 | GET | `getDdos` | `Ddos?` | Read DDoS / flood protection |
@@ -215,6 +215,16 @@ Firewall, access rules and filters.
 | 25 | POST | `setSpeedLimit` | `HttpError?` | Apply and save speed limit |
 | 506 | GET | `getGameTraffic` | `GameTraffic?` | Read game traffic classification |
 | 506 | POST | `setGameTraffic` | `HttpError?` | Apply and save game traffic classification |
+| 31 | GET | `getAclFilter` | `AclFilter?` | Read ACL filter rules (`datas` entries with protocol/ippro/srcIp/destIp/remark/enableLink/enableRule). |
+| 31 | POST | `setAclFilter` | `HttpError?` | Apply and save ACL filter rules. |
+| 83 | GET | `getStaticArpBinding` | `StaticArpBinding?` | Read static ARP binding rules. |
+| 83 | POST | `setStaticArpBinding` | `HttpError?` | Apply and save static ARP binding rules. |
+| 383 | GET | `getParentalUrl` | `ParentalUrl?` | Read parental URL control rules. |
+| 383 | POST | `setParentalUrl` | `HttpError?` | Apply and save parental URL control rules. |
+| 385 | GET | `getParentalTime` | `ParentalTime?` | Read parental time control rules (scheduleDays CSV). |
+| 385 | POST | `setParentalTime` | `HttpError?` | Apply and save parental time control rules. |
+| 382 | GET | `getParentalSpeed` | `ParentalSpeed?` | Read parental speed limit rules. |
+| 382 | POST | `setParentalSpeed` | `HttpError?` | Apply and save parental speed limit rules. |
 | 20 | POST | `applyFilter` | `HttpError?` | apply firewall rules |
 
 ## AdvanceApi

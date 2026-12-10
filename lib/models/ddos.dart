@@ -1,14 +1,10 @@
 class Ddos {
-  const Ddos({this.ddosSwich, this.ackFloodSwich});
+  const Ddos({this.ddosSwich});
 
   final String? ddosSwich;
-  final String? ackFloodSwich;
 
   factory Ddos.fromJson(Map<String, dynamic> json) {
-    return Ddos(
-      ddosSwich: json['ddosSwich']?.toString(),
-      ackFloodSwich: json['ackFloodSwich']?.toString(),
-    );
+    return Ddos(ddosSwich: json['ddosSwich']?.toString());
   }
 
   Map<String, dynamic> toJson() {
@@ -16,16 +12,10 @@ class Ddos {
     if (ddosSwich != null) {
       result['ddosSwich'] = ddosSwich;
     }
-    if (ackFloodSwich != null) {
-      result['ackFloodSwich'] = ackFloodSwich;
-    }
     return result;
   }
 
-  Ddos copyWith({String? ddosSwich, String? ackFloodSwich}) {
-    return Ddos(
-      ddosSwich: ddosSwich ?? this.ddosSwich,
-      ackFloodSwich: ackFloodSwich ?? this.ackFloodSwich,
-    );
+  Ddos copyWith({String? ddosSwich}) {
+    return Ddos(ddosSwich: ddosSwich ?? this.ddosSwich);
   }
 }

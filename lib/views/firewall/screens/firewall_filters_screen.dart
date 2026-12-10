@@ -8,12 +8,14 @@ import 'package:zlt_x28/models/ip_port_filter.dart';
 import 'package:zlt_x28/models/firewall_mac_filter.dart';
 import 'package:zlt_x28/models/url_filter.dart';
 import 'package:zlt_x28/models/port_filter.dart';
+import 'package:zlt_x28/models/acl_entry.dart';
 
 class _FwField {
-  const _FwField(this.key, this.label);
+  const _FwField(this.key, this.label, {this.options = const <String>[]});
 
   final String key;
   final String label;
+  final List<String> options;
 }
 
 class _FwSwitchSpec {
@@ -38,6 +40,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
   List<FirewallMacFilterEntry> _macFilterRules = <FirewallMacFilterEntry>[];
   List<PortFilterEntry> _portFilter = <PortFilterEntry>[];
   List<UrlFilterEntry> _urlFilter = <UrlFilterEntry>[];
+  List<AclEntry> _acl = <AclEntry>[];
   bool _seeded = false;
 
   @override
@@ -61,14 +64,6 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
       return '';
     }
     return value.toString().trim();
-  }
-
-  bool _isOn(dynamic value) {
-    if (value == true || value == 1) {
-      return true;
-    }
-    final text = _rawStr(value).toLowerCase();
-    return text == '1' || text == 'true' || text == 'on' || text == 'yes';
   }
 
   String _normalizeMac(String value) {
@@ -128,6 +123,15 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
     for (final item in switches) {
       switchValues[item.key] = item.initial;
     }
+    final dropdownValues = <String, String>{};
+    for (final field in fields) {
+      if (field.options.isNotEmpty) {
+        final initialValue = initial[field.key] ?? '';
+        dropdownValues[field.key] = field.options.contains(initialValue)
+            ? initialValue
+            : field.options.first;
+      }
+    }
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) {
@@ -141,7 +145,27 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final field in fields) ...[
-                      _textField(controllers[field.key]!, field.label),
+                      if (field.options.isNotEmpty)
+                        DropdownButtonFormField<String>(
+                          initialValue: dropdownValues[field.key],
+                          decoration: InputDecoration(labelText: field.label),
+                          items: field.options.map((value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value == null) {
+                              return;
+                            }
+                            setDialogState(() {
+                              dropdownValues[field.key] = value;
+                            });
+                          },
+                        )
+                      else
+                        _textField(controllers[field.key]!, field.label),
                       const SizedBox(height: 12),
                     ],
                     for (final item in switches)
@@ -174,6 +198,9 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                     for (final entry in switchValues.entries) {
                       values[entry.key] = entry.value;
                     }
+                    for (final entry in dropdownValues.entries) {
+                      values[entry.key] = entry.value;
+                    }
                     dialogContext.navigatorPop(values);
                   },
                   child: Text(t.confirm),
@@ -200,14 +227,57 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
     required void Function(int) onEdit,
     required VoidCallback onApply,
     required bool busy,
+    VoidCallback? onClearAll,
+    Widget? extraTrailing,
   }) {
     final t = AppLocalizations.of(context)!;
     return SectionCard(
       title: title,
-      trailing: TextButton.icon(
-        onPressed: busy ? null : onAdd,
-        icon: const Icon(Icons.add),
-        label: Text(t.add),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          ?extraTrailing,
+          if (onClearAll != null && entries.isNotEmpty)
+            IconButton(
+              tooltip: t.clearAllRules,
+              icon: const Icon(Icons.delete_sweep_outlined),
+              onPressed: busy
+                  ? null
+                  : () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogContext) {
+                          return AlertDialog(
+                            title: Text(t.clearAllRules),
+                            content: Text(t.deleteMessageConfirm),
+                            actions: <Widget>[
+                              TextButton(
+                                onPressed: () {
+                                  dialogContext.navigatorPop(false);
+                                },
+                                child: Text(t.cancel),
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  dialogContext.navigatorPop(true);
+                                },
+                                child: Text(t.confirm),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                      if (confirmed == true && context.mounted) {
+                        onClearAll();
+                      }
+                    },
+            ),
+          TextButton.icon(
+            onPressed: busy ? null : onAdd,
+            icon: const Icon(Icons.add),
+            label: Text(t.add),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,7 +323,157 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
     );
   }
 
+  bool _derivedEnableLink(FirewallState state, String ippro, String kind) {
+    bool? acceptAll;
+    if (kind == 'url') {
+      for (final entry in state.urlDefaultFilter) {
+        if (entry.ippro == ippro) {
+          acceptAll = entry.acceptAll;
+        }
+      }
+    } else if (kind == 'mac') {
+      for (final entry in state.macDefaultFilter) {
+        if (entry.ippro == ippro) {
+          acceptAll = entry.acceptAll;
+        }
+      }
+    } else {
+      for (final entry in state.defaultFilter) {
+        if (entry.ippro == ippro) {
+          acceptAll = entry.acceptAll;
+        }
+      }
+    }
+    return acceptAll == null ? false : !acceptAll;
+  }
+
+  bool _isInvalidMac(String mac) {
+    final parts = mac.split(':');
+    if (parts.length != 6) {
+      return true;
+    }
+    final first = int.tryParse(parts[0], radix: 16) ?? 0;
+    if (first % 2 == 1) {
+      return true;
+    }
+    if (mac == 'FF:FF:FF:FF:FF:FF' || mac == '00:00:00:00:00:00') {
+      return true;
+    }
+    if (mac == '01:00:00:00:00:00') {
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> _showMacBatchDialog(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+    final controller = TextEditingController();
+    String? errorText;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context2, setDialogState) {
+            return AlertDialog(
+              title: Text(t.batchAddMacs),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    TextField(
+                      controller: controller,
+                      minLines: 3,
+                      maxLines: 6,
+                      decoration: InputDecoration(labelText: t.macAddress),
+                    ),
+                    if (errorText != null) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Text(
+                        errorText!,
+                        style: TextStyle(
+                          color: Theme.of(context2).colorScheme.error,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () {
+                    dialogContext.navigatorPop();
+                  },
+                  child: Text(t.cancel),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final state = context.read<FirewallBloc>().state;
+                    final tokens = controller.text
+                        .split(RegExp(r'[\s,;]+'))
+                        .where((token) {
+                          return token.trim().isNotEmpty;
+                        })
+                        .toList();
+                    final added = <FirewallMacFilterEntry>[];
+                    String? error;
+                    for (final token in tokens) {
+                      final mac = _normalizeMac(token);
+                      if (mac.isEmpty || _isInvalidMac(mac)) {
+                        error = t.invalidMac;
+                        break;
+                      }
+                      var exists = false;
+                      for (final entry in _macFilterRules) {
+                        if (entry.mac == mac) {
+                          exists = true;
+                        }
+                      }
+                      for (final entry in added) {
+                        if (entry.mac == mac) {
+                          exists = true;
+                        }
+                      }
+                      if (!exists) {
+                        added.add(
+                          FirewallMacFilterEntry(
+                            enableLink: _derivedEnableLink(
+                              state,
+                              'IPV4',
+                              'mac',
+                            ),
+                            remark: '',
+                            ippro: 'IPV4',
+                            mac: mac,
+                            enableRule: true,
+                          ),
+                        );
+                      }
+                    }
+                    if (error != null) {
+                      setDialogState(() {
+                        errorText = error;
+                      });
+                      return;
+                    }
+                    setState(() {
+                      _macFilterRules.addAll(added);
+                    });
+                    dialogContext.navigatorPop();
+                  },
+                  child: Text(t.confirm),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    controller.dispose();
+  }
+
   Future<void> _editIpPortFilter(BuildContext context, int? index) async {
+    final fwState = context.read<FirewallBloc>().state;
     final t = AppLocalizations.of(context)!;
     IpPortFilterEntry? current;
     if (index != null) {
@@ -265,8 +485,12 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
       context,
       title: index == null ? t.add : t.edit,
       fields: <_FwField>[
-        _FwField('protocol', 'protocol'),
-        _FwField('ippro', 'ippro'),
+        _FwField(
+          'protocol',
+          'protocol',
+          options: const <String>['TCP', 'UDP', 'ICMP'],
+        ),
+        _FwField('ippro', 'ippro', options: const <String>['IPV4', 'IPV6']),
         _FwField('ipBegin', 'ipBegin'),
         _FwField('ipEnd', 'ipEnd'),
         _FwField('ipBegin2', 'destIpBegin'),
@@ -291,10 +515,10 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
         'remark': _rawStr(current?.remark),
       },
       switches: <_FwSwitchSpec>[
-        _FwSwitchSpec('enableLink', 'enableLink', _isOn(current?.enableLink)),
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule ?? true),
       ],
     );
-    if (result == null || !mounted) {
+    if (result == null || !mounted || !context.mounted) {
       return;
     }
     final ipBegin = _rawStr(result['ipBegin']);
@@ -302,7 +526,11 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
     final destBegin = _rawStr(result['ipBegin2']);
     final destEnd = _rawStr(result['ipEnd2']);
     final entry = IpPortFilterEntry(
-      enableLink: result['enableLink'] == true,
+      enableLink: _derivedEnableLink(
+        fwState,
+        _rawStr(result['ippro']).isEmpty ? 'IPV4' : _rawStr(result['ippro']),
+        'ip',
+      ),
       remark: _rawStr(result['remark']),
       ip: ipEnd.isEmpty ? ipBegin : '$ipBegin-$ipEnd',
       destIp: destEnd.isEmpty ? destBegin : '$destBegin-$destEnd',
@@ -314,7 +542,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
       ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      enableRule: current?.enableRule ?? true,
+      enableRule: result['enableRule'] == true,
     );
     setState(() {
       if (index == null) {
@@ -336,7 +564,11 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
       title: index == null ? t.add : t.edit,
       fields: <_FwField>[
         _FwField('mac', t.macAddress),
-        _FwField('ippro', 'ippro'),
+        _FwField(
+          'ippro',
+          'ippro',
+          options: const <String>['IPV4', 'IPV6', 'IPV4V6'],
+        ),
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
@@ -347,25 +579,40 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
         'remark': _rawStr(current?.remark),
       },
       switches: <_FwSwitchSpec>[
-        _FwSwitchSpec('enableLink', 'enableLink', _isOn(current?.enableLink)),
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule ?? true),
       ],
     );
     if (result == null || !mounted || !context.mounted) {
       return;
     }
     final mac = _normalizeMac(_rawStr(result['mac']));
-    if (mac.isEmpty) {
+    if (mac.isEmpty || _isInvalidMac(mac)) {
       context.showError(message: t.invalidMac);
       return;
     }
+    var duplicate = false;
+    for (var i = 0; i < _macFilterRules.length; i++) {
+      if (i != index && _macFilterRules[i].mac == mac) {
+        duplicate = true;
+      }
+    }
+    if (duplicate) {
+      context.showError(message: t.sameCellRecord);
+      return;
+    }
+    final fwState = context.read<FirewallBloc>().state;
     final entry = FirewallMacFilterEntry(
-      enableLink: result['enableLink'] == true,
+      enableLink: _derivedEnableLink(
+        fwState,
+        _rawStr(result['ippro']).isEmpty ? 'IPV4' : _rawStr(result['ippro']),
+        'mac',
+      ),
       remark: _rawStr(result['remark']),
       ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
       mac: mac,
-      enableRule: current?.enableRule ?? true,
+      enableRule: result['enableRule'] == true,
     );
     setState(() {
       if (index == null) {
@@ -377,6 +624,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
   }
 
   Future<void> _editPortRule(BuildContext context, int? index) async {
+    final fwState = context.read<FirewallBloc>().state;
     final t = AppLocalizations.of(context)!;
     PortFilterEntry? current;
     if (index != null) {
@@ -387,8 +635,8 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
       title: index == null ? t.add : t.edit,
       fields: <_FwField>[
         _FwField('port', 'port'),
-        _FwField('protocol', 'protocol'),
-        _FwField('ippro', 'ippro'),
+        _FwField('protocol', 'protocol', options: const <String>['tcp', 'udp']),
+        _FwField('ippro', 'ippro', options: const <String>['IPV4', 'IPV6']),
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
@@ -402,14 +650,18 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
         'remark': _rawStr(current?.remark),
       },
       switches: <_FwSwitchSpec>[
-        _FwSwitchSpec('enableLink', 'enableLink', _isOn(current?.enableLink)),
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule ?? true),
       ],
     );
-    if (result == null || !mounted) {
+    if (result == null || !mounted || !context.mounted) {
       return;
     }
     final entry = PortFilterEntry(
-      enableLink: result['enableLink'] == true,
+      enableLink: _derivedEnableLink(
+        fwState,
+        _rawStr(result['ippro']).isEmpty ? 'IPV4' : _rawStr(result['ippro']),
+        'ip',
+      ),
       remark: _rawStr(result['remark']),
       port: _rawStr(result['port']),
       protocol: _rawStr(result['protocol']).isEmpty
@@ -418,7 +670,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
       ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      enableRule: current?.enableRule ?? true,
+      enableRule: result['enableRule'] == true,
     );
     setState(() {
       if (index == null) {
@@ -430,6 +682,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
   }
 
   Future<void> _editUrlRule(BuildContext context, int? index) async {
+    final fwState = context.read<FirewallBloc>().state;
     final t = AppLocalizations.of(context)!;
     UrlFilterEntry? current;
     if (index != null) {
@@ -440,7 +693,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
       title: index == null ? t.add : t.edit,
       fields: <_FwField>[
         _FwField('url', 'url'),
-        _FwField('ippro', 'ippro'),
+        _FwField('ippro', 'ippro', options: const <String>['IPV4', 'IPV6']),
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
@@ -451,26 +704,114 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
         'remark': _rawStr(current?.remark),
       },
       switches: <_FwSwitchSpec>[
-        _FwSwitchSpec('enableLink', 'enableLink', _isOn(current?.enableLink)),
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule ?? true),
       ],
     );
-    if (result == null || !mounted) {
+    if (result == null || !mounted || !context.mounted) {
       return;
     }
     final entry = UrlFilterEntry(
-      enableLink: result['enableLink'] == true,
+      enableLink: _derivedEnableLink(
+        fwState,
+        _rawStr(result['ippro']).isEmpty ? 'IPV4' : _rawStr(result['ippro']),
+        'url',
+      ),
       remark: _rawStr(result['remark']),
       ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
       url: _rawStr(result['url']),
-      enableRule: current?.enableRule ?? true,
+      enableRule: result['enableRule'] == true,
     );
     setState(() {
       if (index == null) {
         _urlFilter.add(entry);
       } else {
         _urlFilter[index] = entry;
+      }
+    });
+  }
+
+  Future<void> _editAcl(BuildContext context, int? index) async {
+    final t = AppLocalizations.of(context)!;
+    AclEntry? current;
+    if (index != null) {
+      current = _acl[index];
+    }
+    final result = await _showRuleDialog(
+      context,
+      title: index == null ? t.add : t.edit,
+      fields: <_FwField>[
+        _FwField(
+          'protocol',
+          'protocol',
+          options: const <String>['ALL', 'TCP', 'UDP', 'ICMP'],
+        ),
+        _FwField('ippro', 'ippro', options: const <String>['IPV4', 'IPV6']),
+        _FwField('srcIp', t.sourceAddress),
+        _FwField('destIp', t.destination),
+        _FwField('remark', t.remarks),
+      ],
+      initial: <String, String>{
+        'protocol': _rawStr(current?.protocol).isEmpty
+            ? 'ALL'
+            : _rawStr(current?.protocol),
+        'ippro': _rawStr(current?.ippro).isEmpty
+            ? 'IPV4'
+            : _rawStr(current?.ippro),
+        'srcIp': _rawStr(current?.srcIp),
+        'destIp': _rawStr(current?.destIp),
+        'remark': _rawStr(current?.remark),
+      },
+      switches: <_FwSwitchSpec>[
+        _FwSwitchSpec('enableLink', t.acceptRule, current?.enableLink ?? true),
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule ?? true),
+      ],
+    );
+    if (result == null || !mounted || !context.mounted) {
+      return;
+    }
+    final srcIp = _rawStr(result['srcIp']);
+    final destIp = _rawStr(result['destIp']);
+    if (srcIp.isEmpty || destIp.isEmpty) {
+      context.showError(message: t.requiredField);
+      return;
+    }
+    if (index == null && _acl.length >= 32) {
+      context.showError(message: t.ruleListFull);
+      return;
+    }
+    final entry = AclEntry(
+      protocol: _rawStr(result['protocol']).isEmpty
+          ? 'ALL'
+          : _rawStr(result['protocol']),
+      ippro: _rawStr(result['ippro']).isEmpty
+          ? 'IPV4'
+          : _rawStr(result['ippro']),
+      srcIp: srcIp,
+      destIp: destIp,
+      remark: _rawStr(result['remark']),
+      enableLink: result['enableLink'] == true,
+      enableRule: result['enableRule'] == true,
+    );
+    for (var i = 0; i < _acl.length; i++) {
+      final other = _acl[i];
+      if (i != index &&
+          other.protocol == entry.protocol &&
+          other.ippro == entry.ippro &&
+          other.srcIp == entry.srcIp &&
+          other.destIp == entry.destIp &&
+          other.remark == entry.remark &&
+          other.enableLink == entry.enableLink) {
+        context.showError(message: t.sameCellRecord);
+        return;
+      }
+    }
+    setState(() {
+      if (index == null) {
+        _acl.add(entry);
+      } else {
+        _acl[index] = entry;
       }
     });
   }
@@ -483,6 +824,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
     _macFilterRules = List<FirewallMacFilterEntry>.from(state.macFilterRules);
     _portFilter = List<PortFilterEntry>.from(state.portFilter);
     _urlFilter = List<UrlFilterEntry>.from(state.urlFilter);
+    _acl = List<AclEntry>.from(state.aclFilter);
     _seeded = true;
   }
 
@@ -505,6 +847,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
         final busy = state.actionLoading;
 
         return RefreshIndicator(
@@ -538,6 +881,11 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                   );
                 },
                 busy: busy,
+                onClearAll: () {
+                  setState(() {
+                    _ipPortFilter.clear();
+                  });
+                },
               ),
               _ruleSection(
                 context,
@@ -561,6 +909,20 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                   );
                 },
                 busy: busy,
+                onClearAll: () {
+                  setState(() {
+                    _macFilterRules.clear();
+                  });
+                },
+                extraTrailing: TextButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () {
+                          _showMacBatchDialog(context);
+                        },
+                  icon: const Icon(Icons.library_add_check_outlined),
+                  label: Text(t.batchAddMacs),
+                ),
               ),
               _ruleSection(
                 context,
@@ -584,6 +946,11 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                   );
                 },
                 busy: busy,
+                onClearAll: () {
+                  setState(() {
+                    _portFilter.clear();
+                  });
+                },
               ),
               _ruleSection(
                 context,
@@ -607,6 +974,39 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                   );
                 },
                 busy: busy,
+                onClearAll: () {
+                  setState(() {
+                    _urlFilter.clear();
+                  });
+                },
+              ),
+              _ruleSection(
+                context,
+                title: t.aclFilter,
+                entries: _acl,
+                titleOf: (entry) {
+                  return '${_txt(entry.srcIp)} -> ${_txt(entry.destIp)}';
+                },
+                subtitleOf: (entry) {
+                  return '${_rawStr(entry.protocol)} ${_rawStr(entry.ippro)} '
+                      '${entry.enableLink == true ? t.acceptRule : t.denyAllLabel} '
+                      '${_rawStr(entry.remark)}';
+                },
+                onAdd: () {
+                  _editAcl(context, null);
+                },
+                onEdit: (index) {
+                  _editAcl(context, index);
+                },
+                onApply: () {
+                  context.read<FirewallBloc>().add(AclApplied(_acl));
+                },
+                busy: busy,
+                onClearAll: () {
+                  setState(() {
+                    _acl.clear();
+                  });
+                },
               ),
             ],
           ),

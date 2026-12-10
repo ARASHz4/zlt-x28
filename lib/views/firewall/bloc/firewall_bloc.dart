@@ -21,6 +21,12 @@ import 'package:zlt_x28/models/mac_default_filter.dart';
 import 'package:zlt_x28/models/url_default_filter.dart';
 import 'package:zlt_x28/models/ip_mac_binding.dart';
 import 'package:zlt_x28/models/port_filter.dart';
+import 'package:zlt_x28/models/acl_entry.dart';
+import 'package:zlt_x28/models/static_arp_entry.dart';
+import 'package:zlt_x28/models/parent_url_entry.dart';
+import 'package:zlt_x28/models/parent_time_entry.dart';
+import 'package:zlt_x28/models/parent_speed_entry.dart';
+import 'package:zlt_x28/models/dhcp_client_entry.dart';
 
 part 'firewall_event.dart';
 part 'firewall_state.dart';
@@ -46,6 +52,11 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     on<SpeedLimitApplied>(_onSpeedLimit);
     on<GameTrafficApplied>(_onGameTraffic);
     on<DefaultPolicyApplied>(_onDefaultPolicy);
+    on<AclApplied>(_onAcl);
+    on<StaticArpApplied>(_onStaticArp);
+    on<ParentalUrlApplied>(_onParentalUrl);
+    on<ParentalTimeApplied>(_onParentalTime);
+    on<ParentalSpeedApplied>(_onParentalSpeed);
   }
 
   final FirewallApi _firewallApi;
@@ -72,6 +83,13 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     final defaultRes = await _firewallApi.getDefaultFilter();
     final macDefaultRes = await _firewallApi.getMacDefaultFilter();
     final urlDefaultRes = await _firewallApi.getUrlDefaultFilter();
+    final aclRes = await _firewallApi.getAclFilter();
+    final staticArpRes = await _firewallApi.getStaticArpBinding();
+    final parentUrlRes = await _firewallApi.getParentalUrl();
+    final parentTimeRes = await _firewallApi.getParentalTime();
+    final parentSpeedRes = await _firewallApi.getParentalSpeed();
+    final dhcpClientsRes = await _networkApi.getDhcpClients();
+    final globalStatusRes = await _networkApi.getGlobalStatus();
 
     String? err;
     if (fwSwitchRes.isFailure) {
@@ -112,6 +130,20 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
       err = macDefaultRes.error?.displayMessage();
     } else if (urlDefaultRes.isFailure) {
       err = urlDefaultRes.error?.displayMessage();
+    } else if (aclRes.isFailure) {
+      err = aclRes.error?.displayMessage();
+    } else if (staticArpRes.isFailure) {
+      err = staticArpRes.error?.displayMessage();
+    } else if (parentUrlRes.isFailure) {
+      err = parentUrlRes.error?.displayMessage();
+    } else if (parentTimeRes.isFailure) {
+      err = parentTimeRes.error?.displayMessage();
+    } else if (parentSpeedRes.isFailure) {
+      err = parentSpeedRes.error?.displayMessage();
+    } else if (dhcpClientsRes.isFailure) {
+      err = dhcpClientsRes.error?.displayMessage();
+    } else if (globalStatusRes.isFailure) {
+      err = globalStatusRes.error?.displayMessage();
     }
 
     emit(
@@ -139,6 +171,13 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
             macDefaultRes.data?.datas ?? const <MacDefaultFilterEntry>[],
         urlDefaultFilter:
             urlDefaultRes.data?.datas ?? const <UrlDefaultFilterEntry>[],
+        aclFilter: aclRes.data?.datas ?? const <AclEntry>[],
+        staticArpBinding: staticArpRes.data?.datas ?? const <StaticArpEntry>[],
+        parentalUrl: parentUrlRes.data?.datas ?? const <ParentUrlEntry>[],
+        parentalTime: parentTimeRes.data?.datas ?? const <ParentTimeEntry>[],
+        parentalSpeed: parentSpeedRes.data?.datas ?? const <ParentSpeedEntry>[],
+        dhcpClients: dhcpClientsRes.data?.entries ?? const <DhcpClientEntry>[],
+        localIp: globalStatusRes.data?.localIp ?? '',
         errorMessage: err,
         clearError: err == null,
       ),
@@ -201,7 +240,10 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _firewallApi.setFirewallSwitch(enabled: event.enabled);
+    final res = await _firewallApi.setFirewallSwitch(
+      enabled: event.enabled,
+      level: event.level,
+    );
     await _finishConfig(emit, res);
   }
 
@@ -220,8 +262,11 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _firewallApi.setRemoteWebPort(data: event.data);
-    await _finishConfig(emit, res);
+    final res = await _firewallApi.setRemoteWebPort(
+      isHttps: event.data.httpType?.trim() == '2',
+      port: event.port,
+    );
+    await _finishList(emit, res);
   }
 
   Future<void> _onUpnp(UpnpApplied event, Emitter<FirewallState> emit) async {
@@ -248,7 +293,7 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _firewallApi.setSimpleAccess(data: event.data);
-    await _finishConfig(emit, res);
+    await _finishList(emit, res);
   }
 
   Future<void> _onParent(
@@ -324,13 +369,7 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _networkApi.setIpMacBinding(
-      datas: event.datas.map((raw) {
-        return IpMacBindingEntry.fromJson(
-          Map<String, dynamic>.from(raw as Map),
-        );
-      }).toList(),
-    );
+    final res = await _networkApi.setIpMacBinding(datas: event.datas);
     await _finishList(emit, res);
   }
 
@@ -353,6 +392,58 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _firewallApi.setGameTraffic(datas: event.datas);
+    await _finishList(emit, res);
+  }
+
+  Future<void> _onAcl(AclApplied event, Emitter<FirewallState> emit) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _firewallApi.setAclFilter(datas: event.datas);
+    await _finishList(emit, res);
+  }
+
+  Future<void> _onStaticArp(
+    StaticArpApplied event,
+    Emitter<FirewallState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _firewallApi.setStaticArpBinding(datas: event.datas);
+    await _finishList(emit, res);
+  }
+
+  Future<void> _onParentalUrl(
+    ParentalUrlApplied event,
+    Emitter<FirewallState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _firewallApi.setParentalUrl(datas: event.datas);
+    await _finishList(emit, res);
+  }
+
+  Future<void> _onParentalTime(
+    ParentalTimeApplied event,
+    Emitter<FirewallState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _firewallApi.setParentalTime(datas: event.datas);
+    await _finishList(emit, res);
+  }
+
+  Future<void> _onParentalSpeed(
+    ParentalSpeedApplied event,
+    Emitter<FirewallState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _firewallApi.setParentalSpeed(datas: event.datas);
     await _finishList(emit, res);
   }
 
@@ -379,6 +470,13 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
           ),
         ],
       );
+      if (res == null && state.urlFilter.isNotEmpty) {
+        res = await _firewallApi.setUrlFilter(
+          datas: state.urlFilter.map((entry) {
+            return entry.copyWith(enableLink: !event.acceptAll);
+          }).toList(),
+        );
+      }
     } else {
       res = await _firewallApi.setDefaultFilter(
         datas: <DefaultFilterEntry>[
@@ -408,6 +506,29 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
           ),
         ],
       );
+      // Panel cascade: re-post each rule list with enableLink flipped
+      // relative to the new default policy, then apply (in _finishList).
+      if (res == null && state.macFilterRules.isNotEmpty) {
+        res = await _firewallApi.setMacFilterRules(
+          datas: state.macFilterRules.map((entry) {
+            return entry.copyWith(enableLink: !event.acceptAll);
+          }).toList(),
+        );
+      }
+      if (res == null && state.ipPortFilter.isNotEmpty) {
+        res = await _firewallApi.setIpPortFilter(
+          datas: state.ipPortFilter.map((entry) {
+            return entry.copyWith(enableLink: !event.acceptAll);
+          }).toList(),
+        );
+      }
+      if (res == null && state.portFilter.isNotEmpty) {
+        res = await _firewallApi.setPortFilter(
+          datas: state.portFilter.map((entry) {
+            return entry.copyWith(enableLink: !event.acceptAll);
+          }).toList(),
+        );
+      }
     }
     await _finishList(emit, res);
   }

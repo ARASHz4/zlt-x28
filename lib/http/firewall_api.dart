@@ -9,6 +9,11 @@ import 'package:zlt_x28/models/dmz.dart';
 import 'package:zlt_x28/models/remote_web_port.dart';
 import 'package:zlt_x28/models/upnp_status.dart';
 import 'package:zlt_x28/models/ddos.dart';
+import 'package:zlt_x28/models/parent_speed_entry.dart';
+import 'package:zlt_x28/models/parent_time_entry.dart';
+import 'package:zlt_x28/models/parent_url_entry.dart';
+import 'package:zlt_x28/models/static_arp_entry.dart';
+import 'package:zlt_x28/models/acl_entry.dart';
 import 'package:zlt_x28/models/simple_access.dart';
 import 'package:zlt_x28/models/parent_control.dart';
 import 'package:zlt_x28/models/port_forward.dart';
@@ -45,7 +50,10 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setFirewallSwitch({required bool enabled}) async {
+  Future<HttpError?> setFirewallSwitch({
+    required bool enabled,
+    required String level,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -53,7 +61,11 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.firewallSwitch.value,
           method: 'POST',
-          extra: <String, dynamic>{'fw_switch': enabled ? '1' : '0'},
+          extra: <String, dynamic>{
+            'fw_switch': enabled ? '1' : '0',
+            'level': level,
+            'success': true,
+          },
         ),
       ),
     );
@@ -119,7 +131,10 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setRemoteWebPort({required RemoteWebPort data}) async {
+  Future<HttpError?> setRemoteWebPort({
+    required bool isHttps,
+    required String port,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -127,7 +142,10 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.remoteWebPort.value,
           method: 'POST',
-          extra: data.toJson(),
+          // The panel edits one port at a time depending on http_type.
+          extra: isHttps
+              ? <String, dynamic>{'remoteHttpsPort': port, 'success': true}
+              : <String, dynamic>{'remotePort': port, 'success': true},
         ),
       ),
     );
@@ -731,6 +749,234 @@ class FirewallApi extends ApiBase {
       response.statusCode,
       response.data,
       Cmd.gameTraffic.value,
+    );
+  }
+
+  Future<HttpResponse<AclFilter?>> getAclFilter() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.aclFilter.value,
+          method: 'GET',
+          extra: <String, dynamic>{'getfun': true},
+        ),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.aclFilter.value,
+      parse.aclFilterResponse,
+    );
+  }
+
+  Future<HttpError?> setAclFilter({required List<AclEntry> datas}) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.aclFilter.value,
+          method: 'POST',
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.aclFilter.value,
+    );
+  }
+
+  Future<HttpResponse<StaticArpBinding?>> getStaticArpBinding() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.staticArpBinding.value,
+          method: 'GET',
+          extra: <String, dynamic>{'getfun': true},
+        ),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.staticArpBinding.value,
+      parse.staticArpBindingResponse,
+    );
+  }
+
+  Future<HttpError?> setStaticArpBinding({
+    required List<StaticArpEntry> datas,
+  }) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.staticArpBinding.value,
+          method: 'POST',
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.staticArpBinding.value,
+    );
+  }
+
+  Future<HttpResponse<ParentalUrl?>> getParentalUrl() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.parentalControlUrl.value,
+          method: 'GET',
+          extra: <String, dynamic>{'getfun': true},
+        ),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.parentalControlUrl.value,
+      parse.parentalUrlResponse,
+    );
+  }
+
+  Future<HttpError?> setParentalUrl({
+    required List<ParentUrlEntry> datas,
+  }) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.parentalControlUrl.value,
+          method: 'POST',
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.parentalControlUrl.value,
+    );
+  }
+
+  Future<HttpResponse<ParentalTime?>> getParentalTime() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.parentalControlTime.value,
+          method: 'GET',
+          extra: <String, dynamic>{'getfun': true},
+        ),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.parentalControlTime.value,
+      parse.parentalTimeResponse,
+    );
+  }
+
+  Future<HttpError?> setParentalTime({
+    required List<ParentTimeEntry> datas,
+  }) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.parentalControlTime.value,
+          method: 'POST',
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.parentalControlTime.value,
+    );
+  }
+
+  Future<HttpResponse<ParentalSpeed?>> getParentalSpeed() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.parentalControlSpeed.value,
+          method: 'GET',
+          extra: <String, dynamic>{'getfun': true},
+        ),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.parentalControlSpeed.value,
+      parse.parentalSpeedResponse,
+    );
+  }
+
+  Future<HttpError?> setParentalSpeed({
+    required List<ParentSpeedEntry> datas,
+  }) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.parentalControlSpeed.value,
+          method: 'POST',
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.parentalControlSpeed.value,
     );
   }
 

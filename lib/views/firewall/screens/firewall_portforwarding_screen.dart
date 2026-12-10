@@ -7,10 +7,11 @@ import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/models/port_forward.dart';
 
 class _FwField {
-  const _FwField(this.key, this.label);
+  const _FwField(this.key, this.label, {this.options = const <String>[]});
 
   final String key;
   final String label;
+  final List<String> options;
 }
 
 class _FwSwitchSpec {
@@ -85,6 +86,15 @@ class _FirewallPortForwardingScreenState
     for (final item in switches) {
       switchValues[item.key] = item.initial;
     }
+    final dropdownValues = <String, String>{};
+    for (final field in fields) {
+      if (field.options.isNotEmpty) {
+        final initialValue = initial[field.key] ?? '';
+        dropdownValues[field.key] = field.options.contains(initialValue)
+            ? initialValue
+            : field.options.first;
+      }
+    }
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) {
@@ -98,7 +108,27 @@ class _FirewallPortForwardingScreenState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final field in fields) ...[
-                      _textField(controllers[field.key]!, field.label),
+                      if (field.options.isNotEmpty)
+                        DropdownButtonFormField<String>(
+                          initialValue: dropdownValues[field.key],
+                          decoration: InputDecoration(labelText: field.label),
+                          items: field.options.map((value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value == null) {
+                              return;
+                            }
+                            setDialogState(() {
+                              dropdownValues[field.key] = value;
+                            });
+                          },
+                        )
+                      else
+                        _textField(controllers[field.key]!, field.label),
                       const SizedBox(height: 12),
                     ],
                     for (final item in switches)
@@ -131,6 +161,9 @@ class _FirewallPortForwardingScreenState
                     for (final entry in switchValues.entries) {
                       values[entry.key] = entry.value;
                     }
+                    for (final entry in dropdownValues.entries) {
+                      values[entry.key] = entry.value;
+                    }
                     dialogContext.navigatorPop(values);
                   },
                   child: Text(t.confirm),
@@ -161,10 +194,52 @@ class _FirewallPortForwardingScreenState
     final t = AppLocalizations.of(context)!;
     return SectionCard(
       title: title,
-      trailing: TextButton.icon(
-        onPressed: busy ? null : onAdd,
-        icon: const Icon(Icons.add),
-        label: Text(t.add),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (entries.isNotEmpty)
+            IconButton(
+              tooltip: t.clearAllRules,
+              icon: const Icon(Icons.delete_sweep_outlined),
+              onPressed: busy
+                  ? null
+                  : () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogContext) {
+                          return AlertDialog(
+                            title: Text(t.clearAllRules),
+                            content: Text(t.deleteMessageConfirm),
+                            actions: <Widget>[
+                              TextButton(
+                                onPressed: () {
+                                  dialogContext.navigatorPop(false);
+                                },
+                                child: Text(t.cancel),
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  dialogContext.navigatorPop(true);
+                                },
+                                child: Text(t.confirm),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                      if (confirmed == true && context.mounted) {
+                        setState(() {
+                          entries.clear();
+                        });
+                      }
+                    },
+            ),
+          TextButton.icon(
+            onPressed: busy ? null : onAdd,
+            icon: const Icon(Icons.add),
+            label: Text(t.add),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -225,10 +300,14 @@ class _FirewallPortForwardingScreenState
       title: index == null ? t.add : t.edit,
       fields: <_FwField>[
         _FwField('port', 'port'),
-        _FwField('protocol', 'protocol'),
+        _FwField('protocol', 'protocol', options: const <String>['TCP', 'UDP']),
         _FwField('mappingIp', t.mappingIp),
         _FwField('mappingPort', t.mappingPort),
-        _FwField('ifName', 'ifName'),
+        _FwField(
+          'ifName',
+          'ifName',
+          options: const <String>['DEFAULT', 'APN', 'WAN'],
+        ),
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
@@ -243,6 +322,9 @@ class _FirewallPortForwardingScreenState
             : _rawStr(current?.ifName),
         'remark': _rawStr(current?.remark),
       },
+      switches: <_FwSwitchSpec>[
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule ?? true),
+      ],
     );
     if (result == null || !mounted || !context.mounted) {
       return;
@@ -263,7 +345,7 @@ class _FirewallPortForwardingScreenState
       mappingIp: mappingIp,
       mappingPort: mappingPort,
       remark: _rawStr(result['remark']),
-      enableRule: current?.enableRule ?? true,
+      enableRule: result['enableRule'] == true,
       protocol: _rawStr(result['protocol']).isEmpty
           ? 'TCP'
           : _rawStr(result['protocol']),
@@ -319,6 +401,7 @@ class _FirewallPortForwardingScreenState
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
         final busy = state.actionLoading;
 
         return RefreshIndicator(

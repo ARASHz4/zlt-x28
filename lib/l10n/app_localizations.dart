@@ -1556,6 +1556,12 @@ abstract class AppLocalizations {
   /// **'Destination'**
   String get destination;
 
+  /// No description provided for @sourceAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Address'**
+  String get sourceAddress;
+
   /// No description provided for @addRoute.
   ///
   /// In en, this message translates to:
@@ -2215,6 +2221,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Firewall Master Switch'**
   String get fwMasterSwitch;
+
+  /// No description provided for @fwLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Firewall Level'**
+  String get fwLevel;
+
+  /// No description provided for @fwLevelLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get fwLevelLow;
+
+  /// No description provided for @fwLevelMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get fwLevelMedium;
+
+  /// No description provided for @fwLevelHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get fwLevelHigh;
+
+  /// No description provided for @acceptRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptRule;
+
+  /// No description provided for @batchAddMacs.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Add'**
+  String get batchAddMacs;
+
+  /// No description provided for @ruleListFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum 32 rules'**
+  String get ruleListFull;
+
+  /// No description provided for @parentalUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'URL Control'**
+  String get parentalUrl;
+
+  /// No description provided for @parentalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Control'**
+  String get parentalTime;
+
+  /// No description provided for @parentalSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed Control'**
+  String get parentalSpeed;
+
+  /// No description provided for @aclFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'ACL Filter'**
+  String get aclFilter;
+
+  /// No description provided for @staticArp.
+  ///
+  /// In en, this message translates to:
+  /// **'Static ARP Binding'**
+  String get staticArp;
+
+  /// No description provided for @selectDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Device'**
+  String get selectDevice;
+
+  /// No description provided for @thisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get thisDevice;
+
+  /// No description provided for @scheduleDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Days'**
+  String get scheduleDays;
+
+  /// No description provided for @weekdayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayMon;
+
+  /// No description provided for @weekdayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayTue;
+
+  /// No description provided for @weekdayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayWed;
+
+  /// No description provided for @weekdayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayThu;
+
+  /// No description provided for @weekdayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayFri;
+
+  /// No description provided for @weekdaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdaySat;
+
+  /// No description provided for @weekdaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdaySun;
+
+  /// No description provided for @maxSpeedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Speed (KB/s)'**
+  String get maxSpeedLabel;
+
+  /// No description provided for @confirmPortChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply this port change?'**
+  String get confirmPortChange;
+
+  /// No description provided for @httpProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol'**
+  String get httpProtocol;
+
+  /// No description provided for @deviceLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved by DHCP'**
+  String get deviceLocked;
+
+  /// No description provided for @clearAllRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All Rules'**
+  String get clearAllRules;
 
   /// No description provided for @dmzSettings.
   ///

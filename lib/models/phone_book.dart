@@ -85,9 +85,14 @@ class PhoneBookEntry {
 }
 
 class PhoneBook {
-  const PhoneBook({this.total = 0, this.datas = const <PhoneBookEntry>[]});
+  const PhoneBook({
+    this.total = 0,
+    this.max = 0,
+    this.datas = const <PhoneBookEntry>[],
+  });
 
   final int total;
+  final int max;
   final List<PhoneBookEntry> datas;
 
   factory PhoneBook.fromJson(Map<String, dynamic> json) {
@@ -103,6 +108,7 @@ class PhoneBook {
     return PhoneBook(
       total:
           int.tryParse(json['dev_used_record_number']?.toString() ?? '') ?? 0,
+      max: int.tryParse(json['dev_max_record_number']?.toString() ?? '') ?? 0,
       datas: entries,
     );
   }
@@ -110,13 +116,18 @@ class PhoneBook {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'dev_used_record_number': total.toString(),
+      'dev_max_record_number': max.toString(),
       'data': datas.map((entry) {
         return entry.toJson();
       }).toList(),
     };
   }
 
-  PhoneBook copyWith({int? total, List<PhoneBookEntry>? datas}) {
-    return PhoneBook(total: total ?? this.total, datas: datas ?? this.datas);
+  PhoneBook copyWith({int? total, int? max, List<PhoneBookEntry>? datas}) {
+    return PhoneBook(
+      total: total ?? this.total,
+      max: max ?? this.max,
+      datas: datas ?? this.datas,
+    );
   }
 }

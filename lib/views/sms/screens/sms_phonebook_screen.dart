@@ -16,10 +16,15 @@ class SmsPhonebookScreen extends StatefulWidget {
 }
 
 class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  final Set<String> _selectedIds = <String>{};
+  String _query = '';
+  bool _selecting = false;
   bool _seeded = false;
 
   @override
   void dispose() {
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -45,12 +50,34 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
     TextEditingController controller,
     String label, {
     bool enabled = true,
+    int? maxLength,
   }) {
     return TextField(
       controller: controller,
       enabled: enabled,
+      maxLength: maxLength,
       decoration: InputDecoration(labelText: label),
     );
+  }
+
+  String _groupLabel(AppLocalizations t, String? value) {
+    if (value == 'family') {
+      return t.groupFamily;
+    }
+    if (value == 'friend') {
+      return t.groupFriend;
+    }
+    if (value == 'colleague') {
+      return t.groupColleague;
+    }
+    if (value == 'common') {
+      return t.groupCommon;
+    }
+    return _rawStr(value);
+  }
+
+  bool _phoneLike(String value) {
+    return RegExp(r'^[\+\d][\d\s\-*#]{0,24}$').hasMatch(value);
   }
 
   Future<void> _showContactDialog(
@@ -80,10 +107,7 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
     ].contains(groupValue)) {
       groupValue = 'common';
     }
-    var locationValue = _rawStr(initial?.location);
-    if (locationValue != '0' && locationValue != '1') {
-      locationValue = '1';
-    }
+    String? errorText;
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) {
@@ -96,15 +120,35 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _settingTextField(nameController, t.contactName),
+                    _settingTextField(
+                      nameController,
+                      t.contactName,
+                      maxLength: 23,
+                    ),
                     const SizedBox(height: 12),
-                    _settingTextField(mobileController, t.mobileNumberLabel),
+                    _settingTextField(
+                      mobileController,
+                      t.mobileNumberLabel,
+                      maxLength: 25,
+                    ),
                     const SizedBox(height: 12),
-                    _settingTextField(homeController, t.homeNumber),
+                    _settingTextField(
+                      homeController,
+                      t.homeNumber,
+                      maxLength: 25,
+                    ),
                     const SizedBox(height: 12),
-                    _settingTextField(officeController, t.officeNumber),
+                    _settingTextField(
+                      officeController,
+                      t.officeNumber,
+                      maxLength: 25,
+                    ),
                     const SizedBox(height: 12),
-                    _settingTextField(emailController, t.emailLabel),
+                    _settingTextField(
+                      emailController,
+                      t.emailLabel,
+                      maxLength: 99,
+                    ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: groupValue,
@@ -138,27 +182,25 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      initialValue: locationValue,
+                      initialValue: '1',
                       decoration: InputDecoration(labelText: 'location'),
                       items: <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(
                           value: '1',
                           child: Text(t.storageDevice),
                         ),
-                        DropdownMenuItem<String>(
-                          value: '0',
-                          child: Text(t.storageSim),
-                        ),
                       ],
-                      onChanged: (value) {
-                        if (value == null) {
-                          return;
-                        }
-                        setDialogState(() {
-                          locationValue = value;
-                        });
-                      },
+                      onChanged: null,
                     ),
+                    if (errorText != null) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Text(
+                        errorText!,
+                        style: TextStyle(
+                          color: Theme.of(context2).colorScheme.error,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -171,14 +213,37 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
                 ),
                 FilledButton(
                   onPressed: () {
+                    final name = nameController.text.trim();
+                    final mobile = mobileController.text.trim();
+                    final home = homeController.text.trim();
+                    final office = officeController.text.trim();
+                    final email = emailController.text.trim();
+                    String? error;
+                    if (name.isEmpty) {
+                      error = t.requiredField;
+                    } else if (mobile.isEmpty || !_phoneLike(mobile)) {
+                      error = t.smsPhoneInvalid;
+                    } else if (home.isNotEmpty && !_phoneLike(home)) {
+                      error = t.smsPhoneInvalid;
+                    } else if (office.isNotEmpty && !_phoneLike(office)) {
+                      error = t.smsPhoneInvalid;
+                    } else if (email.isNotEmpty && !email.contains('@')) {
+                      error = t.invalidNumber;
+                    }
+                    if (error != null) {
+                      setDialogState(() {
+                        errorText = error;
+                      });
+                      return;
+                    }
                     dialogContext.navigatorPop(<String, dynamic>{
-                      'name': nameController.text.trim(),
-                      'mobilNumber': mobileController.text.trim(),
-                      'homeNumber': homeController.text.trim(),
-                      'officeNumber': officeController.text.trim(),
-                      'email': emailController.text.trim(),
+                      'name': name,
+                      'mobilNumber': mobile,
+                      'homeNumber': home,
+                      'officeNumber': office,
+                      'email': email,
                       'group': groupValue,
-                      'location': locationValue,
+                      'location': '1',
                     });
                   },
                   child: Text(t.confirm),
@@ -212,6 +277,38 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
         ),
       ),
     );
+  }
+
+  Future<bool> _confirmAction(
+    BuildContext context, {
+    required String title,
+    required String message,
+  }) async {
+    final t = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                dialogContext.navigatorPop(false);
+              },
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                dialogContext.navigatorPop(true);
+              },
+              child: Text(t.confirm),
+            ),
+          ],
+        );
+      },
+    );
+    return confirm ?? false;
   }
 
   Future<void> _confirmDeleteContact(
@@ -280,6 +377,20 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
+        final busy = state.actionLoading;
+        final visible = <PhoneBookEntry>[];
+        for (final entry in state.phoneBook) {
+          final name = _rawStr(entry.name).toLowerCase();
+          final mobile = _rawStr(entry.mobilNumber).toLowerCase();
+          if (_query.isEmpty ||
+              name.contains(_query) ||
+              mobile.contains(_query)) {
+            visible.add(entry);
+          }
+        }
+        final allSelected =
+            visible.isNotEmpty && _selectedIds.length == visible.length;
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -292,36 +403,236 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
             children: [
               SectionCard(
                 title: t.phoneBook,
-                subtitle: '${state.phoneBookTotal}',
-                trailing: TextButton.icon(
-                  onPressed: state.actionLoading
-                      ? null
-                      : () {
-                          _showContactDialog(context, null);
-                        },
-                  icon: const Icon(Icons.person_add_outlined),
-                  label: Text(t.addContact),
+                subtitle: state.phoneBookMax > 0
+                    ? '${state.phoneBookTotal}/${state.phoneBookMax}'
+                    : '${state.phoneBookTotal}',
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (state.phoneBook.isNotEmpty)
+                      IconButton(
+                        tooltip: t.deleteAllSms,
+                        icon: const Icon(Icons.delete_sweep_outlined),
+                        onPressed: busy
+                            ? null
+                            : () async {
+                                final confirm = await _confirmAction(
+                                  context,
+                                  title: t.deleteAllSms,
+                                  message: t.deleteAllContactsConfirm,
+                                );
+                                if (!confirm || !context.mounted) {
+                                  return;
+                                }
+                                setState(() {
+                                  _selectedIds.clear();
+                                  _selecting = false;
+                                });
+                                context.read<SmsBloc>().add(
+                                  PhoneBookAllDeleted(
+                                    group: state.phoneBookGroup,
+                                  ),
+                                );
+                              },
+                      ),
+                    TextButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              _showContactDialog(context, null);
+                            },
+                      icon: const Icon(Icons.person_add_outlined),
+                      label: Text(t.addContact),
+                    ),
+                  ],
                 ),
-                child: state.phoneBook.isEmpty
-                    ? Text(t.noData)
-                    : Column(
-                        children: [
-                          for (final entry in state.phoneBook)
-                            if (entry is Map)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: const Icon(Icons.person_outline),
-                                title: Text(_txt(entry.name)),
-                                subtitle: Text(
-                                  '${_rawStr(entry.mobilNumber)} ${_rawStr(entry.group)}',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        labelText: t.searchContacts,
+                        prefixIcon: const Icon(Icons.search),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          _query = value.trim().toLowerCase();
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey<String>(
+                        'group-${state.phoneBookGroup ?? ''}',
+                      ),
+                      initialValue: state.phoneBookGroup ?? '',
+                      decoration: InputDecoration(labelText: t.group),
+                      items: <DropdownMenuItem<String>>[
+                        DropdownMenuItem<String>(
+                          value: '',
+                          child: Text(t.groupAll),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: 'common',
+                          child: Text(t.groupCommon),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: 'family',
+                          child: Text(t.groupFamily),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: 'friend',
+                          child: Text(t.groupFriend),
+                        ),
+                        DropdownMenuItem<String>(
+                          value: 'colleague',
+                          child: Text(t.groupColleague),
+                        ),
+                      ],
+                      onChanged: busy
+                          ? null
+                          : (value) {
+                              if (value == null) {
+                                return;
+                              }
+                              setState(() {
+                                _selectedIds.clear();
+                                _selecting = false;
+                              });
+                              context.read<SmsBloc>().add(
+                                PhoneBookGroupChanged(
+                                  value.isEmpty ? null : value,
                                 ),
-                                trailing: Wrap(
+                              );
+                            },
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: <Widget>[
+                        IconButton(
+                          tooltip: t.selectMessages,
+                          icon: Icon(
+                            _selecting ? Icons.close : Icons.checklist_outlined,
+                          ),
+                          onPressed: busy || visible.isEmpty
+                              ? null
+                              : () {
+                                  setState(() {
+                                    _selecting = !_selecting;
+                                    _selectedIds.clear();
+                                  });
+                                },
+                        ),
+                        if (_selecting) ...<Widget>[
+                          Checkbox(
+                            value: allSelected,
+                            onChanged: busy
+                                ? null
+                                : (value) {
+                                    setState(() {
+                                      _selectedIds.clear();
+                                      if (value ?? false) {
+                                        for (final entry in visible) {
+                                          final id = _rawStr(entry.id);
+                                          if (id.isNotEmpty) {
+                                            _selectedIds.add(id);
+                                          }
+                                        }
+                                      }
+                                    });
+                                  },
+                          ),
+                          Text('${_selectedIds.length}/${visible.length}'),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: t.deleteSelectedSms,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy || _selectedIds.isEmpty
+                                ? null
+                                : () async {
+                                    final confirm = await _confirmAction(
+                                      context,
+                                      title: t.deleteSelectedSms,
+                                      message: t.deleteMessageConfirm,
+                                    );
+                                    if (!confirm || !context.mounted) {
+                                      return;
+                                    }
+                                    final joined = _selectedIds.join(',');
+                                    setState(() {
+                                      _selectedIds.clear();
+                                      _selecting = false;
+                                    });
+                                    context.read<SmsBloc>().add(
+                                      PhoneBookDeleted(joined),
+                                    );
+                                  },
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (visible.isEmpty)
+                      Text(t.noData)
+                    else
+                      for (final entry in visible)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: _selecting
+                              ? Checkbox(
+                                  value: _selectedIds.contains(
+                                    _rawStr(entry.id),
+                                  ),
+                                  onChanged: busy
+                                      ? null
+                                      : (value) {
+                                          setState(() {
+                                            final id = _rawStr(entry.id);
+                                            if (value ?? false) {
+                                              _selectedIds.add(id);
+                                            } else {
+                                              _selectedIds.remove(id);
+                                            }
+                                          });
+                                        },
+                                )
+                              : Icon(
+                                  _rawStr(entry.location) == '0'
+                                      ? Icons.sim_card_outlined
+                                      : Icons.person_outline,
+                                ),
+                          title: Text(_txt(entry.name)),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                '${_rawStr(entry.mobilNumber)} • ${_groupLabel(t, entry.group)}',
+                              ),
+                              if (_rawStr(entry.homeNumber).isNotEmpty ||
+                                  _rawStr(entry.officeNumber).isNotEmpty ||
+                                  _rawStr(entry.email).isNotEmpty)
+                                Text(
+                                  <String>[
+                                        _rawStr(entry.homeNumber),
+                                        _rawStr(entry.officeNumber),
+                                        _rawStr(entry.email),
+                                      ]
+                                      .where((part) {
+                                        return part.isNotEmpty;
+                                      })
+                                      .join(' • '),
+                                ),
+                            ],
+                          ),
+                          trailing: _selecting
+                              ? null
+                              : Wrap(
                                   spacing: 4,
-                                  children: [
+                                  children: <Widget>[
                                     IconButton(
                                       tooltip: t.edit,
                                       icon: const Icon(Icons.edit_outlined),
-                                      onPressed: state.actionLoading
+                                      onPressed: busy
                                           ? null
                                           : () {
                                               _showContactDialog(
@@ -333,7 +644,7 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
                                     IconButton(
                                       tooltip: t.delete,
                                       icon: const Icon(Icons.delete_outline),
-                                      onPressed: state.actionLoading
+                                      onPressed: busy
                                           ? null
                                           : () {
                                               _confirmDeleteContact(
@@ -344,14 +655,25 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
                                     ),
                                   ],
                                 ),
-                                onTap: state.actionLoading
-                                    ? null
-                                    : () {
-                                        _showContactDialog(context, entry);
-                                      },
-                              ),
-                        ],
-                      ),
+                          onTap: busy
+                              ? null
+                              : () {
+                                  if (_selecting) {
+                                    setState(() {
+                                      final id = _rawStr(entry.id);
+                                      if (_selectedIds.contains(id)) {
+                                        _selectedIds.remove(id);
+                                      } else {
+                                        _selectedIds.add(id);
+                                      }
+                                    });
+                                    return;
+                                  }
+                                  _showContactDialog(context, entry);
+                                },
+                        ),
+                  ],
+                ),
               ),
             ],
           ),

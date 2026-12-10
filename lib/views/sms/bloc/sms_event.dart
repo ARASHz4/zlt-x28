@@ -45,11 +45,43 @@ class SmsOpened extends SmsEvent {
 }
 
 class SmsDeleted extends SmsEvent {
-  const SmsDeleted(this.index);
+  const SmsDeleted(this.index, {this.subcmd = 0});
+  final String index;
+  final int subcmd;
+  @override
+  List<Object?> get props {
+    return <Object?>[index, subcmd];
+  }
+}
+
+class SmsMarkReadRequested extends SmsEvent {
+  const SmsMarkReadRequested(this.index);
   final String index;
   @override
   List<Object?> get props {
     return <Object?>[index];
+  }
+}
+
+class UssdCancelRequested extends SmsEvent {
+  const UssdCancelRequested();
+}
+
+class PhoneBookGroupChanged extends SmsEvent {
+  const PhoneBookGroupChanged(this.group);
+  final String? group;
+  @override
+  List<Object?> get props {
+    return <Object?>[group];
+  }
+}
+
+class PhoneBookAllDeleted extends SmsEvent {
+  const PhoneBookAllDeleted({this.group});
+  final String? group;
+  @override
+  List<Object?> get props {
+    return <Object?>[group];
   }
 }
 

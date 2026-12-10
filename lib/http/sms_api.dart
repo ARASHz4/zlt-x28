@@ -9,6 +9,7 @@ import 'package:zlt_x28/http/cmd.dart';
 import 'package:zlt_x28/models/sms_info.dart';
 import 'package:zlt_x28/models/sms_setting.dart';
 import 'package:zlt_x28/models/phone_book.dart';
+import 'package:zlt_x28/models/ussd_result.dart';
 import 'package:zlt_x28/parse_json/sms_parse_json.dart';
 
 class SmsApi extends ApiBase {
@@ -77,7 +78,7 @@ class SmsApi extends ApiBase {
     return commandFailure(response.statusCode, response.data, Cmd.sms.value);
   }
 
-  Future<HttpError?> deleteSms({required String index}) async {
+  Future<HttpError?> deleteSms({required String index, int subcmd = 0}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -85,7 +86,7 @@ class SmsApi extends ApiBase {
         client.commandData(
           cmd: Cmd.deleteSms.value,
           method: 'POST',
-          extra: <String, dynamic>{'index': index, 'subcmd': 0},
+          extra: <String, dynamic>{'index': index, 'subcmd': subcmd},
         ),
       ),
     );
@@ -129,7 +130,52 @@ class SmsApi extends ApiBase {
         client.commandData(
           cmd: Cmd.sendUssd.value,
           method: 'POST',
-          extra: <String, dynamic>{'ussdCode': code},
+          extra: <String, dynamic>{'ussd_code': code, 'subcmd': '0'},
+        ),
+      ),
+    );
+    final json = decodeMap(response.data);
+    if (json == null) {
+      return HttpFailure(
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
+      );
+    }
+    final failure = routerFailure(
+      response.statusCode ?? 1000,
+      json,
+      Cmd.sendUssd.value,
+    );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    return HttpSuccess(parse.commandResult(json));
+  }
+
+  Future<HttpResponse<UssdResult?>> getUssdResult() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.sendUssd.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.sendUssd.value,
+      parse.ussdResultResponse,
+    );
+  }
+
+  Future<HttpResponse<CommandResult?>> cancelUssd() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.sendUssd.value,
+          method: 'POST',
+          extra: <String, dynamic>{'subcmd': '1'},
         ),
       ),
     );
@@ -174,7 +220,14 @@ class SmsApi extends ApiBase {
         client.commandData(
           cmd: Cmd.smsSetting.value,
           method: 'POST',
-          extra: data.toJson(),
+          // Mirrors the panel: only smsSw/maxSize always, dmCsca only
+          // when the SMSC field is editable (smscSw == '1'); smscSw and
+          // the app-only redirect fields are never sent.
+          extra: <String, dynamic>{
+            'smsSw': data.smsSw ?? '0',
+            'maxSize': data.maxSize ?? '',
+            if (data.smscSw == '1') 'dmCsca': data.dmCsca ?? '',
+          },
         ),
       ),
     );
@@ -185,19 +238,26 @@ class SmsApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<PhoneBook?>> getPhoneBook({int pageNum = 1}) async {
+  Future<HttpResponse<PhoneBook?>> getPhoneBook({
+    int pageNum = 1,
+    String? group,
+  }) async {
     final http = await client.dio();
+    final extra = <String, dynamic>{
+      'subcmd': group == null ? 0 : 1,
+      'per_page': 10,
+      'page_num': pageNum,
+    };
+    if (group != null) {
+      extra['group'] = group;
+    }
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
           cmd: Cmd.phoneBook.value,
           method: 'GET',
-          extra: <String, dynamic>{
-            'subcmd': 0,
-            'per_page': 10,
-            'page_num': pageNum,
-          },
+          extra: extra,
         ),
       ),
     );
@@ -240,6 +300,31 @@ class SmsApi extends ApiBase {
           cmd: Cmd.deletePhoneBook.value,
           method: 'POST',
           extra: <String, dynamic>{'delId': delId, 'subcmd': 0},
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.deletePhoneBook.value,
+    );
+  }
+
+  Future<HttpError?> deletePhoneBookAll({String? group}) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.deletePhoneBook.value,
+          method: 'POST',
+          extra: group == null
+              ? <String, dynamic>{'subcmd': 2, 'del_all_location': 1}
+              : <String, dynamic>{
+                  'subcmd': 1,
+                  'group': group,
+                  'del_all_location': 3,
+                },
         ),
       ),
     );

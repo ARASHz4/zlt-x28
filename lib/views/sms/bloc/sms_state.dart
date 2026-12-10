@@ -11,6 +11,10 @@ class SmsState extends Equatable {
     required this.smsSetting,
     required this.phoneBook,
     required this.phoneBookTotal,
+    required this.phoneBookMax,
+    required this.phoneBookGroup,
+    required this.receiveFull,
+    required this.sendFull,
     required this.draftPhone,
     required this.draftMessage,
     this.errorMessage,
@@ -20,12 +24,16 @@ class SmsState extends Equatable {
     : loading = true,
       actionLoading = false,
       smsInfo = const SmsInfo(),
-      ussdResult = const CommandResult(raw: <String, dynamic>{}),
+      ussdResult = null,
       inbox = const <SmsEntry>[],
       outbox = const <SmsEntry>[],
       smsSetting = const SmsSetting(),
       phoneBook = const <PhoneBookEntry>[],
       phoneBookTotal = 0,
+      phoneBookMax = 0,
+      phoneBookGroup = null,
+      receiveFull = false,
+      sendFull = false,
       draftPhone = '',
       draftMessage = '',
       errorMessage = null,
@@ -34,12 +42,16 @@ class SmsState extends Equatable {
   final bool loading;
   final bool actionLoading;
   final SmsInfo smsInfo;
-  final CommandResult ussdResult;
+  final UssdResult? ussdResult;
   final List<SmsEntry> inbox;
   final List<SmsEntry> outbox;
   final SmsSetting smsSetting;
   final List<PhoneBookEntry> phoneBook;
   final int phoneBookTotal;
+  final int phoneBookMax;
+  final String? phoneBookGroup;
+  final bool receiveFull;
+  final bool sendFull;
   final String draftPhone;
   final String draftMessage;
   final String? errorMessage;
@@ -49,29 +61,38 @@ class SmsState extends Equatable {
     bool? loading,
     bool? actionLoading,
     SmsInfo? smsInfo,
-    CommandResult? ussdResult,
+    UssdResult? ussdResult,
     List<SmsEntry>? inbox,
     List<SmsEntry>? outbox,
     SmsSetting? smsSetting,
     List<PhoneBookEntry>? phoneBook,
     int? phoneBookTotal,
+    int? phoneBookMax,
+    String? phoneBookGroup,
+    bool? receiveFull,
+    bool? sendFull,
     String? draftPhone,
     String? draftMessage,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
     bool clearMessage = false,
+    bool clearUssdResult = false,
   }) {
     return SmsState(
       loading: loading ?? this.loading,
       actionLoading: actionLoading ?? this.actionLoading,
       smsInfo: smsInfo ?? this.smsInfo,
-      ussdResult: ussdResult ?? this.ussdResult,
+      ussdResult: clearUssdResult ? null : (ussdResult ?? this.ussdResult),
       inbox: inbox ?? this.inbox,
       outbox: outbox ?? this.outbox,
       smsSetting: smsSetting ?? this.smsSetting,
       phoneBook: phoneBook ?? this.phoneBook,
       phoneBookTotal: phoneBookTotal ?? this.phoneBookTotal,
+      phoneBookMax: phoneBookMax ?? this.phoneBookMax,
+      phoneBookGroup: phoneBookGroup ?? this.phoneBookGroup,
+      receiveFull: receiveFull ?? this.receiveFull,
+      sendFull: sendFull ?? this.sendFull,
       draftPhone: draftPhone ?? this.draftPhone,
       draftMessage: draftMessage ?? this.draftMessage,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -93,6 +114,10 @@ class SmsState extends Equatable {
       smsSetting,
       phoneBook,
       phoneBookTotal,
+      phoneBookMax,
+      phoneBookGroup,
+      receiveFull,
+      sendFull,
       draftPhone,
       draftMessage,
       errorMessage ?? '',

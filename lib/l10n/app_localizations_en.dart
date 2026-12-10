@@ -1587,4 +1587,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get draftReady => 'Draft ready in the Send screen';
+
+  @override
+  String get smsInboxFull => 'SMS inbox is full. Please delete some messages.';
+
+  @override
+  String get smsOutboxFull =>
+      'SMS outbox is full. Please delete some messages.';
+
+  @override
+  String get deleteAllSms => 'Delete All';
+
+  @override
+  String get deleteAllSmsConfirm => 'Delete all messages?';
+
+  @override
+  String get deleteSelectedSms => 'Delete Selected';
+
+  @override
+  String get markSelectedRead => 'Mark as Read';
+
+  @override
+  String get selectMessages => 'Select';
+
+  @override
+  String get smsPhoneInvalid => 'Invalid phone number';
+
+  @override
+  String get smsTooLong => 'Message is too long';
+
+  @override
+  String get smsEmojiNotAllowed => 'Emoji cannot be sent in SMS';
+
+  @override
+  String get ussdCancel => 'Cancel';
+
+  @override
+  String get ussdEmptyNotice => 'No USSD result received';
+
+  @override
+  String get ussdTimeout => 'USSD timeout, please try again later';
+
+  @override
+  String get ussdError => 'USSD error';
+
+  @override
+  String get ussdContentInvalid => 'USSD code may only contain digits, * and #';
+
+  @override
+  String get ussdReplyLabel => 'Reply';
+
+  @override
+  String get smsSentOk => 'Message sent';
+
+  @override
+  String get smsSendFailed => 'Send failed';
+
+  @override
+  String get editSms => 'Edit Message';
+
+  @override
+  String get searchContacts => 'Search contacts';
+
+  @override
+  String get groupAll => 'All Groups';
+
+  @override
+  String get group => 'Group';
+
+  @override
+  String get deleteAllContactsConfirm => 'Delete all contacts in this view?';
+
+  @override
+  String get inboxUnreadNum => 'Inbox Unread';
+
+  @override
+  String get inboxCount => 'Inbox Count';
+
+  @override
+  String get outboxCount => 'Outbox Count';
+
+  @override
+  String get draftsCount => 'Drafts';
+
+  @override
+  String get storageDeviceShort => 'Device';
 }

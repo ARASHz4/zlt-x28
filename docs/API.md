@@ -160,12 +160,15 @@ SMS, phonebook and SMS settings.
 | 12 | GET | `getSmsInfo` | `SmsInfo?` | Read SMS info (read/unread counts etc.) |
 | 12 | GET | `getSmsList` | `SmsList?` | Read SMS inbox/outbox list — The sms_list payload is a comma-separated base64 string parsed into SmsEntry items (subcmd 0=inbox, 1=outbox). |
 | 12 | POST | `markSmsRead` | `HttpError?` | mark SMS as read (single or all) — Cmd 12 with a single index, or "READ ALL" for all messages. |
-| 14 | POST | `deleteSms` | `HttpError?` | delete SMS message |
+| 14 | POST | `deleteSms` | `HttpError?` | Delete SMS message(s) — `index` is a single index, a comma-joined selection, or `DELETE ALL`; `subcmd` selects the mailbox (0 inbox / 1 outbox) like the panel. |
 | 13 | POST | `sendSms` | `HttpError?` | send SMS (body base64-encoded) — The message text is sent base64-encoded in content. |
-| 350 | POST | `sendUssd` | `CommandResult?` | send USSD (result displayed) |
+| 350 | POST | `sendUssd` | `CommandResult?` | Send USSD code (`ussd_code`, `subcmd: "0"`); success is `message == "0"`, `507` is timeout — then `getUssdResult` polls after 3s. |
+| 350 | GET | `getUssdResult` | `UssdResult?` | Read USSD result — `message` is UTF-16BE hex (decoded client-side like the panel, skipping `0009`/`0000` groups); `need_reply` drives the reply field. |
+| 350 | POST | `cancelUssd` | `CommandResult?` | Cancel the running USSD session (`subcmd: "1"`). |
 | 16 | GET | `getSmsSetting` | `SmsSetting?` | Read SMS settings (SMSC, limits, redirect) |
-| 16 | POST | `setSmsSetting` | `HttpError?` | Apply and save SMS settings (SMSC, limits, redirect) |
-| 361 | GET | `getPhoneBook` | `PhoneBook?` | Read SMS phonebook |
+| 16 | POST | `setSmsSetting` | `HttpError?` | Apply and save SMS settings like the panel: only `smsSw` + `maxSize` always, `dmCsca` only when editable (`smscSw == '1'`); `smscSw`/redirect keys are never sent. |
+| 361 | GET | `getPhoneBook` | `PhoneBook?` | Read SMS phonebook — `group` param switches to `subcmd: 1` group filter; totals from `dev_used_record_number`/`dev_max_record_number`. |
+| 362 | POST | `deletePhoneBookAll` | `HttpError?` | Delete all phonebook contacts (`subcmd: 2`, `del_all_location: 1`) or one group (`subcmd: 1`, `del_all_location: 3`). |
 | 360 | POST | `setPhoneBook` | `HttpError?` | Apply and save SMS phonebook |
 | 362 | POST | `deletePhoneBook` | `HttpError?` | delete phonebook contact |
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:zlt_x28/models/phone_book.dart';
 import 'package:zlt_x28/models/sms_info.dart';
+import 'package:zlt_x28/models/ussd_result.dart';
 import 'package:zlt_x28/models/sms_list.dart';
 import 'package:zlt_x28/models/sms_setting.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
@@ -139,6 +140,74 @@ class SmsParseJson extends ParseJson {
       }
       return null;
     }
+  }
+
+  UssdResult? ussdResultResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      final code = json['message']?.toString() ?? '';
+      final needRaw = json['need_reply'];
+      final needReply =
+          needRaw == true ||
+          needRaw?.toString() == '1' ||
+          needRaw?.toString().toLowerCase() == 'true';
+      return UssdResult(
+        code: code,
+        content: _decodeUssdHex(code),
+        needReply: needReply,
+      );
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  String _decodeUssdHex(String value) {
+    if (value.trim().isEmpty) {
+      return '';
+    }
+    final buffer = StringBuffer();
+    var lastEnd = 0;
+    for (final match in RegExp(r'[0-9A-Fa-f]{1,4}').allMatches(value)) {
+      if (match.start > lastEnd) {
+        buffer.write(value.substring(lastEnd, match.start));
+      }
+      final group = match.group(0)!;
+      if (group != '0009' && group != '0000') {
+        buffer.write(_hex2Char(group));
+      }
+      lastEnd = match.end;
+    }
+    if (lastEnd < value.length) {
+      buffer.write(value.substring(lastEnd));
+    }
+    return buffer.toString();
+  }
+
+  String _hex2Char(String group) {
+    final value = int.tryParse(group, radix: 16);
+    if (value == null) {
+      return '';
+    }
+    try {
+      if (value <= 65535) {
+        return String.fromCharCode(value);
+      }
+      if (value <= 1114111) {
+        final adjusted = value - 65536;
+        final high = 55296 | (adjusted >> 10);
+        final low = 56320 | (1023 & adjusted);
+        return String.fromCharCodes(<int>[high, low]);
+      }
+    } catch (_) {
+      return '';
+    }
+    return '';
   }
 
   PhoneBook? phoneBookResponse(dynamic data) {

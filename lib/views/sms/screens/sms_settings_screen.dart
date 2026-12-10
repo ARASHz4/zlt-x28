@@ -18,11 +18,8 @@ class SmsSettingsScreen extends StatefulWidget {
 class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
   final TextEditingController _dmCscaController = TextEditingController();
   final TextEditingController _maxSizeController = TextEditingController();
-  final TextEditingController _redirectPhoneController =
-      TextEditingController();
   bool _smsSwOn = false;
   bool _smscEnabled = false;
-  bool _redirectSwOn = false;
   bool _settingSeeded = false;
   bool _seeded = false;
 
@@ -30,7 +27,6 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
   void dispose() {
     _dmCscaController.dispose();
     _maxSizeController.dispose();
-    _redirectPhoneController.dispose();
     super.dispose();
   }
 
@@ -56,10 +52,8 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
     final setting = state.smsSetting;
     _smsSwOn = _isOn(setting.smsSw);
     _smscEnabled = _rawStr(setting.smscSw) == '1';
-    _redirectSwOn = _isOn(setting.redirectSw);
     _dmCscaController.text = _rawStr(setting.dmCsca);
     _maxSizeController.text = _rawStr(setting.maxSize);
-    _redirectPhoneController.text = _rawStr(setting.redirectPhone);
     _settingSeeded = true;
   }
 
@@ -93,6 +87,8 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
         }
         if (state.successMessage == 'sms_setting_updated') {
           context.showSnackBar(message: t.smsSettingUpdated);
+          _settingSeeded = false;
+          _seeded = false;
         }
         if (!state.loading) {
           _seedFromState(state);
@@ -102,6 +98,7 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -149,42 +146,27 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
                     _settingTextField(
                       _maxSizeController,
                       t.smsMaxSize,
-                      enabled: !state.actionLoading,
-                    ),
-                    const SizedBox(height: 12),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('redirect_sw'),
-                      value: _redirectSwOn,
-                      onChanged: state.actionLoading
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _redirectSwOn = value;
-                              });
-                            },
-                    ),
-                    _settingTextField(
-                      _redirectPhoneController,
-                      t.redirectPhone,
-                      enabled: !state.actionLoading,
+                      enabled: false,
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: state.actionLoading
                           ? null
                           : () {
+                              final dmCsca = _dmCscaController.text.trim();
+                              if (_smscEnabled &&
+                                  dmCsca.isNotEmpty &&
+                                  !RegExp(r'^[\+\d][\d\s\-]{1,31}$')
+                                      .hasMatch(dmCsca)) {
+                                context.showError(message: t.smsPhoneInvalid);
+                                return;
+                              }
                               context.read<SmsBloc>().add(
                                 SmsSettingApplied(
                                   state.smsSetting.copyWith(
                                     smsSw: _smsSwOn ? '1' : '0',
-                                    dmCsca: _smscEnabled
-                                        ? _dmCscaController.text.trim()
-                                        : null,
+                                    dmCsca: _smscEnabled ? dmCsca : null,
                                     maxSize: _maxSizeController.text.trim(),
-                                    redirectSw: _redirectSwOn ? '1' : '0',
-                                    redirectPhone: _redirectPhoneController.text
-                                        .trim(),
                                   ),
                                 ),
                               );

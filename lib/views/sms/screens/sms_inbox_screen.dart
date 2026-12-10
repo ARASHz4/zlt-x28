@@ -57,29 +57,29 @@ class SmsInboxScreen extends StatelessWidget {
                       value: smsTxt(state.smsInfo.localUnread),
                     ),
                     InfoRow(
-                      label: 'Inbox Unread',
+                      label: t.inboxUnreadNum,
                       value: smsTxt(state.smsInfo.smsUnreadNums),
                     ),
                     InfoRow(
-                      label: 'Inbox Count',
+                      label: t.inboxCount,
                       value: smsTxt(state.smsInfo.smsDevUnreadNum),
                     ),
                     InfoRow(
-                      label: 'Outbox Count',
+                      label: t.outboxCount,
                       value: smsTxt(state.smsInfo.smsDevOutboxNum),
                     ),
                     InfoRow(
-                      label: 'Drafts',
+                      label: t.draftsCount,
                       value: smsTxt(state.smsInfo.smsDevDraftsNum),
                     ),
                   ],
                 ),
               ),
-              smsMessagesCard(
-                context,
+              SmsMessagesCard(
                 title: t.smsInbox,
                 entries: state.inbox,
                 isInbox: true,
+                bannerText: state.receiveFull ? t.smsInboxFull : null,
               ),
             ],
           ),

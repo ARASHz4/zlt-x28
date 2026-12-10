@@ -39,9 +39,11 @@ void main() {
                         return SmsMessageDialog(
                           entry: entry,
                           isInbox: true,
+                          sendFull: false,
                           onReply: () {
                             replied = true;
                           },
+                          onEdit: () {},
                           onForward: () {
                             forwarded = true;
                           },

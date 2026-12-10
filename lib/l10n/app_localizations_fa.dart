@@ -1587,4 +1587,90 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get draftReady => 'پیش‌نویس در صفحه ارسال آماده است';
+
+  @override
+  String get smsInboxFull =>
+      'صندوق ورودی پیامک پر است؛ لطفاً چند پیام حذف کنید.';
+
+  @override
+  String get smsOutboxFull =>
+      'صندوق خروجی پیامک پر است؛ لطفاً چند پیام حذف کنید.';
+
+  @override
+  String get deleteAllSms => 'حذف همه';
+
+  @override
+  String get deleteAllSmsConfirm => 'همهٔ پیام‌ها حذف شوند؟';
+
+  @override
+  String get deleteSelectedSms => 'حذف انتخاب‌شده‌ها';
+
+  @override
+  String get markSelectedRead => 'خوانده‌شده علامت بزن';
+
+  @override
+  String get selectMessages => 'انتخاب';
+
+  @override
+  String get smsPhoneInvalid => 'شماره تلفن نامعتبر است';
+
+  @override
+  String get smsTooLong => 'متن پیام بیش از حد طولانی است';
+
+  @override
+  String get smsEmojiNotAllowed => 'ارسال ایموجی در پیامک مجاز نیست';
+
+  @override
+  String get ussdCancel => 'لغو';
+
+  @override
+  String get ussdEmptyNotice => 'نتیجه‌ای از USSD دریافت نشد';
+
+  @override
+  String get ussdTimeout => 'مهلت USSD تمام شد؛ دوباره تلاش کنید';
+
+  @override
+  String get ussdError => 'خطای USSD';
+
+  @override
+  String get ussdContentInvalid => 'کد USSD فقط می‌تواند شامل رقم، * و # باشد';
+
+  @override
+  String get ussdReplyLabel => 'پاسخ';
+
+  @override
+  String get smsSentOk => 'پیام ارسال شد';
+
+  @override
+  String get smsSendFailed => 'ارسال ناموفق';
+
+  @override
+  String get editSms => 'ویرایش پیام';
+
+  @override
+  String get searchContacts => 'جستجوی مخاطبین';
+
+  @override
+  String get groupAll => 'همهٔ گروه‌ها';
+
+  @override
+  String get group => 'گروه';
+
+  @override
+  String get deleteAllContactsConfirm => 'همهٔ مخاطبین این نما حذف شوند؟';
+
+  @override
+  String get inboxUnreadNum => 'خوانده‌نشدهٔ ورودی';
+
+  @override
+  String get inboxCount => 'تعداد ورودی';
+
+  @override
+  String get outboxCount => 'تعداد خروجی';
+
+  @override
+  String get draftsCount => 'پیش‌نویس‌ها';
+
+  @override
+  String get storageDeviceShort => 'دستگاه';
 }

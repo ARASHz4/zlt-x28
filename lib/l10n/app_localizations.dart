@@ -3235,6 +3235,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draft ready in the Send screen'**
   String get draftReady;
+
+  /// No description provided for @smsInboxFull.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS inbox is full. Please delete some messages.'**
+  String get smsInboxFull;
+
+  /// No description provided for @smsOutboxFull.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS outbox is full. Please delete some messages.'**
+  String get smsOutboxFull;
+
+  /// No description provided for @deleteAllSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete All'**
+  String get deleteAllSms;
+
+  /// No description provided for @deleteAllSmsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all messages?'**
+  String get deleteAllSmsConfirm;
+
+  /// No description provided for @deleteSelectedSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Selected'**
+  String get deleteSelectedSms;
+
+  /// No description provided for @markSelectedRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Read'**
+  String get markSelectedRead;
+
+  /// No description provided for @selectMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectMessages;
+
+  /// No description provided for @smsPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid phone number'**
+  String get smsPhoneInvalid;
+
+  /// No description provided for @smsTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Message is too long'**
+  String get smsTooLong;
+
+  /// No description provided for @smsEmojiNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji cannot be sent in SMS'**
+  String get smsEmojiNotAllowed;
+
+  /// No description provided for @ussdCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get ussdCancel;
+
+  /// No description provided for @ussdEmptyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'No USSD result received'**
+  String get ussdEmptyNotice;
+
+  /// No description provided for @ussdTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'USSD timeout, please try again later'**
+  String get ussdTimeout;
+
+  /// No description provided for @ussdError.
+  ///
+  /// In en, this message translates to:
+  /// **'USSD error'**
+  String get ussdError;
+
+  /// No description provided for @ussdContentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'USSD code may only contain digits, * and #'**
+  String get ussdContentInvalid;
+
+  /// No description provided for @ussdReplyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get ussdReplyLabel;
+
+  /// No description provided for @smsSentOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent'**
+  String get smsSentOk;
+
+  /// No description provided for @smsSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Send failed'**
+  String get smsSendFailed;
+
+  /// No description provided for @editSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Message'**
+  String get editSms;
+
+  /// No description provided for @searchContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search contacts'**
+  String get searchContacts;
+
+  /// No description provided for @groupAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Groups'**
+  String get groupAll;
+
+  /// No description provided for @group.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get group;
+
+  /// No description provided for @deleteAllContactsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all contacts in this view?'**
+  String get deleteAllContactsConfirm;
+
+  /// No description provided for @inboxUnreadNum.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox Unread'**
+  String get inboxUnreadNum;
+
+  /// No description provided for @inboxCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox Count'**
+  String get inboxCount;
+
+  /// No description provided for @outboxCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbox Count'**
+  String get outboxCount;
+
+  /// No description provided for @draftsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get draftsCount;
+
+  /// No description provided for @storageDeviceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get storageDeviceShort;
 }
 
 class _AppLocalizationsDelegate

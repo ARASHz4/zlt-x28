@@ -5,6 +5,7 @@ class SmsSetting {
     this.redirectSw,
     this.dmCsca,
     this.maxSize,
+    this.maxLen,
     this.redirectPhone,
   });
 
@@ -13,6 +14,7 @@ class SmsSetting {
   final String? redirectSw;
   final String? dmCsca;
   final String? maxSize;
+  final String? maxLen;
   final String? redirectPhone;
 
   factory SmsSetting.fromJson(Map<String, dynamic> json) {
@@ -22,6 +24,7 @@ class SmsSetting {
       redirectSw: json['redirect_sw']?.toString(),
       dmCsca: json['dmCsca']?.toString(),
       maxSize: json['maxSize']?.toString(),
+      maxLen: json['maxLen']?.toString(),
       redirectPhone: json['redirect_phone']?.toString(),
     );
   }
@@ -43,6 +46,9 @@ class SmsSetting {
     if (maxSize != null) {
       result['maxSize'] = maxSize;
     }
+    if (maxLen != null) {
+      result['maxLen'] = maxLen;
+    }
     if (redirectPhone != null) {
       result['redirect_phone'] = redirectPhone;
     }
@@ -55,6 +61,7 @@ class SmsSetting {
     String? redirectSw,
     String? dmCsca,
     String? maxSize,
+    String? maxLen,
     String? redirectPhone,
   }) {
     return SmsSetting(
@@ -63,6 +70,7 @@ class SmsSetting {
       redirectSw: redirectSw ?? this.redirectSw,
       dmCsca: dmCsca ?? this.dmCsca,
       maxSize: maxSize ?? this.maxSize,
+      maxLen: maxLen ?? this.maxLen,
       redirectPhone: redirectPhone ?? this.redirectPhone,
     );
   }

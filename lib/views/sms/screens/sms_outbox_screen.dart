@@ -34,11 +34,11 @@ class SmsOutboxScreen extends StatelessWidget {
             addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
             children: [
-              smsMessagesCard(
-                context,
+              SmsMessagesCard(
                 title: t.smsOutbox,
                 entries: state.outbox,
                 isInbox: false,
+                bannerText: state.sendFull ? t.smsOutboxFull : null,
               ),
             ],
           ),

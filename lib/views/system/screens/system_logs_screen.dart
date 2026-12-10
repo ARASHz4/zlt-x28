@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/log_info.dart';
 
 class SystemLogsScreen extends StatefulWidget {
   const SystemLogsScreen({super.key});
@@ -193,10 +194,12 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
                                   ) ??
                                   0;
                               context.read<SystemBloc>().add(
-                                LogInfoApplied(<String, dynamic>{
-                                  'logGrade': grade,
-                                  'logSize': (kb * 1000).toInt(),
-                                }),
+                                LogInfoApplied(
+                                  LogInfo(
+                                    logGrade: grade,
+                                    logSize: (kb * 1000).toInt().toString(),
+                                  ),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

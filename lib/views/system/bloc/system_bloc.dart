@@ -333,7 +333,10 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.setChangePasswd(data: event.data);
+    final res = await _systemApi.setChangePasswd(
+      oldPassword: event.oldPassword,
+      newPassword: event.newPassword,
+    );
     await _finishSaved(emit, res, message: 'passwd_changed');
   }
 
@@ -344,7 +347,10 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.setChangeUsername(data: event.data);
+    final res = await _systemApi.setChangeUsername(
+      oldUsername: event.oldUsername,
+      newUsername: event.newUsername,
+    );
     await _finishSaved(emit, res);
   }
 
@@ -356,7 +362,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _systemApi.setLanguage(
-      data: <String, dynamic>{'languageSelect': event.code.toUpperCase()},
+      language: event.code.toUpperCase(),
     );
     await _finishSaved(emit, res);
   }
@@ -410,9 +416,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.setAdbSwitch(
-      data: <String, dynamic>{'adbSwitch': event.enabled ? '1' : '0'},
-    );
+    final res = await _systemApi.setAdbSwitch(enabled: event.enabled);
     await _finishSaved(emit, res);
   }
 
@@ -434,9 +438,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.setSysService(
-      data: <String, dynamic>{'telnet_orca': event.enabled ? '1' : '0'},
-    );
+    final res = await _systemApi.setSysService(enabled: event.enabled);
     await _finishSaved(emit, res);
   }
 
@@ -447,9 +449,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.setSshSettings(
-      data: <String, dynamic>{'ssh': event.enabled ? '1' : '0'},
-    );
+    final res = await _systemApi.setSshSettings(enabled: event.enabled);
     await _finishSaved(emit, res);
   }
 
@@ -471,11 +471,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.setUnormalReboot(
-      data: <String, dynamic>{
-        'sysUnormalRebootSwitch': event.enabled ? '1' : '0',
-      },
-    );
+    final res = await _systemApi.setUnormalReboot(enabled: event.enabled);
     await _finishSaved(emit, res);
   }
 
@@ -486,9 +482,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.setTr069LogSwitch(
-      data: <String, dynamic>{'switch': event.enabled ? '1' : '0'},
-    );
+    final res = await _systemApi.setTr069LogSwitch(enabled: event.enabled);
     await _finishSaved(emit, res);
   }
 
@@ -510,7 +504,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.setSfpIpa(data: event.data);
+    final res = await _systemApi.setSfpIpa(value: event.value);
     await _finishSaved(emit, res);
   }
 

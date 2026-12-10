@@ -103,11 +103,7 @@ class _SystemSecurityScreenState extends State<SystemSecurityScreen> {
       return;
     }
     context.read<SystemBloc>().add(
-      PasswdChanged(<String, dynamic>{
-        'old_passwd': base64Encode(utf8.encode(oldPass)),
-        'newPasswd': base64Encode(utf8.encode(newPass)),
-        'subcmd': 0,
-      }),
+      PasswdChanged(oldPassword: oldPass, newPassword: newPass),
     );
   }
 
@@ -129,11 +125,7 @@ class _SystemSecurityScreenState extends State<SystemSecurityScreen> {
       return;
     }
     context.read<SystemBloc>().add(
-      UsernameChanged(<String, dynamic>{
-        'oldUsername': oldName,
-        'newUsername': newName,
-        'subcmd': 0,
-      }),
+      UsernameChanged(oldUsername: oldName, newUsername: newName),
     );
   }
 

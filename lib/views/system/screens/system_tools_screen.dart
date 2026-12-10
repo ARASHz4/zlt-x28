@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/remote_capture.dart';
 
 class SystemToolsScreen extends StatefulWidget {
   const SystemToolsScreen({super.key});
@@ -347,7 +348,9 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
                                   .text
                                   .trim();
                               context.read<SystemBloc>().add(
-                                RemoteCaptureApplied(data),
+                                RemoteCaptureApplied(
+                                  RemoteCapture.fromJson(data),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

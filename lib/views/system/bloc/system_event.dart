@@ -48,20 +48,22 @@ class ApnApplied extends SystemEvent {
 }
 
 class PasswdChanged extends SystemEvent {
-  const PasswdChanged(this.data);
-  final Map<String, dynamic> data;
+  const PasswdChanged({required this.oldPassword, required this.newPassword});
+  final String oldPassword;
+  final String newPassword;
   @override
   List<Object?> get props {
-    return <Object?>[data];
+    return <Object?>[oldPassword, newPassword];
   }
 }
 
 class UsernameChanged extends SystemEvent {
-  const UsernameChanged(this.data);
-  final Map<String, dynamic> data;
+  const UsernameChanged({required this.oldUsername, required this.newUsername});
+  final String oldUsername;
+  final String newUsername;
   @override
   List<Object?> get props {
-    return <Object?>[data];
+    return <Object?>[oldUsername, newUsername];
   }
 }
 
@@ -76,7 +78,7 @@ class LanguageApplied extends SystemEvent {
 
 class DateTimeApplied extends SystemEvent {
   const DateTimeApplied(this.data);
-  final Map<String, dynamic> data;
+  final DateTimeSettings data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -89,7 +91,7 @@ class SyncClientTimeRequested extends SystemEvent {
 
 class DstApplied extends SystemEvent {
   const DstApplied(this.data);
-  final Map<String, dynamic> data;
+  final DstSettings data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -107,7 +109,7 @@ class AdbApplied extends SystemEvent {
 
 class ModemLogApplied extends SystemEvent {
   const ModemLogApplied(this.data);
-  final Map<String, dynamic> data;
+  final ModemLogSwitch data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -134,7 +136,7 @@ class SshApplied extends SystemEvent {
 
 class CommLogApplied extends SystemEvent {
   const CommLogApplied(this.data);
-  final Map<String, dynamic> data;
+  final CommLogBackup data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -164,17 +166,17 @@ class RestoreFactoryRequested extends SystemEvent {
 }
 
 class SfpApplied extends SystemEvent {
-  const SfpApplied(this.data);
-  final Map<String, dynamic> data;
+  const SfpApplied(this.value);
+  final String value;
   @override
   List<Object?> get props {
-    return <Object?>[data];
+    return <Object?>[value];
   }
 }
 
 class LightsOutApplied extends SystemEvent {
   const LightsOutApplied(this.data);
-  final Map<String, dynamic> data;
+  final LightsOut data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -183,7 +185,7 @@ class LightsOutApplied extends SystemEvent {
 
 class WifiScheduleApplied extends SystemEvent {
   const WifiScheduleApplied(this.data);
-  final Map<String, dynamic> data;
+  final WifiSchedule data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -192,7 +194,7 @@ class WifiScheduleApplied extends SystemEvent {
 
 class RestartTimerApplied extends SystemEvent {
   const RestartTimerApplied(this.data);
-  final Map<String, dynamic> data;
+  final RestartTimer data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -201,7 +203,7 @@ class RestartTimerApplied extends SystemEvent {
 
 class LogInfoApplied extends SystemEvent {
   const LogInfoApplied(this.data);
-  final Map<String, dynamic> data;
+  final LogInfo data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -264,7 +266,7 @@ class TcpdumpStatusRequested extends SystemEvent {
 
 class RemoteCaptureApplied extends SystemEvent {
   const RemoteCaptureApplied(this.data);
-  final Map<String, dynamic> data;
+  final RemoteCapture data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -277,7 +279,7 @@ class SelfCheckRunRequested extends SystemEvent {
 
 class AutoUpgradeApplied extends SystemEvent {
   const AutoUpgradeApplied(this.data);
-  final Map<String, dynamic> data;
+  final AutoUpgrade data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -286,7 +288,7 @@ class AutoUpgradeApplied extends SystemEvent {
 
 class FotaApplied extends SystemEvent {
   const FotaApplied(this.data);
-  final Map<String, dynamic> data;
+  final Fota data;
   @override
   List<Object?> get props {
     return <Object?>[data];

@@ -4,6 +4,8 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/date_time_settings.dart';
+import 'package:zlt_x28/models/dst_settings.dart';
 
 class SystemDatetimeScreen extends StatefulWidget {
   const SystemDatetimeScreen({super.key});
@@ -231,7 +233,9 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
                   );
                   data['ntpSwitch'] =
                       (_genSwitches['dateTime:ntpSwitch'] ?? false) ? '1' : '0';
-                  context.read<SystemBloc>().add(DateTimeApplied(data));
+                  context.read<SystemBloc>().add(
+                    DateTimeApplied(DateTimeSettings.fromJson(data)),
+                  );
                 },
               ),
               SectionCard(
@@ -270,7 +274,9 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
                   data['dst_switch'] = (_genSwitches['dst:dst_switch'] ?? false)
                       ? '1'
                       : '0';
-                  context.read<SystemBloc>().add(DstApplied(data));
+                  context.read<SystemBloc>().add(
+                    DstApplied(DstSettings.fromJson(data)),
+                  );
                 },
               ),
             ],

@@ -175,69 +175,50 @@ void main() {
       final dateTime = await api.getDateTime();
       if (dateTime.isSuccess) {
         await check('setDateTime', () {
-          return api.setDateTime(data: withoutMeta(dateTime.data!.toJson()));
+          return api.setDateTime(data: dateTime.data!);
         });
       }
       final dst = await api.getDstSettings();
       if (dst.isSuccess) {
         await check('setDstSettings', () {
-          return api.setDstSettings(data: withoutMeta(dst.data!.toJson()));
+          return api.setDstSettings(data: dst.data!);
         });
       }
       final adb = await api.getAdbSwitch();
       if (adb.isSuccess) {
         await check('setAdbSwitch', () {
-          return api.setAdbSwitch(data: withoutMeta(adb.data!.toJson()));
+          return api.setAdbSwitch(enabled: adb.data?.adbSwitch == '1');
         });
       }
       final modemLog = await api.getModemLogSwitch();
       if (modemLog.isSuccess) {
         await check('setModemLogSwitch', () {
-          return api.setModemLogSwitch(
-            data: withoutMeta(modemLog.data!.toJson()),
-          );
+          return api.setModemLogSwitch(data: modemLog.data!);
         });
       }
       final service = await api.getSysService();
       if (service.isSuccess) {
         await check('setSysService', () {
-          return api.setSysService(
-            data: <String, dynamic>{
-              'telnet_orca':
-                  service.data!.toJson()['telnet_orca']?.toString() ?? '0',
-            },
-          );
+          return api.setSysService(enabled: service.data?.telnetOrca == '1');
         });
       }
       final ssh = await api.getSshSettings();
       if (ssh.isSuccess) {
         await check('setSshSettings', () {
-          return api.setSshSettings(
-            data: <String, dynamic>{
-              'ssh': ssh.data!.toJson()['ssh']?.toString() ?? '0',
-            },
-          );
+          return api.setSshSettings(enabled: ssh.data?.ssh == '1');
         });
       }
       final commLog = await api.getCommLogBackup();
       if (commLog.isSuccess) {
         await check('setCommLogBackup', () {
-          return api.setCommLogBackup(
-            data: withoutMeta(commLog.data!.toJson()),
-          );
+          return api.setCommLogBackup(data: commLog.data!);
         });
       }
       final unormal = await api.getUnormalReboot();
       if (unormal.isSuccess) {
         await check('setUnormalReboot', () {
           return api.setUnormalReboot(
-            data: <String, dynamic>{
-              'sysUnormalRebootSwitch':
-                  unormal.data!
-                      .toJson()['sysUnormalRebootSwitch']
-                      ?.toString() ??
-                  '0',
-            },
+            enabled: unormal.data?.sysUnormalRebootSwitch == '1',
           );
         });
       }
@@ -245,64 +226,56 @@ void main() {
       if (tr069Log.isSuccess) {
         await check('setTr069LogSwitch', () {
           return api.setTr069LogSwitch(
-            data: <String, dynamic>{
-              'switch': tr069Log.data!.toJson()['switch']?.toString() ?? '0',
-            },
+            enabled: tr069Log.data?.switchValue == '1',
           );
         });
       }
       final sfp = await api.getSfpIpa();
       if (sfp.isSuccess) {
         await check('setSfpIpa', () {
-          return api.setSfpIpa(data: withoutMeta(sfp.data!.toJson()));
+          return api.setSfpIpa(value: sfp.data?.sfpIpaSwitch ?? '0');
         });
       }
       final lights = await api.getLightsOut();
       if (lights.isSuccess) {
         await check('setLightsOut', () {
-          return api.setLightsOut(data: withoutMeta(lights.data!.toJson()));
+          return api.setLightsOut(data: lights.data!);
         });
       }
       final wifiSched = await api.getWifiSchedule();
       if (wifiSched.isSuccess) {
         await check('setWifiSchedule', () {
-          return api.setWifiSchedule(
-            data: withoutMeta(wifiSched.data!.toJson()),
-          );
+          return api.setWifiSchedule(data: wifiSched.data!);
         });
       }
       final restart = await api.getRestartTimer();
       if (restart.isSuccess) {
         await check('setRestartTimer', () {
-          return api.setRestartTimer(data: withoutMeta(restart.data!.toJson()));
+          return api.setRestartTimer(data: restart.data!);
         });
       }
       final logInfo = await api.getLogInfo();
       if (logInfo.isSuccess) {
         await check('setLogInfo', () {
-          return api.setLogInfo(data: withoutMeta(logInfo.data!.toJson()));
+          return api.setLogInfo(data: logInfo.data!);
         });
       }
       final remoteCap = await api.getRemoteCapture();
       if (remoteCap.isSuccess) {
         await check('setRemoteCapture', () {
-          return api.setRemoteCapture(
-            data: withoutMeta(remoteCap.data!.toJson()),
-          );
+          return api.setRemoteCapture(data: remoteCap.data!);
         });
       }
       final autoUpgrade = await api.getAutoUpgrade();
       if (autoUpgrade.isSuccess) {
         await check('setAutoUpgrade', () {
-          return api.setAutoUpgrade(
-            data: withoutMeta(autoUpgrade.data!.toJson()),
-          );
+          return api.setAutoUpgrade(data: autoUpgrade.data!);
         });
       }
       final fota = await api.getFota();
       if (fota.isSuccess) {
         await check('setFota', () {
-          return api.setFota(data: withoutMeta(fota.data!.toJson()));
+          return api.setFota(data: fota.data!);
         });
       }
       final multiApn = await api.getMultiApn();

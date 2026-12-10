@@ -4,6 +4,9 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/lights_out.dart';
+import 'package:zlt_x28/models/wifi_schedule.dart';
+import 'package:zlt_x28/models/restart_timer.dart';
 
 class SystemIntelligentScreen extends StatefulWidget {
   const SystemIntelligentScreen({super.key});
@@ -192,7 +195,7 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                                   ? endParts[1]
                                   : '';
                               context.read<SystemBloc>().add(
-                                LightsOutApplied(data),
+                                LightsOutApplied(LightsOut.fromJson(data)),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),
@@ -258,7 +261,9 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                                   ? offParts[1]
                                   : '';
                               context.read<SystemBloc>().add(
-                                WifiScheduleApplied(data),
+                                WifiScheduleApplied(
+                                  WifiSchedule.fromJson(data),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),
@@ -325,7 +330,9 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                                 state.restartTimer.restartMode,
                               );
                               context.read<SystemBloc>().add(
-                                RestartTimerApplied(data),
+                                RestartTimerApplied(
+                                  RestartTimer.fromJson(data),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

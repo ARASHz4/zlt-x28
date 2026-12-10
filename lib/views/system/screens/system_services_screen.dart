@@ -4,6 +4,8 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/modem_log_switch.dart';
+import 'package:zlt_x28/models/comm_log_backup.dart';
 
 class SystemServicesScreen extends StatefulWidget {
   const SystemServicesScreen({super.key});
@@ -315,14 +317,14 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
                                 AdbApplied(_adbOn),
                               );
                               context.read<SystemBloc>().add(
-                                ModemLogApplied(<String, dynamic>{
-                                  'modemLogSwitch':
-                                      (_genSwitches['modemLog:modemLogSwitch'] ??
-                                          false)
-                                      ? '1'
-                                      : '0',
-                                  'outputMode': _modemLogOutput,
-                                }),
+                                ModemLogApplied(
+                                  ModemLogSwitch(
+                                    modemLogSwitch:
+                                        _genSwitches['modemLog:modemLogSwitch'] ??
+                                        false,
+                                    outputMode: _modemLogOutput,
+                                  ),
+                                ),
                               );
                               context.read<SystemBloc>().add(
                                 SysServiceApplied(_telnetOn),
@@ -376,9 +378,7 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
                           ? null
                           : () {
                               context.read<SystemBloc>().add(
-                                SfpApplied(<String, dynamic>{
-                                  'sfpIpaSwitch': _sfpValue,
-                                }),
+                                SfpApplied(_sfpValue),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),
@@ -397,7 +397,9 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
                 onApply: () {
                   context.read<SystemBloc>().add(
                     CommLogApplied(
-                      _buildGenData('commLog', state.commLog.toJson()),
+                      CommLogBackup.fromJson(
+                        _buildGenData('commLog', state.commLog.toJson()),
+                      ),
                     ),
                   );
                 },

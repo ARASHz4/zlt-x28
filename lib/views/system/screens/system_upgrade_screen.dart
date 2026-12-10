@@ -4,6 +4,8 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/auto_upgrade.dart';
+import 'package:zlt_x28/models/fota.dart';
 
 class SystemUpgradeScreen extends StatefulWidget {
   const SystemUpgradeScreen({super.key});
@@ -241,7 +243,7 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
                             ? '1'
                             : '0';
                         context.read<SystemBloc>().add(
-                          AutoUpgradeApplied(data),
+                          AutoUpgradeApplied(AutoUpgrade.fromJson(data)),
                         );
                       },
                     ),
@@ -267,7 +269,9 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
                             (_genSwitches['fota:fotaSwitch'] ?? false)
                             ? '1'
                             : '0';
-                        context.read<SystemBloc>().add(FotaApplied(data));
+                        context.read<SystemBloc>().add(
+                          FotaApplied(Fota.fromJson(data)),
+                        );
                       },
                     ),
                   ],

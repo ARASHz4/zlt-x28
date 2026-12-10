@@ -109,7 +109,8 @@ class SystemApi extends ApiBase {
   }
 
   Future<HttpError?> setChangePasswd({
-    required Map<String, dynamic> data,
+    required String oldPassword,
+    required String newPassword,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -118,7 +119,11 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.changePasswd.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{
+            'old_passwd': base64Encode(utf8.encode(oldPassword)),
+            'newPasswd': base64Encode(utf8.encode(newPassword)),
+            'subcmd': 0,
+          },
         ),
       ),
     );
@@ -155,7 +160,8 @@ class SystemApi extends ApiBase {
   }
 
   Future<HttpError?> setChangeUsername({
-    required Map<String, dynamic> data,
+    required String oldUsername,
+    required String newUsername,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -164,7 +170,11 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.changeUsername.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{
+            'oldUsername': oldUsername,
+            'newUsername': newUsername,
+            'subcmd': 0,
+          },
         ),
       ),
     );
@@ -175,7 +185,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setLanguage({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setLanguage({required String language}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -183,7 +193,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.language.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'languageSelect': language},
         ),
       ),
     );
@@ -210,7 +220,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDateTime({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setDateTime({required DateTimeSettings data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -218,7 +228,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.dateTime.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -266,9 +276,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDstSettings({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setDstSettings({required DstSettings data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -276,7 +284,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.dstSettings.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -303,7 +311,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setAdbSwitch({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setAdbSwitch({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -311,7 +319,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.adbSwitch.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'adbSwitch': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -338,9 +346,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setModemLogSwitch({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setModemLogSwitch({required ModemLogSwitch data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -348,7 +354,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.modemLogSwitch.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -375,7 +381,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setSysService({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setSysService({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -383,7 +389,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.sysService.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'telnet_orca': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -410,9 +416,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setSshSettings({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setSshSettings({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -420,7 +424,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.sshSettings.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'ssh': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -447,9 +451,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setCommLogBackup({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setCommLogBackup({required CommLogBackup data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -457,7 +459,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.commLogBackup.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -484,9 +486,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setUnormalReboot({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setUnormalReboot({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -494,7 +494,9 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.unormalReboot.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{
+            'sysUnormalRebootSwitch': enabled ? '1' : '0',
+          },
         ),
       ),
     );
@@ -521,9 +523,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setTr069LogSwitch({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setTr069LogSwitch({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -531,7 +531,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.tr069LogSwitch.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'switch': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -573,12 +573,16 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setSfpIpa({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setSfpIpa({required String value}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: Cmd.sfpIpa.value, method: 'POST', extra: data),
+        client.commandData(
+          cmd: Cmd.sfpIpa.value,
+          method: 'POST',
+          extra: <String, dynamic>{'sfpIpaSwitch': value},
+        ),
       ),
     );
     return commandFailure(response.statusCode, response.data, Cmd.sfpIpa.value);
@@ -600,7 +604,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setLightsOut({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setLightsOut({required LightsOut data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -608,7 +612,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.lightsOut.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -635,9 +639,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setWifiSchedule({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setWifiSchedule({required WifiSchedule data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -645,7 +647,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wifiSchedule.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -672,9 +674,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setRestartTimer({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setRestartTimer({required RestartTimer data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -682,7 +682,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.restartTimer.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -709,12 +709,16 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setLogInfo({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setLogInfo({required LogInfo data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: Cmd.logInfo.value, method: 'POST', extra: data),
+        client.commandData(
+          cmd: Cmd.logInfo.value,
+          method: 'POST',
+          extra: data.toJson(),
+        ),
       ),
     );
     return commandFailure(
@@ -740,9 +744,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setRemoteCapture({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setRemoteCapture({required RemoteCapture data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -750,7 +752,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.remoteCapture.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -818,9 +820,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setAutoUpgrade({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setAutoUpgrade({required AutoUpgrade data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -828,7 +828,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.autoUpgrade.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -869,12 +869,16 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setFota({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setFota({required Fota data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: Cmd.fota.value, method: 'POST', extra: data),
+        client.commandData(
+          cmd: Cmd.fota.value,
+          method: 'POST',
+          extra: data.toJson(),
+        ),
       ),
     );
     return commandFailure(response.statusCode, response.data, Cmd.fota.value);

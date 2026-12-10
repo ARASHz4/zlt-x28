@@ -83,8 +83,6 @@ class AuthApi extends ApiBase {
   Future<HttpResponse<LoginResult?>> login({
     required String username,
     required String password,
-    String isAutoUpgrade = '0',
-    int subcmd = 0,
   }) async {
     final tokenRes = await getNextLoginTime();
     var token = '';
@@ -109,8 +107,8 @@ class AuthApi extends ApiBase {
           extra: <String, dynamic>{
             'username': username,
             'passwd': passwd,
-            'isAutoUpgrade': isAutoUpgrade,
-            'subcmd': subcmd,
+            'isAutoUpgrade': '0',
+            'subcmd': 0,
             if (token.isNotEmpty) 'token': token,
           },
         ),

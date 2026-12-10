@@ -17,8 +17,6 @@ class _NoSessionAuthApi extends AuthApi {
   Future<HttpResponse<LoginResult?>> login({
     required String username,
     required String password,
-    String isAutoUpgrade = '0',
-    int subcmd = 0,
   }) async {
     return HttpSuccess(LoginResult());
   }
@@ -31,8 +29,6 @@ class _GoodAuthApi extends AuthApi {
   Future<HttpResponse<LoginResult?>> login({
     required String username,
     required String password,
-    String isAutoUpgrade = '0',
-    int subcmd = 0,
   }) async {
     return HttpSuccess(
       LoginResult(sessionId: 'test-session', token: 'test-token'),

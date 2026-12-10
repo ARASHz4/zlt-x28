@@ -29,6 +29,7 @@ The request body is JSON and the command is selected by the `cmd` field (integer
 - The token is critical for `cmd 233`: calling it without a valid token can invalidate the session.
 - `cmd 82` (LTE status) is slow and flaky and may time out.
 - `cmd 207` (device info) sometimes returns `NO_AUTH` on this firmware/session.
+- `cmd 209`/`210` (Wi-Fi status) return empty `wifi_ssid`, `wifi_enable` and `wifi_wpa` fields; the SSID is filled in `WifiApi` from the base64 SSID in the wireless configuration instead.
 - The router accepts a single session and its embedded HTTP server handles concurrency poorly; live tests must run sequentially (`--concurrency=1`).
 
 ## AuthApi
@@ -103,8 +104,8 @@ Network and internet: WAN/LAN, mobile network, DHCP, routes and traffic.
 
 | Cmd | Method | API Function | Return Model | Purpose |
 |---:|---|---|---|---|
-| 209 | GET | `getWifiInfo` | `WifiInfo?` | Read 2.4G Wi-Fi information |
-| 210 | GET | `getWifi5gInfo` | `WifiInfo?` | Read 5G Wi-Fi information |
+| 209 | GET | `getWifiInfo` | `WifiInfo?` | Read 2.4G Wi-Fi information — `wifi_ssid` is empty in this payload on this firmware, so it is filled from the base64 `ssid` of the wireless configuration. |
+| 210 | GET | `getWifi5gInfo` | `WifiInfo?` | Read 5G Wi-Fi information — Same empty-`wifi_ssid` fallback: 5G wireless config main slot, then combined config `ssid5G`. |
 | 2 | GET | `getWirelessConfig` | `WirelessConfig?` | Read 2.4G wireless settings (SSID, password, channel) |
 | 2 | POST | `setWirelessConfig` | `HttpError?` | Apply and save 2.4G wireless settings (SSID, password, channel) |
 | 211 | GET | `getWireless5gConfig` | `Wireless5gConfig?` | Read 5G wireless settings (SSID, password, channel) |

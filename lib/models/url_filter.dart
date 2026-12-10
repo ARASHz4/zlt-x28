@@ -50,6 +50,22 @@ class UrlFilterEntry {
     }
     return result;
   }
+
+  UrlFilterEntry copyWith({
+    String? url,
+    String? ippro,
+    String? remark,
+    bool? enableRule,
+    bool? enableLink,
+  }) {
+    return UrlFilterEntry(
+      url: url ?? this.url,
+      ippro: ippro ?? this.ippro,
+      remark: remark ?? this.remark,
+      enableRule: enableRule ?? this.enableRule,
+      enableLink: enableLink ?? this.enableLink,
+    );
+  }
 }
 
 class UrlFilter {
@@ -76,5 +92,9 @@ class UrlFilter {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  UrlFilter copyWith({List<UrlFilterEntry>? datas}) {
+    return UrlFilter(datas: datas ?? this.datas);
   }
 }

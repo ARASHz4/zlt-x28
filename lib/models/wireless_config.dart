@@ -78,4 +78,32 @@ class WirelessConfig {
     }
     return result;
   }
+
+  WirelessConfig copyWith({
+    String? ssid,
+    String? ssid5G,
+    String? key,
+    String? wifi24Channel,
+    String? wifiMasterSwitch,
+    String? wifiSames,
+    String? wifiwmm,
+    String? authenticationType,
+    String? cipherSuite,
+    String? wifiOpen,
+    String? broadcast,
+  }) {
+    return WirelessConfig(
+      ssid: ssid ?? this.ssid,
+      ssid5G: ssid5G ?? this.ssid5G,
+      key: key ?? this.key,
+      wifi24Channel: wifi24Channel ?? this.wifi24Channel,
+      wifiMasterSwitch: wifiMasterSwitch ?? this.wifiMasterSwitch,
+      wifiSames: wifiSames ?? this.wifiSames,
+      wifiwmm: wifiwmm ?? this.wifiwmm,
+      authenticationType: authenticationType ?? this.authenticationType,
+      cipherSuite: cipherSuite ?? this.cipherSuite,
+      wifiOpen: wifiOpen ?? this.wifiOpen,
+      broadcast: broadcast ?? this.broadcast,
+    );
+  }
 }

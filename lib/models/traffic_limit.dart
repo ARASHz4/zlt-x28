@@ -21,6 +21,7 @@ class TrafficLimit {
     this.startDate,
     this.ulMonFlow,
     this.warnPercentage,
+    this.usedFlow,
   });
 
   final String? dlMonFlow;
@@ -44,6 +45,7 @@ class TrafficLimit {
   final String? startDate;
   final String? ulMonFlow;
   final String? warnPercentage;
+  final String? usedFlow;
 
   factory TrafficLimit.fromJson(Map<String, dynamic> json) {
     return TrafficLimit(
@@ -72,6 +74,7 @@ class TrafficLimit {
       startDate: json['startDate']?.toString(),
       ulMonFlow: json['ul_mon_flow']?.toString(),
       warnPercentage: json['warn_percentage']?.toString(),
+      usedFlow: json['usedFlow']?.toString(),
     );
   }
 
@@ -140,6 +143,63 @@ class TrafficLimit {
     if (warnPercentage != null) {
       result['warn_percentage'] = warnPercentage;
     }
+    if (usedFlow != null) {
+      result['usedFlow'] = usedFlow;
+    }
     return result;
+  }
+
+  TrafficLimit copyWith({
+    String? dlMonFlow,
+    String? flowLimitUnit,
+    String? flowNoticeNumber,
+    String? flowNoticeText,
+    String? flowSmsNoticeSw,
+    String? internationFlowNoticeNumber,
+    String? internationFlowNoticeText,
+    String? internationLimitSize,
+    String? internationWarnPercentage,
+    String? internationalFlowSmsNoticeSw,
+    String? limitSize,
+    String? limitSwitch,
+    String? monDownloadFlow,
+    String? nationFlowNoticeNumber,
+    String? nationFlowNoticeText,
+    String? nationLimitSize,
+    String? nationWarnPercentage,
+    String? nationalFlowSmsNoticeSw,
+    String? startDate,
+    String? ulMonFlow,
+    String? warnPercentage,
+  }) {
+    return TrafficLimit(
+      dlMonFlow: dlMonFlow ?? this.dlMonFlow,
+      flowLimitUnit: flowLimitUnit ?? this.flowLimitUnit,
+      flowNoticeNumber: flowNoticeNumber ?? this.flowNoticeNumber,
+      flowNoticeText: flowNoticeText ?? this.flowNoticeText,
+      flowSmsNoticeSw: flowSmsNoticeSw ?? this.flowSmsNoticeSw,
+      internationFlowNoticeNumber:
+          internationFlowNoticeNumber ?? this.internationFlowNoticeNumber,
+      internationFlowNoticeText:
+          internationFlowNoticeText ?? this.internationFlowNoticeText,
+      internationLimitSize: internationLimitSize ?? this.internationLimitSize,
+      internationWarnPercentage:
+          internationWarnPercentage ?? this.internationWarnPercentage,
+      internationalFlowSmsNoticeSw:
+          internationalFlowSmsNoticeSw ?? this.internationalFlowSmsNoticeSw,
+      limitSize: limitSize ?? this.limitSize,
+      limitSwitch: limitSwitch ?? this.limitSwitch,
+      monDownloadFlow: monDownloadFlow ?? this.monDownloadFlow,
+      nationFlowNoticeNumber:
+          nationFlowNoticeNumber ?? this.nationFlowNoticeNumber,
+      nationFlowNoticeText: nationFlowNoticeText ?? this.nationFlowNoticeText,
+      nationLimitSize: nationLimitSize ?? this.nationLimitSize,
+      nationWarnPercentage: nationWarnPercentage ?? this.nationWarnPercentage,
+      nationalFlowSmsNoticeSw:
+          nationalFlowSmsNoticeSw ?? this.nationalFlowSmsNoticeSw,
+      startDate: startDate ?? this.startDate,
+      ulMonFlow: ulMonFlow ?? this.ulMonFlow,
+      warnPercentage: warnPercentage ?? this.warnPercentage,
+    );
   }
 }

@@ -5,6 +5,7 @@ import 'package:hive/hive.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/system_api.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
+import 'package:zlt_x28/models/multi_apn.dart';
 
 Map<String, dynamic> withoutMeta(Map<String, dynamic> raw) {
   final result = <String, dynamic>{};
@@ -307,7 +308,9 @@ void main() {
       final multiApn = await api.getMultiApn();
       if (multiApn.isSuccess) {
         await check('setMultiApn', () {
-          return api.setMultiApn(data: withoutMeta(multiApn.data!.toJson()));
+          return api.setMultiApn(
+            data: MultiApn.fromJson(withoutMeta(multiApn.data!.toJson())),
+          );
         });
       }
 

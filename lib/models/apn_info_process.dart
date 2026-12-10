@@ -12,6 +12,18 @@ class ApnInfoProcessEntry {
       apnNo: json['apnNo']?.toString(),
     );
   }
+
+  ApnInfoProcessEntry copyWith({
+    String? apnProfileName,
+    String? apnName,
+    String? apnNo,
+  }) {
+    return ApnInfoProcessEntry(
+      apnProfileName: apnProfileName ?? this.apnProfileName,
+      apnName: apnName ?? this.apnName,
+      apnNo: apnNo ?? this.apnNo,
+    );
+  }
 }
 
 class ApnInfoProcess {
@@ -32,5 +44,9 @@ class ApnInfoProcess {
       }
     }
     return ApnInfoProcess(apnList: entries);
+  }
+
+  ApnInfoProcess copyWith({List<ApnInfoProcessEntry>? apnList}) {
+    return ApnInfoProcess(apnList: apnList ?? this.apnList);
   }
 }

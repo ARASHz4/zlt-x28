@@ -62,4 +62,24 @@ class DateTimeSettings {
     }
     return result;
   }
+
+  DateTimeSettings copyWith({
+    String? systime,
+    String? timezone,
+    String? timeServer,
+    String? timeServer2,
+    String? timeServer3,
+    String? timeServer4,
+    bool? ntpSwitch,
+  }) {
+    return DateTimeSettings(
+      systime: systime ?? this.systime,
+      timezone: timezone ?? this.timezone,
+      timeServer: timeServer ?? this.timeServer,
+      timeServer2: timeServer2 ?? this.timeServer2,
+      timeServer3: timeServer3 ?? this.timeServer3,
+      timeServer4: timeServer4 ?? this.timeServer4,
+      ntpSwitch: ntpSwitch ?? this.ntpSwitch,
+    );
+  }
 }

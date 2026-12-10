@@ -60,4 +60,26 @@ class BandLock {
     }
     return result;
   }
+
+  BandLock copyWith({
+    String? band4gSwitch,
+    String? band5gSwitch,
+    String? allBand4g,
+    String? allBand5g,
+    String? band4gMask,
+    String? band5gMask,
+    String? lockBand4g,
+    String? lockBand5g,
+  }) {
+    return BandLock(
+      band4gSwitch: band4gSwitch ?? this.band4gSwitch,
+      band5gSwitch: band5gSwitch ?? this.band5gSwitch,
+      allBand4g: allBand4g ?? this.allBand4g,
+      allBand5g: allBand5g ?? this.allBand5g,
+      band4gMask: band4gMask ?? this.band4gMask,
+      band5gMask: band5gMask ?? this.band5gMask,
+      lockBand4g: lockBand4g ?? this.lockBand4g,
+      lockBand5g: lockBand5g ?? this.lockBand5g,
+    );
+  }
 }

@@ -107,4 +107,8 @@ class IpMacBinding {
       }).toList(),
     };
   }
+
+  IpMacBinding copyWith({List<IpMacBindingEntry>? datas}) {
+    return IpMacBinding(datas: datas ?? this.datas);
+  }
 }

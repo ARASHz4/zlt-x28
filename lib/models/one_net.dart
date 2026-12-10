@@ -14,4 +14,8 @@ class OneNet {
     }
     return result;
   }
+
+  OneNet copyWith({String? onenet}) {
+    return OneNet(onenet: onenet ?? this.onenet);
+  }
 }

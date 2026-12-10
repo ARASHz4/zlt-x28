@@ -68,4 +68,14 @@ class MultiIpPassthrough {
     }
     return result;
   }
+
+  MultiIpPassthrough copyWith({
+    String? multiPassNum,
+    List<MultiIpPassthroughEntry>? entries,
+  }) {
+    return MultiIpPassthrough(
+      multiPassNum: multiPassNum ?? this.multiPassNum,
+      entries: entries ?? this.entries,
+    );
+  }
 }

@@ -33,6 +33,22 @@ class PlmnEntry {
       'act': act,
     };
   }
+
+  PlmnEntry copyWith({
+    String? status,
+    String? name,
+    String? field2,
+    String? plmn,
+    String? act,
+  }) {
+    return PlmnEntry(
+      status: status ?? this.status,
+      name: name ?? this.name,
+      field2: field2 ?? this.field2,
+      plmn: plmn ?? this.plmn,
+      act: act ?? this.act,
+    );
+  }
 }
 
 class PlmnScan {
@@ -61,5 +77,9 @@ class PlmnScan {
           })
           .join('|'),
     };
+  }
+
+  PlmnScan copyWith({List<PlmnEntry>? entries}) {
+    return PlmnScan(entries: entries ?? this.entries);
   }
 }

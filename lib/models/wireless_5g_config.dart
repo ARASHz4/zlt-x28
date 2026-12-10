@@ -48,4 +48,22 @@ class Wireless5gConfig {
     }
     return result;
   }
+
+  Wireless5gConfig copyWith({
+    String? ssid,
+    String? key,
+    String? wifi5Channel,
+    String? wifiOpen,
+    String? broadcast,
+    String? authenticationType,
+  }) {
+    return Wireless5gConfig(
+      ssid: ssid ?? this.ssid,
+      key: key ?? this.key,
+      wifi5Channel: wifi5Channel ?? this.wifi5Channel,
+      wifiOpen: wifiOpen ?? this.wifiOpen,
+      broadcast: broadcast ?? this.broadcast,
+      authenticationType: authenticationType ?? this.authenticationType,
+    );
+  }
 }

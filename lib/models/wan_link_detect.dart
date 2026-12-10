@@ -138,4 +138,54 @@ class WanLinkDetect {
     }
     return result;
   }
+
+  WanLinkDetect copyWith({
+    String? ipVersion,
+    String? linkDetectAction,
+    String? linkMode,
+    String? checkWanLinkDetectMode,
+    String? dialWaitTime,
+    String? dnsv4Server1,
+    String? dnsv4Server2,
+    String? dnsv4Server3,
+    String? dnsv4ServerSw,
+    String? dnsv6Server1,
+    String? dnsv6Server2,
+    String? dnsv6Server3,
+    String? dnsv6ServerSw,
+    String? rebootWaitTime,
+    String? selectType,
+    String? wanLinkDetectCheckTime,
+    String? wanLinkDetectIP1,
+    String? wanLinkDetectIP2,
+    String? wanLinkDetectIP3,
+    String? wanLinkDetectSwitch,
+    String? wanMode,
+  }) {
+    return WanLinkDetect(
+      ipVersion: ipVersion ?? this.ipVersion,
+      linkDetectAction: linkDetectAction ?? this.linkDetectAction,
+      linkMode: linkMode ?? this.linkMode,
+      checkWanLinkDetectMode:
+          checkWanLinkDetectMode ?? this.checkWanLinkDetectMode,
+      dialWaitTime: dialWaitTime ?? this.dialWaitTime,
+      dnsv4Server1: dnsv4Server1 ?? this.dnsv4Server1,
+      dnsv4Server2: dnsv4Server2 ?? this.dnsv4Server2,
+      dnsv4Server3: dnsv4Server3 ?? this.dnsv4Server3,
+      dnsv4ServerSw: dnsv4ServerSw ?? this.dnsv4ServerSw,
+      dnsv6Server1: dnsv6Server1 ?? this.dnsv6Server1,
+      dnsv6Server2: dnsv6Server2 ?? this.dnsv6Server2,
+      dnsv6Server3: dnsv6Server3 ?? this.dnsv6Server3,
+      dnsv6ServerSw: dnsv6ServerSw ?? this.dnsv6ServerSw,
+      rebootWaitTime: rebootWaitTime ?? this.rebootWaitTime,
+      selectType: selectType ?? this.selectType,
+      wanLinkDetectCheckTime:
+          wanLinkDetectCheckTime ?? this.wanLinkDetectCheckTime,
+      wanLinkDetectIP1: wanLinkDetectIP1 ?? this.wanLinkDetectIP1,
+      wanLinkDetectIP2: wanLinkDetectIP2 ?? this.wanLinkDetectIP2,
+      wanLinkDetectIP3: wanLinkDetectIP3 ?? this.wanLinkDetectIP3,
+      wanLinkDetectSwitch: wanLinkDetectSwitch ?? this.wanLinkDetectSwitch,
+      wanMode: wanMode ?? this.wanMode,
+    );
+  }
 }

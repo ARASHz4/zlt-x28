@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/broadband_config.dart';
 
 const List<String> _broadbandFields = <String>[
   'LinkMode',
@@ -168,7 +169,9 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
     }
     data['NatEnable'] = _bbNatEnable ? '1' : '0';
     data['dhcpSw'] = _bbDhcpSw ? '1' : '0';
-    context.read<NetworkBloc>().add(BroadbandApplied(data));
+    context.read<NetworkBloc>().add(
+      BroadbandApplied(BroadbandConfig.fromJson(data)),
+    );
   }
 
   void _seedFromState(NetworkState state) {

@@ -132,4 +132,50 @@ class DhcpConfig {
     }
     return result;
   }
+
+  DhcpConfig copyWith({
+    String? bindPort0,
+    String? dhcpServer,
+    String? dnsDomainSuffix,
+    String? expireTime,
+    String? ipBegin,
+    String? ipEnd,
+    String? ipv6EndIp,
+    String? ipv6MainDns,
+    String? ipv6Mode,
+    String? ipv6StartIp,
+    String? ipv6ViceDns,
+    String? lanIp,
+    String? mainDns,
+    String? mtu,
+    String? netMask,
+    String? relayServerIp1,
+    String? relayServerIp2,
+    String? relaySw,
+    String? supportList,
+    String? viceDns,
+  }) {
+    return DhcpConfig(
+      bindPort0: bindPort0 ?? this.bindPort0,
+      dhcpServer: dhcpServer ?? this.dhcpServer,
+      dnsDomainSuffix: dnsDomainSuffix ?? this.dnsDomainSuffix,
+      expireTime: expireTime ?? this.expireTime,
+      ipBegin: ipBegin ?? this.ipBegin,
+      ipEnd: ipEnd ?? this.ipEnd,
+      ipv6EndIp: ipv6EndIp ?? this.ipv6EndIp,
+      ipv6MainDns: ipv6MainDns ?? this.ipv6MainDns,
+      ipv6Mode: ipv6Mode ?? this.ipv6Mode,
+      ipv6StartIp: ipv6StartIp ?? this.ipv6StartIp,
+      ipv6ViceDns: ipv6ViceDns ?? this.ipv6ViceDns,
+      lanIp: lanIp ?? this.lanIp,
+      mainDns: mainDns ?? this.mainDns,
+      mtu: mtu ?? this.mtu,
+      netMask: netMask ?? this.netMask,
+      relayServerIp1: relayServerIp1 ?? this.relayServerIp1,
+      relayServerIp2: relayServerIp2 ?? this.relayServerIp2,
+      relaySw: relaySw ?? this.relaySw,
+      supportList: supportList ?? this.supportList,
+      viceDns: viceDns ?? this.viceDns,
+    );
+  }
 }

@@ -31,4 +31,11 @@ class ModemLogSwitch {
     }
     return result;
   }
+
+  ModemLogSwitch copyWith({String? outputMode, bool? modemLogSwitch}) {
+    return ModemLogSwitch(
+      outputMode: outputMode ?? this.outputMode,
+      modemLogSwitch: modemLogSwitch ?? this.modemLogSwitch,
+    );
+  }
 }

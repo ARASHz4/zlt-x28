@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/wan_link_detect.dart';
 
 const List<String> _wanLinkFields = <String>[
   'LinkDetectAction',
@@ -154,7 +155,9 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
     data['wanLinkDetectSwitch'] = _wlSwitch ? '1' : '0';
     data['dnsv4_server_sw'] = _wlDns4Sw ? '1' : '0';
     data['dnsv6_server_sw'] = _wlDns6Sw ? '1' : '0';
-    context.read<NetworkBloc>().add(WanLinkDetectApplied(data));
+    context.read<NetworkBloc>().add(
+      WanLinkDetectApplied(WanLinkDetect.fromJson(data)),
+    );
   }
 
   void _seedFromState(NetworkState state) {

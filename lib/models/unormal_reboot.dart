@@ -16,4 +16,11 @@ class UnormalReboot {
     }
     return result;
   }
+
+  UnormalReboot copyWith({String? sysUnormalRebootSwitch}) {
+    return UnormalReboot(
+      sysUnormalRebootSwitch:
+          sysUnormalRebootSwitch ?? this.sysUnormalRebootSwitch,
+    );
+  }
 }

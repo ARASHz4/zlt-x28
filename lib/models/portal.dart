@@ -92,4 +92,34 @@ class Portal {
     }
     return result;
   }
+
+  Portal copyWith({
+    String? serverHostname,
+    String? serverHttpPort,
+    String? serverSslPort,
+    String? portalPort,
+    String? fragmentPortal,
+    String? fragmentLogin,
+    String? fragmentAuth,
+    String? fragmentPath,
+    String? fragmentPing,
+    String? heartTime,
+    String? whiteList,
+    bool? protalSw,
+  }) {
+    return Portal(
+      serverHostname: serverHostname ?? this.serverHostname,
+      serverHttpPort: serverHttpPort ?? this.serverHttpPort,
+      serverSslPort: serverSslPort ?? this.serverSslPort,
+      portalPort: portalPort ?? this.portalPort,
+      fragmentPortal: fragmentPortal ?? this.fragmentPortal,
+      fragmentLogin: fragmentLogin ?? this.fragmentLogin,
+      fragmentAuth: fragmentAuth ?? this.fragmentAuth,
+      fragmentPath: fragmentPath ?? this.fragmentPath,
+      fragmentPing: fragmentPing ?? this.fragmentPing,
+      heartTime: heartTime ?? this.heartTime,
+      whiteList: whiteList ?? this.whiteList,
+      protalSw: protalSw ?? this.protalSw,
+    );
+  }
 }

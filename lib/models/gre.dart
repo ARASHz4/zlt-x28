@@ -84,4 +84,30 @@ class Gre {
     }
     return result;
   }
+
+  Gre copyWith({
+    String? greIpValue,
+    String? peerIpValue,
+    String? tunnel,
+    String? url,
+    String? workLevel,
+    String? greDefaultGW,
+    String? greStatus,
+    bool? greSwitch,
+    bool? greNatSwitch,
+    bool? l2tpv3Switch,
+  }) {
+    return Gre(
+      greIpValue: greIpValue ?? this.greIpValue,
+      peerIpValue: peerIpValue ?? this.peerIpValue,
+      tunnel: tunnel ?? this.tunnel,
+      url: url ?? this.url,
+      workLevel: workLevel ?? this.workLevel,
+      greDefaultGW: greDefaultGW ?? this.greDefaultGW,
+      greStatus: greStatus ?? this.greStatus,
+      greSwitch: greSwitch ?? this.greSwitch,
+      greNatSwitch: greNatSwitch ?? this.greNatSwitch,
+      l2tpv3Switch: l2tpv3Switch ?? this.l2tpv3Switch,
+    );
+  }
 }

@@ -36,4 +36,18 @@ class IpPassthrough {
     }
     return result;
   }
+
+  IpPassthrough copyWith({
+    String? ipPassSwitch,
+    String? mac,
+    String? mode,
+    String? networkMode,
+  }) {
+    return IpPassthrough(
+      ipPassSwitch: ipPassSwitch ?? this.ipPassSwitch,
+      mac: mac ?? this.mac,
+      mode: mode ?? this.mode,
+      networkMode: networkMode ?? this.networkMode,
+    );
+  }
 }

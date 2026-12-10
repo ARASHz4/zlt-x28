@@ -24,6 +24,10 @@ class DefaultFilterEntry {
     }
     return result;
   }
+
+  DefaultFilterEntry copyWith({bool? acceptAll}) {
+    return DefaultFilterEntry(acceptAll: acceptAll ?? this.acceptAll);
+  }
 }
 
 class DefaultFilter {
@@ -52,5 +56,9 @@ class DefaultFilter {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  DefaultFilter copyWith({List<DefaultFilterEntry>? datas}) {
+    return DefaultFilter(datas: datas ?? this.datas);
   }
 }

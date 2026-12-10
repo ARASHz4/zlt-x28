@@ -14,4 +14,8 @@ class DataSwitch {
     }
     return result;
   }
+
+  DataSwitch copyWith({String? dataSwitch}) {
+    return DataSwitch(dataSwitch: dataSwitch ?? this.dataSwitch);
+  }
 }

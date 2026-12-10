@@ -26,4 +26,16 @@ class RemoteWebPort {
     }
     return result;
   }
+
+  RemoteWebPort copyWith({
+    String? remotePort,
+    String? remoteHttpsPort,
+    String? httpType,
+  }) {
+    return RemoteWebPort(
+      remotePort: remotePort ?? this.remotePort,
+      remoteHttpsPort: remoteHttpsPort ?? this.remoteHttpsPort,
+      httpType: httpType ?? this.httpType,
+    );
+  }
 }

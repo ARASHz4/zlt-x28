@@ -52,4 +52,20 @@ class SipAlg {
     }
     return result;
   }
+
+  SipAlg copyWith({
+    String? sipPort,
+    String? sipStartPort,
+    String? sipEndPort,
+    bool? sipSwich,
+    bool? sipRedirectSwitch,
+  }) {
+    return SipAlg(
+      sipPort: sipPort ?? this.sipPort,
+      sipStartPort: sipStartPort ?? this.sipStartPort,
+      sipEndPort: sipEndPort ?? this.sipEndPort,
+      sipSwich: sipSwich ?? this.sipSwich,
+      sipRedirectSwitch: sipRedirectSwitch ?? this.sipRedirectSwitch,
+    );
+  }
 }

@@ -56,6 +56,24 @@ class SpeedLimitEntry {
     }
     return result;
   }
+
+  SpeedLimitEntry copyWith({
+    String? ip,
+    String? maxSpeed,
+    String? ippro,
+    String? remark,
+    String? destIp,
+    bool? enableRule,
+  }) {
+    return SpeedLimitEntry(
+      ip: ip ?? this.ip,
+      maxSpeed: maxSpeed ?? this.maxSpeed,
+      ippro: ippro ?? this.ippro,
+      remark: remark ?? this.remark,
+      destIp: destIp ?? this.destIp,
+      enableRule: enableRule ?? this.enableRule,
+    );
+  }
 }
 
 class SpeedLimit {
@@ -84,5 +102,9 @@ class SpeedLimit {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  SpeedLimit copyWith({List<SpeedLimitEntry>? datas}) {
+    return SpeedLimit(datas: datas ?? this.datas);
   }
 }

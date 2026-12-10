@@ -14,4 +14,8 @@ class DetectionVersion {
     }
     return result;
   }
+
+  DetectionVersion copyWith({String? getVersion}) {
+    return DetectionVersion(getVersion: getVersion ?? this.getVersion);
+  }
 }

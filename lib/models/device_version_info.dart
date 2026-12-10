@@ -60,4 +60,26 @@ class DeviceVersionInfo {
     }
     return result;
   }
+
+  DeviceVersionInfo copyWith({
+    String? webuiVersion,
+    String? uiVersion,
+    String? softwareVersion,
+    String? realFwversion,
+    String? boardType,
+    String? hwversion,
+    String? buildDate,
+    String? configVersion,
+  }) {
+    return DeviceVersionInfo(
+      webuiVersion: webuiVersion ?? this.webuiVersion,
+      uiVersion: uiVersion ?? this.uiVersion,
+      softwareVersion: softwareVersion ?? this.softwareVersion,
+      realFwversion: realFwversion ?? this.realFwversion,
+      boardType: boardType ?? this.boardType,
+      hwversion: hwversion ?? this.hwversion,
+      buildDate: buildDate ?? this.buildDate,
+      configVersion: configVersion ?? this.configVersion,
+    );
+  }
 }

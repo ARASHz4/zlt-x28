@@ -102,4 +102,36 @@ class WirelessAdvance {
     }
     return result;
   }
+
+  WirelessAdvance copyWith({
+    String? countryCode,
+    String? txPower,
+    String? channel,
+    String? wifiWorkMode,
+    String? bandWidth,
+    String? maxNum,
+    String? eliminateNum,
+    String? domainEdit,
+    bool? wifiOpen,
+    bool? wifiwmm,
+    bool? performance,
+    bool? wifiPMF,
+    bool? apIsolateSw,
+  }) {
+    return WirelessAdvance(
+      countryCode: countryCode ?? this.countryCode,
+      txPower: txPower ?? this.txPower,
+      channel: channel ?? this.channel,
+      wifiWorkMode: wifiWorkMode ?? this.wifiWorkMode,
+      bandWidth: bandWidth ?? this.bandWidth,
+      maxNum: maxNum ?? this.maxNum,
+      eliminateNum: eliminateNum ?? this.eliminateNum,
+      domainEdit: domainEdit ?? this.domainEdit,
+      wifiOpen: wifiOpen ?? this.wifiOpen,
+      wifiwmm: wifiwmm ?? this.wifiwmm,
+      performance: performance ?? this.performance,
+      wifiPMF: wifiPMF ?? this.wifiPMF,
+      apIsolateSw: apIsolateSw ?? this.apIsolateSw,
+    );
+  }
 }

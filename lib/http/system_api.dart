@@ -1079,7 +1079,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setMultiApn({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setMultiApn({required MultiApn data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1087,7 +1087,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.multiApn.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );

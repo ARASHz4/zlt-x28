@@ -14,4 +14,8 @@ class FirewallSwitch {
     }
     return result;
   }
+
+  FirewallSwitch copyWith({String? fwSwitch}) {
+    return FirewallSwitch(fwSwitch: fwSwitch ?? this.fwSwitch);
+  }
 }

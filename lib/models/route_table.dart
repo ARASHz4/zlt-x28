@@ -54,6 +54,22 @@ class RouteEntry {
     }
     return result;
   }
+
+  RouteEntry copyWith({
+    String? ip,
+    String? netmask,
+    String? gateway,
+    String? ifName,
+    bool? valid,
+  }) {
+    return RouteEntry(
+      ip: ip ?? this.ip,
+      netmask: netmask ?? this.netmask,
+      gateway: gateway ?? this.gateway,
+      ifName: ifName ?? this.ifName,
+      valid: valid ?? this.valid,
+    );
+  }
 }
 
 class RouteTable {
@@ -80,5 +96,9 @@ class RouteTable {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  RouteTable copyWith({List<RouteEntry>? datas}) {
+    return RouteTable(datas: datas ?? this.datas);
   }
 }

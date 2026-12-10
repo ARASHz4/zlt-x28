@@ -34,4 +34,12 @@ class UeConfig {
     }
     return result;
   }
+
+  UeConfig copyWith({bool? lteSwitch, bool? nrSwitch, bool? srsSw}) {
+    return UeConfig(
+      lteSwitch: lteSwitch ?? this.lteSwitch,
+      nrSwitch: nrSwitch ?? this.nrSwitch,
+      srsSw: srsSw ?? this.srsSw,
+    );
+  }
 }

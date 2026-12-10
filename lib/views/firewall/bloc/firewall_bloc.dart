@@ -330,7 +330,13 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _networkApi.setIpMacBinding(datas: event.datas);
+    final res = await _networkApi.setIpMacBinding(
+      datas: event.datas.map((raw) {
+        return IpMacBindingEntry.fromJson(
+          Map<String, dynamic>.from(raw as Map),
+        );
+      }).toList(),
+    );
     await _finishList(emit, res);
   }
 

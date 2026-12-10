@@ -14,4 +14,8 @@ class Wlan5gTpc {
     }
     return result;
   }
+
+  Wlan5gTpc copyWith({String? tpcSwitch}) {
+    return Wlan5gTpc(tpcSwitch: tpcSwitch ?? this.tpcSwitch);
+  }
 }

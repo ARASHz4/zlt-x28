@@ -36,4 +36,18 @@ class SysInfo {
     }
     return result;
   }
+
+  SysInfo copyWith({
+    String? deviceName,
+    String? modelName,
+    String? language,
+    String? realtimeTime,
+  }) {
+    return SysInfo(
+      deviceName: deviceName ?? this.deviceName,
+      modelName: modelName ?? this.modelName,
+      language: language ?? this.language,
+      realtimeTime: realtimeTime ?? this.realtimeTime,
+    );
+  }
 }

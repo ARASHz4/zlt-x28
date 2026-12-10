@@ -60,6 +60,28 @@ class PhoneBookEntry {
     }
     return result;
   }
+
+  PhoneBookEntry copyWith({
+    String? id,
+    String? name,
+    String? mobilNumber,
+    String? homeNumber,
+    String? officeNumber,
+    String? email,
+    String? group,
+    String? location,
+  }) {
+    return PhoneBookEntry(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      mobilNumber: mobilNumber ?? this.mobilNumber,
+      homeNumber: homeNumber ?? this.homeNumber,
+      officeNumber: officeNumber ?? this.officeNumber,
+      email: email ?? this.email,
+      group: group ?? this.group,
+      location: location ?? this.location,
+    );
+  }
 }
 
 class PhoneBook {
@@ -92,5 +114,9 @@ class PhoneBook {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  PhoneBook copyWith({int? total, List<PhoneBookEntry>? datas}) {
+    return PhoneBook(total: total ?? this.total, datas: datas ?? this.datas);
   }
 }

@@ -25,4 +25,11 @@ class PciScan {
     }
     return result;
   }
+
+  PciScan copyWith({String? pcid4g, String? pcid5g}) {
+    return PciScan(
+      pcid4g: pcid4g ?? this.pcid4g,
+      pcid5g: pcid5g ?? this.pcid5g,
+    );
+  }
 }

@@ -14,4 +14,8 @@ class ParentControl {
     }
     return result;
   }
+
+  ParentControl copyWith({String? enable}) {
+    return ParentControl(enable: enable ?? this.enable);
+  }
 }

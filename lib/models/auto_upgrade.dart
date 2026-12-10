@@ -31,4 +31,11 @@ class AutoUpgrade {
     }
     return result;
   }
+
+  AutoUpgrade copyWith({String? autoValue, bool? tr069Enabld}) {
+    return AutoUpgrade(
+      autoValue: autoValue ?? this.autoValue,
+      tr069Enabld: tr069Enabld ?? this.tr069Enabld,
+    );
+  }
 }

@@ -14,4 +14,8 @@ class NetworkMode {
     }
     return result;
   }
+
+  NetworkMode copyWith({String? networkMode}) {
+    return NetworkMode(networkMode: networkMode ?? this.networkMode);
+  }
 }

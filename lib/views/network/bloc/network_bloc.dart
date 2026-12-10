@@ -313,9 +313,7 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final dialRes = await _networkApi.setAutoDial(
-      data: <String, dynamic>{'dialMode': event.dialMode},
-    );
+    final dialRes = await _networkApi.setAutoDial(dialMode: event.dialMode);
     if (dialRes != null) {
       emit(
         state.copyWith(
@@ -326,7 +324,7 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       return;
     }
     final flightRes = await _networkApi.setFlightMode(
-      data: <String, dynamic>{'flightMode': event.flightMode},
+      flightMode: event.flightMode,
     );
     if (flightRes != null) {
       emit(
@@ -337,9 +335,7 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       );
       return;
     }
-    final lteCaRes = await _networkApi.setFlightMode(
-      data: <String, dynamic>{'lteCA': event.lteCA},
-    );
+    final lteCaRes = await _networkApi.setFlightMode(lteCA: event.lteCA);
     if (lteCaRes != null) {
       emit(
         state.copyWith(
@@ -349,9 +345,7 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       );
       return;
     }
-    final nrCaRes = await _networkApi.setFlightMode(
-      data: <String, dynamic>{'nrCA': event.nrCA},
-    );
+    final nrCaRes = await _networkApi.setFlightMode(nrCA: event.nrCA);
     if (nrCaRes != null) {
       emit(
         state.copyWith(

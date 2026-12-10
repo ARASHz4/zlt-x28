@@ -21,4 +21,11 @@ class PlmnLock {
     }
     return result;
   }
+
+  PlmnLock copyWith({String? lockPlmn, String? lockPlmnList}) {
+    return PlmnLock(
+      lockPlmn: lockPlmn ?? this.lockPlmn,
+      lockPlmnList: lockPlmnList ?? this.lockPlmnList,
+    );
+  }
 }

@@ -14,4 +14,8 @@ class DataRoaming {
     }
     return result;
   }
+
+  DataRoaming copyWith({String? roamingEnable}) {
+    return DataRoaming(roamingEnable: roamingEnable ?? this.roamingEnable);
+  }
 }

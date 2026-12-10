@@ -14,4 +14,8 @@ class ResetLoginTime {
     }
     return result;
   }
+
+  ResetLoginTime copyWith({String? token}) {
+    return ResetLoginTime(token: token ?? this.token);
+  }
 }

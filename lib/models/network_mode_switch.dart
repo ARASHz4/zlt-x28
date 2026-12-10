@@ -126,4 +126,48 @@ class NetworkModeSwitch {
     }
     return result;
   }
+
+  NetworkModeSwitch copyWith({
+    String? apnNum,
+    String? apnRouter0,
+    String? apnRouter1,
+    String? apnRouter2,
+    String? apnRouter3,
+    String? ipPassSwitch,
+    String? lanMark,
+    String? networkMode,
+    String? priorityStrategy,
+    String? wanLinkDetectSwitch,
+    String? wanNum,
+    String? wanRouter,
+    String? wanRouter1,
+    String? wanRouter2,
+    String? wanRouter3,
+    String? wifi2Router,
+    String? wifi5Router,
+    String? wifiMode2,
+    String? wifiMode5,
+  }) {
+    return NetworkModeSwitch(
+      apnNum: apnNum ?? this.apnNum,
+      apnRouter0: apnRouter0 ?? this.apnRouter0,
+      apnRouter1: apnRouter1 ?? this.apnRouter1,
+      apnRouter2: apnRouter2 ?? this.apnRouter2,
+      apnRouter3: apnRouter3 ?? this.apnRouter3,
+      ipPassSwitch: ipPassSwitch ?? this.ipPassSwitch,
+      lanMark: lanMark ?? this.lanMark,
+      networkMode: networkMode ?? this.networkMode,
+      priorityStrategy: priorityStrategy ?? this.priorityStrategy,
+      wanLinkDetectSwitch: wanLinkDetectSwitch ?? this.wanLinkDetectSwitch,
+      wanNum: wanNum ?? this.wanNum,
+      wanRouter: wanRouter ?? this.wanRouter,
+      wanRouter1: wanRouter1 ?? this.wanRouter1,
+      wanRouter2: wanRouter2 ?? this.wanRouter2,
+      wanRouter3: wanRouter3 ?? this.wanRouter3,
+      wifi2Router: wifi2Router ?? this.wifi2Router,
+      wifi5Router: wifi5Router ?? this.wifi5Router,
+      wifiMode2: wifiMode2 ?? this.wifiMode2,
+      wifiMode5: wifiMode5 ?? this.wifiMode5,
+    );
+  }
 }

@@ -14,4 +14,8 @@ class Tr069LogSwitch {
     }
     return result;
   }
+
+  Tr069LogSwitch copyWith({String? switchValue}) {
+    return Tr069LogSwitch(switchValue: switchValue ?? this.switchValue);
+  }
 }

@@ -14,4 +14,8 @@ class WcdmaCalibration {
     }
     return result;
   }
+
+  WcdmaCalibration copyWith({String? message}) {
+    return WcdmaCalibration(message: message ?? this.message);
+  }
 }

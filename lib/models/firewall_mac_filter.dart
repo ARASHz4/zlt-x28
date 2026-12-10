@@ -50,6 +50,22 @@ class FirewallMacFilterEntry {
     }
     return result;
   }
+
+  FirewallMacFilterEntry copyWith({
+    String? mac,
+    String? ippro,
+    String? remark,
+    bool? enableRule,
+    bool? enableLink,
+  }) {
+    return FirewallMacFilterEntry(
+      mac: mac ?? this.mac,
+      ippro: ippro ?? this.ippro,
+      remark: remark ?? this.remark,
+      enableRule: enableRule ?? this.enableRule,
+      enableLink: enableLink ?? this.enableLink,
+    );
+  }
 }
 
 class FirewallMacFilter {
@@ -78,5 +94,9 @@ class FirewallMacFilter {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  FirewallMacFilter copyWith({List<FirewallMacFilterEntry>? datas}) {
+    return FirewallMacFilter(datas: datas ?? this.datas);
   }
 }

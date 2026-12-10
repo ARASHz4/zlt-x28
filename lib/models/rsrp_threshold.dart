@@ -14,4 +14,8 @@ class RsrpThreshold {
     }
     return result;
   }
+
+  RsrpThreshold copyWith({String? rsrpThreshold}) {
+    return RsrpThreshold(rsrpThreshold: rsrpThreshold ?? this.rsrpThreshold);
+  }
 }

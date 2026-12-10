@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/multi_wan_config.dart';
 
 class NetworkMultiWanScreen extends StatefulWidget {
   const NetworkMultiWanScreen({super.key});
@@ -136,7 +137,9 @@ class _NetworkMultiWanScreenState extends State<NetworkMultiWanScreen> {
     for (final entry in _mwSwitches.entries) {
       data[entry.key] = entry.value ? '1' : '0';
     }
-    context.read<NetworkBloc>().add(MultiWanApplied(data));
+    context.read<NetworkBloc>().add(
+      MultiWanApplied(MultiWanConfig.fromJson(data)),
+    );
   }
 
   void _seedFromState(NetworkState state) {

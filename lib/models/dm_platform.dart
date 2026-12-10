@@ -14,4 +14,8 @@ class DmPlatform {
     }
     return result;
   }
+
+  DmPlatform copyWith({String? dm}) {
+    return DmPlatform(dm: dm ?? this.dm);
+  }
 }

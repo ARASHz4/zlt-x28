@@ -104,4 +104,38 @@ class Tr369 {
     }
     return result;
   }
+
+  Tr369 copyWith({
+    String? url,
+    String? port,
+    String? loginName,
+    String? loginPsw,
+    String? version,
+    String? tr369Version,
+    String? transProto,
+    String? mtp,
+    String? publishTopic,
+    String? publishTopicFormat,
+    String? subscriTopic,
+    String? subscriTopicFormat,
+    String? endPointID,
+    bool? enabled,
+  }) {
+    return Tr369(
+      url: url ?? this.url,
+      port: port ?? this.port,
+      loginName: loginName ?? this.loginName,
+      loginPsw: loginPsw ?? this.loginPsw,
+      version: version ?? this.version,
+      tr369Version: tr369Version ?? this.tr369Version,
+      transProto: transProto ?? this.transProto,
+      mtp: mtp ?? this.mtp,
+      publishTopic: publishTopic ?? this.publishTopic,
+      publishTopicFormat: publishTopicFormat ?? this.publishTopicFormat,
+      subscriTopic: subscriTopic ?? this.subscriTopic,
+      subscriTopicFormat: subscriTopicFormat ?? this.subscriTopicFormat,
+      endPointID: endPointID ?? this.endPointID,
+      enabled: enabled ?? this.enabled,
+    );
+  }
 }

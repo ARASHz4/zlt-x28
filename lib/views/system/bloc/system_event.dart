@@ -22,7 +22,7 @@ class SystemRebootRequested extends SystemEvent {
 
 class DataSwitchApplied extends SystemEvent {
   const DataSwitchApplied(this.data);
-  final Map<String, dynamic> data;
+  final DataSwitch data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -31,7 +31,7 @@ class DataSwitchApplied extends SystemEvent {
 
 class RoamingApplied extends SystemEvent {
   const RoamingApplied(this.data);
-  final Map<String, dynamic> data;
+  final DataRoaming data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -40,7 +40,7 @@ class RoamingApplied extends SystemEvent {
 
 class ApnApplied extends SystemEvent {
   const ApnApplied(this.data);
-  final Map<String, dynamic> data;
+  final ApnConfig data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -295,7 +295,7 @@ class FotaApplied extends SystemEvent {
 
 class MultiApnApplied extends SystemEvent {
   const MultiApnApplied(this.data);
-  final Map<String, dynamic> data;
+  final MultiApn data;
   @override
   List<Object?> get props {
     return <Object?>[data];

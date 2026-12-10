@@ -48,4 +48,22 @@ class DeviceInfo {
     }
     return result;
   }
+
+  DeviceInfo copyWith({
+    String? deviceTemperature,
+    String? iduDevType,
+    String? moduleImei,
+    String? realFwversion,
+    String? moduleHwversion,
+    String? macAddress,
+  }) {
+    return DeviceInfo(
+      deviceTemperature: deviceTemperature ?? this.deviceTemperature,
+      iduDevType: iduDevType ?? this.iduDevType,
+      moduleImei: moduleImei ?? this.moduleImei,
+      realFwversion: realFwversion ?? this.realFwversion,
+      moduleHwversion: moduleHwversion ?? this.moduleHwversion,
+      macAddress: macAddress ?? this.macAddress,
+    );
+  }
 }

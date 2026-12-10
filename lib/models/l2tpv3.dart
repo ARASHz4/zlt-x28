@@ -26,6 +26,14 @@ class L2tpEntry {
     }
     return result;
   }
+
+  L2tpEntry copyWith({String? name, String? localIP, String? peerIP}) {
+    return L2tpEntry(
+      name: name ?? this.name,
+      localIP: localIP ?? this.localIP,
+      peerIP: peerIP ?? this.peerIP,
+    );
+  }
 }
 
 class L2tpv3 {
@@ -59,5 +67,12 @@ class L2tpv3 {
       return entry.toJson();
     }).toList();
     return result;
+  }
+
+  L2tpv3 copyWith({String? l2tpv3Switch, List<L2tpEntry>? datas}) {
+    return L2tpv3(
+      l2tpv3Switch: l2tpv3Switch ?? this.l2tpv3Switch,
+      datas: datas ?? this.datas,
+    );
   }
 }

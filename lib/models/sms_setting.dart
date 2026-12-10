@@ -48,4 +48,22 @@ class SmsSetting {
     }
     return result;
   }
+
+  SmsSetting copyWith({
+    String? smsSw,
+    String? smscSw,
+    String? redirectSw,
+    String? dmCsca,
+    String? maxSize,
+    String? redirectPhone,
+  }) {
+    return SmsSetting(
+      smsSw: smsSw ?? this.smsSw,
+      smscSw: smscSw ?? this.smscSw,
+      redirectSw: redirectSw ?? this.redirectSw,
+      dmCsca: dmCsca ?? this.dmCsca,
+      maxSize: maxSize ?? this.maxSize,
+      redirectPhone: redirectPhone ?? this.redirectPhone,
+    );
+  }
 }

@@ -44,6 +44,20 @@ class GameTrafficEntry {
     }
     return result;
   }
+
+  GameTrafficEntry copyWith({
+    String? destIp,
+    String? ippro,
+    String? remark,
+    bool? enableRule,
+  }) {
+    return GameTrafficEntry(
+      destIp: destIp ?? this.destIp,
+      ippro: ippro ?? this.ippro,
+      remark: remark ?? this.remark,
+      enableRule: enableRule ?? this.enableRule,
+    );
+  }
 }
 
 class GameTraffic {
@@ -72,5 +86,9 @@ class GameTraffic {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  GameTraffic copyWith({List<GameTrafficEntry>? datas}) {
+    return GameTraffic(datas: datas ?? this.datas);
   }
 }

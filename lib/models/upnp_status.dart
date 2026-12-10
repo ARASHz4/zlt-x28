@@ -14,4 +14,8 @@ class UpnpStatus {
     }
     return result;
   }
+
+  UpnpStatus copyWith({String? upnpSwitch}) {
+    return UpnpStatus(upnpSwitch: upnpSwitch ?? this.upnpSwitch);
+  }
 }

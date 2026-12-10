@@ -21,4 +21,11 @@ class Ddos {
     }
     return result;
   }
+
+  Ddos copyWith({String? ddosSwich, String? ackFloodSwich}) {
+    return Ddos(
+      ddosSwich: ddosSwich ?? this.ddosSwich,
+      ackFloodSwich: ackFloodSwich ?? this.ackFloodSwich,
+    );
+  }
 }

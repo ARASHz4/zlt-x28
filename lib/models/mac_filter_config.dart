@@ -21,6 +21,13 @@ class MacFilterEntry {
     }
     return result;
   }
+
+  MacFilterEntry copyWith({String? mac, String? remarks}) {
+    return MacFilterEntry(
+      mac: mac ?? this.mac,
+      remarks: remarks ?? this.remarks,
+    );
+  }
 }
 
 class MacFilterConfig {
@@ -57,5 +64,12 @@ class MacFilterConfig {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  MacFilterConfig copyWith({String? macfilter, List<MacFilterEntry>? maclist}) {
+    return MacFilterConfig(
+      macfilter: macfilter ?? this.macfilter,
+      maclist: maclist ?? this.maclist,
+    );
   }
 }

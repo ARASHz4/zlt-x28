@@ -146,4 +146,51 @@ class Tr069 {
     }
     return result;
   }
+
+  Tr069 copyWith({
+    String? url,
+    String? userName,
+    String? passwd,
+    String? apn,
+    String? tr069AuthType,
+    String? tr069Version,
+    String? connectionRequestPort,
+    String? linkUserName,
+    String? linkPasswd,
+    String? caFile,
+    String? caPwd,
+    String? noticeInterval,
+    String? editDisabled,
+    String? needCa,
+    String? tr069ConnectStatus,
+    bool? enabled,
+    bool? acsAuthEnabled,
+    bool? cpeAuthEnabled,
+    bool? autoUpdate,
+    bool? noticeEnabled,
+  }) {
+    return Tr069(
+      url: url ?? this.url,
+      userName: userName ?? this.userName,
+      passwd: passwd ?? this.passwd,
+      apn: apn ?? this.apn,
+      tr069AuthType: tr069AuthType ?? this.tr069AuthType,
+      tr069Version: tr069Version ?? this.tr069Version,
+      connectionRequestPort:
+          connectionRequestPort ?? this.connectionRequestPort,
+      linkUserName: linkUserName ?? this.linkUserName,
+      linkPasswd: linkPasswd ?? this.linkPasswd,
+      caFile: caFile ?? this.caFile,
+      caPwd: caPwd ?? this.caPwd,
+      noticeInterval: noticeInterval ?? this.noticeInterval,
+      editDisabled: editDisabled ?? this.editDisabled,
+      needCa: needCa ?? this.needCa,
+      tr069ConnectStatus: tr069ConnectStatus ?? this.tr069ConnectStatus,
+      enabled: enabled ?? this.enabled,
+      acsAuthEnabled: acsAuthEnabled ?? this.acsAuthEnabled,
+      cpeAuthEnabled: cpeAuthEnabled ?? this.cpeAuthEnabled,
+      autoUpdate: autoUpdate ?? this.autoUpdate,
+      noticeEnabled: noticeEnabled ?? this.noticeEnabled,
+    );
+  }
 }

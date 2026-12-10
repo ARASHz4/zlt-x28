@@ -72,4 +72,30 @@ class NetworkSignal {
     }
     return result;
   }
+
+  NetworkSignal copyWith({
+    String? cqi,
+    String? freq,
+    String? pci,
+    String? plmn,
+    String? rsrp,
+    String? rsrq,
+    String? sinr,
+    String? currentband,
+    String? currentband5g,
+    String? networkTypeStr,
+  }) {
+    return NetworkSignal(
+      cqi: cqi ?? this.cqi,
+      freq: freq ?? this.freq,
+      pci: pci ?? this.pci,
+      plmn: plmn ?? this.plmn,
+      rsrp: rsrp ?? this.rsrp,
+      rsrq: rsrq ?? this.rsrq,
+      sinr: sinr ?? this.sinr,
+      currentband: currentband ?? this.currentband,
+      currentband5g: currentband5g ?? this.currentband5g,
+      networkTypeStr: networkTypeStr ?? this.networkTypeStr,
+    );
+  }
 }

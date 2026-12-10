@@ -21,4 +21,11 @@ class RemoteCapture {
     }
     return result;
   }
+
+  RemoteCapture copyWith({String? rpcapdEnable, String? rpcapdPort}) {
+    return RemoteCapture(
+      rpcapdEnable: rpcapdEnable ?? this.rpcapdEnable,
+      rpcapdPort: rpcapdPort ?? this.rpcapdPort,
+    );
+  }
 }

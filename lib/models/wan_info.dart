@@ -46,4 +46,20 @@ class WanInfo {
     }
     return result;
   }
+
+  WanInfo copyWith({
+    String? wanDns1,
+    String? wanGateway,
+    String? wanIp,
+    String? wanNetmask,
+    String? wanStatus,
+  }) {
+    return WanInfo(
+      wanDns1: wanDns1 ?? this.wanDns1,
+      wanGateway: wanGateway ?? this.wanGateway,
+      wanIp: wanIp ?? this.wanIp,
+      wanNetmask: wanNetmask ?? this.wanNetmask,
+      wanStatus: wanStatus ?? this.wanStatus,
+    );
+  }
 }

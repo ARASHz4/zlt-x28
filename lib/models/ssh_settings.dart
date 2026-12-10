@@ -14,4 +14,8 @@ class SshSettings {
     }
     return result;
   }
+
+  SshSettings copyWith({String? ssh}) {
+    return SshSettings(ssh: ssh ?? this.ssh);
+  }
 }

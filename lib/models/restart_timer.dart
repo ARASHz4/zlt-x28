@@ -58,4 +58,22 @@ class RestartTimer {
     }
     return result;
   }
+
+  RestartTimer copyWith({
+    String? restartHour,
+    String? restartMinute,
+    String? restartSecond,
+    String? restartWeek,
+    String? restartMode,
+    bool? timrRestartSwitch,
+  }) {
+    return RestartTimer(
+      restartHour: restartHour ?? this.restartHour,
+      restartMinute: restartMinute ?? this.restartMinute,
+      restartSecond: restartSecond ?? this.restartSecond,
+      restartWeek: restartWeek ?? this.restartWeek,
+      restartMode: restartMode ?? this.restartMode,
+      timrRestartSwitch: timrRestartSwitch ?? this.timrRestartSwitch,
+    );
+  }
 }

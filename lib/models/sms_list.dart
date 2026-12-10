@@ -29,6 +29,24 @@ class SmsEntry {
       'text': text,
     };
   }
+
+  SmsEntry copyWith({
+    String? index,
+    String? flag,
+    String? phoneNumber,
+    String? date,
+    String? time,
+    String? text,
+  }) {
+    return SmsEntry(
+      index: index ?? this.index,
+      flag: flag ?? this.flag,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      date: date ?? this.date,
+      time: time ?? this.time,
+      text: text ?? this.text,
+    );
+  }
 }
 
 class SmsList {
@@ -70,5 +88,19 @@ class SmsList {
       result['send_full'] = sendFull;
     }
     return result;
+  }
+
+  SmsList copyWith({
+    List<SmsEntry>? entries,
+    int? smsTotal,
+    String? receiveFull,
+    String? sendFull,
+  }) {
+    return SmsList(
+      entries: entries ?? this.entries,
+      smsTotal: smsTotal ?? this.smsTotal,
+      receiveFull: receiveFull ?? this.receiveFull,
+      sendFull: sendFull ?? this.sendFull,
+    );
   }
 }

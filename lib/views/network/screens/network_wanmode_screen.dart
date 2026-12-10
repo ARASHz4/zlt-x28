@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/network_mode_switch.dart';
 
 const List<String> _netModeFields = <String>[
   'priorityStrategy',
@@ -111,7 +112,9 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
     data['networkMode'] = _netMode277;
     data['ipPassSwitch'] = _ipPassSwitch ? '1' : '0';
     data['wanLinkDetectSwitch'] = _wanLinkDetectSwitch277 ? '1' : '0';
-    context.read<NetworkBloc>().add(NetModeSwitchApplied(data));
+    context.read<NetworkBloc>().add(
+      NetModeSwitchApplied(NetworkModeSwitch.fromJson(data)),
+    );
   }
 
   void _seedFromState(NetworkState state) {

@@ -14,4 +14,8 @@ class EndcInfo {
     }
     return result;
   }
+
+  EndcInfo copyWith({String? message}) {
+    return EndcInfo(message: message ?? this.message);
+  }
 }

@@ -24,6 +24,10 @@ class UrlDefaultFilterEntry {
     }
     return result;
   }
+
+  UrlDefaultFilterEntry copyWith({bool? acceptAll}) {
+    return UrlDefaultFilterEntry(acceptAll: acceptAll ?? this.acceptAll);
+  }
 }
 
 class UrlDefaultFilter {
@@ -52,5 +56,9 @@ class UrlDefaultFilter {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  UrlDefaultFilter copyWith({List<UrlDefaultFilterEntry>? datas}) {
+    return UrlDefaultFilter(datas: datas ?? this.datas);
   }
 }

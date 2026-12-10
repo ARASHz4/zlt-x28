@@ -59,4 +59,28 @@ class SimpleAccess {
     putAll('wan_ip_for_web_login', wanIpForWebLogin);
     return result;
   }
+
+  SimpleAccess copyWith({
+    String? enableIcmpFromLanSw,
+    String? enableIcmpFromWanSw,
+    String? enableWebLoginFromLanSw,
+    String? enableWebLoginFromWanSw,
+    List<String>? lanIpForIcmp,
+    List<String>? wanIpForIcmp,
+    List<String>? lanIpForWebLogin,
+    List<String>? wanIpForWebLogin,
+  }) {
+    return SimpleAccess(
+      enableIcmpFromLanSw: enableIcmpFromLanSw ?? this.enableIcmpFromLanSw,
+      enableIcmpFromWanSw: enableIcmpFromWanSw ?? this.enableIcmpFromWanSw,
+      enableWebLoginFromLanSw:
+          enableWebLoginFromLanSw ?? this.enableWebLoginFromLanSw,
+      enableWebLoginFromWanSw:
+          enableWebLoginFromWanSw ?? this.enableWebLoginFromWanSw,
+      lanIpForIcmp: lanIpForIcmp ?? this.lanIpForIcmp,
+      wanIpForIcmp: wanIpForIcmp ?? this.wanIpForIcmp,
+      lanIpForWebLogin: lanIpForWebLogin ?? this.lanIpForWebLogin,
+      wanIpForWebLogin: wanIpForWebLogin ?? this.wanIpForWebLogin,
+    );
+  }
 }

@@ -68,4 +68,26 @@ class Fota {
     }
     return result;
   }
+
+  Fota copyWith({
+    String? url,
+    String? username,
+    String? password,
+    String? serverRule,
+    String? checkTime,
+    String? idleTime,
+    String? backupUrl,
+    bool? fotaSwitch,
+  }) {
+    return Fota(
+      url: url ?? this.url,
+      username: username ?? this.username,
+      password: password ?? this.password,
+      serverRule: serverRule ?? this.serverRule,
+      checkTime: checkTime ?? this.checkTime,
+      idleTime: idleTime ?? this.idleTime,
+      backupUrl: backupUrl ?? this.backupUrl,
+      fotaSwitch: fotaSwitch ?? this.fotaSwitch,
+    );
+  }
 }

@@ -42,4 +42,20 @@ class SimStatus {
     }
     return result;
   }
+
+  SimStatus copyWith({
+    String? lockPinFlag,
+    String? lockPinSwitch,
+    String? lockPukFlag,
+    String? pinLeftTimes,
+    String? pukLeftTimes,
+  }) {
+    return SimStatus(
+      lockPinFlag: lockPinFlag ?? this.lockPinFlag,
+      lockPinSwitch: lockPinSwitch ?? this.lockPinSwitch,
+      lockPukFlag: lockPukFlag ?? this.lockPukFlag,
+      pinLeftTimes: pinLeftTimes ?? this.pinLeftTimes,
+      pukLeftTimes: pukLeftTimes ?? this.pukLeftTimes,
+    );
+  }
 }

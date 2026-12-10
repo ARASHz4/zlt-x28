@@ -36,4 +36,18 @@ class PciLock {
     }
     return result;
   }
+
+  PciLock copyWith({
+    String? pciSwitch,
+    String? lockMode,
+    String? pci4gList,
+    String? pci5gList,
+  }) {
+    return PciLock(
+      pciSwitch: pciSwitch ?? this.pciSwitch,
+      lockMode: lockMode ?? this.lockMode,
+      pci4gList: pci4gList ?? this.pci4gList,
+      pci5gList: pci5gList ?? this.pci5gList,
+    );
+  }
 }

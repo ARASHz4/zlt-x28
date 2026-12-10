@@ -14,4 +14,8 @@ class AdbSwitch {
     }
     return result;
   }
+
+  AdbSwitch copyWith({String? adbSwitch}) {
+    return AdbSwitch(adbSwitch: adbSwitch ?? this.adbSwitch);
+  }
 }

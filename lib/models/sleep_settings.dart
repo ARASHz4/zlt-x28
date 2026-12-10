@@ -14,4 +14,8 @@ class SleepSettings {
     }
     return result;
   }
+
+  SleepSettings copyWith({String? sleepTime}) {
+    return SleepSettings(sleepTime: sleepTime ?? this.sleepTime);
+  }
 }

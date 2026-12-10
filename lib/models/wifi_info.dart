@@ -42,4 +42,20 @@ class WifiInfo {
     }
     return result;
   }
+
+  WifiInfo copyWith({
+    String? wifiEnable,
+    String? wifiSsid,
+    String? wifiChannel,
+    String? wifiMode,
+    String? wifiWpa,
+  }) {
+    return WifiInfo(
+      wifiEnable: wifiEnable ?? this.wifiEnable,
+      wifiSsid: wifiSsid ?? this.wifiSsid,
+      wifiChannel: wifiChannel ?? this.wifiChannel,
+      wifiMode: wifiMode ?? this.wifiMode,
+      wifiWpa: wifiWpa ?? this.wifiWpa,
+    );
+  }
 }

@@ -56,4 +56,22 @@ class VoiceAdvance {
     }
     return result;
   }
+
+  VoiceAdvance copyWith({
+    String? dialDelay,
+    String? hotLine,
+    String? slicTxGain,
+    String? slicRxGain,
+    bool? digtiSw,
+    bool? polaritySw,
+  }) {
+    return VoiceAdvance(
+      dialDelay: dialDelay ?? this.dialDelay,
+      hotLine: hotLine ?? this.hotLine,
+      slicTxGain: slicTxGain ?? this.slicTxGain,
+      slicRxGain: slicRxGain ?? this.slicRxGain,
+      digtiSw: digtiSw ?? this.digtiSw,
+      polaritySw: polaritySw ?? this.polaritySw,
+    );
+  }
 }

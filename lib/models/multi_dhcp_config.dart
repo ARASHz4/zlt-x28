@@ -158,4 +158,16 @@ class MultiDhcpConfig {
     }
     return result;
   }
+
+  MultiDhcpConfig copyWith({
+    String? lanMark,
+    String? supprtList,
+    List<MultiDhcpEntry>? entries,
+  }) {
+    return MultiDhcpConfig(
+      lanMark: lanMark ?? this.lanMark,
+      supprtList: supprtList ?? this.supprtList,
+      entries: entries ?? this.entries,
+    );
+  }
 }

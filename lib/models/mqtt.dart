@@ -84,4 +84,30 @@ class MqttSettings {
     }
     return result;
   }
+
+  MqttSettings copyWith({
+    String? mqttIp,
+    String? mqttPort,
+    String? mqttUsername,
+    String? mqttPassword,
+    String? mqttPublishTopic,
+    String? mqttSubscribeTopic,
+    String? mqttPublishCount,
+    bool? mqttSw,
+    bool? mqttPublishSw,
+    bool? mqttSubscribeSw,
+  }) {
+    return MqttSettings(
+      mqttIp: mqttIp ?? this.mqttIp,
+      mqttPort: mqttPort ?? this.mqttPort,
+      mqttUsername: mqttUsername ?? this.mqttUsername,
+      mqttPassword: mqttPassword ?? this.mqttPassword,
+      mqttPublishTopic: mqttPublishTopic ?? this.mqttPublishTopic,
+      mqttSubscribeTopic: mqttSubscribeTopic ?? this.mqttSubscribeTopic,
+      mqttPublishCount: mqttPublishCount ?? this.mqttPublishCount,
+      mqttSw: mqttSw ?? this.mqttSw,
+      mqttPublishSw: mqttPublishSw ?? this.mqttPublishSw,
+      mqttSubscribeSw: mqttSubscribeSw ?? this.mqttSubscribeSw,
+    );
+  }
 }

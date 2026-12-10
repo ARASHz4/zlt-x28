@@ -60,4 +60,26 @@ class NetworkSetMode {
     }
     return result;
   }
+
+  NetworkSetMode copyWith({
+    String? deviceMode,
+    String? dialMode,
+    String? flightMode,
+    String? lteCA,
+    String? mode5g,
+    String? networkMode,
+    String? nrCA,
+    String? roamingEnable,
+  }) {
+    return NetworkSetMode(
+      deviceMode: deviceMode ?? this.deviceMode,
+      dialMode: dialMode ?? this.dialMode,
+      flightMode: flightMode ?? this.flightMode,
+      lteCA: lteCA ?? this.lteCA,
+      mode5g: mode5g ?? this.mode5g,
+      networkMode: networkMode ?? this.networkMode,
+      nrCA: nrCA ?? this.nrCA,
+      roamingEnable: roamingEnable ?? this.roamingEnable,
+    );
+  }
 }

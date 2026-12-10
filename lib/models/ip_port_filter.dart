@@ -98,6 +98,38 @@ class IpPortFilterEntry {
     }
     return result;
   }
+
+  IpPortFilterEntry copyWith({
+    String? protocol,
+    String? ippro,
+    String? ipBegin,
+    String? ipEnd,
+    String? ipBegin2,
+    String? ipEnd2,
+    String? srcPort,
+    String? destPort,
+    String? remark,
+    String? ip,
+    String? destIp,
+    bool? enableRule,
+    bool? enableLink,
+  }) {
+    return IpPortFilterEntry(
+      protocol: protocol ?? this.protocol,
+      ippro: ippro ?? this.ippro,
+      ipBegin: ipBegin ?? this.ipBegin,
+      ipEnd: ipEnd ?? this.ipEnd,
+      ipBegin2: ipBegin2 ?? this.ipBegin2,
+      ipEnd2: ipEnd2 ?? this.ipEnd2,
+      srcPort: srcPort ?? this.srcPort,
+      destPort: destPort ?? this.destPort,
+      remark: remark ?? this.remark,
+      ip: ip ?? this.ip,
+      destIp: destIp ?? this.destIp,
+      enableRule: enableRule ?? this.enableRule,
+      enableLink: enableLink ?? this.enableLink,
+    );
+  }
 }
 
 class IpPortFilter {
@@ -126,5 +158,9 @@ class IpPortFilter {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  IpPortFilter copyWith({List<IpPortFilterEntry>? datas}) {
+    return IpPortFilter(datas: datas ?? this.datas);
   }
 }

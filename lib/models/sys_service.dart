@@ -14,4 +14,8 @@ class SysService {
     }
     return result;
   }
+
+  SysService copyWith({String? telnetOrca}) {
+    return SysService(telnetOrca: telnetOrca ?? this.telnetOrca);
+  }
 }

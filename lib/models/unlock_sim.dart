@@ -21,4 +21,11 @@ class UnlockSim {
     }
     return result;
   }
+
+  UnlockSim copyWith({String? functionSwitch, String? remainCount}) {
+    return UnlockSim(
+      functionSwitch: functionSwitch ?? this.functionSwitch,
+      remainCount: remainCount ?? this.remainCount,
+    );
+  }
 }

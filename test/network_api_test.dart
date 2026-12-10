@@ -5,6 +5,14 @@ import 'package:hive/hive.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
+import 'package:zlt_x28/models/dhcp_config.dart';
+import 'package:zlt_x28/models/multi_dhcp_config.dart';
+import 'package:zlt_x28/models/vlan_config.dart';
+import 'package:zlt_x28/models/traffic_limit.dart';
+import 'package:zlt_x28/models/broadband_config.dart';
+import 'package:zlt_x28/models/multi_wan_config.dart';
+import 'package:zlt_x28/models/network_mode_switch.dart';
+import 'package:zlt_x28/models/wan_link_detect.dart';
 
 Map<String, dynamic> withoutMeta(Map<String, dynamic> raw) {
   final result = <String, dynamic>{};
@@ -17,14 +25,6 @@ Map<String, dynamic> withoutMeta(Map<String, dynamic> raw) {
     result[entry.key] = entry.value;
   }
   return result;
-}
-
-List<dynamic> _datasOf(Map<String, dynamic> raw) {
-  final datas = raw['datas'];
-  if (datas is List) {
-    return datas;
-  }
-  return <dynamic>[];
 }
 
 void main() {
@@ -164,39 +164,43 @@ void main() {
       final dhcp = await api.getDhcpConfig();
       if (dhcp.isSuccess) {
         await check('setDhcpConfig', () {
-          return api.setDhcpConfig(data: withoutMeta(dhcp.data!.toJson()));
+          return api.setDhcpConfig(
+            data: DhcpConfig.fromJson(withoutMeta(dhcp.data!.toJson())),
+          );
         });
       }
       final multi = await api.getMultiDhcpConfig();
       if (multi.isSuccess) {
         await check('setMultiDhcpConfig', () {
           return api.setMultiDhcpConfig(
-            data: withoutMeta(multi.data!.toJson()),
+            data: MultiDhcpConfig.fromJson(withoutMeta(multi.data!.toJson())),
           );
         });
       }
       final vlan = await api.getVlanConfig();
       if (vlan.isSuccess) {
         await check('setVlanConfig', () {
-          return api.setVlanConfig(data: withoutMeta(vlan.data!.toJson()));
+          return api.setVlanConfig(
+            data: VlanConfig.fromJson(withoutMeta(vlan.data!.toJson())),
+          );
         });
       }
       final route = await api.getRouteTable();
       if (route.isSuccess) {
         await check('setRouteTable', () {
-          return api.setRouteTable(datas: _datasOf(route.data!.toJson()));
+          return api.setRouteTable(datas: route.data!.datas);
         });
       }
       final lease = await api.getStaticLease();
       if (lease.isSuccess) {
         await check('setStaticLease', () {
-          return api.setStaticLease(datas: _datasOf(lease.data!.toJson()));
+          return api.setStaticLease(datas: lease.data!.datas);
         });
       }
       final binding = await api.getIpMacBinding();
       if (binding.isSuccess) {
         await check('setIpMacBinding', () {
-          return api.setIpMacBinding(datas: _datasOf(binding.data!.toJson()));
+          return api.setIpMacBinding(datas: binding.data!.datas);
         });
       }
       await check('applyFilter', () {
@@ -205,14 +209,18 @@ void main() {
       final traffic = await api.getTrafficLimit();
       if (traffic.isSuccess) {
         await check('setTrafficLimit', () {
-          return api.setTrafficLimit(data: withoutMeta(traffic.data!.toJson()));
+          return api.setTrafficLimit(
+            data: TrafficLimit.fromJson(withoutMeta(traffic.data!.toJson())),
+          );
         });
       }
       final broadband = await api.getBroadbandConfig();
       if (broadband.isSuccess) {
         await check('setBroadbandConfig', () {
           return api.setBroadbandConfig(
-            data: withoutMeta(broadband.data!.toJson()),
+            data: BroadbandConfig.fromJson(
+              withoutMeta(broadband.data!.toJson()),
+            ),
           );
         });
       }
@@ -220,7 +228,7 @@ void main() {
       if (multiWan.isSuccess) {
         await check('setMultiWanConfig', () {
           return api.setMultiWanConfig(
-            data: withoutMeta(multiWan.data!.toJson()),
+            data: MultiWanConfig.fromJson(withoutMeta(multiWan.data!.toJson())),
           );
         });
       }
@@ -228,7 +236,9 @@ void main() {
       if (netMode.isSuccess) {
         await check('setNetworkModeSwitch', () {
           return api.setNetworkModeSwitch(
-            data: withoutMeta(netMode.data!.toJson()),
+            data: NetworkModeSwitch.fromJson(
+              withoutMeta(netMode.data!.toJson()),
+            ),
           );
         });
       }
@@ -236,7 +246,7 @@ void main() {
       if (wanLink.isSuccess) {
         await check('setWanLinkDetect', () {
           return api.setWanLinkDetect(
-            data: withoutMeta(wanLink.data!.toJson()),
+            data: WanLinkDetect.fromJson(withoutMeta(wanLink.data!.toJson())),
           );
         });
       }
@@ -244,28 +254,18 @@ void main() {
       if (networkSet.isSuccess) {
         final raw = networkSet.data!.toJson();
         await check('setAutoDial', () {
-          return api.setAutoDial(
-            data: <String, dynamic>{
-              'dialMode': raw['dialMode']?.toString() ?? '1',
-            },
-          );
+          return api.setAutoDial(dialMode: raw['dialMode']?.toString() ?? '1');
         });
         await check('setFlightMode', () {
           return api.setFlightMode(
-            data: <String, dynamic>{
-              'flightMode': raw['flightMode']?.toString() ?? '0',
-            },
+            flightMode: raw['flightMode']?.toString() ?? '0',
           );
         });
         await check('setFlightMode(lteCA)', () {
-          return api.setFlightMode(
-            data: <String, dynamic>{'lteCA': raw['lteCA']?.toString() ?? '1'},
-          );
+          return api.setFlightMode(lteCA: raw['lteCA']?.toString() ?? '1');
         });
         await check('setFlightMode(nrCA)', () {
-          return api.setFlightMode(
-            data: <String, dynamic>{'nrCA': raw['nrCA']?.toString() ?? '1'},
-          );
+          return api.setFlightMode(nrCA: raw['nrCA']?.toString() ?? '1');
         });
       }
 

@@ -56,6 +56,24 @@ class PortFilterEntry {
     }
     return result;
   }
+
+  PortFilterEntry copyWith({
+    String? port,
+    String? protocol,
+    String? ippro,
+    String? remark,
+    bool? enableRule,
+    bool? enableLink,
+  }) {
+    return PortFilterEntry(
+      port: port ?? this.port,
+      protocol: protocol ?? this.protocol,
+      ippro: ippro ?? this.ippro,
+      remark: remark ?? this.remark,
+      enableRule: enableRule ?? this.enableRule,
+      enableLink: enableLink ?? this.enableLink,
+    );
+  }
 }
 
 class PortFilter {
@@ -84,5 +102,9 @@ class PortFilter {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  PortFilter copyWith({List<PortFilterEntry>? datas}) {
+    return PortFilter(datas: datas ?? this.datas);
   }
 }

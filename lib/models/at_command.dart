@@ -14,4 +14,8 @@ class AtCommand {
     }
     return result;
   }
+
+  AtCommand copyWith({String? flag}) {
+    return AtCommand(flag: flag ?? this.flag);
+  }
 }

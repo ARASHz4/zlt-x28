@@ -95,7 +95,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setApnConfig({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setApnConfig({required ApnConfig data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -103,7 +103,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.apnConfig.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -130,7 +130,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDataSwitch({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setDataSwitch({required DataSwitch data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -138,7 +138,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.dataSwitch.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -165,9 +165,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDataRoaming({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setDataRoaming({required DataRoaming data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -175,7 +173,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.dataRoaming.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -232,7 +230,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDhcpConfig({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setDhcpConfig({required DhcpConfig data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -240,7 +238,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.dhcpConfig.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -267,7 +265,9 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setStaticLease({required List<dynamic> datas}) async {
+  Future<HttpError?> setStaticLease({
+    required List<StaticLeaseEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -275,7 +275,12 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.staticLease.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -306,7 +311,9 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setIpMacBinding({required List<dynamic> datas}) async {
+  Future<HttpError?> setIpMacBinding({
+    required List<IpMacBindingEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -314,7 +321,12 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.ipMacBinding.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -356,9 +368,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setMultiDhcpConfig({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setMultiDhcpConfig({required MultiDhcpConfig data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -366,7 +376,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.multiDhcpConfig.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -393,7 +403,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setVlanConfig({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setVlanConfig({required VlanConfig data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -401,7 +411,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.vlanConfig.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -428,7 +438,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setRouteTable({required List<dynamic> datas}) async {
+  Future<HttpError?> setRouteTable({required List<RouteEntry> datas}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -436,7 +446,11 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.routeTable.value,
           method: 'POST',
-          extra: <String, dynamic>{'datas': datas},
+          extra: <String, dynamic>{
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -463,7 +477,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setAutoDial({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setAutoDial({required String dialMode}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -471,7 +485,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.autoDial.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'dialMode': dialMode},
         ),
       ),
     );
@@ -482,7 +496,11 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setFlightMode({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setFlightMode({
+    String? flightMode,
+    String? lteCA,
+    String? nrCA,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -490,7 +508,11 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.flightMode.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{
+            'flightMode': ?flightMode,
+            'lteCA': ?lteCA,
+            'nrCA': ?nrCA,
+          },
         ),
       ),
     );
@@ -517,9 +539,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setTrafficLimit({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setTrafficLimit({required TrafficLimit data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -527,7 +547,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.trafficLimit.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -554,9 +574,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setBroadbandConfig({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setBroadbandConfig({required BroadbandConfig data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -564,7 +582,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.broadbandConfig.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -591,9 +609,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setMultiWanConfig({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setMultiWanConfig({required MultiWanConfig data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -601,7 +617,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.multiWanConfig.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -629,7 +645,7 @@ class NetworkApi extends ApiBase {
   }
 
   Future<HttpError?> setNetworkModeSwitch({
-    required Map<String, dynamic> data,
+    required NetworkModeSwitch data,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -638,7 +654,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.networkModeSwitch.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -665,9 +681,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setWanLinkDetect({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setWanLinkDetect({required WanLinkDetect data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -675,7 +689,7 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wanLinkDetect.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );

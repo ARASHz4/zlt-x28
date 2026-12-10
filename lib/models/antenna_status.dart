@@ -36,4 +36,18 @@ class AntennaStatus {
     }
     return result;
   }
+
+  AntennaStatus copyWith({
+    String? antennaStatus,
+    String? manualStatus,
+    String? antennaMode,
+    String? antennaSw,
+  }) {
+    return AntennaStatus(
+      antennaStatus: antennaStatus ?? this.antennaStatus,
+      manualStatus: manualStatus ?? this.manualStatus,
+      antennaMode: antennaMode ?? this.antennaMode,
+      antennaSw: antennaSw ?? this.antennaSw,
+    );
+  }
 }

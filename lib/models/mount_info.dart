@@ -14,4 +14,8 @@ class MountInfo {
     }
     return result;
   }
+
+  MountInfo copyWith({String? mountInfo}) {
+    return MountInfo(mountInfo: mountInfo ?? this.mountInfo);
+  }
 }

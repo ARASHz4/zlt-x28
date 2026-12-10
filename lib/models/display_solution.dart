@@ -14,4 +14,8 @@ class DisplaySolution {
     }
     return result;
   }
+
+  DisplaySolution copyWith({String? buffer}) {
+    return DisplaySolution(buffer: buffer ?? this.buffer);
+  }
 }

@@ -24,6 +24,10 @@ class MacDefaultFilterEntry {
     }
     return result;
   }
+
+  MacDefaultFilterEntry copyWith({bool? acceptAll}) {
+    return MacDefaultFilterEntry(acceptAll: acceptAll ?? this.acceptAll);
+  }
 }
 
 class MacDefaultFilter {
@@ -52,5 +56,9 @@ class MacDefaultFilter {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  MacDefaultFilter copyWith({List<MacDefaultFilterEntry>? datas}) {
+    return MacDefaultFilter(datas: datas ?? this.datas);
   }
 }

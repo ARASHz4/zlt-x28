@@ -21,4 +21,8 @@ class Dmz {
     }
     return result;
   }
+
+  Dmz copyWith({String? enabled, String? ip}) {
+    return Dmz(enabled: enabled ?? this.enabled, ip: ip ?? this.ip);
+  }
 }

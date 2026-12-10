@@ -14,4 +14,8 @@ class LteCalibration {
     }
     return result;
   }
+
+  LteCalibration copyWith({String? message}) {
+    return LteCalibration(message: message ?? this.message);
+  }
 }

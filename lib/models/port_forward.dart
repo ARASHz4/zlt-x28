@@ -68,6 +68,28 @@ class PortForwardEntry {
     }
     return result;
   }
+
+  PortForwardEntry copyWith({
+    String? port,
+    String? protocol,
+    String? mappingIp,
+    String? mappingPort,
+    String? mappingIpPort,
+    String? ifName,
+    String? remark,
+    bool? enableRule,
+  }) {
+    return PortForwardEntry(
+      port: port ?? this.port,
+      protocol: protocol ?? this.protocol,
+      mappingIp: mappingIp ?? this.mappingIp,
+      mappingPort: mappingPort ?? this.mappingPort,
+      mappingIpPort: mappingIpPort ?? this.mappingIpPort,
+      ifName: ifName ?? this.ifName,
+      remark: remark ?? this.remark,
+      enableRule: enableRule ?? this.enableRule,
+    );
+  }
 }
 
 class PortForward {
@@ -96,5 +118,9 @@ class PortForward {
         return entry.toJson();
       }).toList(),
     };
+  }
+
+  PortForward copyWith({List<PortForwardEntry>? datas}) {
+    return PortForward(datas: datas ?? this.datas);
   }
 }

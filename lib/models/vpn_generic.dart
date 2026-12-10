@@ -144,4 +144,50 @@ class VpnGeneric {
     }
     return result;
   }
+
+  VpnGeneric copyWith({
+    String? vpnMode,
+    String? vpnUrl,
+    String? vpnPeerIp,
+    String? vpnLocalIp,
+    String? vpnMtu,
+    String? vpnDefualt,
+    String? username,
+    String? passwd,
+    String? presharedKey,
+    String? lnsTunnelName,
+    String? lnsChallengePass,
+    String? lacLocalIp,
+    String? lacTunnelName,
+    String? lacChallengePass,
+    String? vpnStatus,
+    String? vpnIpsecStatus,
+    bool? vpnSwitch,
+    bool? vpnNat,
+    bool? lnsAuthEnable,
+    bool? lacAuthEnable,
+  }) {
+    return VpnGeneric(
+      vpnMode: vpnMode ?? this.vpnMode,
+      vpnUrl: vpnUrl ?? this.vpnUrl,
+      vpnPeerIp: vpnPeerIp ?? this.vpnPeerIp,
+      vpnLocalIp: vpnLocalIp ?? this.vpnLocalIp,
+      vpnMtu: vpnMtu ?? this.vpnMtu,
+      vpnDefualt: vpnDefualt ?? this.vpnDefualt,
+      username: username ?? this.username,
+      passwd: passwd ?? this.passwd,
+      presharedKey: presharedKey ?? this.presharedKey,
+      lnsTunnelName: lnsTunnelName ?? this.lnsTunnelName,
+      lnsChallengePass: lnsChallengePass ?? this.lnsChallengePass,
+      lacLocalIp: lacLocalIp ?? this.lacLocalIp,
+      lacTunnelName: lacTunnelName ?? this.lacTunnelName,
+      lacChallengePass: lacChallengePass ?? this.lacChallengePass,
+      vpnStatus: vpnStatus ?? this.vpnStatus,
+      vpnIpsecStatus: vpnIpsecStatus ?? this.vpnIpsecStatus,
+      vpnSwitch: vpnSwitch ?? this.vpnSwitch,
+      vpnNat: vpnNat ?? this.vpnNat,
+      lnsAuthEnable: lnsAuthEnable ?? this.lnsAuthEnable,
+      lacAuthEnable: lacAuthEnable ?? this.lacAuthEnable,
+    );
+  }
 }

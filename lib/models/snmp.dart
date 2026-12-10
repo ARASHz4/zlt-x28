@@ -86,4 +86,32 @@ class Snmp {
     }
     return result;
   }
+
+  Snmp copyWith({
+    String? port,
+    String? trapPort,
+    String? readCommunity,
+    String? writeCommunity,
+    String? authType,
+    String? authUsername,
+    String? authPass,
+    String? privType,
+    String? privPass,
+    String? trapIp,
+    bool? enable,
+  }) {
+    return Snmp(
+      port: port ?? this.port,
+      trapPort: trapPort ?? this.trapPort,
+      readCommunity: readCommunity ?? this.readCommunity,
+      writeCommunity: writeCommunity ?? this.writeCommunity,
+      authType: authType ?? this.authType,
+      authUsername: authUsername ?? this.authUsername,
+      authPass: authPass ?? this.authPass,
+      privType: privType ?? this.privType,
+      privPass: privPass ?? this.privPass,
+      trapIp: trapIp ?? this.trapIp,
+      enable: enable ?? this.enable,
+    );
+  }
 }

@@ -117,4 +117,11 @@ class MultiApn {
     }
     return result;
   }
+
+  MultiApn copyWith({String? multiApnNum, List<MultiApnEntry>? entries}) {
+    return MultiApn(
+      multiApnNum: multiApnNum ?? this.multiApnNum,
+      entries: entries ?? this.entries,
+    );
+  }
 }

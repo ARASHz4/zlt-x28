@@ -21,4 +21,11 @@ class LogInfo {
     }
     return result;
   }
+
+  LogInfo copyWith({String? logGrade, String? logSize}) {
+    return LogInfo(
+      logGrade: logGrade ?? this.logGrade,
+      logSize: logSize ?? this.logSize,
+    );
+  }
 }

@@ -174,19 +174,6 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
     return text == '1' || text == 'true' || text == 'on' || text == 'yes';
   }
 
-  Map<String, dynamic> _withoutMeta(Map<String, dynamic> data) {
-    final result = <String, dynamic>{};
-    for (final entry in data.entries) {
-      if (entry.key == 'success' ||
-          entry.key == 'cmd' ||
-          entry.key == 'message') {
-        continue;
-      }
-      result[entry.key] = entry.value;
-    }
-    return result;
-  }
-
   Set<String> _decodePorts(String hex, List<String> names) {
     final result = <String>{};
     final value = int.tryParse(hex, radix: 16) ?? 0;
@@ -408,106 +395,67 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
   }
 
   void _applyDhcp(BuildContext context, NetworkState state) {
-    final data = _withoutMeta(state.dhcp.toJson());
-    data['dhcpServer'] = _dhcpEnabled ? '1' : '0';
-    data['lanIp'] = _lanIpController.text.trim();
-    data['netMask'] = _netMaskController.text.trim();
-    data['ipBegin'] = _ipBeginController.text.trim();
-    data['ipEnd'] = _ipEndController.text.trim();
-    data['expireTime'] = _expireWithH(_expireTimeController.text);
-    data['main_dns'] = _mainDnsController.text.trim();
-    data['vice_dns'] = _viceDnsController.text.trim();
-    data['mtu'] = _mtuController.text.trim();
-    data['relay_sw'] = _relayEnabled ? '1' : '0';
-    data['relay_server_ip1'] = _relayIp1Controller.text.trim();
-    data['relay_server_ip2'] = _relayIp2Controller.text.trim();
-    data['dns_domain_suffix'] = _domainSuffixController.text.trim();
-    data['ipv6_mode'] = _ipv6Mode;
-    data['ipv6_startIp'] = _ipv6StartController.text.trim();
-    data['ipv6_endIp'] = _ipv6EndController.text.trim();
-    data['ipv6_main_dns'] = _ipv6MainDnsController.text.trim();
-    data['ipv6_vice_dns'] = _ipv6ViceDnsController.text.trim();
-    data['bindPort0'] = _encodePorts(_dhcpPorts, _dhcpPortNames);
-    context.read<NetworkBloc>().add(DhcpApplied(data));
+    context.read<NetworkBloc>().add(
+      DhcpApplied(
+        state.dhcp.copyWith(
+          dhcpServer: _dhcpEnabled ? '1' : '0',
+          lanIp: _lanIpController.text.trim(),
+          netMask: _netMaskController.text.trim(),
+          ipBegin: _ipBeginController.text.trim(),
+          ipEnd: _ipEndController.text.trim(),
+          expireTime: _expireWithH(_expireTimeController.text),
+          mainDns: _mainDnsController.text.trim(),
+          viceDns: _viceDnsController.text.trim(),
+          mtu: _mtuController.text.trim(),
+          relaySw: _relayEnabled ? '1' : '0',
+          relayServerIp1: _relayIp1Controller.text.trim(),
+          relayServerIp2: _relayIp2Controller.text.trim(),
+          dnsDomainSuffix: _domainSuffixController.text.trim(),
+          ipv6Mode: _ipv6Mode,
+          ipv6StartIp: _ipv6StartController.text.trim(),
+          ipv6EndIp: _ipv6EndController.text.trim(),
+          ipv6MainDns: _ipv6MainDnsController.text.trim(),
+          ipv6ViceDns: _ipv6ViceDnsController.text.trim(),
+          bindPort0: _encodePorts(_dhcpPorts, _dhcpPortNames),
+        ),
+      ),
+    );
   }
 
   void _applyMulti(BuildContext context, NetworkState state) {
     final t = AppLocalizations.of(context)!;
-    final data = <String, dynamic>{};
-    final lanMark = _rawStr(state.multiDhcp.lanMark);
-    data['lanMark'] = lanMark.isEmpty ? '1' : lanMark;
-    final support = state.multiDhcp.supprtList;
-    if (support != null) {
-      data['supprtList'] = support;
-    }
-    var index = 1;
-    for (final entry in _multiEntries) {
-      data['lanIp$index'] = _rawStr(entry.lanIp);
-      data['netMask$index'] = _rawStr(entry.netMask);
-      data['dhcpServer$index'] = entry.dhcpServer == true ? 1 : 0;
-      data['mainDns$index'] = _rawStr(entry.mainDns);
-      data['viceDns$index'] = _rawStr(entry.viceDns);
-      data['ipBegin$index'] = _rawStr(entry.ipBegin);
-      data['ipEnd$index'] = _rawStr(entry.ipEnd);
-      data['expireTime$index'] = _expireWithH(entry.expireTime);
-      data['ipv6_mode$index'] = _rawStr(entry.ipv6Mode).isEmpty
-          ? '0'
-          : _rawStr(entry.ipv6Mode);
-      data['ipv6_startIp$index'] = _rawStr(entry.ipv6StartIp);
-      data['ipv6_endIp$index'] = _rawStr(entry.ipv6EndIp);
-      data['ipv6_main_dns$index'] = _rawStr(entry.ipv6MainDns);
-      data['ipv6_vice_dns$index'] = _rawStr(entry.ipv6ViceDns);
-      data['bindPort$index'] = _encodePorts(
-        (entry.bindPort as Set<String>?) ?? <String>{},
-        _dhcpPortNames,
-      );
-      index++;
-    }
     if (_multiEntries.isEmpty) {
       context.showError(message: t.noData);
       return;
     }
-    context.read<NetworkBloc>().add(MultiDhcpApplied(data));
+    final lanMark = _rawStr(state.multiDhcp.lanMark);
+    context.read<NetworkBloc>().add(
+      MultiDhcpApplied(
+        MultiDhcpConfig(
+          lanMark: lanMark.isEmpty ? '1' : lanMark,
+          supprtList: state.multiDhcp.supprtList,
+          entries: _multiEntries,
+        ),
+      ),
+    );
   }
 
   void _applyVlan(BuildContext context, NetworkState state) {
     final t = AppLocalizations.of(context)!;
-    final data = <String, dynamic>{};
-    final lanMark = _rawStr(state.vlan.lanMark);
-    data['lanMark'] = lanMark.isEmpty ? '1' : lanMark;
-    final support = state.vlan.supprtList;
-    if (support != null) {
-      data['supprtList'] = support;
-    }
-    var index = 0;
-    for (final entry in _vlanEntries) {
-      data['vlanId$index'] = _rawStr(entry.vlanId);
-      data['vlanIp$index'] = _rawStr(entry.vlanIp);
-      data['vlanNetMask$index'] = _rawStr(entry.vlanNetMask);
-      data['vlanDhcpServer$index'] = entry.vlanDhcpServer == true ? 1 : 0;
-      data['vlanMainDns$index'] = _rawStr(entry.vlanMainDns);
-      data['vlanViceDns$index'] = _rawStr(entry.vlanViceDns);
-      data['vlanIpBegin$index'] = _rawStr(entry.vlanIpBegin);
-      data['vlanIpEnd$index'] = _rawStr(entry.vlanIpEnd);
-      data['vlanExpireTime$index'] = _expireWithH(entry.vlanExpireTime);
-      data['ipv6_mode$index'] = _rawStr(entry.ipv6Mode).isEmpty
-          ? '0'
-          : _rawStr(entry.ipv6Mode);
-      data['ipv6_startIp$index'] = _rawStr(entry.ipv6StartIp);
-      data['ipv6_endIp$index'] = _rawStr(entry.ipv6EndIp);
-      data['ipv6_main_dns$index'] = _rawStr(entry.ipv6MainDns);
-      data['ipv6_vice_dns$index'] = _rawStr(entry.ipv6ViceDns);
-      data['vlanbindPort$index'] = _encodePorts(
-        (entry.vlanbindPort as Set<String>?) ?? <String>{},
-        _vlanPortNames,
-      );
-      index++;
-    }
     if (_vlanEntries.isEmpty) {
       context.showError(message: t.noData);
       return;
     }
-    context.read<NetworkBloc>().add(VlanApplied(data));
+    final lanMark = _rawStr(state.vlan.lanMark);
+    context.read<NetworkBloc>().add(
+      VlanApplied(
+        VlanConfig(
+          lanMark: lanMark.isEmpty ? '1' : lanMark,
+          supprtList: state.vlan.supprtList,
+          entries: _vlanEntries,
+        ),
+      ),
+    );
   }
 
   Future<void> _editLease(BuildContext context, int? index) async {
@@ -1016,12 +964,8 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
                           : () {
                               context.read<NetworkBloc>().add(
                                 LeaseApplied(
-                                  reserveDatas: _reserve.map((entry) {
-                                    return entry.toJson();
-                                  }).toList(),
-                                  bindingDatas: _bindings.map((entry) {
-                                    return entry.toJson();
-                                  }).toList(),
+                                  reserveDatas: _reserve,
+                                  bindingDatas: _bindings,
                                 ),
                               );
                             },

@@ -14,4 +14,8 @@ class WpsConfig {
     }
     return result;
   }
+
+  WpsConfig copyWith({String? wlan2gWpsSwitch}) {
+    return WpsConfig(wlan2gWpsSwitch: wlan2gWpsSwitch ?? this.wlan2gWpsSwitch);
+  }
 }

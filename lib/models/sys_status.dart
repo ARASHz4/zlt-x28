@@ -66,4 +66,28 @@ class SysStatus {
     }
     return result;
   }
+
+  SysStatus copyWith({
+    String? signalLvl,
+    String? networkTypeStr,
+    String? uptime,
+    String? networkStatus,
+    String? iduDevType,
+    String? simStatus,
+    String? networkOperator,
+    String? roamStatus,
+    String? dataSwitch,
+  }) {
+    return SysStatus(
+      signalLvl: signalLvl ?? this.signalLvl,
+      networkTypeStr: networkTypeStr ?? this.networkTypeStr,
+      uptime: uptime ?? this.uptime,
+      networkStatus: networkStatus ?? this.networkStatus,
+      iduDevType: iduDevType ?? this.iduDevType,
+      simStatus: simStatus ?? this.simStatus,
+      networkOperator: networkOperator ?? this.networkOperator,
+      roamStatus: roamStatus ?? this.roamStatus,
+      dataSwitch: dataSwitch ?? this.dataSwitch,
+    );
+  }
 }

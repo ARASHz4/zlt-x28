@@ -14,4 +14,8 @@ class SystemPort {
     }
     return result;
   }
+
+  SystemPort copyWith({String? systemPort}) {
+    return SystemPort(systemPort: systemPort ?? this.systemPort);
+  }
 }

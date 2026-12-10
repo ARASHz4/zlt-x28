@@ -5,6 +5,7 @@ import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
+import 'package:zlt_x28/models/traffic_limit.dart';
 
 class NetworkTrafficScreen extends StatefulWidget {
   const NetworkTrafficScreen({super.key});
@@ -113,29 +114,30 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
   }
 
   void _applyTraffic(BuildContext context, NetworkState state) {
-    final data = _withoutMeta(state.trafficLimit.toJson());
-    data['limitSwitch'] = _limitSwitch ? '1' : '0';
-    data['limitSize'] = _limitSizeController.text.trim();
-    data['flow_limit_unit'] = _flowUnit;
-    data['startDate'] = _startDateController.text.trim();
-    data['warn_percentage'] = _warnPercentageController.text.trim();
-    data['nation_limit_size'] = _nationLimitController.text.trim();
-    data['nation_warn_percentage'] = _nationWarnController.text.trim();
-    data['internation_limit_size'] = _intlLimitController.text.trim();
-    data['internation_warn_percentage'] = _intlWarnController.text.trim();
-    data['flow_notice_number'] = _flowNoticeNumberController.text.trim();
-    data['flow_notice_text'] = _flowNoticeTextController.text.trim();
-    data['nation_flow_notice_number'] = _nationNoticeNumberController.text
-        .trim();
-    data['nation_flow_notice_text'] = _nationNoticeTextController.text.trim();
-    data['internation_flow_notice_number'] = _intlNoticeNumberController.text
-        .trim();
-    data['internation_flow_notice_text'] = _intlNoticeTextController.text
-        .trim();
-    data['flow_sms_notice_sw'] = _flowSmsSwitch ? '1' : '0';
-    data['national_flow_sms_notice_sw'] = _natFlowSmsSwitch ? '1' : '0';
-    data['international_flow_sms_notice_sw'] = _intlFlowSmsSwitch ? '1' : '0';
-    context.read<NetworkBloc>().add(TrafficLimitApplied(data));
+    context.read<NetworkBloc>().add(
+      TrafficLimitApplied(
+        state.trafficLimit.copyWith(
+          limitSwitch: _limitSwitch ? '1' : '0',
+          limitSize: _limitSizeController.text.trim(),
+          flowLimitUnit: _flowUnit,
+          startDate: _startDateController.text.trim(),
+          warnPercentage: _warnPercentageController.text.trim(),
+          nationLimitSize: _nationLimitController.text.trim(),
+          nationWarnPercentage: _nationWarnController.text.trim(),
+          internationLimitSize: _intlLimitController.text.trim(),
+          internationWarnPercentage: _intlWarnController.text.trim(),
+          flowNoticeNumber: _flowNoticeNumberController.text.trim(),
+          flowNoticeText: _flowNoticeTextController.text.trim(),
+          nationFlowNoticeNumber: _nationNoticeNumberController.text.trim(),
+          nationFlowNoticeText: _nationNoticeTextController.text.trim(),
+          internationFlowNoticeNumber: _intlNoticeNumberController.text.trim(),
+          internationFlowNoticeText: _intlNoticeTextController.text.trim(),
+          flowSmsNoticeSw: _flowSmsSwitch ? '1' : '0',
+          nationalFlowSmsNoticeSw: _natFlowSmsSwitch ? '1' : '0',
+          internationalFlowSmsNoticeSw: _intlFlowSmsSwitch ? '1' : '0',
+        ),
+      ),
+    );
   }
 
   Future<void> _showTrafficReset(
@@ -210,7 +212,9 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
     final used = (value * (isGb ? 1048576 : 1024)).toString();
     final data = _withoutMeta(state.trafficLimit.toJson());
     data['usedFlow'] = used;
-    context.read<NetworkBloc>().add(TrafficResetApplied(data));
+    context.read<NetworkBloc>().add(
+      TrafficResetApplied(TrafficLimit.fromJson(data)),
+    );
   }
 
   void _seedFromState(NetworkState state) {

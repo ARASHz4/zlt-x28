@@ -6,6 +6,9 @@ import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
 import 'package:zlt_x28/models/multi_apn.dart';
+import 'package:zlt_x28/models/data_switch.dart';
+import 'package:zlt_x28/models/data_roaming.dart';
+import 'package:zlt_x28/models/apn_config.dart';
 
 class SystemMobileApnScreen extends StatefulWidget {
   const SystemMobileApnScreen({super.key});
@@ -356,12 +359,12 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(
-                                state.dataSwitch.toJson(),
-                              );
-                              data['data_switch'] = _dataEnabled ? '1' : '0';
                               context.read<SystemBloc>().add(
-                                DataSwitchApplied(data),
+                                DataSwitchApplied(
+                                  DataSwitch(
+                                    dataSwitch: _dataEnabled ? '1' : '0',
+                                  ),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),
@@ -390,12 +393,12 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.roaming.toJson());
-                              data['roamingEnable'] = _roamingEnabled
-                                  ? '1'
-                                  : '0';
                               context.read<SystemBloc>().add(
-                                RoamingApplied(data),
+                                RoamingApplied(
+                                  DataRoaming(
+                                    roamingEnable: _roamingEnabled ? '1' : '0',
+                                  ),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),
@@ -445,7 +448,7 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                                       );
                                     }
                                     context.read<SystemBloc>().add(
-                                      ApnApplied(data),
+                                      ApnApplied(ApnConfig.fromJson(data)),
                                     );
                                   },
                             icon: const Icon(Icons.save_outlined),
@@ -532,47 +535,14 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(
-                                state.multiApn.toJson(),
-                              );
-                              data['multiApnNum'] = _multiApnEntries.length
-                                  .toString();
-                              for (
-                                var i = 0;
-                                i < _multiApnEntries.length;
-                                i++
-                              ) {
-                                final entry = _multiApnEntries[i];
-                                final index = i + 1;
-                                data['apnSwitch$index'] =
-                                    entry.apnSwitch == true ? '1' : '0';
-                                data['apnProfileName$index'] = _rawStrData(
-                                  entry.apnProfileName,
-                                );
-                                data['apnNat$index'] = entry.apnNat == true
-                                    ? '1'
-                                    : '0';
-                                data['apnName$index'] = _rawStrData(
-                                  entry.apnName,
-                                );
-                                data['apnMTU$index'] = _rawStrData(
-                                  entry.apnMTU,
-                                );
-                                data['pppType$index'] = _rawStrData(
-                                  entry.pppType,
-                                );
-                                data['authType$index'] = _rawStrData(
-                                  entry.authType,
-                                );
-                                data['pppUsername$index'] = _rawStrData(
-                                  entry.pppUsername,
-                                );
-                                data['pppPasswd$index'] = _rawStrData(
-                                  entry.pppPasswd,
-                                );
-                              }
                               context.read<SystemBloc>().add(
-                                MultiApnApplied(data),
+                                MultiApnApplied(
+                                  MultiApn(
+                                    multiApnNum: _multiApnEntries.length
+                                        .toString(),
+                                    entries: _multiApnEntries,
+                                  ),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

@@ -62,4 +62,24 @@ class DstSettings {
     }
     return result;
   }
+
+  DstSettings copyWith({
+    String? dstStartMon,
+    String? dstStartDay,
+    String? dstStartHour,
+    String? dstEndMon,
+    String? dstEndDay,
+    String? dstEndHour,
+    bool? dstSwitch,
+  }) {
+    return DstSettings(
+      dstStartMon: dstStartMon ?? this.dstStartMon,
+      dstStartDay: dstStartDay ?? this.dstStartDay,
+      dstStartHour: dstStartHour ?? this.dstStartHour,
+      dstEndMon: dstEndMon ?? this.dstEndMon,
+      dstEndDay: dstEndDay ?? this.dstEndDay,
+      dstEndHour: dstEndHour ?? this.dstEndHour,
+      dstSwitch: dstSwitch ?? this.dstSwitch,
+    );
+  }
 }

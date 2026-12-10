@@ -26,4 +26,12 @@ class NextLogin {
     }
     return result;
   }
+
+  NextLogin copyWith({String? token, String? buffer, String? nextLoginTime}) {
+    return NextLogin(
+      token: token ?? this.token,
+      buffer: buffer ?? this.buffer,
+      nextLoginTime: nextLoginTime ?? this.nextLoginTime,
+    );
+  }
 }

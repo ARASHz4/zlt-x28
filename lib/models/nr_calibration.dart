@@ -14,4 +14,8 @@ class NrCalibration {
     }
     return result;
   }
+
+  NrCalibration copyWith({String? message}) {
+    return NrCalibration(message: message ?? this.message);
+  }
 }

@@ -26,4 +26,16 @@ class WarmControl {
     }
     return result;
   }
+
+  WarmControl copyWith({
+    String? fanSpeedStatus,
+    String? warmSwitch,
+    String? windSpeed,
+  }) {
+    return WarmControl(
+      fanSpeedStatus: fanSpeedStatus ?? this.fanSpeedStatus,
+      warmSwitch: warmSwitch ?? this.warmSwitch,
+      windSpeed: windSpeed ?? this.windSpeed,
+    );
+  }
 }

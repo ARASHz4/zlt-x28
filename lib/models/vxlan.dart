@@ -52,4 +52,20 @@ class Vxlan {
     }
     return result;
   }
+
+  Vxlan copyWith({
+    String? tunnelName,
+    String? remoteIP,
+    String? dstport,
+    String? vni,
+    bool? vxlanSwitch,
+  }) {
+    return Vxlan(
+      tunnelName: tunnelName ?? this.tunnelName,
+      remoteIP: remoteIP ?? this.remoteIP,
+      dstport: dstport ?? this.dstport,
+      vni: vni ?? this.vni,
+      vxlanSwitch: vxlanSwitch ?? this.vxlanSwitch,
+    );
+  }
 }

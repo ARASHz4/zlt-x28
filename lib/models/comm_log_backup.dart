@@ -21,4 +21,11 @@ class CommLogBackup {
     }
     return result;
   }
+
+  CommLogBackup copyWith({String? backupTime, String? commLevel}) {
+    return CommLogBackup(
+      backupTime: backupTime ?? this.backupTime,
+      commLevel: commLevel ?? this.commLevel,
+    );
+  }
 }

@@ -252,9 +252,7 @@ void main() {
       final binding = await networkApi.getIpMacBinding();
       if (binding.isSuccess) {
         await check('setIpMacBinding', () {
-          return networkApi.setIpMacBinding(
-            datas: _datasOf(binding.data!.toJson()),
-          );
+          return networkApi.setIpMacBinding(datas: binding.data!.datas);
         });
       }
       final speed = await api.getSpeedLimit();

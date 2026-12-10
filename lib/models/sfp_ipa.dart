@@ -14,4 +14,8 @@ class SfpIpa {
     }
     return result;
   }
+
+  SfpIpa copyWith({String? sfpIpaSwitch}) {
+    return SfpIpa(sfpIpaSwitch: sfpIpaSwitch ?? this.sfpIpaSwitch);
+  }
 }

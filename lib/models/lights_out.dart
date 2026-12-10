@@ -52,4 +52,20 @@ class LightsOut {
     }
     return result;
   }
+
+  LightsOut copyWith({
+    String? lightsOutStartHour,
+    String? lightsOutStartMin,
+    String? lightsOutEndHour,
+    String? lightsOutEndMin,
+    bool? lightsOutSw,
+  }) {
+    return LightsOut(
+      lightsOutStartHour: lightsOutStartHour ?? this.lightsOutStartHour,
+      lightsOutStartMin: lightsOutStartMin ?? this.lightsOutStartMin,
+      lightsOutEndHour: lightsOutEndHour ?? this.lightsOutEndHour,
+      lightsOutEndMin: lightsOutEndMin ?? this.lightsOutEndMin,
+      lightsOutSw: lightsOutSw ?? this.lightsOutSw,
+    );
+  }
 }

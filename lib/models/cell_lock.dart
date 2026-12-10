@@ -26,4 +26,16 @@ class CellLock {
     }
     return result;
   }
+
+  CellLock copyWith({
+    String? lteLockSw,
+    String? lteLockFreq,
+    String? lteLockPci,
+  }) {
+    return CellLock(
+      lteLockSw: lteLockSw ?? this.lteLockSw,
+      lteLockFreq: lteLockFreq ?? this.lteLockFreq,
+      lteLockPci: lteLockPci ?? this.lteLockPci,
+    );
+  }
 }

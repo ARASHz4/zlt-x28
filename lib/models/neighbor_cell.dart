@@ -48,4 +48,22 @@ class NeighborCell {
     }
     return result;
   }
+
+  NeighborCell copyWith({
+    String? pcid4g,
+    String? earfcn4g,
+    String? rsrp4g,
+    String? eci,
+    String? lteInfo,
+    String? nrInfo,
+  }) {
+    return NeighborCell(
+      pcid4g: pcid4g ?? this.pcid4g,
+      earfcn4g: earfcn4g ?? this.earfcn4g,
+      rsrp4g: rsrp4g ?? this.rsrp4g,
+      eci: eci ?? this.eci,
+      lteInfo: lteInfo ?? this.lteInfo,
+      nrInfo: nrInfo ?? this.nrInfo,
+    );
+  }
 }

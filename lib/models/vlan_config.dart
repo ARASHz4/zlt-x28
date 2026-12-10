@@ -163,4 +163,16 @@ class VlanConfig {
     }
     return result;
   }
+
+  VlanConfig copyWith({
+    String? lanMark,
+    String? supprtList,
+    List<VlanEntry>? entries,
+  }) {
+    return VlanConfig(
+      lanMark: lanMark ?? this.lanMark,
+      supprtList: supprtList ?? this.supprtList,
+      entries: entries ?? this.entries,
+    );
+  }
 }

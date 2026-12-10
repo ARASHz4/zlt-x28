@@ -50,4 +50,20 @@ class WifiSchedule {
     }
     return result;
   }
+
+  WifiSchedule copyWith({
+    String? wifiOnStartHour,
+    String? wifiOnStartMin,
+    String? wifiOffStartHour,
+    String? wifiOffStartMin,
+    bool? wifiSwitch,
+  }) {
+    return WifiSchedule(
+      wifiOnStartHour: wifiOnStartHour ?? this.wifiOnStartHour,
+      wifiOnStartMin: wifiOnStartMin ?? this.wifiOnStartMin,
+      wifiOffStartHour: wifiOffStartHour ?? this.wifiOffStartHour,
+      wifiOffStartMin: wifiOffStartMin ?? this.wifiOffStartMin,
+      wifiSwitch: wifiSwitch ?? this.wifiSwitch,
+    );
+  }
 }

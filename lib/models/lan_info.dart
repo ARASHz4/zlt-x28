@@ -31,4 +31,18 @@ class LanInfo {
     }
     return result;
   }
+
+  LanInfo copyWith({
+    String? lanDhcpEnable,
+    String? lanIp,
+    String? lanMac,
+    String? lanNetmask,
+  }) {
+    return LanInfo(
+      lanDhcpEnable: lanDhcpEnable ?? this.lanDhcpEnable,
+      lanIp: lanIp ?? this.lanIp,
+      lanMac: lanMac ?? this.lanMac,
+      lanNetmask: lanNetmask ?? this.lanNetmask,
+    );
+  }
 }

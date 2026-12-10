@@ -56,4 +56,22 @@ class Ddns {
     }
     return result;
   }
+
+  Ddns copyWith({
+    String? service,
+    String? hostname,
+    String? username,
+    String? password,
+    String? status,
+    bool? enable,
+  }) {
+    return Ddns(
+      service: service ?? this.service,
+      hostname: hostname ?? this.hostname,
+      username: username ?? this.username,
+      password: password ?? this.password,
+      status: status ?? this.status,
+      enable: enable ?? this.enable,
+    );
+  }
 }

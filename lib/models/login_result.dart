@@ -83,4 +83,26 @@ class LoginResult {
     add('login_time', loginTime);
     return lines.join('\n');
   }
+
+  LoginResult copyWith({
+    String? sessionId,
+    String? token,
+    String? auth,
+    String? userLevel,
+    String? loginFail,
+    String? loginFail2,
+    String? loginTimes,
+    String? loginTime,
+  }) {
+    return LoginResult(
+      sessionId: sessionId ?? this.sessionId,
+      token: token ?? this.token,
+      auth: auth ?? this.auth,
+      userLevel: userLevel ?? this.userLevel,
+      loginFail: loginFail ?? this.loginFail,
+      loginFail2: loginFail2 ?? this.loginFail2,
+      loginTimes: loginTimes ?? this.loginTimes,
+      loginTime: loginTime ?? this.loginTime,
+    );
+  }
 }

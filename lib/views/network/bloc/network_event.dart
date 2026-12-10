@@ -28,7 +28,7 @@ class NetworkDisconnectRequested extends NetworkEvent {
 class DhcpApplied extends NetworkEvent {
   const DhcpApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final DhcpConfig data;
 
   @override
   List<Object?> get props {
@@ -39,7 +39,7 @@ class DhcpApplied extends NetworkEvent {
 class MultiDhcpApplied extends NetworkEvent {
   const MultiDhcpApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final MultiDhcpConfig data;
 
   @override
   List<Object?> get props {
@@ -50,7 +50,7 @@ class MultiDhcpApplied extends NetworkEvent {
 class VlanApplied extends NetworkEvent {
   const VlanApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final VlanConfig data;
 
   @override
   List<Object?> get props {
@@ -61,7 +61,7 @@ class VlanApplied extends NetworkEvent {
 class RouteTableApplied extends NetworkEvent {
   const RouteTableApplied(this.datas);
 
-  final List<dynamic> datas;
+  final List<RouteEntry> datas;
 
   @override
   List<Object?> get props {
@@ -72,8 +72,8 @@ class RouteTableApplied extends NetworkEvent {
 class LeaseApplied extends NetworkEvent {
   const LeaseApplied({required this.reserveDatas, required this.bindingDatas});
 
-  final List<dynamic> reserveDatas;
-  final List<dynamic> bindingDatas;
+  final List<StaticLeaseEntry> reserveDatas;
+  final List<IpMacBindingEntry> bindingDatas;
 
   @override
   List<Object?> get props {
@@ -103,7 +103,7 @@ class MobileNetworkApplied extends NetworkEvent {
 class TrafficLimitApplied extends NetworkEvent {
   const TrafficLimitApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final TrafficLimit data;
 
   @override
   List<Object?> get props {
@@ -114,7 +114,7 @@ class TrafficLimitApplied extends NetworkEvent {
 class TrafficResetApplied extends NetworkEvent {
   const TrafficResetApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final TrafficLimit data;
 
   @override
   List<Object?> get props {
@@ -125,7 +125,7 @@ class TrafficResetApplied extends NetworkEvent {
 class BroadbandApplied extends NetworkEvent {
   const BroadbandApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final BroadbandConfig data;
 
   @override
   List<Object?> get props {
@@ -136,7 +136,7 @@ class BroadbandApplied extends NetworkEvent {
 class MultiWanApplied extends NetworkEvent {
   const MultiWanApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final MultiWanConfig data;
 
   @override
   List<Object?> get props {
@@ -147,7 +147,7 @@ class MultiWanApplied extends NetworkEvent {
 class NetModeSwitchApplied extends NetworkEvent {
   const NetModeSwitchApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final NetworkModeSwitch data;
 
   @override
   List<Object?> get props {
@@ -158,7 +158,7 @@ class NetModeSwitchApplied extends NetworkEvent {
 class WanLinkDetectApplied extends NetworkEvent {
   const WanLinkDetectApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final WanLinkDetect data;
 
   @override
   List<Object?> get props {

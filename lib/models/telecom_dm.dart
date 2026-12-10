@@ -21,4 +21,11 @@ class TelecomDm {
     }
     return result;
   }
+
+  TelecomDm copyWith({String? receiveAdd, String? simCenterAdd}) {
+    return TelecomDm(
+      receiveAdd: receiveAdd ?? this.receiveAdd,
+      simCenterAdd: simCenterAdd ?? this.simCenterAdd,
+    );
+  }
 }

@@ -420,11 +420,7 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
                           ? null
                           : () {
                               context.read<NetworkBloc>().add(
-                                RouteTableApplied(
-                                  _routes.map((entry) {
-                                    return entry.toJson();
-                                  }).toList(),
-                                ),
+                                RouteTableApplied(_routes),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

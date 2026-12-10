@@ -29,4 +29,8 @@ class LinkDm {
     }
     return result;
   }
+
+  LinkDm copyWith({String? interval, bool? dmp}) {
+    return LinkDm(interval: interval ?? this.interval, dmp: dmp ?? this.dmp);
+  }
 }

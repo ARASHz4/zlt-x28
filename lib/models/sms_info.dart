@@ -42,4 +42,20 @@ class SmsInfo {
     }
     return result;
   }
+
+  SmsInfo copyWith({
+    String? localUnread,
+    String? smsUnreadNums,
+    String? smsDevUnreadNum,
+    String? smsDevOutboxNum,
+    String? smsDevDraftsNum,
+  }) {
+    return SmsInfo(
+      localUnread: localUnread ?? this.localUnread,
+      smsUnreadNums: smsUnreadNums ?? this.smsUnreadNums,
+      smsDevUnreadNum: smsDevUnreadNum ?? this.smsDevUnreadNum,
+      smsDevOutboxNum: smsDevOutboxNum ?? this.smsDevOutboxNum,
+      smsDevDraftsNum: smsDevDraftsNum ?? this.smsDevDraftsNum,
+    );
+  }
 }

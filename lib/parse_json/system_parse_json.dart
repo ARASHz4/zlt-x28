@@ -27,208 +27,312 @@ import 'package:zlt_x28/models/wifi_schedule.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 
 class SystemParseJson extends ParseJson {
-  DateTimeSettings? dateTimeSettingsResponse(Map<String, dynamic> json) {
+  DateTimeSettings? dateTimeSettingsResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DateTimeSettings.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  DstSettings? dstSettingsResponse(Map<String, dynamic> json) {
+  DstSettings? dstSettingsResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DstSettings.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  AdbSwitch? adbSwitchResponse(Map<String, dynamic> json) {
+  AdbSwitch? adbSwitchResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return AdbSwitch.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  ModemLogSwitch? modemLogSwitchResponse(Map<String, dynamic> json) {
+  ModemLogSwitch? modemLogSwitchResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return ModemLogSwitch.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SysService? sysServiceResponse(Map<String, dynamic> json) {
+  SysService? sysServiceResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SysService.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SshSettings? sshSettingsResponse(Map<String, dynamic> json) {
+  SshSettings? sshSettingsResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SshSettings.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  CommLogBackup? commLogBackupResponse(Map<String, dynamic> json) {
+  CommLogBackup? commLogBackupResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return CommLogBackup.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  UnormalReboot? unormalRebootResponse(Map<String, dynamic> json) {
+  UnormalReboot? unormalRebootResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return UnormalReboot.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Tr069LogSwitch? tr069LogSwitchResponse(Map<String, dynamic> json) {
+  Tr069LogSwitch? tr069LogSwitchResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Tr069LogSwitch.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SfpIpa? sfpIpaResponse(Map<String, dynamic> json) {
+  SfpIpa? sfpIpaResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SfpIpa.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  LightsOut? lightsOutResponse(Map<String, dynamic> json) {
+  LightsOut? lightsOutResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return LightsOut.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  WifiSchedule? wifiScheduleResponse(Map<String, dynamic> json) {
+  WifiSchedule? wifiScheduleResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return WifiSchedule.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  RestartTimer? restartTimerResponse(Map<String, dynamic> json) {
+  RestartTimer? restartTimerResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return RestartTimer.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  LogInfo? logInfoResponse(Map<String, dynamic> json) {
+  LogInfo? logInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return LogInfo.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  RemoteCapture? remoteCaptureResponse(Map<String, dynamic> json) {
+  RemoteCapture? remoteCaptureResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return RemoteCapture.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SelfCheck? selfCheckResponse(Map<String, dynamic> json) {
+  SelfCheck? selfCheckResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SelfCheck.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  AutoUpgrade? autoUpgradeResponse(Map<String, dynamic> json) {
+  AutoUpgrade? autoUpgradeResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return AutoUpgrade.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  DetectionVersion? detectionVersionResponse(Map<String, dynamic> json) {
+  DetectionVersion? detectionVersionResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DetectionVersion.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Fota? fotaResponse(Map<String, dynamic> json) {
+  Fota? fotaResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Fota.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  LteCalibration? lteCalibrationResponse(Map<String, dynamic> json) {
+  LteCalibration? lteCalibrationResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return LteCalibration.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  NrCalibration? nrCalibrationResponse(Map<String, dynamic> json) {
+  NrCalibration? nrCalibrationResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return NrCalibration.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  WcdmaCalibration? wcdmaCalibrationResponse(Map<String, dynamic> json) {
+  WcdmaCalibration? wcdmaCalibrationResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return WcdmaCalibration.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  EndcInfo? endcInfoResponse(Map<String, dynamic> json) {
+  EndcInfo? endcInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return EndcInfo.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  MountInfo? mountInfoResponse(Map<String, dynamic> json) {
+  MountInfo? mountInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return MountInfo.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  MultiApn? multiApnResponse(Map<String, dynamic> json) {
+  MultiApn? multiApnResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return MultiApn.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  ApnInfoProcess? apnInfoProcessResponse(Map<String, dynamic> json) {
+  ApnInfoProcess? apnInfoProcessResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return ApnInfoProcess.fromJson(json);
     } catch (_) {
       return null;

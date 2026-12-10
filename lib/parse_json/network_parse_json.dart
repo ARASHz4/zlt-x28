@@ -19,144 +19,216 @@ import 'package:zlt_x28/models/wan_link_detect.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 
 class NetworkParseJson extends ParseJson {
-  DataSwitch? dataSwitchResponse(Map<String, dynamic> json) {
+  DataSwitch? dataSwitchResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DataSwitch.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  DataRoaming? dataRoamingResponse(Map<String, dynamic> json) {
+  DataRoaming? dataRoamingResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DataRoaming.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  ApnConfig? apnConfigResponse(Map<String, dynamic> json) {
+  ApnConfig? apnConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return ApnConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  WanInfo? wanInfoResponse(Map<String, dynamic> json) {
+  WanInfo? wanInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return WanInfo.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  LanInfo? lanInfoResponse(Map<String, dynamic> json) {
+  LanInfo? lanInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return LanInfo.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  LteStatus? lteStatusResponse(Map<String, dynamic> json) {
+  LteStatus? lteStatusResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return LteStatus.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  DhcpConfig? dhcpConfigResponse(Map<String, dynamic> json) {
+  DhcpConfig? dhcpConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DhcpConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  MultiDhcpConfig? multiDhcpConfigResponse(Map<String, dynamic> json) {
+  MultiDhcpConfig? multiDhcpConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return MultiDhcpConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  VlanConfig? vlanConfigResponse(Map<String, dynamic> json) {
+  VlanConfig? vlanConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return VlanConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  StaticLease? staticLeaseResponse(Map<String, dynamic> json) {
+  StaticLease? staticLeaseResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return StaticLease.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  IpMacBinding? ipMacBindingResponse(Map<String, dynamic> json) {
+  IpMacBinding? ipMacBindingResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return IpMacBinding.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  RouteTable? routeTableResponse(Map<String, dynamic> json) {
+  RouteTable? routeTableResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return RouteTable.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  NetworkSetMode? networkSetModeResponse(Map<String, dynamic> json) {
+  NetworkSetMode? networkSetModeResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return NetworkSetMode.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  TrafficLimit? trafficLimitResponse(Map<String, dynamic> json) {
+  TrafficLimit? trafficLimitResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return TrafficLimit.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  BroadbandConfig? broadbandConfigResponse(Map<String, dynamic> json) {
+  BroadbandConfig? broadbandConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return BroadbandConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  MultiWanConfig? multiWanConfigResponse(Map<String, dynamic> json) {
+  MultiWanConfig? multiWanConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return MultiWanConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  NetworkModeSwitch? networkModeSwitchResponse(Map<String, dynamic> json) {
+  NetworkModeSwitch? networkModeSwitchResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return NetworkModeSwitch.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  WanLinkDetect? wanLinkDetectResponse(Map<String, dynamic> json) {
+  WanLinkDetect? wanLinkDetectResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return WanLinkDetect.fromJson(json);
     } catch (_) {
       return null;

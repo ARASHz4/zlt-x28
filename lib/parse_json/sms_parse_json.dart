@@ -7,16 +7,24 @@ import 'package:zlt_x28/models/sms_setting.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 
 class SmsParseJson extends ParseJson {
-  SmsInfo? smsInfoResponse(Map<String, dynamic> json) {
+  SmsInfo? smsInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SmsInfo.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SmsList? smsListResponse(Map<String, dynamic> json) {
+  SmsList? smsListResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SmsList.fromJson(json, entries: _smsEntries(json));
     } catch (_) {
       return null;
@@ -108,16 +116,24 @@ class SmsParseJson extends ParseJson {
     }
   }
 
-  SmsSetting? smsSettingResponse(Map<String, dynamic> json) {
+  SmsSetting? smsSettingResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SmsSetting.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  PhoneBook? phoneBookResponse(Map<String, dynamic> json) {
+  PhoneBook? phoneBookResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return PhoneBook.fromJson(json);
     } catch (_) {
       return null;

@@ -307,21 +307,12 @@ class WifiApi extends ApiBase {
         client.commandData(cmd: Cmd.openRandomPin.value, method: 'POST'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.openRandomPin.value,
+      parse.commandResult,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<MacFilterConfig?>> getMacFilter({

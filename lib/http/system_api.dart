@@ -70,17 +70,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: cmd, method: method, extra: extra),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(response.statusCode ?? 200, json, cmd);
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      cmd,
+      parse.commandResult,
+    );
   }
 
   Future<HttpResponse<CommandResult?>> getChangePasswdInfo() async {
@@ -91,21 +86,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.changePasswd.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.changePasswd.value,
+      parse.commandResult,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setChangePasswd({
@@ -137,21 +123,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.changeUsername.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.changeUsername.value,
+      parse.commandResult,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setChangeUsername({
@@ -785,21 +762,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.selfCheck.value, method: 'POST'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.selfCheck.value,
+      parse.commandResult,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<AutoUpgrade?>> getAutoUpgrade() async {
@@ -1047,21 +1015,12 @@ class SystemApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.networkTools.value,
+      parse.commandResult,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<MultiApn?>> getMultiApn() async {

@@ -5,32 +5,48 @@ import 'package:zlt_x28/models/sys_status.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 
 class DeviceParseJson extends ParseJson {
-  SysStatus? sysStatusResponse(Map<String, dynamic> json) {
+  SysStatus? sysStatusResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SysStatus.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  DeviceInfo? deviceInfoResponse(Map<String, dynamic> json) {
+  DeviceInfo? deviceInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DeviceInfo.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SysInfo? sysInfoResponse(Map<String, dynamic> json) {
+  SysInfo? sysInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SysInfo.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  DeviceVersionInfo? deviceVersionInfoResponse(Map<String, dynamic> json) {
+  DeviceVersionInfo? deviceVersionInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DeviceVersionInfo.fromJson(json);
     } catch (_) {
       return null;

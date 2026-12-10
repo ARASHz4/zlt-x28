@@ -10,23 +10,7 @@ class ApiBase {
   final ParseJson _baseParse = ParseJson();
 
   Map<String, dynamic>? decodeMap(dynamic data) {
-    if (data is Map<String, dynamic>) {
-      return data;
-    }
-    if (data is Map) {
-      return Map<String, dynamic>.from(data);
-    }
-    if (data is String) {
-      final trimmed = data.trim();
-      if (trimmed.isEmpty) {
-        return <String, dynamic>{};
-      }
-      return _baseParse.rawMap(data);
-    }
-    if (data == null) {
-      return <String, dynamic>{};
-    }
-    return null;
+    return _baseParse.toMap(data);
   }
 
   HttpError httpErrorFromResponse(int? statusCode, dynamic data) {
@@ -133,7 +117,7 @@ class ApiBase {
     int? statusCode,
     dynamic data,
     int cmd,
-    T? Function(Map<String, dynamic> json) parseModel, {
+    T? Function(dynamic data) parseModel, {
     bool notifySessionExpired = true,
   }) {
     final json = decodeMap(data);
@@ -162,6 +146,6 @@ class ApiBase {
         ),
       );
     }
-    return HttpSuccess(parseModel(json));
+    return HttpSuccess(parseModel(data));
   }
 }

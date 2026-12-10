@@ -31,240 +31,360 @@ import 'package:zlt_x28/models/warm_control.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 
 class AdvanceParseJson extends ParseJson {
-  DisplaySolution? displaySolutionResponse(Map<String, dynamic> json) {
+  DisplaySolution? displaySolutionResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DisplaySolution.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  RsrpThreshold? rsrpThresholdResponse(Map<String, dynamic> json) {
+  RsrpThreshold? rsrpThresholdResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return RsrpThreshold.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SleepSettings? sleepSettingsResponse(Map<String, dynamic> json) {
+  SleepSettings? sleepSettingsResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SleepSettings.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  UeConfig? ueConfigResponse(Map<String, dynamic> json) {
+  UeConfig? ueConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return UeConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  WarmControl? warmControlResponse(Map<String, dynamic> json) {
+  WarmControl? warmControlResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return WarmControl.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Snmp? snmpResponse(Map<String, dynamic> json) {
+  Snmp? snmpResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Snmp.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Tr069? tr069Response(Map<String, dynamic> json) {
+  Tr069? tr069Response(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Tr069.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Tr369? tr369Response(Map<String, dynamic> json) {
+  Tr369? tr369Response(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Tr369.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Portal? portalResponse(Map<String, dynamic> json) {
+  Portal? portalResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Portal.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  OneNet? oneNetResponse(Map<String, dynamic> json) {
+  OneNet? oneNetResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return OneNet.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  DmPlatform? dmPlatformResponse(Map<String, dynamic> json) {
+  DmPlatform? dmPlatformResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DmPlatform.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  TelecomDm? telecomDmResponse(Map<String, dynamic> json) {
+  TelecomDm? telecomDmResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return TelecomDm.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  LinkDm? linkDmResponse(Map<String, dynamic> json) {
+  LinkDm? linkDmResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return LinkDm.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  MqttSettings? mqttSettingsResponse(Map<String, dynamic> json) {
+  MqttSettings? mqttSettingsResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return MqttSettings.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  IpPassthrough? ipPassthroughResponse(Map<String, dynamic> json) {
+  IpPassthrough? ipPassthroughResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return IpPassthrough.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  MultiIpPassthrough? multiIpPassthroughResponse(Map<String, dynamic> json) {
+  MultiIpPassthrough? multiIpPassthroughResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return MultiIpPassthrough.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Ddns? ddnsResponse(Map<String, dynamic> json) {
+  Ddns? ddnsResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Ddns.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SipAlg? sipAlgResponse(Map<String, dynamic> json) {
+  SipAlg? sipAlgResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SipAlg.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  PciLock? pciLockResponse(Map<String, dynamic> json) {
+  PciLock? pciLockResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return PciLock.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  AntennaStatus? antennaStatusResponse(Map<String, dynamic> json) {
+  AntennaStatus? antennaStatusResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return AntennaStatus.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  VpnGeneric? vpnGenericResponse(Map<String, dynamic> json) {
+  VpnGeneric? vpnGenericResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return VpnGeneric.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  L2tpv3? l2tpv3Response(Map<String, dynamic> json) {
+  L2tpv3? l2tpv3Response(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return L2tpv3.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Gre? greResponse(Map<String, dynamic> json) {
+  Gre? greResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Gre.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Ipsec? ipsecResponse(Map<String, dynamic> json) {
+  Ipsec? ipsecResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Ipsec.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  IpsecStatus? ipsecStatusResponse(Map<String, dynamic> json) {
+  IpsecStatus? ipsecStatusResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return IpsecStatus.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Vxlan? vxlanResponse(Map<String, dynamic> json) {
+  Vxlan? vxlanResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Vxlan.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  VoiceBasic? voiceBasicResponse(Map<String, dynamic> json) {
+  VoiceBasic? voiceBasicResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return VoiceBasic.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  VoiceAdvance? voiceAdvanceResponse(Map<String, dynamic> json) {
+  VoiceAdvance? voiceAdvanceResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return VoiceAdvance.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  VoipAdvance? voipAdvanceResponse(Map<String, dynamic> json) {
+  VoipAdvance? voipAdvanceResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return VoipAdvance.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  PciScan? pciScanResponse(Map<String, dynamic> json) {
+  PciScan? pciScanResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return PciScan.fromJson(json);
     } catch (_) {
       return null;

@@ -4,24 +4,36 @@ import 'package:zlt_x28/models/reset_login_time.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 
 class AuthParseJson extends ParseJson {
-  NextLogin? nextLoginResponse(Map<String, dynamic> json) {
+  NextLogin? nextLoginResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return NextLogin.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  LoginResult? loginResult(Map<String, dynamic> json) {
+  LoginResult? loginResult(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return LoginResult.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  ResetLoginTime? resetLoginTimeResponse(Map<String, dynamic> json) {
+  ResetLoginTime? resetLoginTimeResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return ResetLoginTime.fromJson(json);
     } catch (_) {
       return null;

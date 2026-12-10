@@ -19,144 +19,216 @@ import 'package:zlt_x28/models/url_filter.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 
 class FirewallParseJson extends ParseJson {
-  FirewallSwitch? firewallSwitchResponse(Map<String, dynamic> json) {
+  FirewallSwitch? firewallSwitchResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return FirewallSwitch.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Dmz? dmzResponse(Map<String, dynamic> json) {
+  Dmz? dmzResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Dmz.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  RemoteWebPort? remoteWebPortResponse(Map<String, dynamic> json) {
+  RemoteWebPort? remoteWebPortResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return RemoteWebPort.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  UpnpStatus? upnpStatusResponse(Map<String, dynamic> json) {
+  UpnpStatus? upnpStatusResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return UpnpStatus.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Ddos? ddosResponse(Map<String, dynamic> json) {
+  Ddos? ddosResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Ddos.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SimpleAccess? simpleAccessResponse(Map<String, dynamic> json) {
+  SimpleAccess? simpleAccessResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SimpleAccess.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  ParentControl? parentControlResponse(Map<String, dynamic> json) {
+  ParentControl? parentControlResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return ParentControl.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  PortForward? portForwardResponse(Map<String, dynamic> json) {
+  PortForward? portForwardResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return PortForward.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SystemPort? systemPortResponse(Map<String, dynamic> json) {
+  SystemPort? systemPortResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SystemPort.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  IpPortFilter? ipPortFilterResponse(Map<String, dynamic> json) {
+  IpPortFilter? ipPortFilterResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return IpPortFilter.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  FirewallMacFilter? firewallMacFilterResponse(Map<String, dynamic> json) {
+  FirewallMacFilter? firewallMacFilterResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return FirewallMacFilter.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  PortFilter? portFilterResponse(Map<String, dynamic> json) {
+  PortFilter? portFilterResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return PortFilter.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  UrlFilter? urlFilterResponse(Map<String, dynamic> json) {
+  UrlFilter? urlFilterResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return UrlFilter.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SpeedLimit? speedLimitResponse(Map<String, dynamic> json) {
+  SpeedLimit? speedLimitResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SpeedLimit.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  GameTraffic? gameTrafficResponse(Map<String, dynamic> json) {
+  GameTraffic? gameTrafficResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return GameTraffic.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  DefaultFilter? defaultFilterResponse(Map<String, dynamic> json) {
+  DefaultFilter? defaultFilterResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return DefaultFilter.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  MacDefaultFilter? macDefaultFilterResponse(Map<String, dynamic> json) {
+  MacDefaultFilter? macDefaultFilterResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return MacDefaultFilter.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  UrlDefaultFilter? urlDefaultFilterResponse(Map<String, dynamic> json) {
+  UrlDefaultFilter? urlDefaultFilterResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return UrlDefaultFilter.fromJson(json);
     } catch (_) {
       return null;

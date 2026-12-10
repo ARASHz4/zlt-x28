@@ -9,64 +9,96 @@ import 'package:zlt_x28/models/wps_config.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 
 class WifiParseJson extends ParseJson {
-  WifiInfo? wifiInfoResponse(Map<String, dynamic> json) {
+  WifiInfo? wifiInfoResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return WifiInfo.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  WirelessConfig? wirelessConfigResponse(Map<String, dynamic> json) {
+  WirelessConfig? wirelessConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return WirelessConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Wireless5gConfig? wireless5gConfigResponse(Map<String, dynamic> json) {
+  Wireless5gConfig? wireless5gConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Wireless5gConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  WirelessAdvance? wirelessAdvanceResponse(Map<String, dynamic> json) {
+  WirelessAdvance? wirelessAdvanceResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return WirelessAdvance.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Wireless5gAdvance? wireless5gAdvanceResponse(Map<String, dynamic> json) {
+  Wireless5gAdvance? wireless5gAdvanceResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Wireless5gAdvance.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  Wlan5gTpc? wlan5gTpcResponse(Map<String, dynamic> json) {
+  Wlan5gTpc? wlan5gTpcResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return Wlan5gTpc.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  WpsConfig? wpsConfigResponse(Map<String, dynamic> json) {
+  WpsConfig? wpsConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return WpsConfig.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  MacFilterConfig? macFilterConfigResponse(Map<String, dynamic> json) {
+  MacFilterConfig? macFilterConfigResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return MacFilterConfig.fromJson(json);
     } catch (_) {
       return null;

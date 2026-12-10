@@ -11,56 +11,84 @@ import 'package:zlt_x28/models/unlock_sim.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 
 class RadioParseJson extends ParseJson {
-  NetworkSignal? networkSignalResponse(Map<String, dynamic> json) {
+  NetworkSignal? networkSignalResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return NetworkSignal.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  NetworkMode? networkModeResponse(Map<String, dynamic> json) {
+  NetworkMode? networkModeResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return NetworkMode.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  BandLock? bandLockResponse(Map<String, dynamic> json) {
+  BandLock? bandLockResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return BandLock.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  CellLock? cellLockResponse(Map<String, dynamic> json) {
+  CellLock? cellLockResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return CellLock.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  NeighborCell? neighborCellResponse(Map<String, dynamic> json) {
+  NeighborCell? neighborCellResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return NeighborCell.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  AtCommand? atCommandResponse(Map<String, dynamic> json) {
+  AtCommand? atCommandResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return AtCommand.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  PlmnScan? plmnScanResponse(Map<String, dynamic> json) {
+  PlmnScan? plmnScanResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       final entries = <PlmnEntry>[];
       final rawList = json['sccan_plmn_list']?.toString() ?? '';
       if (rawList.isNotEmpty) {
@@ -89,24 +117,36 @@ class RadioParseJson extends ParseJson {
     }
   }
 
-  PlmnLock? plmnLockResponse(Map<String, dynamic> json) {
+  PlmnLock? plmnLockResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return PlmnLock.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  SimStatus? simStatusResponse(Map<String, dynamic> json) {
+  SimStatus? simStatusResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return SimStatus.fromJson(json);
     } catch (_) {
       return null;
     }
   }
 
-  UnlockSim? unlockSimResponse(Map<String, dynamic> json) {
+  UnlockSim? unlockSimResponse(dynamic data) {
     try {
+      final json = toMap(data);
+      if (json == null) {
+        return null;
+      }
       return UnlockSim.fromJson(json);
     } catch (_) {
       return null;

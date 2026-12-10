@@ -32,7 +32,7 @@ class AuthApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
 
@@ -60,7 +60,7 @@ class AuthApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
     final failure = routerFailure(
@@ -118,7 +118,7 @@ class AuthApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
 
@@ -156,7 +156,7 @@ class AuthApi extends ApiBase {
         parts.add('loginFail2: $loginFail2');
       }
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode ?? 200, <String, dynamic>{
+        HttpError.fromJson(response.statusCode ?? 200, <String, dynamic>{
           ...json,
           'message': parts.join(' - '),
         }),

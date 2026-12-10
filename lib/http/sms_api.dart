@@ -48,7 +48,7 @@ class SmsApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
     final failure = routerFailure(
@@ -128,7 +128,7 @@ class SmsApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
     final failure = routerFailure(

@@ -13,15 +13,6 @@ class ApiBase {
     return _baseParse.decode(data);
   }
 
-  HttpError httpErrorFromResponse(int? statusCode, dynamic data) {
-    final code = statusCode ?? 1000;
-    final map = decodeMap(data);
-    if (map != null) {
-      return HttpError.fromJson(code, map);
-    }
-    return HttpError.fromJson(code, data);
-  }
-
   HttpError? routerFailure(
     int statusCode,
     Map<String, dynamic> json,
@@ -83,7 +74,7 @@ class ApiBase {
   }) {
     final json = decodeMap(data);
     if (json == null) {
-      return httpErrorFromResponse(statusCode, data);
+      return HttpError.fromJson(statusCode ?? 1000, data);
     }
     final failure = routerFailure(
       statusCode ?? 200,
@@ -122,7 +113,7 @@ class ApiBase {
   }) {
     final json = decodeMap(data);
     if (json == null) {
-      return HttpFailure(httpErrorFromResponse(statusCode, data));
+      return HttpFailure(HttpError.fromJson(statusCode ?? 1000, data));
     }
     final failure = routerFailure(
       statusCode ?? 200,

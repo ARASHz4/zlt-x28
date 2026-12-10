@@ -73,7 +73,7 @@ class SystemApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
     final failure = routerFailure(response.statusCode ?? 200, json, cmd);
@@ -94,7 +94,7 @@ class SystemApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
     final failure = routerFailure(
@@ -140,7 +140,7 @@ class SystemApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
     final failure = routerFailure(
@@ -788,7 +788,7 @@ class SystemApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
     final failure = routerFailure(
@@ -1020,7 +1020,7 @@ class SystemApi extends ApiBase {
       if (!SessionGuard.isSuppressed) {
         SessionGuard.notifyExpired();
       }
-      return HttpFailure(httpErrorFromResponse(401, text));
+      return HttpFailure(HttpError.fromJson(401, decodeMap(text) ?? text));
     }
     return HttpSuccess(
       CommandResult(
@@ -1050,7 +1050,7 @@ class SystemApi extends ApiBase {
     final json = decodeMap(response.data);
     if (json == null) {
       return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
+        HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
     final failure = routerFailure(

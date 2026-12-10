@@ -51,11 +51,7 @@ class SmsApi extends ApiBase {
         HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
-      Cmd.sms.value,
-    );
+    final failure = routerFailure(response.statusCode, json, Cmd.sms.value);
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -132,7 +128,7 @@ class SmsApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode ?? 200,
+      response.statusCode,
       json,
       Cmd.sendUssd.value,
     );

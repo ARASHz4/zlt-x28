@@ -1,6 +1,7 @@
 class DateTimeSettings {
   const DateTimeSettings({
     this.systime,
+    this.datetime,
     this.timezone,
     this.timeServer,
     this.timeServer2,
@@ -10,6 +11,7 @@ class DateTimeSettings {
   });
 
   final String? systime;
+  final String? datetime;
   final String? timezone;
   final String? timeServer;
   final String? timeServer2;
@@ -28,6 +30,7 @@ class DateTimeSettings {
   factory DateTimeSettings.fromJson(Map<String, dynamic> json) {
     return DateTimeSettings(
       systime: json['systime']?.toString(),
+      datetime: json['datetime']?.toString(),
       timezone: json['timezone']?.toString(),
       timeServer: json['timeServer']?.toString(),
       timeServer2: json['timeServer2']?.toString(),
@@ -41,6 +44,9 @@ class DateTimeSettings {
     final result = <String, dynamic>{};
     if (systime != null) {
       result['systime'] = systime;
+    }
+    if (datetime != null) {
+      result['datetime'] = datetime;
     }
     if (timezone != null) {
       result['timezone'] = timezone;
@@ -65,6 +71,7 @@ class DateTimeSettings {
 
   DateTimeSettings copyWith({
     String? systime,
+    String? datetime,
     String? timezone,
     String? timeServer,
     String? timeServer2,
@@ -74,6 +81,7 @@ class DateTimeSettings {
   }) {
     return DateTimeSettings(
       systime: systime ?? this.systime,
+      datetime: datetime ?? this.datetime,
       timezone: timezone ?? this.timezone,
       timeServer: timeServer ?? this.timeServer,
       timeServer2: timeServer2 ?? this.timeServer2,

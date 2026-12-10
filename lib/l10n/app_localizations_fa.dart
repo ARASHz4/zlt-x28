@@ -1366,6 +1366,24 @@ class AppLocalizationsFa extends AppLocalizations {
   String get syncClientTime => 'همگام‌سازی با ساعت این دستگاه';
 
   @override
+  String get date => 'تاریخ';
+
+  @override
+  String get time => 'زمان';
+
+  @override
+  String get timezone => 'منطقه زمانی';
+
+  @override
+  String get ntpSwitch => 'سوییچ NTP';
+
+  @override
+  String get ntpServer => 'سرور NTP';
+
+  @override
+  String get systemTime => 'زمان سیستم';
+
+  @override
   String get dstSettings => 'ساعت تابستانی (DST)';
 
   @override

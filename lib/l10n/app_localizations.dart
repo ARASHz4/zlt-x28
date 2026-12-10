@@ -2792,6 +2792,42 @@ abstract class AppLocalizations {
   /// **'Sync with This Device'**
   String get syncClientTime;
 
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @timezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Timezone'**
+  String get timezone;
+
+  /// No description provided for @ntpSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'NTP Switch'**
+  String get ntpSwitch;
+
+  /// No description provided for @ntpServer.
+  ///
+  /// In en, this message translates to:
+  /// **'NTP Server'**
+  String get ntpServer;
+
+  /// No description provided for @systemTime.
+  ///
+  /// In en, this message translates to:
+  /// **'System Time'**
+  String get systemTime;
+
   /// No description provided for @dstSettings.
   ///
   /// In en, this message translates to:

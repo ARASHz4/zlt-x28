@@ -290,7 +290,7 @@ System: device info, APN, security, date/time, services, logs, network tools, up
 | 98 | POST | `setChangeUsername` | `HttpError?` | Apply and save change panel login username |
 | 97 | POST | `setLanguage` | `HttpError?` | Apply and save panel language in firmware |
 | 11 | GET | `getDateTime` | `DateTimeSettings?` | Read system date/time and NTP servers |
-| 11 | POST | `setDateTime` | `HttpError?` | Apply and save system date/time and NTP servers |
+| 11 | POST | `setDateTime` | `HttpError?` | Apply and save system date/time and NTP servers — The web panel posts `datetime` as MMDDHHMMYYYY (no seconds) alongside `timezone` (UTC± wire values, e.g. `UTC-3:30` for GMT+3:30); the app sends that plus the legacy `systime` string (`YYYY-MM-DD HH:MM:SS`). |
 | 321 | POST | `syncClientTime` | `HttpError?` | sync clock with client time |
 | 351 | GET | `getDstSettings` | `DstSettings?` | Read daylight saving time (DST) |
 | 351 | POST | `setDstSettings` | `HttpError?` | Apply and save daylight saving time (DST) |

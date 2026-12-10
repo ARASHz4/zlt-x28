@@ -604,10 +604,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       );
       return;
     }
-    final fileRes = await _systemApi.getFileData(
-      url: '/tmp/tzwww/pingrt',
-      subcmd: 168,
-    );
+    final fileRes = await _systemApi.getFileData(url: '/tmp/tzwww/pingrt');
     if (fileRes.isFailure) {
       emit(
         state.copyWith(
@@ -673,10 +670,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
       );
       return;
     }
-    final fileRes = await _systemApi.getFileData(
-      url: '/tmp/tzwww/tracepathrt',
-      subcmd: 168,
-    );
+    final fileRes = await _systemApi.getFileData(url: '/tmp/tzwww/tracepathrt');
     if (fileRes.isFailure) {
       emit(
         state.copyWith(

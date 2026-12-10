@@ -45,7 +45,7 @@ void main() {
         return api.getSmsSetting();
       },
       'getPhoneBook': () {
-        return api.getPhoneBook(pageNum: 1, perPage: 10);
+        return api.getPhoneBook(pageNum: 1);
       },
     };
 

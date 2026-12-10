@@ -71,7 +71,7 @@ void main() {
         return api.getWlan5gTpc();
       },
       'getWpsConfig': () {
-        return api.getWpsConfig(subcmd: 0);
+        return api.getWpsConfig();
       },
       'getMacFilter(2.4G)': () {
         return api.getMacFilter(subcmd: '1');
@@ -182,7 +182,7 @@ void main() {
           );
         });
       }
-      final wps = await api.getWpsConfig(subcmd: 0);
+      final wps = await api.getWpsConfig();
       if (wps.isSuccess) {
         await check('setWpsConfig', () {
           return api.setWpsConfig(

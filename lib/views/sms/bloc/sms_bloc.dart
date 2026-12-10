@@ -233,7 +233,7 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     var total = 0;
     String? failure;
     while (true) {
-      final res = await _smsApi.getPhoneBook(pageNum: page, perPage: 10);
+      final res = await _smsApi.getPhoneBook(pageNum: page);
       if (res.isFailure || res.data == null) {
         if (page == 1) {
           failure = res.error?.displayMessage() ?? 'Error';

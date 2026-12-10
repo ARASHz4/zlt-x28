@@ -245,7 +245,7 @@ class WifiApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<WpsConfig?>> getWpsConfig({int subcmd = 0}) async {
+  Future<HttpResponse<WpsConfig?>> getWpsConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -253,7 +253,7 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wpsConfig.value,
           method: 'GET',
-          extra: <String, dynamic>{'subcmd': subcmd},
+          extra: <String, dynamic>{'subcmd': 0},
         ),
       ),
     );

@@ -177,12 +177,7 @@ class SmsApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<PhoneBook?>> getPhoneBook({
-    int subcmd = 0,
-    int perPage = 10,
-    int pageNum = 1,
-    String? group,
-  }) async {
+  Future<HttpResponse<PhoneBook?>> getPhoneBook({int pageNum = 1}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -191,10 +186,9 @@ class SmsApi extends ApiBase {
           cmd: Cmd.phoneBook.value,
           method: 'GET',
           extra: <String, dynamic>{
-            'subcmd': subcmd,
-            'per_page': perPage,
+            'subcmd': 0,
+            'per_page': 10,
             'page_num': pageNum,
-            'group': ?group,
           },
         ),
       ),

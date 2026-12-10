@@ -39,7 +39,7 @@ class SystemApi extends ApiBase {
 
   final SystemParseJson parse = SystemParseJson();
 
-  Future<HttpError?> rebootDevice({int rebootType = 1}) async {
+  Future<HttpError?> rebootDevice() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -47,7 +47,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.rebootDevice.value,
           method: 'POST',
-          extra: <String, dynamic>{'rebootType': rebootType},
+          extra: <String, dynamic>{'rebootType': 1},
         ),
       ),
     );
@@ -991,7 +991,6 @@ class SystemApi extends ApiBase {
 
   Future<HttpResponse<CommandResult?>> getFileData({
     required String url,
-    int subcmd = 0,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -1000,7 +999,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.fileData.value,
           method: 'GET',
-          extra: <String, dynamic>{'url': url, 'subcmd': subcmd},
+          extra: <String, dynamic>{'url': url, 'subcmd': 168},
         ),
       ),
     );

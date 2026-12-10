@@ -65,7 +65,7 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     final advance24 = await _wifiApi.getWirelessAdvance();
     final advance5g = await _wifiApi.getWireless5gAdvance();
     final tpc = await _wifiApi.getWlan5gTpc();
-    final wps = await _wifiApi.getWpsConfig(subcmd: 0);
+    final wps = await _wifiApi.getWpsConfig();
     final mac24 = await _wifiApi.getMacFilter(subcmd: '1');
     final mac5 = await _wifiApi.getMacFilter(subcmd: '0');
 

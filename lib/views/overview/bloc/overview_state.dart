@@ -14,8 +14,8 @@ class OverviewState extends Equatable {
 
   const OverviewState.initial()
     : loading = true,
-      sysStatus = const <String, dynamic>{},
-      deviceInfo = const <String, dynamic>{},
+      sysStatus = const SysStatus(),
+      deviceInfo = const DeviceInfo(),
       wanInfo = const <String, dynamic>{},
       wifi24 = const <String, dynamic>{},
       wifi5 = const <String, dynamic>{},
@@ -23,8 +23,8 @@ class OverviewState extends Equatable {
       lastUpdated = null;
 
   final bool loading;
-  final Map<String, dynamic> sysStatus;
-  final Map<String, dynamic> deviceInfo;
+  final SysStatus sysStatus;
+  final DeviceInfo deviceInfo;
   final Map<String, dynamic> wanInfo;
   final Map<String, dynamic> wifi24;
   final Map<String, dynamic> wifi5;
@@ -33,8 +33,8 @@ class OverviewState extends Equatable {
 
   OverviewState copyWith({
     bool? loading,
-    Map<String, dynamic>? sysStatus,
-    Map<String, dynamic>? deviceInfo,
+    SysStatus? sysStatus,
+    DeviceInfo? deviceInfo,
     Map<String, dynamic>? wanInfo,
     Map<String, dynamic>? wifi24,
     Map<String, dynamic>? wifi5,

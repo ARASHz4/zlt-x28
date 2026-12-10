@@ -1,7 +1,7 @@
 import 'package:zlt_x28/parse_json/parse_json.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/session_guard.dart';
-import 'package:zlt_x28/http/models/http_error.dart';
+import 'package:zlt_x28/http/models/http_response.dart';
 
 class ApiBase {
   ApiBase(this.client);
@@ -123,5 +123,45 @@ class ApiBase {
         'message': message.isNotEmpty ? message : 'Command failed',
       },
     );
+  }
+
+  /// Shared post-response handling for read APIs returning a typed model:
+  /// decodes the payload, surfaces router/HTTP failures, verifies the
+  /// parsed envelope [success] flag (carrying its message into the
+  /// [HttpError] on failure), then parses the payload model.
+  HttpResponse<T?> modelResponse<T>(
+    int? statusCode,
+    dynamic data,
+    int cmd,
+    T? Function(Map<String, dynamic> json) parseModel, {
+    bool notifySessionExpired = true,
+  }) {
+    final json = decodeMap(data);
+    if (json == null) {
+      return HttpFailure(httpErrorFromResponse(statusCode, data));
+    }
+    final failure = routerFailure(
+      statusCode ?? 200,
+      json,
+      cmd,
+      notifySessionExpired: notifySessionExpired,
+    );
+    if (failure != null) {
+      return HttpFailure(failure);
+    }
+    final envelope = parse.commandResult(json);
+    if (envelope?.success == false) {
+      final message = (envelope?.message ?? '').trim();
+      return HttpFailure(
+        HttpError.fromJson(
+          statusCode != null && statusCode != 200 ? statusCode : 400,
+          <String, dynamic>{
+            ...json,
+            'message': message.isNotEmpty ? message : 'Command failed',
+          },
+        ),
+      );
+    }
+    return HttpSuccess(parseModel(json));
   }
 }

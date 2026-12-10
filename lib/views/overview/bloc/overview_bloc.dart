@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/device_api.dart';
 import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/http/wifi_api.dart';
+import 'package:zlt_x28/models/sys_status.dart';
+import 'package:zlt_x28/models/device_info.dart';
 
 part 'overview_event.dart';
 part 'overview_state.dart';
@@ -51,8 +53,8 @@ class OverviewBloc extends Bloc<OverviewEvent, OverviewState> {
         loading: false,
         errorMessage: firstError,
         clearError: firstError == null,
-        sysStatus: sysRes.data?.toJson() ?? const <String, dynamic>{},
-        deviceInfo: devRes.data?.toJson() ?? const <String, dynamic>{},
+        sysStatus: sysRes.data ?? const SysStatus(),
+        deviceInfo: devRes.data ?? const DeviceInfo(),
         wanInfo: _normalizeWan(
           wanRes.data?.toJson() ?? const <String, dynamic>{},
         ),

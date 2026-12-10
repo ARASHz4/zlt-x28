@@ -4,6 +4,9 @@ import 'package:zlt_x28/http/device_api.dart';
 import 'package:zlt_x28/http/models/http_error.dart';
 import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/http/system_api.dart';
+import 'package:zlt_x28/models/sys_info.dart';
+import 'package:zlt_x28/models/device_info.dart';
+import 'package:zlt_x28/models/device_version_info.dart';
 
 part 'system_event.dart';
 part 'system_state.dart';
@@ -157,9 +160,9 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
         loading: false,
         errorMessage: err,
         clearError: err == null,
-        sysInfo: sys.data?.toJson() ?? const <String, dynamic>{},
-        deviceInfo: dev.data?.toJson() ?? const <String, dynamic>{},
-        versionInfo: ver.data?.toJson() ?? const <String, dynamic>{},
+        sysInfo: sys.data ?? const SysInfo(),
+        deviceInfo: dev.data ?? const DeviceInfo(),
+        versionInfo: ver.data ?? const DeviceVersionInfo(),
         dataSwitch: data.data?.toJson() ?? const <String, dynamic>{},
         roaming: roam.data?.toJson() ?? const <String, dynamic>{},
         apn: apn.data?.toJson() ?? const <String, dynamic>{},

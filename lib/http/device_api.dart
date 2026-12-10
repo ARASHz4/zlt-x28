@@ -1,6 +1,9 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/command_result.dart';
+import 'package:zlt_x28/models/device_version_info.dart';
+import 'package:zlt_x28/models/sys_info.dart';
+import 'package:zlt_x28/models/device_info.dart';
+import 'package:zlt_x28/models/sys_status.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
@@ -9,7 +12,7 @@ import 'package:zlt_x28/http/cmd.dart';
 class DeviceApi extends ApiBase {
   DeviceApi(super.client);
 
-  Future<HttpResponse<CommandResult?>> getSysStatus() async {
+  Future<HttpResponse<SysStatus?>> getSysStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -17,24 +20,15 @@ class DeviceApi extends ApiBase {
         client.commandData(cmd: Cmd.sysStatus.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.sysStatus.value,
+      parse.sysStatusResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getSysInfo() async {
+  Future<HttpResponse<SysInfo?>> getSysInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -42,24 +36,15 @@ class DeviceApi extends ApiBase {
         client.commandData(cmd: Cmd.sysInfo.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.sysInfo.value,
+      parse.sysInfoResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getDeviceInfo() async {
+  Future<HttpResponse<DeviceInfo?>> getDeviceInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -67,24 +52,15 @@ class DeviceApi extends ApiBase {
         client.commandData(cmd: Cmd.deviceInfo.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.deviceInfo.value,
+      parse.deviceInfoResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getDeviceVersionInfo() async {
+  Future<HttpResponse<DeviceVersionInfo?>> getDeviceVersionInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -92,20 +68,11 @@ class DeviceApi extends ApiBase {
         client.commandData(cmd: Cmd.deviceVersionInfo.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.deviceVersionInfo.value,
+      parse.deviceVersionInfoResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 }

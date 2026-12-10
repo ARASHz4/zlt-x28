@@ -48,7 +48,7 @@ class SystemDeviceScreen extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.systemInfo,
-                      data: state.sysInfo,
+                      data: state.sysInfo.toJson(),
                     );
                   },
                   icon: const Icon(Icons.code),
@@ -57,19 +57,19 @@ class SystemDeviceScreen extends StatelessWidget {
                   children: [
                     InfoRow(
                       label: 'Device Name',
-                      value: _txt(state.sysInfo['device_name']),
+                      value: _txt(state.sysInfo.deviceName),
                     ),
                     InfoRow(
                       label: 'Model',
-                      value: _txt(state.sysInfo['model_name']),
+                      value: _txt(state.sysInfo.modelName),
                     ),
                     InfoRow(
                       label: 'Language',
-                      value: _txt(state.sysInfo['Language']),
+                      value: _txt(state.sysInfo.language),
                     ),
                     InfoRow(
                       label: 'Uptime',
-                      value: _txt(state.sysInfo['realtime_time']),
+                      value: _txt(state.sysInfo.realtimeTime),
                     ),
                   ],
                 ),
@@ -81,7 +81,7 @@ class SystemDeviceScreen extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.device,
-                      data: state.deviceInfo,
+                      data: state.deviceInfo.toJson(),
                     );
                   },
                   icon: const Icon(Icons.code),
@@ -90,19 +90,19 @@ class SystemDeviceScreen extends StatelessWidget {
                   children: [
                     InfoRow(
                       label: 'IMEI',
-                      value: _txt(state.deviceInfo['module_imei']),
+                      value: _txt(state.deviceInfo.moduleImei),
                     ),
                     InfoRow(
                       label: 'FW Version',
-                      value: _txt(state.deviceInfo['real_fwversion']),
+                      value: _txt(state.deviceInfo.realFwversion),
                     ),
                     InfoRow(
                       label: 'HW Version',
-                      value: _txt(state.deviceInfo['module_hwversion']),
+                      value: _txt(state.deviceInfo.moduleHwversion),
                     ),
                     InfoRow(
                       label: 'MAC',
-                      value: _txt(state.deviceInfo['mac_address']),
+                      value: _txt(state.deviceInfo.macAddress),
                     ),
                   ],
                 ),
@@ -114,7 +114,7 @@ class SystemDeviceScreen extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.deviceVersion,
-                      data: state.versionInfo,
+                      data: state.versionInfo.toJson(),
                     );
                   },
                   icon: const Icon(Icons.code),
@@ -123,15 +123,15 @@ class SystemDeviceScreen extends StatelessWidget {
                   children: [
                     InfoRow(
                       label: 'Web Version',
-                      value: _txt(state.versionInfo['WEBUI_VERSION']),
+                      value: _txt(state.versionInfo.webuiVersion),
                     ),
                     InfoRow(
                       label: 'UI Version',
-                      value: _txt(state.versionInfo['UI_VERSION']),
+                      value: _txt(state.versionInfo.uiVersion),
                     ),
                     InfoRow(
                       label: 'Software',
-                      value: _txt(state.versionInfo['SOFTWARE_VERSION']),
+                      value: _txt(state.versionInfo.softwareVersion),
                     ),
                   ],
                 ),

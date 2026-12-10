@@ -47,9 +47,9 @@ class SystemState extends Equatable {
   const SystemState.initial()
     : loading = true,
       actionLoading = false,
-      sysInfo = const <String, dynamic>{},
-      deviceInfo = const <String, dynamic>{},
-      versionInfo = const <String, dynamic>{},
+      sysInfo = const SysInfo(),
+      deviceInfo = const DeviceInfo(),
+      versionInfo = const DeviceVersionInfo(),
       dataSwitch = const <String, dynamic>{},
       roaming = const <String, dynamic>{},
       apn = const <String, dynamic>{},
@@ -88,9 +88,9 @@ class SystemState extends Equatable {
 
   final bool loading;
   final bool actionLoading;
-  final Map<String, dynamic> sysInfo;
-  final Map<String, dynamic> deviceInfo;
-  final Map<String, dynamic> versionInfo;
+  final SysInfo sysInfo;
+  final DeviceInfo deviceInfo;
+  final DeviceVersionInfo versionInfo;
   final Map<String, dynamic> dataSwitch;
   final Map<String, dynamic> roaming;
   final Map<String, dynamic> apn;
@@ -130,9 +130,9 @@ class SystemState extends Equatable {
   SystemState copyWith({
     bool? loading,
     bool? actionLoading,
-    Map<String, dynamic>? sysInfo,
-    Map<String, dynamic>? deviceInfo,
-    Map<String, dynamic>? versionInfo,
+    SysInfo? sysInfo,
+    DeviceInfo? deviceInfo,
+    DeviceVersionInfo? versionInfo,
     Map<String, dynamic>? dataSwitch,
     Map<String, dynamic>? roaming,
     Map<String, dynamic>? apn,

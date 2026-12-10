@@ -161,34 +161,34 @@ class _OverviewView extends StatelessWidget {
                     children: [
                       MetricTile(
                         label: t.signal,
-                        value: _txt(state.sysStatus['signal_lvl']),
+                        value: _txt(state.sysStatus.signalLvl),
                         icon: Icons.signal_cellular_alt,
                       ),
                       MetricTile(
                         label: t.networkType,
-                        value: _txt(state.sysStatus['network_type_str']),
+                        value: _txt(state.sysStatus.networkTypeStr),
                         icon: Icons.cell_tower,
                       ),
                       MetricTile(
                         label: t.uptime,
-                        value: _formatUptime(state.sysStatus['uptime']),
+                        value: _formatUptime(state.sysStatus.uptime),
                         icon: Icons.timer_outlined,
                       ),
                       MetricTile(
                         label: t.temperature,
                         value: _formatTemperature(
-                          state.deviceInfo['device_temperature'],
+                          state.deviceInfo.deviceTemperature,
                         ),
                         icon: Icons.thermostat_outlined,
                         color: _temperatureColor(
-                          state.deviceInfo['device_temperature'],
+                          state.deviceInfo.deviceTemperature,
                         ),
                       ),
                       MetricTile(
                         label: t.connection,
-                        value: _txt(state.sysStatus['network_status']) == '1'
+                        value: _txt(state.sysStatus.networkStatus) == '1'
                             ? t.connected
-                            : _txt(state.sysStatus['network_status']),
+                            : _txt(state.sysStatus.networkStatus),
                         icon: Icons.wifi_tethering,
                       ),
                     ],
@@ -205,7 +205,7 @@ class _OverviewView extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.deviceInfo,
-                      data: state.deviceInfo,
+                      data: state.deviceInfo.toJson(),
                     );
                   },
                 ),
@@ -213,25 +213,25 @@ class _OverviewView extends StatelessWidget {
                   children: [
                     InfoRow(
                       label: 'Model',
-                      value: _txt(state.deviceInfo['idu_dev_type']).isNotEmpty
-                          ? _txt(state.deviceInfo['idu_dev_type'])
-                          : _txt(state.sysStatus['idu_dev_type']),
+                      value: _txt(state.deviceInfo.iduDevType).isNotEmpty
+                          ? _txt(state.deviceInfo.iduDevType)
+                          : _txt(state.sysStatus.iduDevType),
                     ),
                     InfoRow(
                       label: 'IMEI',
-                      value: _txt(state.deviceInfo['module_imei']),
+                      value: _txt(state.deviceInfo.moduleImei),
                     ),
                     InfoRow(
                       label: 'Firmware',
-                      value: _txt(state.deviceInfo['real_fwversion']),
+                      value: _txt(state.deviceInfo.realFwversion),
                     ),
                     InfoRow(
                       label: 'SIM',
-                      value: _txt(state.sysStatus['sim_status']),
+                      value: _txt(state.sysStatus.simStatus),
                     ),
                     InfoRow(
                       label: t.operator,
-                      value: _txt(state.sysStatus['network_operator']),
+                      value: _txt(state.sysStatus.networkOperator),
                     ),
                   ],
                 ),
@@ -265,11 +265,11 @@ class _OverviewView extends StatelessWidget {
                     ),
                     InfoRow(
                       label: t.roaming,
-                      value: _txt(state.sysStatus['roam_status']),
+                      value: _txt(state.sysStatus.roamStatus),
                     ),
                     InfoRow(
                       label: t.dataSwitch,
-                      value: _txt(state.sysStatus['data_switch']),
+                      value: _txt(state.sysStatus.dataSwitch),
                     ),
                   ],
                 ),

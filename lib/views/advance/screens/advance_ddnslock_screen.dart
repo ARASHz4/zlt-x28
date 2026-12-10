@@ -516,7 +516,6 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
     final controllers =
         _controllers[spec.id] ?? <String, TextEditingController>{};
     return SectionCard(
-      initiallyExpanded: false,
       key: sectionKey,
       title: _sectionTitle(t, spec.id),
       subtitle: t.currentSettings,
@@ -742,7 +741,6 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                 },
               ),
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('pciLock'),
                 title: t.pciLockSettings,
                 subtitle: t.currentSettings,
@@ -867,7 +865,6 @@ class _AdvanceDdnsLockScreenState extends State<AdvanceDdnsLockScreen> {
                 ),
               ),
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('antenna'),
                 title: t.antennaStatusTitle,
                 child: Column(

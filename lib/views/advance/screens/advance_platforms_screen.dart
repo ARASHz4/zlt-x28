@@ -503,7 +503,6 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
     final controllers =
         _controllers[spec.id] ?? <String, TextEditingController>{};
     return SectionCard(
-      initiallyExpanded: false,
       key: sectionKey,
       title: _sectionTitle(t, spec.id),
       subtitle: t.currentSettings,
@@ -682,7 +681,6 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('oneNet'),
                 title: t.onenetSettings,
                 subtitle: t.currentSettings,
@@ -701,7 +699,6 @@ class _AdvancePlatformsScreenState extends State<AdvancePlatformsScreen> {
                 ),
               ),
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('dmPlatform'),
                 title: t.dmPlatformSettings,
                 subtitle: t.currentSettings,

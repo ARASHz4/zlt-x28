@@ -515,7 +515,6 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
     final controllers =
         _controllers[spec.id] ?? <String, TextEditingController>{};
     return SectionCard(
-      initiallyExpanded: false,
       key: sectionKey,
       title: _sectionTitle(t, spec.id),
       subtitle: t.currentSettings,
@@ -783,7 +782,6 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                 },
               ),
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('l2tpv3'),
                 title: t.l2tpv3Settings,
                 subtitle: t.currentSettings,
@@ -878,7 +876,6 @@ class _AdvanceVpnScreenState extends State<AdvanceVpnScreen> {
                 },
               ),
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('ipsecStatus'),
                 title: t.ipsecStatusTitle,
                 child: state.ipsecStatus.isEmpty

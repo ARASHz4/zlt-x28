@@ -1,43 +1,22 @@
 import 'package:flutter/material.dart';
 
-class SectionCard extends StatefulWidget {
+class SectionCard extends StatelessWidget {
   const SectionCard({
     super.key,
     required this.title,
     required this.child,
     this.subtitle,
     this.trailing,
-    this.initiallyExpanded = true,
-    this.expandable = true,
   });
 
   final String title;
   final String? subtitle;
   final Widget child;
   final Widget? trailing;
-  final bool initiallyExpanded;
-  final bool expandable;
-
-  @override
-  State<SectionCard> createState() {
-    return _SectionCardState();
-  }
-}
-
-class _SectionCardState extends State<SectionCard> {
-  late bool _expanded;
-
-  @override
-  void initState() {
-    super.initState();
-    _expanded = widget.initiallyExpanded;
-  }
 
   @override
   Widget build(BuildContext context) {
-    final subtitleText = widget.subtitle?.trim();
-    final trailingWidget = widget.trailing;
-    final showChevron = widget.expandable;
+    final subtitleText = subtitle?.trim();
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
@@ -54,7 +33,7 @@ class _SectionCardState extends State<SectionCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.title,
+                        title,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
@@ -69,41 +48,11 @@ class _SectionCardState extends State<SectionCard> {
                     ],
                   ),
                 ),
-                ?trailingWidget,
-                if (showChevron)
-                  IconButton(
-                    tooltip: widget.title,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () {
-                      setState(() {
-                        _expanded = !_expanded;
-                      });
-                    },
-                    icon: AnimatedRotation(
-                      turns: _expanded ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 200),
-                      child: const Icon(Icons.keyboard_arrow_down),
-                    ),
-                  ),
+                ?trailing,
               ],
             ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeInOut,
-              alignment: Alignment.topCenter,
-              child: _expanded || !widget.expandable
-                  ? KeyedSubtree(
-                      key: const ValueKey<bool>(true),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [const SizedBox(height: 12), widget.child],
-                      ),
-                    )
-                  : const KeyedSubtree(
-                      key: ValueKey<bool>(false),
-                      child: SizedBox(width: double.infinity),
-                    ),
-            ),
+            const SizedBox(height: 12),
+            child,
           ],
         ),
       ),

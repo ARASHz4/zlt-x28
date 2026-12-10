@@ -508,7 +508,6 @@ class _AdvanceGeneralScreenState extends State<AdvanceGeneralScreen> {
     final controllers =
         _controllers[spec.id] ?? <String, TextEditingController>{};
     return SectionCard(
-      initiallyExpanded: false,
       key: sectionKey,
       title: _sectionTitle(t, spec.id),
       subtitle: t.currentSettings,
@@ -712,7 +711,6 @@ class _AdvanceGeneralScreenState extends State<AdvanceGeneralScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('display'),
                 title: t.displaySolution,
                 subtitle: t.currentSettings,
@@ -759,7 +757,6 @@ class _AdvanceGeneralScreenState extends State<AdvanceGeneralScreen> {
                 },
               ),
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('rsrp'),
                 title: t.rsrpThreshold,
                 subtitle: t.currentSettings,
@@ -799,7 +796,6 @@ class _AdvanceGeneralScreenState extends State<AdvanceGeneralScreen> {
                 },
               ),
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('sleep'),
                 title: t.sleepSettings,
                 subtitle: t.currentSettings,

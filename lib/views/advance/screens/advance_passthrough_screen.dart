@@ -240,7 +240,6 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('ipPassthrough'),
                 title: t.ipPassthroughSettings,
                 subtitle: t.currentSettings,
@@ -314,7 +313,6 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                 ),
               ),
               SectionCard(
-                initiallyExpanded: false,
                 key: _keyFor('multiIpPassthrough'),
                 title: t.multiIpPassthroughSettings,
                 subtitle: t.currentSettings,

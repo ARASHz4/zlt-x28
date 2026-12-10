@@ -512,7 +512,6 @@ class _AdvanceVoiceScreenState extends State<AdvanceVoiceScreen> {
     final controllers =
         _controllers[spec.id] ?? <String, TextEditingController>{};
     return SectionCard(
-      initiallyExpanded: false,
       key: sectionKey,
       title: _sectionTitle(t, spec.id),
       subtitle: t.currentSettings,

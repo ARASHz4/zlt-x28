@@ -20,13 +20,6 @@ Map<String, dynamic> withoutMeta(Map<String, dynamic> raw) {
   return result;
 }
 
-List<dynamic> _datasOf(Map<String, dynamic> raw) {
-  final datas = raw['datas'];
-  if (datas is List) {
-    return datas;
-  }
-  return <dynamic>[];
-}
 
 void main() {
   const envSessionId = String.fromEnvironment('ZLT_SESSION_ID');

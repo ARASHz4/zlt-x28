@@ -144,11 +144,21 @@ class AuthApi extends ApiBase {
         result?.loginFail != '1' &&
         result?.loginFail2 != '1';
     if (!loggedIn) {
-      final message = envelope?.message ?? '';
+      final parts = <String>[];
+      final baseMessage = (envelope?.message ?? '').trim();
+      parts.add(baseMessage.isNotEmpty ? baseMessage : 'Login failed');
+      final loginFail = result?.loginFail ?? '';
+      if (loginFail.isNotEmpty) {
+        parts.add('loginFail: $loginFail');
+      }
+      final loginFail2 = result?.loginFail2 ?? '';
+      if (loginFail2.isNotEmpty) {
+        parts.add('loginFail2: $loginFail2');
+      }
       return HttpFailure(
         httpErrorFromResponse(response.statusCode ?? 200, <String, dynamic>{
           ...json,
-          'message': message.isNotEmpty ? message : 'Login failed',
+          'message': parts.join(' - '),
         }),
       );
     }

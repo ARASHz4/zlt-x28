@@ -71,19 +71,6 @@ class _WifiWirelessScreenState extends State<WifiWirelessScreen> {
     return t.off;
   }
 
-  Map<String, dynamic> _withoutMeta(Map<String, dynamic> data) {
-    final result = <String, dynamic>{};
-    for (final entry in data.entries) {
-      if (entry.key == 'success' ||
-          entry.key == 'cmd' ||
-          entry.key == 'message') {
-        continue;
-      }
-      result[entry.key] = entry.value;
-    }
-    return result;
-  }
-
   String _b64Decode(String value) {
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
@@ -371,33 +358,28 @@ class _WifiWirelessScreenState extends State<WifiWirelessScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(
-                                state.wireless.toJson(),
-                              );
-                              data['wifiMasterSwitch'] = _masterEnabled
-                                  ? '1'
-                                  : '0';
-                              data['wifiSames'] = _sameSsid ? '1' : '0';
-                              data['wifiwmm'] = _wmmEnabled ? '1' : '0';
-                              data['authenticationType'] = _authType;
-                              data['cipherSuite'] = _cipherSuite;
-                              data['key'] = _key24Controller.text.trim();
-                              data['wifi24Channel'] = _channel24Controller.text
-                                  .trim();
-                              data['ssid'] = _b64Encode(
-                                _ssid24Controller.text.trim(),
-                              );
-                              if (_sameSsid) {
-                                data['ssid5G'] = _b64Encode(
-                                  _ssid24Controller.text.trim(),
-                                );
-                              } else {
-                                data['ssid5G'] = _b64Encode(
-                                  _ssid5Controller.text.trim(),
-                                );
-                              }
+                              final ssid5gText = _sameSsid
+                                  ? _ssid24Controller.text.trim()
+                                  : _ssid5Controller.text.trim();
                               context.read<WifiBloc>().add(
-                                WifiSettingsApplied(data),
+                                WifiSettingsApplied(
+                                  state.wireless.copyWith(
+                                    wifiMasterSwitch: _masterEnabled
+                                        ? '1'
+                                        : '0',
+                                    wifiSames: _sameSsid ? '1' : '0',
+                                    wifiwmm: _wmmEnabled ? '1' : '0',
+                                    authenticationType: _authType,
+                                    cipherSuite: _cipherSuite,
+                                    key: _key24Controller.text.trim(),
+                                    wifi24Channel: _channel24Controller.text
+                                        .trim(),
+                                    ssid: _b64Encode(
+                                      _ssid24Controller.text.trim(),
+                                    ),
+                                    ssid5G: _b64Encode(ssid5gText),
+                                  ),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

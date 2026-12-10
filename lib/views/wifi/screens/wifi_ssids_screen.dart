@@ -6,6 +6,8 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/wireless_config.dart';
+import 'package:zlt_x28/models/wireless_5g_config.dart';
 
 class WifiSsidsScreen extends StatefulWidget {
   const WifiSsidsScreen({super.key});
@@ -71,19 +73,6 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
     }
     final text = _rawStr(value).toLowerCase();
     return text == '1' || text == 'true' || text == 'on' || text == 'yes';
-  }
-
-  Map<String, dynamic> _withoutMeta(Map<String, dynamic> data) {
-    final result = <String, dynamic>{};
-    for (final entry in data.entries) {
-      if (entry.key == 'success' ||
-          entry.key == 'cmd' ||
-          entry.key == 'message') {
-        continue;
-      }
-      result[entry.key] = entry.value;
-    }
-    return result;
   }
 
   String _b64Decode(String value) {
@@ -246,34 +235,38 @@ class _WifiSsidsScreenState extends State<WifiSsidsScreen> {
   }
 
   void _applySlot24(BuildContext context, WifiState state, int index) {
-    final raw = index < state.wifi24Slots.length
-        ? state.wifi24Slots[index].toJson()
-        : const <String, dynamic>{};
-    final data = _withoutMeta(raw);
-    data['subcmd'] = index + 1;
-    data['wifiOpen'] = _slotOpen24[index] ? '1' : '0';
-    data['broadcast'] = _slotBroadcast24[index] ? '1' : '0';
-    data['ssid'] = _b64Encode(_slotSsid24[index].text.trim());
-    data['key'] = _slotKey24[index].text.trim();
-    data['authenticationType'] = _slotAuth24[index];
+    final base = index < state.wifi24Slots.length
+        ? state.wifi24Slots[index]
+        : const WirelessConfig();
     context.read<WifiBloc>().add(
-      Wireless24SlotApplied(subcmd: index + 1, data: data),
+      Wireless24SlotApplied(
+        subcmd: index + 1,
+        data: base.copyWith(
+          wifiOpen: _slotOpen24[index] ? '1' : '0',
+          broadcast: _slotBroadcast24[index] ? '1' : '0',
+          ssid: _b64Encode(_slotSsid24[index].text.trim()),
+          key: _slotKey24[index].text.trim(),
+          authenticationType: _slotAuth24[index],
+        ),
+      ),
     );
   }
 
   void _applySlot5g(BuildContext context, WifiState state, int index) {
-    final raw = index < state.wifi5gSlots.length
-        ? state.wifi5gSlots[index].toJson()
-        : const <String, dynamic>{};
-    final data = _withoutMeta(raw);
-    data['subcmd'] = index + 1;
-    data['wifiOpen'] = _slotOpen5g[index] ? '1' : '0';
-    data['broadcast'] = _slotBroadcast5g[index] ? '1' : '0';
-    data['ssid'] = _b64Encode(_slotSsid5g[index].text.trim());
-    data['key'] = _slotKey5g[index].text.trim();
-    data['authenticationType'] = _slotAuth5g[index];
+    final base = index < state.wifi5gSlots.length
+        ? state.wifi5gSlots[index]
+        : const Wireless5gConfig();
     context.read<WifiBloc>().add(
-      Wireless5gSlotApplied(subcmd: index + 1, data: data),
+      Wireless5gSlotApplied(
+        subcmd: index + 1,
+        data: base.copyWith(
+          wifiOpen: _slotOpen5g[index] ? '1' : '0',
+          broadcast: _slotBroadcast5g[index] ? '1' : '0',
+          ssid: _b64Encode(_slotSsid5g[index].text.trim()),
+          key: _slotKey5g[index].text.trim(),
+          authenticationType: _slotAuth5g[index],
+        ),
+      ),
     );
   }
 

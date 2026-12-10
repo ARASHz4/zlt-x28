@@ -49,19 +49,6 @@ class _WifiWireless5gScreenState extends State<WifiWireless5gScreen> {
     return text == '1' || text == 'true' || text == 'on' || text == 'yes';
   }
 
-  Map<String, dynamic> _withoutMeta(Map<String, dynamic> data) {
-    final result = <String, dynamic>{};
-    for (final entry in data.entries) {
-      if (entry.key == 'success' ||
-          entry.key == 'cmd' ||
-          entry.key == 'message') {
-        continue;
-      }
-      result[entry.key] = entry.value;
-    }
-    return result;
-  }
-
   String _b64Decode(String value) {
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
@@ -258,21 +245,20 @@ class _WifiWireless5gScreenState extends State<WifiWireless5gScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(
-                                state.wifi5gMain.toJson(),
-                              );
-                              data['subcmd'] = 0;
-                              data['wifiOpen'] = _wifi5gOpen ? '1' : '0';
-                              data['broadcast'] = _broadcast5g ? '1' : '0';
-                              data['ssid'] = _b64Encode(
-                                _ssid5gController.text.trim(),
-                              );
-                              data['key'] = _key5gController.text.trim();
-                              data['authenticationType'] = _auth5g;
-                              data['wifi5Channel'] = _channel5gController.text
-                                  .trim();
                               context.read<WifiBloc>().add(
-                                Wireless5gMainApplied(data),
+                                Wireless5gMainApplied(
+                                  state.wifi5gMain.copyWith(
+                                    wifiOpen: _wifi5gOpen ? '1' : '0',
+                                    broadcast: _broadcast5g ? '1' : '0',
+                                    ssid: _b64Encode(
+                                      _ssid5gController.text.trim(),
+                                    ),
+                                    key: _key5gController.text.trim(),
+                                    authenticationType: _auth5g,
+                                    wifi5Channel: _channel5gController.text
+                                        .trim(),
+                                  ),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

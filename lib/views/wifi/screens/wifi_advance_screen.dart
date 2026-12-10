@@ -4,6 +4,8 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/wifi/bloc/wifi_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/wireless_advance.dart';
+import 'package:zlt_x28/models/wireless_5g_advance.dart';
 
 const List<String> _advanceTextFields = <String>[
   'countryCode',
@@ -206,10 +208,14 @@ class _WifiAdvanceScreenState extends State<WifiAdvanceScreen> {
       data[entry.key] = entry.value ? '1' : '0';
     }
     if (is5g) {
-      context.read<WifiBloc>().add(Advance5gApplied(data));
+      context.read<WifiBloc>().add(
+        Advance5gApplied(Wireless5gAdvance.fromJson(data)),
+      );
       context.read<WifiBloc>().add(TpcApplied(_tpcOn));
     } else {
-      context.read<WifiBloc>().add(Advance24Applied(data));
+      context.read<WifiBloc>().add(
+        Advance24Applied(WirelessAdvance.fromJson(data)),
+      );
     }
   }
 

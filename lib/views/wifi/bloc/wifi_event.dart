@@ -20,7 +20,7 @@ class WifiRefreshed extends WifiEvent {
 class WifiSettingsApplied extends WifiEvent {
   const WifiSettingsApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final WirelessConfig data;
 
   @override
   List<Object?> get props {
@@ -31,7 +31,7 @@ class WifiSettingsApplied extends WifiEvent {
 class Wireless5gMainApplied extends WifiEvent {
   const Wireless5gMainApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Wireless5gConfig data;
 
   @override
   List<Object?> get props {
@@ -43,7 +43,7 @@ class Wireless24SlotApplied extends WifiEvent {
   const Wireless24SlotApplied({required this.subcmd, required this.data});
 
   final int subcmd;
-  final Map<String, dynamic> data;
+  final WirelessConfig data;
 
   @override
   List<Object?> get props {
@@ -55,7 +55,7 @@ class Wireless5gSlotApplied extends WifiEvent {
   const Wireless5gSlotApplied({required this.subcmd, required this.data});
 
   final int subcmd;
-  final Map<String, dynamic> data;
+  final Wireless5gConfig data;
 
   @override
   List<Object?> get props {
@@ -66,7 +66,7 @@ class Wireless5gSlotApplied extends WifiEvent {
 class Advance24Applied extends WifiEvent {
   const Advance24Applied(this.data);
 
-  final Map<String, dynamic> data;
+  final WirelessAdvance data;
 
   @override
   List<Object?> get props {
@@ -77,7 +77,7 @@ class Advance24Applied extends WifiEvent {
 class Advance5gApplied extends WifiEvent {
   const Advance5gApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Wireless5gAdvance data;
 
   @override
   List<Object?> get props {
@@ -127,13 +127,13 @@ class WpsPinCancelled extends WifiEvent {
 }
 
 class MacFilterApplied extends WifiEvent {
-  const MacFilterApplied({required this.subcmd, required this.datas});
+  const MacFilterApplied({required this.subcmd, required this.data});
 
   final String subcmd;
-  final Map<String, dynamic> datas;
+  final MacFilterConfig data;
 
   @override
   List<Object?> get props {
-    return <Object?>[subcmd, datas];
+    return <Object?>[subcmd, data];
   }
 }

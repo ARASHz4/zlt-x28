@@ -237,12 +237,10 @@ class _WifiMacFilterScreenState extends State<WifiMacFilterScreen> {
                     context.read<WifiBloc>().add(
                       MacFilterApplied(
                         subcmd: is24 ? '1' : '0',
-                        datas: <String, dynamic>{
-                          'macfilter': is24 ? _macMode24 : _macMode5g,
-                          'maclist': entries.map((entry) {
-                            return entry.toJson();
-                          }).toList(),
-                        },
+                        data: MacFilterConfig(
+                          macfilter: is24 ? _macMode24 : _macMode5g,
+                          maclist: entries,
+                        ),
                       ),
                     );
                   },

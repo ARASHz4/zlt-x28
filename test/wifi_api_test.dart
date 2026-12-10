@@ -123,92 +123,60 @@ void main() {
       final wireless = await api.getWirelessConfig();
       if (wireless.isSuccess) {
         await check('setWirelessConfig', () {
-          return api.setWirelessConfig(
-            data: withoutMeta(wireless.data!.toJson()),
-          );
+          return api.setWirelessConfig(data: wireless.data!);
         });
       }
       for (final subcmd in <int>[1, 2, 3]) {
         final slot = await api.getWirelessConfig(subcmd: subcmd);
         if (slot.isSuccess) {
           await check('setWirelessConfig(subcmd:$subcmd)', () {
-            final data = withoutMeta(slot.data!.toJson());
-            data['subcmd'] = subcmd;
-            return api.setWirelessConfig(data: data);
+            return api.setWirelessConfig(data: slot.data!, subcmd: subcmd);
           });
         }
       }
       final main5g = await api.getWireless5gConfig(subcmd: 0);
       if (main5g.isSuccess) {
         await check('setWireless5gConfig(subcmd:0)', () {
-          final data = withoutMeta(main5g.data!.toJson());
-          data['subcmd'] = 0;
-          return api.setWireless5gConfig(data: data);
+          return api.setWireless5gConfig(data: main5g.data!, subcmd: 0);
         });
       }
       for (final subcmd in <int>[1, 2, 3]) {
         final slot = await api.getWireless5gConfig(subcmd: subcmd);
         if (slot.isSuccess) {
           await check('setWireless5gConfig(subcmd:$subcmd)', () {
-            final data = withoutMeta(slot.data!.toJson());
-            data['subcmd'] = subcmd;
-            return api.setWireless5gConfig(data: data);
+            return api.setWireless5gConfig(data: slot.data!, subcmd: subcmd);
           });
         }
       }
       final advance24 = await api.getWirelessAdvance();
       if (advance24.isSuccess) {
         await check('setWirelessAdvance', () {
-          return api.setWirelessAdvance(
-            data: withoutMeta(advance24.data!.toJson()),
-          );
+          return api.setWirelessAdvance(data: advance24.data!);
         });
       }
       final advance5g = await api.getWireless5gAdvance();
       if (advance5g.isSuccess) {
         await check('setWireless5gAdvance', () {
-          return api.setWireless5gAdvance(
-            data: withoutMeta(advance5g.data!.toJson()),
-          );
+          return api.setWireless5gAdvance(data: advance5g.data!);
         });
       }
       final tpc = await api.getWlan5gTpc();
       if (tpc.isSuccess) {
         await check('setWlan5gTpc', () {
-          return api.setWlan5gTpc(
-            data: <String, dynamic>{
-              'tpcSwitch': tpc.data!.toJson()['tpcSwitch']?.toString() ?? '0',
-            },
-          );
+          return api.setWlan5gTpc(enabled: tpc.data?.tpcSwitch == '1');
         });
       }
       final wps = await api.getWpsConfig();
       if (wps.isSuccess) {
         await check('setWpsConfig', () {
-          return api.setWpsConfig(
-            data: <String, dynamic>{
-              'wlan2g_wps_switch':
-                  wps.data!.toJson()['wlan2g_wps_switch']?.toString() ?? '0',
-              'subcmd': 0,
-            },
-          );
+          return api.setWpsConfig(data: wps.data!);
         });
       }
       for (final subcmd in <String>['1', '0']) {
         final filter = await api.getMacFilter(subcmd: subcmd);
         if (filter.isSuccess) {
           await check('setMacFilter($subcmd)', () {
-            final raw = filter.data!.toJson();
-            final datas = raw['datas'];
-            return api.setMacFilter(
-              subcmd: subcmd,
-              datas: datas is Map<String, dynamic>
-                  ? datas
-                  : <String, dynamic>{
-                      'macfilter': 'close',
-                      'maclist': <dynamic>[],
-                    },
-            );
+            return api.setMacFilter(subcmd: subcmd, data: filter.data!);
           });
         }
       }

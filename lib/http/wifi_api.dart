@@ -73,7 +73,8 @@ class WifiApi extends ApiBase {
   }
 
   Future<HttpError?> setWirelessConfig({
-    required Map<String, dynamic> data,
+    required WirelessConfig data,
+    int? subcmd,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -82,7 +83,7 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wirelessConfig.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{...data.toJson(), 'subcmd': ?subcmd},
         ),
       ),
     );
@@ -116,7 +117,8 @@ class WifiApi extends ApiBase {
   }
 
   Future<HttpError?> setWireless5gConfig({
-    required Map<String, dynamic> data,
+    required Wireless5gConfig data,
+    int? subcmd,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -125,7 +127,7 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wireless5gConfig.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson(), 'subcmd': ?subcmd},
         ),
       ),
     );
@@ -152,9 +154,7 @@ class WifiApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setWirelessAdvance({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setWirelessAdvance({required WirelessAdvance data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -162,7 +162,7 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wirelessAdvance.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: data.toJson(),
         ),
       ),
     );
@@ -190,7 +190,7 @@ class WifiApi extends ApiBase {
   }
 
   Future<HttpError?> setWireless5gAdvance({
-    required Map<String, dynamic> data,
+    required Wireless5gAdvance data,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -199,7 +199,7 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wireless5gAdvance.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: data.toJson(),
         ),
       ),
     );
@@ -226,7 +226,7 @@ class WifiApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setWlan5gTpc({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setWlan5gTpc({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -234,7 +234,7 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wlan5gTpc.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{'tpcSwitch': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -265,7 +265,7 @@ class WifiApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setWpsConfig({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setWpsConfig({required WpsConfig data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -273,7 +273,7 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wpsConfig.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson(), 'subcmd': 0},
         ),
       ),
     );
@@ -284,7 +284,7 @@ class WifiApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setWpsPin({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setWpsPin({String? pin, required int subcmd}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -292,7 +292,7 @@ class WifiApi extends ApiBase {
         client.commandData(
           cmd: Cmd.wpsPin.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{'subcmd': subcmd, 'wpsPin': ?pin},
         ),
       ),
     );
@@ -348,7 +348,7 @@ class WifiApi extends ApiBase {
 
   Future<HttpError?> setMacFilter({
     required String subcmd,
-    required Map<String, dynamic> datas,
+    required MacFilterConfig data,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -360,7 +360,7 @@ class WifiApi extends ApiBase {
           extra: <String, dynamic>{
             'success': true,
             'subcmd': subcmd,
-            'datas': datas,
+            'datas': data.toJson(),
           },
         ),
       ),

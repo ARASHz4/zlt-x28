@@ -143,7 +143,7 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _wifiApi.setWireless5gConfig(data: event.data);
+    final res = await _wifiApi.setWireless5gConfig(data: event.data, subcmd: 0);
     if (res != null) {
       emit(
         state.copyWith(
@@ -166,7 +166,10 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _wifiApi.setWirelessConfig(data: event.data);
+    final res = await _wifiApi.setWirelessConfig(
+      data: event.data,
+      subcmd: event.subcmd,
+    );
     if (res != null) {
       emit(
         state.copyWith(
@@ -187,7 +190,10 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _wifiApi.setWireless5gConfig(data: event.data);
+    final res = await _wifiApi.setWireless5gConfig(
+      data: event.data,
+      subcmd: event.subcmd,
+    );
     if (res != null) {
       emit(
         state.copyWith(
@@ -251,9 +257,7 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _wifiApi.setWlan5gTpc(
-      data: <String, dynamic>{'tpcSwitch': event.enabled ? '1' : '0'},
-    );
+    final res = await _wifiApi.setWlan5gTpc(enabled: event.enabled);
     if (res != null) {
       emit(
         state.copyWith(
@@ -275,10 +279,7 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _wifiApi.setWpsConfig(
-      data: <String, dynamic>{
-        'wlan2g_wps_switch': event.enabled ? '1' : '0',
-        'subcmd': 0,
-      },
+      data: WpsConfig(wlan2gWpsSwitch: event.enabled ? '1' : '0'),
     );
     if (res != null) {
       emit(
@@ -300,9 +301,7 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _wifiApi.setWpsPin(
-      data: <String, dynamic>{'wpsPin': event.pin, 'subcmd': 0},
-    );
+    final res = await _wifiApi.setWpsPin(pin: event.pin, subcmd: 0);
     if (res != null) {
       emit(
         state.copyWith(
@@ -357,7 +356,7 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _wifiApi.setWpsPin(data: <String, dynamic>{'subcmd': 2});
+    final res = await _wifiApi.setWpsPin(subcmd: 2);
     if (res != null) {
       emit(
         state.copyWith(
@@ -386,7 +385,7 @@ class WifiBloc extends Bloc<WifiEvent, WifiState> {
     );
     final res = await _wifiApi.setMacFilter(
       subcmd: event.subcmd,
-      datas: event.datas,
+      data: event.data,
     );
     if (res != null) {
       emit(

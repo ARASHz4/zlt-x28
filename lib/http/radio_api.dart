@@ -53,7 +53,7 @@ class RadioApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.networkMode.value,
     );
@@ -97,7 +97,7 @@ class RadioApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.bandLock.value,
     );
@@ -145,7 +145,7 @@ class RadioApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.cellLock.value,
     );
@@ -189,7 +189,7 @@ class RadioApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.neighborCells.value,
     );
@@ -218,7 +218,7 @@ class RadioApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.cellScan.value,
     );
@@ -250,7 +250,7 @@ class RadioApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.sendAtCommand.value,
     );
@@ -286,7 +286,7 @@ class RadioApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.plmnScan.value,
     );
@@ -311,7 +311,7 @@ class RadioApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.plmnScan.value,
     );
@@ -340,7 +340,7 @@ class RadioApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.plmnScan.value,
     );

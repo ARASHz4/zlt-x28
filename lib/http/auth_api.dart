@@ -37,7 +37,7 @@ class AuthApi extends ApiBase {
     }
 
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.nextLoginTime.value,
       notifySessionExpired: false,
@@ -64,7 +64,7 @@ class AuthApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.resetLoginTime.value,
       notifySessionExpired: false,
@@ -123,7 +123,7 @@ class AuthApi extends ApiBase {
     }
 
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.login.value,
       notifySessionExpired: false,
@@ -156,7 +156,7 @@ class AuthApi extends ApiBase {
         parts.add('loginFail2: $loginFail2');
       }
       return HttpFailure(
-        HttpError.fromJson(401, <String, dynamic>{
+        HttpError.fromJson(response.statusCode ?? 1000, <String, dynamic>{
           ...json,
           'message': parts.join(' - '),
         }),

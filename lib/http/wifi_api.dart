@@ -314,7 +314,7 @@ class WifiApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.openRandomPin.value,
     );

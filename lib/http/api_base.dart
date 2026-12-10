@@ -14,14 +14,11 @@ class ApiBase {
   }
 
   HttpError? routerFailure(
-    int? statusCode,
+    int statusCode,
     Map<String, dynamic> json,
     int cmd, {
     bool notifySessionExpired = true,
   }) {
-    // A missing status is treated as a transport-level success; the
-    // verdict then comes from the envelope (success/auth/http>=400).
-    final code = statusCode ?? 200;
     final success = json['success'];
     final message = (json['message'] ?? json['error'] ?? json['msg'] ?? '')
         .toString()
@@ -36,7 +33,7 @@ class ApiBase {
     final successText = success?.toString().trim().toLowerCase() ?? '';
     final isExplicitFailure =
         success == false || successText == 'false' || successText == '0';
-    final isHttpFailure = code >= 400;
+    final isHttpFailure = statusCode >= 400;
     // A response is only a success when the router explicitly says so.
     final isNotSuccess = successText != 'true';
 
@@ -49,14 +46,16 @@ class ApiBase {
     }
 
     return HttpError.fromJson(
-      isHttpFailure ? code : (isAuthError ? 401 : 400),
+      isHttpFailure ? statusCode : (isAuthError ? 401 : 400),
       <String, dynamic>{
         ...json,
         'message': message.isNotEmpty
             ? message
             : (isAuthError
                   ? 'Authentication required'
-                  : (isHttpFailure ? 'HTTP $code' : 'Router command failed')),
+                  : (isHttpFailure
+                        ? 'HTTP $statusCode'
+                        : 'Router command failed')),
         'detail': 'cmd=$cmd',
       },
     );
@@ -78,7 +77,7 @@ class ApiBase {
       return HttpError.fromJson(statusCode ?? 1000, data);
     }
     final failure = routerFailure(
-      statusCode,
+      statusCode ?? 1000,
       json,
       cmd,
       notifySessionExpired: notifySessionExpired,
@@ -117,7 +116,7 @@ class ApiBase {
       return HttpFailure(HttpError.fromJson(statusCode ?? 1000, data));
     }
     final failure = routerFailure(
-      statusCode,
+      statusCode ?? 1000,
       json,
       cmd,
       notifySessionExpired: notifySessionExpired,

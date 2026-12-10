@@ -76,7 +76,7 @@ class SystemApi extends ApiBase {
         HttpError.fromJson(response.statusCode ?? 1000, response.data),
       );
     }
-    final failure = routerFailure(response.statusCode, json, cmd);
+    final failure = routerFailure(response.statusCode ?? 1000, json, cmd);
     if (failure != null) {
       return HttpFailure(failure);
     }
@@ -98,7 +98,7 @@ class SystemApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.changePasswd.value,
     );
@@ -144,7 +144,7 @@ class SystemApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.changeUsername.value,
     );
@@ -792,7 +792,7 @@ class SystemApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.selfCheck.value,
     );
@@ -971,7 +971,7 @@ class SystemApi extends ApiBase {
     final decoded = decodeMap(response.data);
     if (decoded != null) {
       final failure = routerFailure(
-        response.statusCode,
+        response.statusCode ?? 1000,
         decoded,
         Cmd.sysLog.value,
       );
@@ -1007,7 +1007,7 @@ class SystemApi extends ApiBase {
     final decoded = decodeMap(response.data);
     if (decoded != null) {
       final failure = routerFailure(
-        response.statusCode,
+        response.statusCode ?? 1000,
         decoded,
         Cmd.fileData.value,
       );
@@ -1054,7 +1054,7 @@ class SystemApi extends ApiBase {
       );
     }
     final failure = routerFailure(
-      response.statusCode,
+      response.statusCode ?? 1000,
       json,
       Cmd.networkTools.value,
     );

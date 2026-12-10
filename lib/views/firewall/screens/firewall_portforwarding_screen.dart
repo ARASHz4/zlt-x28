@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/port_forward.dart';
 
 class _FwField {
   const _FwField(this.key, this.label);
@@ -31,7 +32,7 @@ class FirewallPortForwardingScreen extends StatefulWidget {
 
 class _FirewallPortForwardingScreenState
     extends State<FirewallPortForwardingScreen> {
-  List<Map<String, dynamic>> _portForward = <Map<String, dynamic>>[];
+  List<PortForwardEntry> _portForward = <PortForwardEntry>[];
   bool _seeded = false;
 
   @override
@@ -55,16 +56,6 @@ class _FirewallPortForwardingScreenState
       return '';
     }
     return value.toString().trim();
-  }
-
-  List<Map<String, dynamic>> _copyMaps(List<dynamic> items) {
-    final result = <Map<String, dynamic>>[];
-    for (final item in items) {
-      if (item is Map) {
-        result.add(Map<String, dynamic>.from(item));
-      }
-    }
-    return result;
   }
 
   Widget _applyButton(bool busy, VoidCallback onPressed) {
@@ -159,9 +150,9 @@ class _FirewallPortForwardingScreenState
   Widget _ruleSection(
     BuildContext context, {
     required String title,
-    required List<Map<String, dynamic>> entries,
-    required String Function(Map<String, dynamic>) titleOf,
-    required String Function(Map<String, dynamic>) subtitleOf,
+    required List<dynamic> entries,
+    required String Function(dynamic) titleOf,
+    required String Function(dynamic) subtitleOf,
     required VoidCallback onAdd,
     required void Function(int) onEdit,
     required VoidCallback onApply,
@@ -225,7 +216,7 @@ class _FirewallPortForwardingScreenState
     int? index,
   ) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    PortForwardEntry? current;
     if (index != null) {
       current = _portForward[index];
     }
@@ -241,16 +232,16 @@ class _FirewallPortForwardingScreenState
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
-        'port': _rawStr(current?['port']),
-        'protocol': _rawStr(current?['protocol']).isEmpty
+        'port': _rawStr(current?.port),
+        'protocol': _rawStr(current?.protocol).isEmpty
             ? 'TCP'
-            : _rawStr(current?['protocol']),
-        'mappingIp': _rawStr(current?['mappingIp']),
-        'mappingPort': _rawStr(current?['mappingPort']),
-        'ifName': _rawStr(current?['ifName']).isEmpty
+            : _rawStr(current?.protocol),
+        'mappingIp': _rawStr(current?.mappingIp),
+        'mappingPort': _rawStr(current?.mappingPort),
+        'ifName': _rawStr(current?.ifName).isEmpty
             ? 'DEFAULT'
-            : _rawStr(current?['ifName']),
-        'remark': _rawStr(current?['remark']),
+            : _rawStr(current?.ifName),
+        'remark': _rawStr(current?.remark),
       },
     );
     if (result == null || !mounted || !context.mounted) {
@@ -266,20 +257,20 @@ class _FirewallPortForwardingScreenState
     }
     final mappingIp = _rawStr(result['mappingIp']);
     final mappingPort = _rawStr(result['mappingPort']);
-    final entry = <String, dynamic>{
-      'port': port,
-      'mappingIpPort': mappingIp.isEmpty ? '' : '$mappingIp:$mappingPort',
-      'mappingIp': mappingIp,
-      'mappingPort': mappingPort,
-      'remark': _rawStr(result['remark']),
-      'enableRule': current?['enableRule'] ?? true,
-      'protocol': _rawStr(result['protocol']).isEmpty
+    final entry = PortForwardEntry(
+      port: port,
+      mappingIpPort: mappingIp.isEmpty ? '' : '$mappingIp:$mappingPort',
+      mappingIp: mappingIp,
+      mappingPort: mappingPort,
+      remark: _rawStr(result['remark']),
+      enableRule: current?.enableRule ?? true,
+      protocol: _rawStr(result['protocol']).isEmpty
           ? 'TCP'
           : _rawStr(result['protocol']),
-      'ifName': _rawStr(result['ifName']).isEmpty
+      ifName: _rawStr(result['ifName']).isEmpty
           ? 'DEFAULT'
           : _rawStr(result['ifName']),
-    };
+    );
     setState(() {
       if (index == null) {
         _portForward.add(entry);
@@ -305,7 +296,7 @@ class _FirewallPortForwardingScreenState
     if (_seeded || state.loading) {
       return;
     }
-    _portForward = _copyMaps(state.portForward);
+    _portForward = List<PortForwardEntry>.from(state.portForward);
     _seeded = true;
   }
 
@@ -343,10 +334,10 @@ class _FirewallPortForwardingScreenState
                 title: t.portForwarding,
                 entries: _portForward,
                 titleOf: (entry) {
-                  return '${_txt(entry['port'])} -> ${_txt(entry['mappingIpPort'])}';
+                  return '${_txt(entry.port)} -> ${_txt(entry.mappingIpPort)}';
                 },
                 subtitleOf: (entry) {
-                  return '${_rawStr(entry['protocol'])} ${_rawStr(entry['ifName'])} ${_rawStr(entry['remark'])}';
+                  return '${_rawStr(entry.protocol)} ${_rawStr(entry.ifName)} ${_rawStr(entry.remark)}';
                 },
                 onAdd: () {
                   _editPortForward(context, state, null);
@@ -356,7 +347,11 @@ class _FirewallPortForwardingScreenState
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    PortForwardApplied(List<dynamic>.from(_portForward)),
+                    PortForwardApplied(
+                      _portForward.map((entry) {
+                        return entry.toJson();
+                      }).toList(),
+                    ),
                   );
                 },
                 busy: busy,

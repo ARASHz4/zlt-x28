@@ -30,74 +30,74 @@ class FirewallState extends Equatable {
   const FirewallState.initial()
     : loading = true,
       actionLoading = false,
-      fwSwitch = const <String, dynamic>{},
-      dmz = const <String, dynamic>{},
-      remoteWebPort = const <String, dynamic>{},
-      upnp = const <String, dynamic>{},
-      ddos = const <String, dynamic>{},
-      simpleAccess = const <String, dynamic>{},
-      parentControl = const <String, dynamic>{},
-      portForward = const <dynamic>[],
+      fwSwitch = const FirewallSwitch(),
+      dmz = const Dmz(),
+      remoteWebPort = const RemoteWebPort(),
+      upnp = const UpnpStatus(),
+      ddos = const Ddos(),
+      simpleAccess = const SimpleAccess(),
+      parentControl = const ParentControl(),
+      portForward = const <PortForwardEntry>[],
       systemPort = '',
-      ipPortFilter = const <dynamic>[],
-      macFilterRules = const <dynamic>[],
-      portFilter = const <dynamic>[],
-      urlFilter = const <dynamic>[],
-      ipMacBinding = const <dynamic>[],
-      speedLimit = const <dynamic>[],
-      gameTraffic = const <dynamic>[],
-      defaultFilter = const <dynamic>[],
-      macDefaultFilter = const <dynamic>[],
-      urlDefaultFilter = const <dynamic>[],
+      ipPortFilter = const <IpPortFilterEntry>[],
+      macFilterRules = const <FirewallMacFilterEntry>[],
+      portFilter = const <PortFilterEntry>[],
+      urlFilter = const <UrlFilterEntry>[],
+      ipMacBinding = const <IpMacBindingEntry>[],
+      speedLimit = const <SpeedLimitEntry>[],
+      gameTraffic = const <GameTrafficEntry>[],
+      defaultFilter = const <DefaultFilterEntry>[],
+      macDefaultFilter = const <MacDefaultFilterEntry>[],
+      urlDefaultFilter = const <UrlDefaultFilterEntry>[],
       errorMessage = null,
       successMessage = null;
 
   final bool loading;
   final bool actionLoading;
-  final Map<String, dynamic> fwSwitch;
-  final Map<String, dynamic> dmz;
-  final Map<String, dynamic> remoteWebPort;
-  final Map<String, dynamic> upnp;
-  final Map<String, dynamic> ddos;
-  final Map<String, dynamic> simpleAccess;
-  final Map<String, dynamic> parentControl;
-  final List<dynamic> portForward;
+  final FirewallSwitch fwSwitch;
+  final Dmz dmz;
+  final RemoteWebPort remoteWebPort;
+  final UpnpStatus upnp;
+  final Ddos ddos;
+  final SimpleAccess simpleAccess;
+  final ParentControl parentControl;
+  final List<PortForwardEntry> portForward;
   final String systemPort;
-  final List<dynamic> ipPortFilter;
-  final List<dynamic> macFilterRules;
-  final List<dynamic> portFilter;
-  final List<dynamic> urlFilter;
-  final List<dynamic> ipMacBinding;
-  final List<dynamic> speedLimit;
-  final List<dynamic> gameTraffic;
-  final List<dynamic> defaultFilter;
-  final List<dynamic> macDefaultFilter;
-  final List<dynamic> urlDefaultFilter;
+  final List<IpPortFilterEntry> ipPortFilter;
+  final List<FirewallMacFilterEntry> macFilterRules;
+  final List<PortFilterEntry> portFilter;
+  final List<UrlFilterEntry> urlFilter;
+  final List<IpMacBindingEntry> ipMacBinding;
+  final List<SpeedLimitEntry> speedLimit;
+  final List<GameTrafficEntry> gameTraffic;
+  final List<DefaultFilterEntry> defaultFilter;
+  final List<MacDefaultFilterEntry> macDefaultFilter;
+  final List<UrlDefaultFilterEntry> urlDefaultFilter;
   final String? errorMessage;
   final String? successMessage;
 
   FirewallState copyWith({
     bool? loading,
     bool? actionLoading,
-    Map<String, dynamic>? fwSwitch,
-    Map<String, dynamic>? dmz,
-    Map<String, dynamic>? remoteWebPort,
-    Map<String, dynamic>? upnp,
-    Map<String, dynamic>? ddos,
-    Map<String, dynamic>? simpleAccess,
-    Map<String, dynamic>? parentControl,
-    List<dynamic>? portForward,
+    FirewallSwitch? fwSwitch,
+    Dmz? dmz,
+    RemoteWebPort? remoteWebPort,
+    UpnpStatus? upnp,
+    Ddos? ddos,
+    SimpleAccess? simpleAccess,
+    ParentControl? parentControl,
+    List<PortForwardEntry>? portForward,
     String? systemPort,
-    List<dynamic>? ipPortFilter,
-    List<dynamic>? macFilterRules,
-    List<dynamic>? portFilter,
-    List<dynamic>? urlFilter,
-    List<dynamic>? ipMacBinding,
-    List<dynamic>? speedLimit,
-    List<dynamic>? gameTraffic,
-    List<dynamic>? defaultFilter,
-    List<dynamic>? macDefaultFilter,
-    List<dynamic>? urlDefaultFilter,
+    List<IpPortFilterEntry>? ipPortFilter,
+    List<FirewallMacFilterEntry>? macFilterRules,
+    List<PortFilterEntry>? portFilter,
+    List<UrlFilterEntry>? urlFilter,
+    List<IpMacBindingEntry>? ipMacBinding,
+    List<SpeedLimitEntry>? speedLimit,
+    List<GameTrafficEntry>? gameTraffic,
+    List<DefaultFilterEntry>? defaultFilter,
+    List<MacDefaultFilterEntry>? macDefaultFilter,
+    List<UrlDefaultFilterEntry>? urlDefaultFilter,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,

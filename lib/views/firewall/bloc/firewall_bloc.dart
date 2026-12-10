@@ -3,6 +3,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/firewall_api.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/network_api.dart';
+import 'package:zlt_x28/models/firewall_switch.dart';
+import 'package:zlt_x28/models/dmz.dart';
+import 'package:zlt_x28/models/remote_web_port.dart';
+import 'package:zlt_x28/models/upnp_status.dart';
+import 'package:zlt_x28/models/ddos.dart';
+import 'package:zlt_x28/models/simple_access.dart';
+import 'package:zlt_x28/models/parent_control.dart';
+import 'package:zlt_x28/models/port_forward.dart';
+import 'package:zlt_x28/models/ip_port_filter.dart';
+import 'package:zlt_x28/models/firewall_mac_filter.dart';
+import 'package:zlt_x28/models/url_filter.dart';
+import 'package:zlt_x28/models/speed_limit.dart';
+import 'package:zlt_x28/models/game_traffic.dart';
+import 'package:zlt_x28/models/default_filter.dart';
+import 'package:zlt_x28/models/mac_default_filter.dart';
+import 'package:zlt_x28/models/url_default_filter.dart';
+import 'package:zlt_x28/models/ip_mac_binding.dart';
+import 'package:zlt_x28/models/port_filter.dart';
 
 part 'firewall_event.dart';
 part 'firewall_state.dart';
@@ -32,17 +50,6 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
 
   final FirewallApi _firewallApi;
   final NetworkApi _networkApi;
-
-  List<dynamic> _datasOf(Map<String, dynamic>? raw) {
-    if (raw == null) {
-      return const <dynamic>[];
-    }
-    final datas = raw['datas'];
-    if (datas is List) {
-      return datas;
-    }
-    return const <dynamic>[];
-  }
 
   Future<void> _onLoad(FirewallEvent event, Emitter<FirewallState> emit) async {
     emit(state.copyWith(loading: true, clearError: true, clearMessage: true));
@@ -110,26 +117,28 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     emit(
       state.copyWith(
         loading: false,
-        fwSwitch: fwSwitchRes.data?.toJson() ?? const <String, dynamic>{},
-        dmz: dmzRes.data?.toJson() ?? const <String, dynamic>{},
-        remoteWebPort: remoteRes.data?.toJson() ?? const <String, dynamic>{},
-        upnp: upnpRes.data?.toJson() ?? const <String, dynamic>{},
-        ddos: ddosRes.data?.toJson() ?? const <String, dynamic>{},
-        simpleAccess: simpleRes.data?.toJson() ?? const <String, dynamic>{},
-        parentControl: parentRes.data?.toJson() ?? const <String, dynamic>{},
-        portForward: _datasOf(portForwardRes.data?.toJson()),
-        systemPort:
-            systemPortRes.data?.toJson()['systemPort']?.toString() ?? '',
-        ipPortFilter: _datasOf(ipPortRes.data?.toJson()),
-        macFilterRules: _datasOf(macFilterRes.data?.toJson()),
-        portFilter: _datasOf(portFilterRes.data?.toJson()),
-        urlFilter: _datasOf(urlFilterRes.data?.toJson()),
-        ipMacBinding: _datasOf(bindingRes.data?.toJson()),
-        speedLimit: _datasOf(speedRes.data?.toJson()),
-        gameTraffic: _datasOf(gameRes.data?.toJson()),
-        defaultFilter: _datasOf(defaultRes.data?.toJson()),
-        macDefaultFilter: _datasOf(macDefaultRes.data?.toJson()),
-        urlDefaultFilter: _datasOf(urlDefaultRes.data?.toJson()),
+        fwSwitch: fwSwitchRes.data ?? const FirewallSwitch(),
+        dmz: dmzRes.data ?? const Dmz(),
+        remoteWebPort: remoteRes.data ?? const RemoteWebPort(),
+        upnp: upnpRes.data ?? const UpnpStatus(),
+        ddos: ddosRes.data ?? const Ddos(),
+        simpleAccess: simpleRes.data ?? const SimpleAccess(),
+        parentControl: parentRes.data ?? const ParentControl(),
+        portForward: portForwardRes.data?.datas ?? const <PortForwardEntry>[],
+        systemPort: systemPortRes.data?.systemPort ?? '',
+        ipPortFilter: ipPortRes.data?.datas ?? const <IpPortFilterEntry>[],
+        macFilterRules:
+            macFilterRes.data?.datas ?? const <FirewallMacFilterEntry>[],
+        portFilter: portFilterRes.data?.datas ?? const <PortFilterEntry>[],
+        urlFilter: urlFilterRes.data?.datas ?? const <UrlFilterEntry>[],
+        ipMacBinding: bindingRes.data?.datas ?? const <IpMacBindingEntry>[],
+        speedLimit: speedRes.data?.datas ?? const <SpeedLimitEntry>[],
+        gameTraffic: gameRes.data?.datas ?? const <GameTrafficEntry>[],
+        defaultFilter: defaultRes.data?.datas ?? const <DefaultFilterEntry>[],
+        macDefaultFilter:
+            macDefaultRes.data?.datas ?? const <MacDefaultFilterEntry>[],
+        urlDefaultFilter:
+            urlDefaultRes.data?.datas ?? const <UrlDefaultFilterEntry>[],
         errorMessage: err,
         clearError: err == null,
       ),

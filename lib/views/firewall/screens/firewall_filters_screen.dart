@@ -4,6 +4,10 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/ip_port_filter.dart';
+import 'package:zlt_x28/models/firewall_mac_filter.dart';
+import 'package:zlt_x28/models/url_filter.dart';
+import 'package:zlt_x28/models/port_filter.dart';
 
 class _FwField {
   const _FwField(this.key, this.label);
@@ -30,10 +34,10 @@ class FirewallFiltersScreen extends StatefulWidget {
 }
 
 class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
-  List<Map<String, dynamic>> _ipPortFilter = <Map<String, dynamic>>[];
-  List<Map<String, dynamic>> _macFilterRules = <Map<String, dynamic>>[];
-  List<Map<String, dynamic>> _portFilter = <Map<String, dynamic>>[];
-  List<Map<String, dynamic>> _urlFilter = <Map<String, dynamic>>[];
+  List<IpPortFilterEntry> _ipPortFilter = <IpPortFilterEntry>[];
+  List<FirewallMacFilterEntry> _macFilterRules = <FirewallMacFilterEntry>[];
+  List<PortFilterEntry> _portFilter = <PortFilterEntry>[];
+  List<UrlFilterEntry> _urlFilter = <UrlFilterEntry>[];
   bool _seeded = false;
 
   @override
@@ -65,16 +69,6 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
     }
     final text = _rawStr(value).toLowerCase();
     return text == '1' || text == 'true' || text == 'on' || text == 'yes';
-  }
-
-  List<Map<String, dynamic>> _copyMaps(List<dynamic> items) {
-    final result = <Map<String, dynamic>>[];
-    for (final item in items) {
-      if (item is Map) {
-        result.add(Map<String, dynamic>.from(item));
-      }
-    }
-    return result;
   }
 
   String _normalizeMac(String value) {
@@ -199,9 +193,9 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
   Widget _ruleSection(
     BuildContext context, {
     required String title,
-    required List<Map<String, dynamic>> entries,
-    required String Function(Map<String, dynamic>) titleOf,
-    required String Function(Map<String, dynamic>) subtitleOf,
+    required List<dynamic> entries,
+    required String Function(dynamic) titleOf,
+    required String Function(dynamic) subtitleOf,
     required VoidCallback onAdd,
     required void Function(int) onEdit,
     required VoidCallback onApply,
@@ -261,12 +255,12 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
 
   Future<void> _editIpPortFilter(BuildContext context, int? index) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    IpPortFilterEntry? current;
     if (index != null) {
       current = _ipPortFilter[index];
     }
-    final ipRange = _splitRange(_rawStr(current?['ip']));
-    final destRange = _splitRange(_rawStr(current?['destIp']));
+    final ipRange = _splitRange(_rawStr(current?.ip));
+    final destRange = _splitRange(_rawStr(current?.destIp));
     final result = await _showRuleDialog(
       context,
       title: index == null ? t.add : t.edit,
@@ -282,26 +276,22 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
-        'protocol': _rawStr(current?['protocol']).isEmpty
+        'protocol': _rawStr(current?.protocol).isEmpty
             ? 'TCP'
-            : _rawStr(current?['protocol']),
-        'ippro': _rawStr(current?['ippro']).isEmpty
+            : _rawStr(current?.protocol),
+        'ippro': _rawStr(current?.ippro).isEmpty
             ? 'IPV4'
-            : _rawStr(current?['ippro']),
+            : _rawStr(current?.ippro),
         'ipBegin': ipRange.$1,
         'ipEnd': ipRange.$2,
         'ipBegin2': destRange.$1,
         'ipEnd2': destRange.$2,
-        'srcPort': _rawStr(current?['srcPort']),
-        'destPort': _rawStr(current?['destPort']),
-        'remark': _rawStr(current?['remark']),
+        'srcPort': _rawStr(current?.srcPort),
+        'destPort': _rawStr(current?.destPort),
+        'remark': _rawStr(current?.remark),
       },
       switches: <_FwSwitchSpec>[
-        _FwSwitchSpec(
-          'enableLink',
-          'enableLink',
-          _isOn(current?['enableLink']),
-        ),
+        _FwSwitchSpec('enableLink', 'enableLink', _isOn(current?.enableLink)),
       ],
     );
     if (result == null || !mounted) {
@@ -311,21 +301,21 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
     final ipEnd = _rawStr(result['ipEnd']);
     final destBegin = _rawStr(result['ipBegin2']);
     final destEnd = _rawStr(result['ipEnd2']);
-    final entry = <String, dynamic>{
-      'enableLink': result['enableLink'] == true,
-      'remark': _rawStr(result['remark']),
-      'ip': ipEnd.isEmpty ? ipBegin : '$ipBegin-$ipEnd',
-      'destIp': destEnd.isEmpty ? destBegin : '$destBegin-$destEnd',
-      'srcPort': _rawStr(result['srcPort']),
-      'destPort': _rawStr(result['destPort']),
-      'protocol': _rawStr(result['protocol']).isEmpty
+    final entry = IpPortFilterEntry(
+      enableLink: result['enableLink'] == true,
+      remark: _rawStr(result['remark']),
+      ip: ipEnd.isEmpty ? ipBegin : '$ipBegin-$ipEnd',
+      destIp: destEnd.isEmpty ? destBegin : '$destBegin-$destEnd',
+      srcPort: _rawStr(result['srcPort']),
+      destPort: _rawStr(result['destPort']),
+      protocol: _rawStr(result['protocol']).isEmpty
           ? 'TCP'
           : _rawStr(result['protocol']),
-      'ippro': _rawStr(result['ippro']).isEmpty
+      ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      'enableRule': current?['enableRule'] ?? true,
-    };
+      enableRule: current?.enableRule ?? true,
+    );
     setState(() {
       if (index == null) {
         _ipPortFilter.add(entry);
@@ -337,7 +327,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
 
   Future<void> _editMacRule(BuildContext context, int? index) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    FirewallMacFilterEntry? current;
     if (index != null) {
       current = _macFilterRules[index];
     }
@@ -350,18 +340,14 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
-        'mac': _rawStr(current?['mac']),
-        'ippro': _rawStr(current?['ippro']).isEmpty
+        'mac': _rawStr(current?.mac),
+        'ippro': _rawStr(current?.ippro).isEmpty
             ? 'IPV4'
-            : _rawStr(current?['ippro']),
-        'remark': _rawStr(current?['remark']),
+            : _rawStr(current?.ippro),
+        'remark': _rawStr(current?.remark),
       },
       switches: <_FwSwitchSpec>[
-        _FwSwitchSpec(
-          'enableLink',
-          'enableLink',
-          _isOn(current?['enableLink']),
-        ),
+        _FwSwitchSpec('enableLink', 'enableLink', _isOn(current?.enableLink)),
       ],
     );
     if (result == null || !mounted || !context.mounted) {
@@ -372,15 +358,15 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
       context.showError(message: t.invalidMac);
       return;
     }
-    final entry = <String, dynamic>{
-      'enableLink': result['enableLink'] == true,
-      'remark': _rawStr(result['remark']),
-      'ippro': _rawStr(result['ippro']).isEmpty
+    final entry = FirewallMacFilterEntry(
+      enableLink: result['enableLink'] == true,
+      remark: _rawStr(result['remark']),
+      ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      'mac': mac,
-      'enableRule': current?['enableRule'] ?? true,
-    };
+      mac: mac,
+      enableRule: current?.enableRule ?? true,
+    );
     setState(() {
       if (index == null) {
         _macFilterRules.add(entry);
@@ -392,7 +378,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
 
   Future<void> _editPortRule(BuildContext context, int? index) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    PortFilterEntry? current;
     if (index != null) {
       current = _portFilter[index];
     }
@@ -406,38 +392,34 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
-        'port': _rawStr(current?['port']),
-        'protocol': _rawStr(current?['protocol']).isEmpty
+        'port': _rawStr(current?.port),
+        'protocol': _rawStr(current?.protocol).isEmpty
             ? 'tcp'
-            : _rawStr(current?['protocol']),
-        'ippro': _rawStr(current?['ippro']).isEmpty
+            : _rawStr(current?.protocol),
+        'ippro': _rawStr(current?.ippro).isEmpty
             ? 'IPV4'
-            : _rawStr(current?['ippro']),
-        'remark': _rawStr(current?['remark']),
+            : _rawStr(current?.ippro),
+        'remark': _rawStr(current?.remark),
       },
       switches: <_FwSwitchSpec>[
-        _FwSwitchSpec(
-          'enableLink',
-          'enableLink',
-          _isOn(current?['enableLink']),
-        ),
+        _FwSwitchSpec('enableLink', 'enableLink', _isOn(current?.enableLink)),
       ],
     );
     if (result == null || !mounted) {
       return;
     }
-    final entry = <String, dynamic>{
-      'enableLink': result['enableLink'] == true,
-      'remark': _rawStr(result['remark']),
-      'port': _rawStr(result['port']),
-      'protocol': _rawStr(result['protocol']).isEmpty
+    final entry = PortFilterEntry(
+      enableLink: result['enableLink'] == true,
+      remark: _rawStr(result['remark']),
+      port: _rawStr(result['port']),
+      protocol: _rawStr(result['protocol']).isEmpty
           ? 'tcp'
           : _rawStr(result['protocol']),
-      'ippro': _rawStr(result['ippro']).isEmpty
+      ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      'enableRule': current?['enableRule'] ?? true,
-    };
+      enableRule: current?.enableRule ?? true,
+    );
     setState(() {
       if (index == null) {
         _portFilter.add(entry);
@@ -449,7 +431,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
 
   Future<void> _editUrlRule(BuildContext context, int? index) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    UrlFilterEntry? current;
     if (index != null) {
       current = _urlFilter[index];
     }
@@ -462,32 +444,28 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
-        'url': _rawStr(current?['url']),
-        'ippro': _rawStr(current?['ippro']).isEmpty
+        'url': _rawStr(current?.url),
+        'ippro': _rawStr(current?.ippro).isEmpty
             ? 'IPV4'
-            : _rawStr(current?['ippro']),
-        'remark': _rawStr(current?['remark']),
+            : _rawStr(current?.ippro),
+        'remark': _rawStr(current?.remark),
       },
       switches: <_FwSwitchSpec>[
-        _FwSwitchSpec(
-          'enableLink',
-          'enableLink',
-          _isOn(current?['enableLink']),
-        ),
+        _FwSwitchSpec('enableLink', 'enableLink', _isOn(current?.enableLink)),
       ],
     );
     if (result == null || !mounted) {
       return;
     }
-    final entry = <String, dynamic>{
-      'enableLink': result['enableLink'] == true,
-      'remark': _rawStr(result['remark']),
-      'ippro': _rawStr(result['ippro']).isEmpty
+    final entry = UrlFilterEntry(
+      enableLink: result['enableLink'] == true,
+      remark: _rawStr(result['remark']),
+      ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      'url': _rawStr(result['url']),
-      'enableRule': current?['enableRule'] ?? true,
-    };
+      url: _rawStr(result['url']),
+      enableRule: current?.enableRule ?? true,
+    );
     setState(() {
       if (index == null) {
         _urlFilter.add(entry);
@@ -501,10 +479,10 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _ipPortFilter = _copyMaps(state.ipPortFilter);
-    _macFilterRules = _copyMaps(state.macFilterRules);
-    _portFilter = _copyMaps(state.portFilter);
-    _urlFilter = _copyMaps(state.urlFilter);
+    _ipPortFilter = List<IpPortFilterEntry>.from(state.ipPortFilter);
+    _macFilterRules = List<FirewallMacFilterEntry>.from(state.macFilterRules);
+    _portFilter = List<PortFilterEntry>.from(state.portFilter);
+    _urlFilter = List<UrlFilterEntry>.from(state.urlFilter);
     _seeded = true;
   }
 
@@ -542,10 +520,10 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 title: t.ipPortFilter,
                 entries: _ipPortFilter,
                 titleOf: (entry) {
-                  return '${_txt(entry['ip'])} -> ${_txt(entry['destIp'])}';
+                  return '${_txt(entry.ip)} -> ${_txt(entry.destIp)}';
                 },
                 subtitleOf: (entry) {
-                  return '${_rawStr(entry['protocol'])} ${_rawStr(entry['srcPort'])}:${_rawStr(entry['destPort'])} ${_rawStr(entry['remark'])}';
+                  return '${_rawStr(entry.protocol)} ${_rawStr(entry.srcPort)}:${_rawStr(entry.destPort)} ${_rawStr(entry.remark)}';
                 },
                 onAdd: () {
                   _editIpPortFilter(context, null);
@@ -555,7 +533,11 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    IpPortFilterApplied(List<dynamic>.from(_ipPortFilter)),
+                    IpPortFilterApplied(
+                      _ipPortFilter.map((entry) {
+                        return entry.toJson();
+                      }).toList(),
+                    ),
                   );
                 },
                 busy: busy,
@@ -565,10 +547,10 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 title: t.macFilter,
                 entries: _macFilterRules,
                 titleOf: (entry) {
-                  return _txt(entry['mac']);
+                  return _txt(entry.mac);
                 },
                 subtitleOf: (entry) {
-                  return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+                  return '${_rawStr(entry.ippro)} ${_rawStr(entry.remark)}';
                 },
                 onAdd: () {
                   _editMacRule(context, null);
@@ -578,7 +560,11 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    MacFilterRulesApplied(List<dynamic>.from(_macFilterRules)),
+                    MacFilterRulesApplied(
+                      _macFilterRules.map((entry) {
+                        return entry.toJson();
+                      }).toList(),
+                    ),
                   );
                 },
                 busy: busy,
@@ -588,10 +574,10 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 title: t.portFilter,
                 entries: _portFilter,
                 titleOf: (entry) {
-                  return _txt(entry['port']);
+                  return _txt(entry.port);
                 },
                 subtitleOf: (entry) {
-                  return '${_rawStr(entry['protocol'])} ${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+                  return '${_rawStr(entry.protocol)} ${_rawStr(entry.ippro)} ${_rawStr(entry.remark)}';
                 },
                 onAdd: () {
                   _editPortRule(context, null);
@@ -601,7 +587,11 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    PortFilterApplied(List<dynamic>.from(_portFilter)),
+                    PortFilterApplied(
+                      _portFilter.map((entry) {
+                        return entry.toJson();
+                      }).toList(),
+                    ),
                   );
                 },
                 busy: busy,
@@ -611,10 +601,10 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 title: t.urlFilter,
                 entries: _urlFilter,
                 titleOf: (entry) {
-                  return _txt(entry['url']);
+                  return _txt(entry.url);
                 },
                 subtitleOf: (entry) {
-                  return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+                  return '${_rawStr(entry.ippro)} ${_rawStr(entry.remark)}';
                 },
                 onAdd: () {
                   _editUrlRule(context, null);
@@ -624,7 +614,11 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    UrlFilterApplied(List<dynamic>.from(_urlFilter)),
+                    UrlFilterApplied(
+                      _urlFilter.map((entry) {
+                        return entry.toJson();
+                      }).toList(),
+                    ),
                   );
                 },
                 busy: busy,

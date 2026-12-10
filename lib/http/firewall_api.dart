@@ -2,14 +2,31 @@ import 'dart:convert';
 
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
-import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/http/api_base.dart';
 import 'package:zlt_x28/http/cmd.dart';
+import 'package:zlt_x28/models/firewall_switch.dart';
+import 'package:zlt_x28/models/dmz.dart';
+import 'package:zlt_x28/models/remote_web_port.dart';
+import 'package:zlt_x28/models/upnp_status.dart';
+import 'package:zlt_x28/models/ddos.dart';
+import 'package:zlt_x28/models/simple_access.dart';
+import 'package:zlt_x28/models/parent_control.dart';
+import 'package:zlt_x28/models/port_forward.dart';
+import 'package:zlt_x28/models/system_port.dart';
+import 'package:zlt_x28/models/ip_port_filter.dart';
+import 'package:zlt_x28/models/firewall_mac_filter.dart';
+import 'package:zlt_x28/models/url_filter.dart';
+import 'package:zlt_x28/models/speed_limit.dart';
+import 'package:zlt_x28/models/game_traffic.dart';
+import 'package:zlt_x28/models/default_filter.dart';
+import 'package:zlt_x28/models/mac_default_filter.dart';
+import 'package:zlt_x28/models/url_default_filter.dart';
+import 'package:zlt_x28/models/port_filter.dart';
 
 class FirewallApi extends ApiBase {
   FirewallApi(super.client);
 
-  Future<HttpResponse<CommandResult?>> getFirewallSwitch() async {
+  Future<HttpResponse<FirewallSwitch?>> getFirewallSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -17,21 +34,12 @@ class FirewallApi extends ApiBase {
         client.commandData(cmd: Cmd.firewallSwitch.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.firewallSwitch.value,
+      parse.firewallSwitchResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setFirewallSwitch({
@@ -55,7 +63,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getDmz() async {
+  Future<HttpResponse<Dmz?>> getDmz() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -67,21 +75,12 @@ class FirewallApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.dmz.value,
+      parse.dmzResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setDmz({required Map<String, dynamic> data}) async {
@@ -99,7 +98,7 @@ class FirewallApi extends ApiBase {
     return commandFailure(response.statusCode, response.data, Cmd.dmz.value);
   }
 
-  Future<HttpResponse<CommandResult?>> getRemoteWebPort() async {
+  Future<HttpResponse<RemoteWebPort?>> getRemoteWebPort() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -107,21 +106,12 @@ class FirewallApi extends ApiBase {
         client.commandData(cmd: Cmd.remoteWebPort.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.remoteWebPort.value,
+      parse.remoteWebPortResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setRemoteWebPort({
@@ -145,7 +135,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getUpnpStatus() async {
+  Future<HttpResponse<UpnpStatus?>> getUpnpStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -153,21 +143,12 @@ class FirewallApi extends ApiBase {
         client.commandData(cmd: Cmd.upnpStatus.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.upnpStatus.value,
+      parse.upnpStatusResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setUpnpStatus({required Map<String, dynamic> data}) async {
@@ -189,27 +170,18 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getDdos() async {
+  Future<HttpResponse<Ddos?>> getDdos() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(client.commandData(cmd: Cmd.ddos.value, method: 'GET')),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.ddos.value,
+      parse.ddosResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setDdos({required Map<String, dynamic> data}) async {
@@ -223,7 +195,7 @@ class FirewallApi extends ApiBase {
     return commandFailure(response.statusCode, response.data, Cmd.ddos.value);
   }
 
-  Future<HttpResponse<CommandResult?>> getSimpleAccess() async {
+  Future<HttpResponse<SimpleAccess?>> getSimpleAccess() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -231,21 +203,12 @@ class FirewallApi extends ApiBase {
         client.commandData(cmd: Cmd.simpleAccess.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.simpleAccess.value,
+      parse.simpleAccessResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setSimpleAccess({
@@ -269,7 +232,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getParentControl() async {
+  Future<HttpResponse<ParentControl?>> getParentControl() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -277,21 +240,12 @@ class FirewallApi extends ApiBase {
         client.commandData(cmd: Cmd.parentControl.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.parentControl.value,
+      parse.parentControlResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setParentControl({
@@ -315,7 +269,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getPortForward() async {
+  Future<HttpResponse<PortForward?>> getPortForward() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -327,21 +281,12 @@ class FirewallApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.portForward.value,
+      parse.portForwardResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setPortForward({required List<dynamic> datas}) async {
@@ -363,7 +308,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getSystemPort() async {
+  Future<HttpResponse<SystemPort?>> getSystemPort() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -371,24 +316,15 @@ class FirewallApi extends ApiBase {
         client.commandData(cmd: Cmd.systemPort.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.systemPort.value,
+      parse.systemPortResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getIpPortFilter() async {
+  Future<HttpResponse<IpPortFilter?>> getIpPortFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -400,21 +336,12 @@ class FirewallApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.ipPortFilter.value,
+      parse.ipPortFilterResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setIpPortFilter({required List<dynamic> datas}) async {
@@ -436,7 +363,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getMacFilterRules() async {
+  Future<HttpResponse<FirewallMacFilter?>> getMacFilterRules() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -448,21 +375,12 @@ class FirewallApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.macFilterRules.value,
+      parse.firewallMacFilterResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setMacFilterRules({required List<dynamic> datas}) async {
@@ -484,7 +402,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getPortFilter() async {
+  Future<HttpResponse<PortFilter?>> getPortFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -496,21 +414,12 @@ class FirewallApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.portFilter.value,
+      parse.portFilterResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setPortFilter({required List<dynamic> datas}) async {
@@ -532,7 +441,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getUrlFilter() async {
+  Future<HttpResponse<UrlFilter?>> getUrlFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -544,21 +453,12 @@ class FirewallApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.urlFilter.value,
+      parse.urlFilterResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setUrlFilter({required List<dynamic> datas}) async {
@@ -580,7 +480,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getDefaultFilter() async {
+  Future<HttpResponse<DefaultFilter?>> getDefaultFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -588,21 +488,12 @@ class FirewallApi extends ApiBase {
         client.commandData(cmd: Cmd.defaultFilter.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.defaultFilter.value,
+      parse.defaultFilterResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setDefaultFilter({required List<dynamic> datas}) async {
@@ -624,7 +515,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getMacDefaultFilter() async {
+  Future<HttpResponse<MacDefaultFilter?>> getMacDefaultFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -632,21 +523,12 @@ class FirewallApi extends ApiBase {
         client.commandData(cmd: Cmd.macDefaultFilter.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.macDefaultFilter.value,
+      parse.macDefaultFilterResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setMacDefaultFilter({required List<dynamic> datas}) async {
@@ -668,7 +550,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getUrlDefaultFilter() async {
+  Future<HttpResponse<UrlDefaultFilter?>> getUrlDefaultFilter() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -676,21 +558,12 @@ class FirewallApi extends ApiBase {
         client.commandData(cmd: Cmd.urlDefaultFilter.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.urlDefaultFilter.value,
+      parse.urlDefaultFilterResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setUrlDefaultFilter({required List<dynamic> datas}) async {
@@ -712,7 +585,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getSpeedLimit() async {
+  Future<HttpResponse<SpeedLimit?>> getSpeedLimit() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -724,21 +597,12 @@ class FirewallApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.speedLimit.value,
+      parse.speedLimitResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setSpeedLimit({required List<dynamic> datas}) async {
@@ -760,7 +624,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getGameTraffic() async {
+  Future<HttpResponse<GameTraffic?>> getGameTraffic() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -772,21 +636,12 @@ class FirewallApi extends ApiBase {
         ),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.gameTraffic.value,
+      parse.gameTrafficResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setGameTraffic({required List<dynamic> datas}) async {

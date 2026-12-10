@@ -4,6 +4,9 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/ip_mac_binding.dart';
+import 'package:zlt_x28/models/speed_limit.dart';
+import 'package:zlt_x28/models/game_traffic.dart';
 
 class _FwField {
   const _FwField(this.key, this.label);
@@ -31,9 +34,9 @@ class FirewallBindingSpeedScreen extends StatefulWidget {
 
 class _FirewallBindingSpeedScreenState
     extends State<FirewallBindingSpeedScreen> {
-  List<Map<String, dynamic>> _bindings = <Map<String, dynamic>>[];
-  List<Map<String, dynamic>> _speedLimit = <Map<String, dynamic>>[];
-  List<Map<String, dynamic>> _gameTraffic = <Map<String, dynamic>>[];
+  List<IpMacBindingEntry> _bindings = <IpMacBindingEntry>[];
+  List<SpeedLimitEntry> _speedLimit = <SpeedLimitEntry>[];
+  List<GameTrafficEntry> _gameTraffic = <GameTrafficEntry>[];
   bool _seeded = false;
 
   @override
@@ -57,16 +60,6 @@ class _FirewallBindingSpeedScreenState
       return '';
     }
     return value.toString().trim();
-  }
-
-  List<Map<String, dynamic>> _copyMaps(List<dynamic> items) {
-    final result = <Map<String, dynamic>>[];
-    for (final item in items) {
-      if (item is Map) {
-        result.add(Map<String, dynamic>.from(item));
-      }
-    }
-    return result;
   }
 
   String _normalizeMac(String value) {
@@ -183,9 +176,9 @@ class _FirewallBindingSpeedScreenState
   Widget _ruleSection(
     BuildContext context, {
     required String title,
-    required List<Map<String, dynamic>> entries,
-    required String Function(Map<String, dynamic>) titleOf,
-    required String Function(Map<String, dynamic>) subtitleOf,
+    required List<dynamic> entries,
+    required String Function(dynamic) titleOf,
+    required String Function(dynamic) subtitleOf,
     required VoidCallback onAdd,
     required void Function(int) onEdit,
     required VoidCallback onApply,
@@ -245,7 +238,7 @@ class _FirewallBindingSpeedScreenState
 
   Future<void> _editBinding(BuildContext context, int? index) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    IpMacBindingEntry? current;
     if (index != null) {
       current = _bindings[index];
     }
@@ -259,15 +252,15 @@ class _FirewallBindingSpeedScreenState
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
-        'ip': _rawStr(current?['ip']),
-        'mac': _rawStr(current?['mac']),
-        'ippro': _rawStr(current?['ippro']).isEmpty
+        'ip': _rawStr(current?.ip),
+        'mac': _rawStr(current?.mac),
+        'ippro': _rawStr(current?.ippro).isEmpty
             ? 'IPV4'
-            : _rawStr(current?['ippro']),
-        'remark': _rawStr(current?['remark']),
+            : _rawStr(current?.ippro),
+        'remark': _rawStr(current?.remark),
       },
       switches: <_FwSwitchSpec>[
-        _FwSwitchSpec('enableRule', t.enabled, current?['enableRule'] != false),
+        _FwSwitchSpec('enableRule', t.enabled, current?.enableRule != false),
       ],
     );
     if (result == null || !mounted || !context.mounted) {
@@ -278,16 +271,16 @@ class _FirewallBindingSpeedScreenState
       context.showError(message: t.invalidMac);
       return;
     }
-    final entry = <String, dynamic>{
-      if (current != null && current['flag'] != null) 'flag': current['flag'],
-      'remark': _rawStr(result['remark']),
-      'ip': _rawStr(result['ip']),
-      'ippro': _rawStr(result['ippro']).isEmpty
+    final entry = IpMacBindingEntry(
+      flag: current?.flag,
+      remark: _rawStr(result['remark']),
+      ip: _rawStr(result['ip']),
+      ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      'mac': mac,
-      'enableRule': result['enableRule'] == true,
-    };
+      mac: mac,
+      enableRule: result['enableRule'] == true,
+    );
     setState(() {
       if (index == null) {
         _bindings.add(entry);
@@ -299,7 +292,7 @@ class _FirewallBindingSpeedScreenState
 
   Future<void> _editSpeedRule(BuildContext context, int? index) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    SpeedLimitEntry? current;
     if (index != null) {
       current = _speedLimit[index];
     }
@@ -313,26 +306,26 @@ class _FirewallBindingSpeedScreenState
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
-        'ip': _rawStr(current?['ip']),
-        'maxSpeed': _rawStr(current?['maxSpeed']),
-        'ippro': _rawStr(current?['ippro']).isEmpty
+        'ip': _rawStr(current?.ip),
+        'maxSpeed': _rawStr(current?.maxSpeed),
+        'ippro': _rawStr(current?.ippro).isEmpty
             ? 'IPV4'
-            : _rawStr(current?['ippro']),
-        'remark': _rawStr(current?['remark']),
+            : _rawStr(current?.ippro),
+        'remark': _rawStr(current?.remark),
       },
     );
     if (result == null || !mounted) {
       return;
     }
-    final entry = <String, dynamic>{
-      'ip': _rawStr(result['ip']),
-      'maxSpeed': _rawStr(result['maxSpeed']),
-      'remark': _rawStr(result['remark']),
-      'ippro': _rawStr(result['ippro']).isEmpty
+    final entry = SpeedLimitEntry(
+      ip: _rawStr(result['ip']),
+      maxSpeed: _rawStr(result['maxSpeed']),
+      remark: _rawStr(result['remark']),
+      ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      'enableRule': current?['enableRule'] ?? true,
-    };
+      enableRule: current?.enableRule ?? true,
+    );
     setState(() {
       if (index == null) {
         _speedLimit.add(entry);
@@ -344,7 +337,7 @@ class _FirewallBindingSpeedScreenState
 
   Future<void> _editGameRule(BuildContext context, int? index) async {
     final t = AppLocalizations.of(context)!;
-    Map<String, dynamic>? current;
+    GameTrafficEntry? current;
     if (index != null) {
       current = _gameTraffic[index];
     }
@@ -357,24 +350,24 @@ class _FirewallBindingSpeedScreenState
         _FwField('remark', t.remarks),
       ],
       initial: <String, String>{
-        'destIp': _rawStr(current?['destIp']),
-        'ippro': _rawStr(current?['ippro']).isEmpty
+        'destIp': _rawStr(current?.destIp),
+        'ippro': _rawStr(current?.ippro).isEmpty
             ? 'IPV4'
-            : _rawStr(current?['ippro']),
-        'remark': _rawStr(current?['remark']),
+            : _rawStr(current?.ippro),
+        'remark': _rawStr(current?.remark),
       },
     );
     if (result == null || !mounted) {
       return;
     }
-    final entry = <String, dynamic>{
-      'remark': _rawStr(result['remark']),
-      'ippro': _rawStr(result['ippro']).isEmpty
+    final entry = GameTrafficEntry(
+      remark: _rawStr(result['remark']),
+      ippro: _rawStr(result['ippro']).isEmpty
           ? 'IPV4'
           : _rawStr(result['ippro']),
-      'destIp': _rawStr(result['destIp']),
-      'enableRule': current?['enableRule'] ?? true,
-    };
+      destIp: _rawStr(result['destIp']),
+      enableRule: current?.enableRule ?? true,
+    );
     setState(() {
       if (index == null) {
         _gameTraffic.add(entry);
@@ -388,9 +381,9 @@ class _FirewallBindingSpeedScreenState
     if (_seeded || state.loading) {
       return;
     }
-    _bindings = _copyMaps(state.ipMacBinding);
-    _speedLimit = _copyMaps(state.speedLimit);
-    _gameTraffic = _copyMaps(state.gameTraffic);
+    _bindings = List<IpMacBindingEntry>.from(state.ipMacBinding);
+    _speedLimit = List<SpeedLimitEntry>.from(state.speedLimit);
+    _gameTraffic = List<GameTrafficEntry>.from(state.gameTraffic);
     _seeded = true;
   }
 
@@ -428,10 +421,10 @@ class _FirewallBindingSpeedScreenState
                 title: t.ipMacBindingFw,
                 entries: _bindings,
                 titleOf: (entry) {
-                  return '${_txt(entry['ip'])} -> ${_txt(entry['mac'])}';
+                  return '${_txt(entry.ip)} -> ${_txt(entry.mac)}';
                 },
                 subtitleOf: (entry) {
-                  return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+                  return '${_rawStr(entry.ippro)} ${_rawStr(entry.remark)}';
                 },
                 onAdd: () {
                   _editBinding(context, null);
@@ -441,7 +434,11 @@ class _FirewallBindingSpeedScreenState
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    BindingApplied(List<dynamic>.from(_bindings)),
+                    BindingApplied(
+                      _bindings.map((entry) {
+                        return entry.toJson();
+                      }).toList(),
+                    ),
                   );
                 },
                 busy: busy,
@@ -451,10 +448,10 @@ class _FirewallBindingSpeedScreenState
                 title: t.speedLimitSettings,
                 entries: _speedLimit,
                 titleOf: (entry) {
-                  return _txt(entry['ip']);
+                  return _txt(entry.ip);
                 },
                 subtitleOf: (entry) {
-                  return '${_rawStr(entry['maxSpeed'])} ${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+                  return '${_rawStr(entry.maxSpeed)} ${_rawStr(entry.ippro)} ${_rawStr(entry.remark)}';
                 },
                 onAdd: () {
                   _editSpeedRule(context, null);
@@ -464,7 +461,11 @@ class _FirewallBindingSpeedScreenState
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    SpeedLimitApplied(List<dynamic>.from(_speedLimit)),
+                    SpeedLimitApplied(
+                      _speedLimit.map((entry) {
+                        return entry.toJson();
+                      }).toList(),
+                    ),
                   );
                 },
                 busy: busy,
@@ -474,10 +475,10 @@ class _FirewallBindingSpeedScreenState
                 title: t.gameTrafficSettings,
                 entries: _gameTraffic,
                 titleOf: (entry) {
-                  return _txt(entry['destIp']);
+                  return _txt(entry.destIp);
                 },
                 subtitleOf: (entry) {
-                  return '${_rawStr(entry['ippro'])} ${_rawStr(entry['remark'])}';
+                  return '${_rawStr(entry.ippro)} ${_rawStr(entry.remark)}';
                 },
                 onAdd: () {
                   _editGameRule(context, null);
@@ -487,7 +488,11 @@ class _FirewallBindingSpeedScreenState
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    GameTrafficApplied(List<dynamic>.from(_gameTraffic)),
+                    GameTrafficApplied(
+                      _gameTraffic.map((entry) {
+                        return entry.toJson();
+                      }).toList(),
+                    ),
                   );
                 },
                 busy: busy,

@@ -23,6 +23,7 @@ class _FirewallProtectionScreenState extends State<FirewallProtectionScreen> {
   final Map<String, bool> _saSwitches = <String, bool>{};
   final Map<String, TextEditingController> _saControllers =
       <String, TextEditingController>{};
+
   static const List<String> _saSwitchKeys = <String>[
     'enable_icmp_from_lan_sw',
     'enable_icmp_from_wan_sw',
@@ -59,22 +60,6 @@ class _FirewallProtectionScreenState extends State<FirewallProtectionScreen> {
     }
     final text = _rawStr(value).toLowerCase();
     return text == '1' || text == 'true' || text == 'on' || text == 'yes';
-  }
-
-  bool _acceptAllOf(List<dynamic> datas) {
-    if (datas.isEmpty) {
-      return true;
-    }
-    final first = datas.first;
-    if (first is Map) {
-      final value = first['acceptAll'];
-      if (value == true) {
-        return true;
-      }
-      final text = _rawStr(value).toLowerCase();
-      return text == 'true' || text == '1';
-    }
-    return true;
   }
 
   Widget _switchTile(
@@ -116,31 +101,45 @@ class _FirewallProtectionScreenState extends State<FirewallProtectionScreen> {
     );
   }
 
+  void _seedSaIps(String prefix, List<String> values) {
+    for (var i = 0; i < 5; i++) {
+      final key = '${prefix}_$i';
+      final value = i < values.length ? values[i] : '';
+      _saControllers[key] = TextEditingController(text: _rawStr(value));
+    }
+  }
+
   void _seedFromState(FirewallState state) {
     if (_seeded || state.loading) {
       return;
     }
-    _ddosOn = _isOn(state.ddos['ddosSwich']);
-    _ackFloodOn = _isOn(state.ddos['ackFloodSwich']);
-    _parentOn = _isOn(state.parentControl['enable']);
-    _defaultAccept = _acceptAllOf(state.defaultFilter);
-    _urlDefaultAccept = _acceptAllOf(state.urlDefaultFilter);
+    _ddosOn = _isOn(state.ddos.ddosSwich);
+    _ackFloodOn = _isOn(state.ddos.ackFloodSwich);
+    _parentOn = _isOn(state.parentControl.enable);
+    _defaultAccept =
+        state.defaultFilter.isEmpty ||
+        state.defaultFilter.first.acceptAll == true;
+    _urlDefaultAccept =
+        state.urlDefaultFilter.isEmpty ||
+        state.urlDefaultFilter.first.acceptAll == true;
     for (final controller in _saControllers.values) {
       controller.dispose();
     }
     _saControllers.clear();
     _saSwitches.clear();
-    for (final key in _saSwitchKeys) {
-      _saSwitches[key] = _isOn(state.simpleAccess[key]);
-    }
-    for (final prefix in _saIpPrefixes) {
-      for (var i = 0; i < 5; i++) {
-        final key = '${prefix}_$i';
-        _saControllers[key] = TextEditingController(
-          text: _rawStr(state.simpleAccess[key]),
-        );
-      }
-    }
+    final sa = state.simpleAccess;
+    _saSwitches['enable_icmp_from_lan_sw'] = _isOn(sa.enableIcmpFromLanSw);
+    _saSwitches['enable_icmp_from_wan_sw'] = _isOn(sa.enableIcmpFromWanSw);
+    _saSwitches['enable_web_login_from_lan_sw'] = _isOn(
+      sa.enableWebLoginFromLanSw,
+    );
+    _saSwitches['enable_web_login_from_wan_sw'] = _isOn(
+      sa.enableWebLoginFromWanSw,
+    );
+    _seedSaIps('lan_ip_for_icmp', sa.lanIpForIcmp);
+    _seedSaIps('wan_ip_for_icmp', sa.wanIpForIcmp);
+    _seedSaIps('lan_ip_for_web_login', sa.lanIpForWebLogin);
+    _seedSaIps('wan_ip_for_web_login', sa.wanIpForWebLogin);
     _seeded = true;
   }
 

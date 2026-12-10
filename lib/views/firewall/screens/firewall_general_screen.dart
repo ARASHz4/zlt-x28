@@ -92,15 +92,15 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _fwOn = _isOn(state.fwSwitch['fw_switch']);
-    _dmzOn = _isOn(state.dmz['enabled']);
-    _dmzIpController.text = _rawStr(state.dmz['ip']);
-    _remotePortController.text = _rawStr(state.remoteWebPort['remotePort']);
+    _fwOn = _isOn(state.fwSwitch.fwSwitch);
+    _dmzOn = _isOn(state.dmz.enabled);
+    _dmzIpController.text = _rawStr(state.dmz.ip);
+    _remotePortController.text = _rawStr(state.remoteWebPort.remotePort);
     _remoteHttpsPortController.text = _rawStr(
-      state.remoteWebPort['remoteHttpsPort'],
+      state.remoteWebPort.remoteHttpsPort,
     );
-    _httpTypeController.text = _rawStr(state.remoteWebPort['http_type']);
-    _upnpOn = _isOn(state.upnp['upnpSwitch']);
+    _httpTypeController.text = _rawStr(state.remoteWebPort.httpType);
+    _upnpOn = _isOn(state.upnp.upnpSwitch);
     _seeded = true;
   }
 
@@ -200,7 +200,9 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
                     const SizedBox(height: 12),
                     _applyButton(busy, () {
                       final data =
-                          Map<String, dynamic>.from(state.remoteWebPort)
+                          Map<String, dynamic>.from(
+                              state.remoteWebPort.toJson(),
+                            )
                             ..remove('success')
                             ..remove('cmd')
                             ..remove('message');

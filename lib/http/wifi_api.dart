@@ -14,6 +14,7 @@ import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
 import 'package:zlt_x28/http/cmd.dart';
 import 'package:zlt_x28/parse_json/wifi_parse_json.dart';
+import 'package:zlt_x28/utils/base64_text.dart';
 
 class WifiApi extends ApiBase {
   WifiApi(super.client);
@@ -28,12 +29,27 @@ class WifiApi extends ApiBase {
         client.commandData(cmd: Cmd.wifiInfo.value, method: 'GET'),
       ),
     );
-    return modelResponse(
+    final result = modelResponse(
       response.statusCode,
       response.data,
       Cmd.wifiInfo.value,
       parse.wifiInfoResponse,
     );
+    final info = result.data;
+    if (info == null) {
+      return result;
+    }
+    if ((info.wifiSsid ?? '').trim().isNotEmpty) {
+      return result;
+    }
+    // This firmware returns an empty wifi_ssid in the status payload; the
+    // real SSID lives (base64-encoded) in the wireless configuration.
+    final wireless = await getWirelessConfig();
+    final decoded = Base64Text.decode(wireless.data?.ssid).trim();
+    if (decoded.isEmpty) {
+      return result;
+    }
+    return HttpSuccess<WifiInfo?>(info.copyWith(wifiSsid: decoded));
   }
 
   Future<HttpResponse<WifiInfo?>> getWifi5gInfo() async {
@@ -44,12 +60,32 @@ class WifiApi extends ApiBase {
         client.commandData(cmd: Cmd.wifi5gInfo.value, method: 'GET'),
       ),
     );
-    return modelResponse(
+    final result = modelResponse(
       response.statusCode,
       response.data,
       Cmd.wifi5gInfo.value,
       parse.wifiInfoResponse,
     );
+    final info = result.data;
+    if (info == null) {
+      return result;
+    }
+    if ((info.wifiSsid ?? '').trim().isNotEmpty) {
+      return result;
+    }
+    // Same empty-ssid firmware quirk as getWifiInfo: fall back to the
+    // base64 SSID from the 5G wireless configuration (main slot), then
+    // to the ssid5G field of the combined wireless configuration.
+    final main5g = await getWireless5gConfig(subcmd: 0);
+    var decoded = Base64Text.decode(main5g.data?.ssid).trim();
+    if (decoded.isEmpty) {
+      final wireless = await getWirelessConfig();
+      decoded = Base64Text.decode(wireless.data?.ssid5G).trim();
+    }
+    if (decoded.isEmpty) {
+      return result;
+    }
+    return HttpSuccess<WifiInfo?>(info.copyWith(wifiSsid: decoded));
   }
 
   Future<HttpResponse<WirelessConfig?>> getWirelessConfig({int? subcmd}) async {

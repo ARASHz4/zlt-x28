@@ -6,7 +6,6 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/home/home_shell.dart';
 import 'package:zlt_x28/views/login/bloc/login_bloc.dart';
-import 'package:zlt_x28/widgets/status_card.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key, this.onLocaleChanged, this.onThemeModeChanged});
@@ -108,6 +107,9 @@ class _LoginViewState extends State<_LoginView> {
 
     return BlocConsumer<LoginBloc, LoginState>(
       listener: (context, state) {
+        if (state.errorMessage != null && !state.loading) {
+          context.showError(message: state.errorMessage!);
+        }
         if (!_didSyncControllers && !state.loading) {
           _syncControllers(state);
           widget.onLocaleChanged?.call(Locale(state.languageCode));
@@ -356,14 +358,6 @@ class _LoginViewState extends State<_LoginView> {
                           ),
                         ),
                       ),
-                      if (state.errorMessage != null) ...[
-                        const SizedBox(height: 16),
-                        StatusCard(
-                          color: Colors.red,
-                          title: t.errorTitle,
-                          message: state.errorMessage!,
-                        ),
-                      ],
                     ],
                   ),
                 ),

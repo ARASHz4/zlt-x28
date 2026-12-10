@@ -60,7 +60,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     Emitter<LoginState> emit,
   ) async {
     await _settingsStorage.saveLanguage(event.languageCode);
-    emit(state.copyWith(languageCode: event.languageCode));
+    emit(state.copyWith(languageCode: event.languageCode, clearError: true));
   }
 
   Future<void> _onSubmitted(

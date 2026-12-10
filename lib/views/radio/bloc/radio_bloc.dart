@@ -7,6 +7,9 @@ import 'package:zlt_x28/models/network_mode.dart';
 import 'package:zlt_x28/models/band_lock.dart';
 import 'package:zlt_x28/models/neighbor_cell.dart';
 import 'package:zlt_x28/models/cell_lock.dart';
+import 'package:zlt_x28/models/cell_lock_5g.dart';
+import 'package:zlt_x28/models/pci_scan.dart';
+import 'package:zlt_x28/models/phy_cell_lock.dart';
 import 'package:zlt_x28/models/plmn_lock.dart';
 import 'package:zlt_x28/models/sim_status.dart';
 import 'package:zlt_x28/models/unlock_sim.dart';
@@ -24,6 +27,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     on<RadioModeApplied>(_onApplyMode);
     on<RadioBandLockApplied>(_onApplyBand);
     on<RadioCellLockApplied>(_onApplyCellLock);
+    on<RadioCellLock5gApplied>(_onApplyCellLock5g);
     on<RadioScanRequested>(_onScan);
     on<RadioOperatorSelected>(_onOperator);
     on<RadioAtCommandSent>(_onAt);
@@ -86,7 +90,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
         mode: modeRes.data ?? const NetworkMode(),
         band: bandRes.data ?? const BandLock(),
         cells: cellsRes.data ?? const NeighborCell(),
-        cellLock: cellLockRes.data ?? const CellLock(),
+        phyCellLock: cellLockRes.data ?? const PhyCellLock(),
         plmnEntries: plmnScanRes.data?.entries ?? const <PlmnEntry>[],
         plmnLock: plmnLockRes.data ?? const PlmnLock(),
         simStatus: simStatusRes.data ?? const SimStatus(),
@@ -165,6 +169,29 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
     add(const RadioRefreshed());
   }
 
+  Future<void> _onApplyCellLock5g(
+    RadioCellLock5gApplied event,
+    Emitter<RadioState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _radioApi.setCellLock5g(data: event.data);
+    if (res != null) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.displayMessage(),
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(actionLoading: false, successMessage: 'cell_lock_updated'),
+    );
+    add(const RadioRefreshed());
+  }
+
   Future<void> _onScan(
     RadioScanRequested event,
     Emitter<RadioState> emit,
@@ -177,7 +204,7 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
         clearScanResult: true,
       ),
     );
-    final res = await _radioApi.scanNeighborCells();
+    final res = await _radioApi.scanNeighborCells(scanAll: event.scanAll);
     if (res.isFailure) {
       emit(
         state.copyWith(
@@ -187,6 +214,8 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
       );
       return;
     }
+    // No refresh here: the scan only fills the results list, the user's
+    // selected-cell edits stay untouched (like the web panel).
     emit(
       state.copyWith(
         actionLoading: false,
@@ -194,7 +223,6 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
         scanResult: res.data,
       ),
     );
-    add(const RadioRefreshed());
   }
 
   Future<void> _onOperator(

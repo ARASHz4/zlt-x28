@@ -1172,6 +1172,138 @@ abstract class AppLocalizations {
   /// **'Cell lock updated'**
   String get cellLockUpdated;
 
+  /// No description provided for @invalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number'**
+  String get invalidNumber;
+
+  /// No description provided for @deleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get deleteConfirm;
+
+  /// No description provided for @lockedStatus4g.
+  ///
+  /// In en, this message translates to:
+  /// **'4G Locked Cell'**
+  String get lockedStatus4g;
+
+  /// No description provided for @lockedStatus5g.
+  ///
+  /// In en, this message translates to:
+  /// **'5G Locked Cell'**
+  String get lockedStatus5g;
+
+  /// No description provided for @lockedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked Status'**
+  String get lockedStatus;
+
+  /// No description provided for @cellLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get cellLocked;
+
+  /// No description provided for @cellUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get cellUnlocked;
+
+  /// No description provided for @cellLockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Fail'**
+  String get cellLockFailed;
+
+  /// No description provided for @lockTh.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Physical Cell'**
+  String get lockTh;
+
+  /// No description provided for @lockSpecific.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Specific Physical Cell'**
+  String get lockSpecific;
+
+  /// No description provided for @phyCellUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get phyCellUnlock;
+
+  /// No description provided for @phyCellList.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical Cell List'**
+  String get phyCellList;
+
+  /// No description provided for @freqPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'EARFCN'**
+  String get freqPoint;
+
+  /// No description provided for @phyCellId.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical Cell ID'**
+  String get phyCellId;
+
+  /// No description provided for @getCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Get'**
+  String get getCurrent;
+
+  /// No description provided for @scanNeighborhood.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan neighborhood cell'**
+  String get scanNeighborhood;
+
+  /// No description provided for @scanAllCells.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect network and scan all cells around'**
+  String get scanAllCells;
+
+  /// No description provided for @noCellData.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently unable to scan cell information'**
+  String get noCellData;
+
+  /// No description provided for @sameCellRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Same record already exists in the list'**
+  String get sameCellRecord;
+
+  /// No description provided for @cellListFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum 6 cells in the list'**
+  String get cellListFull;
+
+  /// No description provided for @band.
+  ///
+  /// In en, this message translates to:
+  /// **'Band'**
+  String get band;
+
+  /// No description provided for @scan5gBandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The band is not part of the scan result; edit the added entry to fill it in before applying.'**
+  String get scan5gBandHint;
+
   /// No description provided for @cellScanRequested.
   ///
   /// In en, this message translates to:

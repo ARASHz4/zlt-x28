@@ -51,8 +51,22 @@ class RadioCellLockApplied extends RadioEvent {
   }
 }
 
+class RadioCellLock5gApplied extends RadioEvent {
+  const RadioCellLock5gApplied(this.data);
+  final CellLock5g data;
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}
+
 class RadioScanRequested extends RadioEvent {
-  const RadioScanRequested();
+  const RadioScanRequested({this.scanAll = false});
+  final bool scanAll;
+  @override
+  List<Object?> get props {
+    return <Object?>[scanAll];
+  }
 }
 
 class RadioOperatorSelected extends RadioEvent {

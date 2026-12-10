@@ -134,10 +134,11 @@ Mobile radio: signal, band/cell/operator lock, scans and SIM.
 | 256 | POST | `setNetworkMode` | `HttpError?` | Apply and save network mode (auto/LTE/5G) |
 | 161 | GET | `getBandLock` | `BandLock?` | Read 4G/5G band lock — Provides the all_band_4g/all_band_5g support masks and the current band_4g_mask/band_5g_mask selection. |
 | 161 | POST | `setBandLock` | `HttpError?` | Apply and save 4G/5G band lock — Band masks are BigInt (bit i = Band i+1); unknown bits outside the support mask are preserved. |
-| 160 | GET | `getCellLock` | `CellLock?` | Read LTE cell lock (frequency + PCI) |
-| 160 | POST | `setCellLock` | `HttpError?` | Apply and save LTE cell lock (frequency + PCI) |
-| 282 | GET | `getNeighborCells` | `NeighborCell?` | Read stored neighbor cells |
-| 342 | POST | `scanNeighborCells` | `NeighborCell?` | scan neighbor cells (result displayed to the user) |
+| 160 | GET | `getCellLock` | `PhyCellLock?` | Read physical cell lock state for 4G+5G (lock switches, freq/PCI/band lists, lock flags, current FREQ/PCI) — No `subcmd`: sending `subcmd: 0` returns only the 4G subset. |
+| 160 | POST | `setCellLock` | `HttpError?` | Apply and save 4G physical cell lock (`subcmd: 0`, `lte_lock_*` fields) |
+| 160 | POST | `setCellLock5g` | `HttpError?` | Apply and save 5G physical cell lock (`subcmd: 1`, `nr_lock_*` fields incl. `nr_lock_cell_band`) |
+| 282 | GET | `getNeighborCells` | `NeighborCell?` | Read stored neighbor cells (`lte_info`/`nr_info` rows exposed as typed `lteCells`/`nrCells`) |
+| 342 | POST | `scanNeighborCells` | `PciScan?` | Scan neighbor cells like the web panel PCI scan: default scans the neighborhood, `scanAll: true` sends `sccan_pci: 1` (disconnect-and-scan-all). Result is comma-list fields (`pcid_4g`/`rsrp_4g`/`earfcn_4g`/`eci`, `pcid_5g`/`rsrp_5g`/`earfcn_5g`/`nci`) exposed as typed `cells4g`/`cells5g`; receive timeout raised to 200s like the panel. |
 | 270 | POST | `sendAtCommand` | `AtCommand?` | send AT command (output displayed) |
 | 228 | POST | `selectOperator` | `CommandResult?` | manual operator selection (result displayed) |
 | 228 | GET | `getPlmnScanList` | `PlmnScan?` | Read scanned PLMN list |

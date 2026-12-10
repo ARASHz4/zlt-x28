@@ -8,7 +8,7 @@ class RadioState extends Equatable {
     required this.mode,
     required this.band,
     required this.cells,
-    required this.cellLock,
+    required this.phyCellLock,
     required this.atResult,
     required this.plmnEntries,
     required this.plmnLock,
@@ -28,7 +28,7 @@ class RadioState extends Equatable {
       mode = const NetworkMode(),
       band = const BandLock(),
       cells = const NeighborCell(),
-      cellLock = const CellLock(),
+      phyCellLock = const PhyCellLock(),
       atResult = '',
       plmnEntries = const <PlmnEntry>[],
       plmnLock = const PlmnLock(),
@@ -46,14 +46,14 @@ class RadioState extends Equatable {
   final NetworkMode mode;
   final BandLock band;
   final NeighborCell cells;
-  final CellLock cellLock;
+  final PhyCellLock phyCellLock;
   final String atResult;
   final List<PlmnEntry> plmnEntries;
   final PlmnLock plmnLock;
   final SimStatus simStatus;
   final UnlockSim unlockSim;
   final AtCommand? atResultMap;
-  final NeighborCell? scanResult;
+  final PciScan? scanResult;
   final CommandResult? operatorResult;
   final String? errorMessage;
   final String? successMessage;
@@ -65,14 +65,14 @@ class RadioState extends Equatable {
     NetworkMode? mode,
     BandLock? band,
     NeighborCell? cells,
-    CellLock? cellLock,
+    PhyCellLock? phyCellLock,
     String? atResult,
     List<PlmnEntry>? plmnEntries,
     PlmnLock? plmnLock,
     SimStatus? simStatus,
     UnlockSim? unlockSim,
     AtCommand? atResultMap,
-    NeighborCell? scanResult,
+    PciScan? scanResult,
     CommandResult? operatorResult,
     String? errorMessage,
     String? successMessage,
@@ -87,7 +87,7 @@ class RadioState extends Equatable {
       mode: mode ?? this.mode,
       band: band ?? this.band,
       cells: cells ?? this.cells,
-      cellLock: cellLock ?? this.cellLock,
+      phyCellLock: phyCellLock ?? this.phyCellLock,
       atResult: atResult ?? this.atResult,
       plmnEntries: plmnEntries ?? this.plmnEntries,
       plmnLock: plmnLock ?? this.plmnLock,
@@ -112,7 +112,7 @@ class RadioState extends Equatable {
       mode,
       band,
       cells,
-      cellLock,
+      phyCellLock,
       atResult,
       plmnEntries,
       plmnLock,

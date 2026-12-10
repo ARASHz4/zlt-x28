@@ -1,10 +1,14 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:zlt_x28/models/at_command.dart';
 import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/models/band_lock.dart';
 import 'package:zlt_x28/models/cell_lock.dart';
+import 'package:zlt_x28/models/cell_lock_5g.dart';
 import 'package:zlt_x28/models/neighbor_cell.dart';
+import 'package:zlt_x28/models/pci_scan.dart';
+import 'package:zlt_x28/models/phy_cell_lock.dart';
 import 'package:zlt_x28/models/network_mode.dart';
 import 'package:zlt_x28/models/plmn_scan.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
@@ -137,33 +141,20 @@ class RadioApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CellLock?>> getCellLock() async {
+  Future<HttpResponse<PhyCellLock?>> getCellLock() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(
-          cmd: Cmd.cellLock.value,
-          method: 'GET',
-          extra: <String, dynamic>{'subcmd': 0},
-        ),
+        client.commandData(cmd: Cmd.cellLock.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        HttpError.fromJson(response.statusCode ?? 1000, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 1000,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.cellLock.value,
+      parse.phyCellLockResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.cellLockResponse(json));
   }
 
   Future<HttpError?> setCellLock({required CellLock data}) async {
@@ -185,6 +176,25 @@ class RadioApi extends ApiBase {
     );
   }
 
+  Future<HttpError?> setCellLock5g({required CellLock5g data}) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.cellLock.value,
+          method: 'POST',
+          extra: <String, dynamic>{'subcmd': 1, ...data.toJson()},
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.cellLock.value,
+    );
+  }
+
   Future<HttpResponse<NeighborCell?>> getNeighborCells() async {
     final http = await client.dio();
     final response = await http.post(
@@ -193,24 +203,17 @@ class RadioApi extends ApiBase {
         client.commandData(cmd: Cmd.neighborCells.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        HttpError.fromJson(response.statusCode ?? 1000, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 1000,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.neighborCells.value,
+      parse.neighborCellResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.neighborCellResponse(json));
   }
 
-  Future<HttpResponse<NeighborCell?>> scanNeighborCells() async {
+  Future<HttpResponse<PciScan?>> scanNeighborCells({
+    bool scanAll = false,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -218,25 +221,20 @@ class RadioApi extends ApiBase {
         client.commandData(
           cmd: Cmd.cellScan.value,
           method: 'POST',
-          extra: <String, dynamic>{'sccan_pci': '1'},
+          extra: scanAll
+              ? <String, dynamic>{'sccan_pci': '1'}
+              : <String, dynamic>{},
         ),
       ),
+      // The web panel waits up to 200 seconds for a scan result.
+      options: Options(receiveTimeout: const Duration(seconds: 200)),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        HttpError.fromJson(response.statusCode ?? 1000, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 1000,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.cellScan.value,
+      parse.cellScanResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.neighborCellResponse(json));
   }
 
   Future<HttpResponse<AtCommand?>> sendAtCommand({

@@ -553,6 +553,73 @@ class AppLocalizationsFa extends AppLocalizations {
   String get cellLockUpdated => 'قفل سلول به‌روز شد';
 
   @override
+  String get invalidNumber => 'عدد نامعتبر است';
+
+  @override
+  String get deleteConfirm => 'این ورودی حذف شود؟';
+
+  @override
+  String get lockedStatus4g => 'سلول قفل‌شده 4G';
+
+  @override
+  String get lockedStatus5g => 'سلول قفل‌شده 5G';
+
+  @override
+  String get lockedStatus => 'وضعیت قفل';
+
+  @override
+  String get cellLocked => 'قفل شده';
+
+  @override
+  String get cellUnlocked => 'قفل نشده';
+
+  @override
+  String get cellLockFailed => 'قفل ناموفق';
+
+  @override
+  String get lockTh => 'قفل سلول فیزیکی';
+
+  @override
+  String get lockSpecific => 'قفل سلول فیزیکی مشخص';
+
+  @override
+  String get phyCellUnlock => 'باز کردن قفل';
+
+  @override
+  String get phyCellList => 'لیست سلول‌های فیزیکی';
+
+  @override
+  String get freqPoint => 'EARFCN';
+
+  @override
+  String get phyCellId => 'شناسه سلول فیزیکی (PCI)';
+
+  @override
+  String get getCurrent => 'دریافت';
+
+  @override
+  String get scanNeighborhood => 'اسکن سلول‌های همسایه';
+
+  @override
+  String get scanAllCells => 'قطع شبکه و اسکن همهٔ سلول‌های اطراف';
+
+  @override
+  String get noCellData => 'در حال حاضر امکان اسکن اطلاعات سلول وجود ندارد';
+
+  @override
+  String get sameCellRecord => 'این رکورد قبلاً در لیست هست';
+
+  @override
+  String get cellListFull => 'حداکثر ۶ سلول در لیست';
+
+  @override
+  String get band => 'باند';
+
+  @override
+  String get scan5gBandHint =>
+      'باند جزو نتیجهٔ اسکن نیست؛ قبل از اعمال، ورودی افزوده‌شده را ویرایش و باند را وارد کنید.';
+
+  @override
   String get cellScanRequested => 'اسکن سلول درخواست شد';
 
   @override

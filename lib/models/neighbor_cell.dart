@@ -1,3 +1,5 @@
+import 'package:zlt_x28/models/neighbor_info_cell.dart';
+
 class NeighborCell {
   const NeighborCell({
     this.pcid4g,
@@ -14,6 +16,47 @@ class NeighborCell {
   final String? eci;
   final String? lteInfo;
   final String? nrInfo;
+
+  List<NeighborInfoCell> get lteCells {
+    return _parseInfo(lteInfo);
+  }
+
+  List<NeighborInfoCell> get nrCells {
+    return _parseInfo(nrInfo);
+  }
+
+  static List<NeighborInfoCell> _parseInfo(String? value) {
+    final text = (value ?? '').trim();
+    if (text.isEmpty) {
+      return const <NeighborInfoCell>[];
+    }
+    final result = <NeighborInfoCell>[];
+    for (final row in text.split(';')) {
+      final trimmed = row.trim();
+      if (trimmed.isEmpty) {
+        continue;
+      }
+      final parts = trimmed.split(',').map((part) {
+        return part.trim();
+      }).toList();
+      String at(int index) {
+        return index < parts.length && parts[index].isNotEmpty
+            ? parts[index]
+            : '-';
+      }
+
+      result.add(
+        NeighborInfoCell(
+          arfcn: at(0),
+          pci: at(1),
+          rsrp: at(2),
+          rsrq: at(3),
+          sinr: at(4),
+        ),
+      );
+    }
+    return result;
+  }
 
   factory NeighborCell.fromJson(Map<String, dynamic> json) {
     return NeighborCell(

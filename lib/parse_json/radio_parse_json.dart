@@ -1,7 +1,8 @@
 import 'package:zlt_x28/models/at_command.dart';
 import 'package:zlt_x28/models/band_lock.dart';
-import 'package:zlt_x28/models/cell_lock.dart';
 import 'package:zlt_x28/models/neighbor_cell.dart';
+import 'package:zlt_x28/models/pci_scan.dart';
+import 'package:zlt_x28/models/phy_cell_lock.dart';
 import 'package:zlt_x28/models/network_mode.dart';
 import 'package:zlt_x28/models/network_signal.dart';
 import 'package:zlt_x28/models/plmn_lock.dart';
@@ -57,13 +58,28 @@ class RadioParseJson extends ParseJson {
     }
   }
 
-  CellLock? cellLockResponse(dynamic data) {
+  PhyCellLock? phyCellLockResponse(dynamic data) {
     try {
       final json = decode(data);
       if (json == null) {
         return null;
       }
-      return CellLock.fromJson(json);
+      return PhyCellLock.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  PciScan? cellScanResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return PciScan.fromJson(json);
     } catch (ex) {
       if (kDebugMode) {
         print('parse fail $ex');

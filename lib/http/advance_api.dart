@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
@@ -982,6 +983,8 @@ class AdvanceApi extends ApiBase {
           extra: <String, dynamic>{'sccan_pci': '1'},
         ),
       ),
+      // The web panel waits up to 200 seconds for a scan result.
+      options: Options(receiveTimeout: const Duration(seconds: 200)),
     );
     return modelResponse(
       response.statusCode,

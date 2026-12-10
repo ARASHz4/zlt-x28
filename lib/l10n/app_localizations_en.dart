@@ -554,6 +554,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cellLockUpdated => 'Cell lock updated';
 
   @override
+  String get invalidNumber => 'Invalid number';
+
+  @override
+  String get deleteConfirm => 'Delete this entry?';
+
+  @override
+  String get lockedStatus4g => '4G Locked Cell';
+
+  @override
+  String get lockedStatus5g => '5G Locked Cell';
+
+  @override
+  String get lockedStatus => 'Locked Status';
+
+  @override
+  String get cellLocked => 'Locked';
+
+  @override
+  String get cellUnlocked => 'Unlocked';
+
+  @override
+  String get cellLockFailed => 'Lock Fail';
+
+  @override
+  String get lockTh => 'Lock Physical Cell';
+
+  @override
+  String get lockSpecific => 'Lock Specific Physical Cell';
+
+  @override
+  String get phyCellUnlock => 'Unlock';
+
+  @override
+  String get phyCellList => 'Physical Cell List';
+
+  @override
+  String get freqPoint => 'EARFCN';
+
+  @override
+  String get phyCellId => 'Physical Cell ID';
+
+  @override
+  String get getCurrent => 'Get';
+
+  @override
+  String get scanNeighborhood => 'Scan neighborhood cell';
+
+  @override
+  String get scanAllCells => 'Disconnect network and scan all cells around';
+
+  @override
+  String get noCellData => 'Currently unable to scan cell information';
+
+  @override
+  String get sameCellRecord => 'Same record already exists in the list';
+
+  @override
+  String get cellListFull => 'Maximum 6 cells in the list';
+
+  @override
+  String get band => 'Band';
+
+  @override
+  String get scan5gBandHint =>
+      'The band is not part of the scan result; edit the added entry to fill it in before applying.';
+
+  @override
   String get cellScanRequested => 'Cell scan requested';
 
   @override

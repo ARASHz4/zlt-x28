@@ -4,6 +4,24 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/advance/bloc/advance_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/ue_config.dart';
+import 'package:zlt_x28/models/warm_control.dart';
+import 'package:zlt_x28/models/snmp.dart';
+import 'package:zlt_x28/models/tr069.dart';
+import 'package:zlt_x28/models/tr369.dart';
+import 'package:zlt_x28/models/portal.dart';
+import 'package:zlt_x28/models/telecom_dm.dart';
+import 'package:zlt_x28/models/link_dm.dart';
+import 'package:zlt_x28/models/mqtt.dart';
+import 'package:zlt_x28/models/ddns.dart';
+import 'package:zlt_x28/models/sip_alg.dart';
+import 'package:zlt_x28/models/vpn_generic.dart';
+import 'package:zlt_x28/models/gre.dart';
+import 'package:zlt_x28/models/ipsec.dart';
+import 'package:zlt_x28/models/vxlan.dart';
+import 'package:zlt_x28/models/voice_basic.dart';
+import 'package:zlt_x28/models/voice_advance.dart';
+import 'package:zlt_x28/models/voip_advance.dart';
 
 class _SectionSpec {
   const _SectionSpec(this.id, this.fields, this.switchKeys);
@@ -550,41 +568,41 @@ class _AdvanceVoiceScreenState extends State<AdvanceVoiceScreen> {
     final data = _buildGenericData(id, state);
     final bloc = context.read<AdvanceBloc>();
     if (id == 'ueConfig') {
-      bloc.add(UeConfigApplied(data));
+      bloc.add(UeConfigApplied(UeConfig.fromJson(data)));
     } else if (id == 'warmControl') {
-      bloc.add(WarmControlApplied(data));
+      bloc.add(WarmControlApplied(WarmControl.fromJson(data)));
     } else if (id == 'snmp') {
-      bloc.add(SnmpApplied(data));
+      bloc.add(SnmpApplied(Snmp.fromJson(data)));
     } else if (id == 'tr069') {
-      bloc.add(Tr069Applied(data));
+      bloc.add(Tr069Applied(Tr069.fromJson(data)));
     } else if (id == 'tr369') {
-      bloc.add(Tr369Applied(data));
+      bloc.add(Tr369Applied(Tr369.fromJson(data)));
     } else if (id == 'portal') {
-      bloc.add(PortalApplied(data));
+      bloc.add(PortalApplied(Portal.fromJson(data)));
     } else if (id == 'telecomDm') {
-      bloc.add(TelecomDmApplied(data));
+      bloc.add(TelecomDmApplied(TelecomDm.fromJson(data)));
     } else if (id == 'linkDm') {
-      bloc.add(LinkDmApplied(data));
+      bloc.add(LinkDmApplied(LinkDm.fromJson(data)));
     } else if (id == 'mqtt') {
-      bloc.add(MqttApplied(data));
+      bloc.add(MqttApplied(MqttSettings.fromJson(data)));
     } else if (id == 'ddns') {
-      bloc.add(DdnsApplied(data));
+      bloc.add(DdnsApplied(Ddns.fromJson(data)));
     } else if (id == 'sipAlg') {
-      bloc.add(SipAlgApplied(data));
+      bloc.add(SipAlgApplied(SipAlg.fromJson(data)));
     } else if (id == 'vpnGeneric') {
-      bloc.add(VpnGenericApplied(data));
+      bloc.add(VpnGenericApplied(VpnGeneric.fromJson(data)));
     } else if (id == 'gre') {
-      bloc.add(GreApplied(data));
+      bloc.add(GreApplied(Gre.fromJson(data)));
     } else if (id == 'vxlan') {
-      bloc.add(VxlanApplied(data));
+      bloc.add(VxlanApplied(Vxlan.fromJson(data)));
     } else if (id == 'ipsec') {
-      bloc.add(IpsecApplied(data));
+      bloc.add(IpsecApplied(Ipsec.fromJson(data)));
     } else if (id == 'voiceBasic') {
-      bloc.add(VoiceBasicApplied(data));
+      bloc.add(VoiceBasicApplied(VoiceBasic.fromJson(data)));
     } else if (id == 'voiceAdvance') {
-      bloc.add(VoiceAdvanceApplied(data));
+      bloc.add(VoiceAdvanceApplied(VoiceAdvance.fromJson(data)));
     } else if (id == 'voipAdvance') {
-      bloc.add(VoipAdvanceApplied(data));
+      bloc.add(VoipAdvanceApplied(VoipAdvance.fromJson(data)));
     }
   }
 

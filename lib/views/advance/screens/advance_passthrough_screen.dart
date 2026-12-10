@@ -5,6 +5,7 @@ import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/advance/bloc/advance_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/models/multi_ip_passthrough.dart';
+import 'package:zlt_x28/models/ip_passthrough.dart';
 
 class AdvancePassthroughScreen extends StatefulWidget {
   const AdvancePassthroughScreen({super.key});
@@ -53,19 +54,6 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
     }
     final text = _rawStr(value).toLowerCase();
     return text == '1' || text == 'true' || text == 'on' || text == 'yes';
-  }
-
-  Map<String, dynamic> _withoutMeta(Map<String, dynamic> data) {
-    final result = <String, dynamic>{};
-    for (final entry in data.entries) {
-      if (entry.key == 'success' ||
-          entry.key == 'cmd' ||
-          entry.key == 'message') {
-        continue;
-      }
-      result[entry.key] = entry.value;
-    }
-    return result;
   }
 
   Widget _textField(
@@ -308,15 +296,18 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                       if (!confirmed || !context.mounted) {
                         return;
                       }
-                      final data = _withoutMeta(state.ipPassthrough.toJson());
-                      data['ipPassSwitch'] = _ipPassOn ? '1' : '0';
-                      data['ipPassMac'] = _ipPassMacController.text.trim();
-                      data['mode'] = _ipPassMode;
                       if (!context.mounted) {
                         return;
                       }
                       context.read<AdvanceBloc>().add(
-                        IpPassthroughApplied(data),
+                        IpPassthroughApplied(
+                          IpPassthrough(
+                            ipPassSwitch: _ipPassOn ? '1' : '0',
+                            mac: _ipPassMacController.text.trim(),
+                            mode: _ipPassMode,
+                            networkMode: state.ipPassthrough.networkMode,
+                          ),
+                        ),
                       );
                     }),
                   ],
@@ -398,20 +389,13 @@ class _AdvancePassthroughScreenState extends State<AdvancePassthroughScreen> {
                         ),
                     const SizedBox(height: 12),
                     _applyButton(busy, () {
-                      final data = _withoutMeta(
-                        state.multiIpPassthrough.toJson(),
-                      );
-                      data['multiPassNum'] = _multiIpEntries.length.toString();
-                      for (var i = 0; i < _multiIpEntries.length; i++) {
-                        final entry = _multiIpEntries[i];
-                        data['ipPassFlag${i + 1}'] = entry.flag == true
-                            ? '1'
-                            : '0';
-                        data['mode${i + 1}'] = _rawStr(entry.mode);
-                        data['ipPassMac${i + 1}'] = _rawStr(entry.mac);
-                      }
                       context.read<AdvanceBloc>().add(
-                        MultiIpPassthroughApplied(data),
+                        MultiIpPassthroughApplied(
+                          MultiIpPassthrough(
+                            multiPassNum: _multiIpEntries.length.toString(),
+                            entries: _multiIpEntries,
+                          ),
+                        ),
                       );
                     }),
                   ],

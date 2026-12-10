@@ -226,9 +226,7 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _advanceApi.setDisplaySolution(
-      data: <String, dynamic>{'value': event.value},
-    );
+    final res = await _advanceApi.setDisplaySolution(value: event.value);
     await _finish(emit, res);
   }
 
@@ -251,9 +249,8 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _advanceApi.setRsrpThreshold(
-      data: <String, dynamic>{
-        'rsrpThreshold': event.enabled ? event.value : '0',
-      },
+      enabled: event.enabled,
+      value: event.value,
     );
     await _finish(emit, res);
   }
@@ -276,9 +273,7 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _advanceApi.setSleepSettings(
-      data: <String, dynamic>{'sleepTime': event.sleepTime},
-    );
+    final res = await _advanceApi.setSleepSettings(sleepTime: event.sleepTime);
     await _finish(emit, res);
   }
 
@@ -333,9 +328,7 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _advanceApi.setOneNet(
-      data: <String, dynamic>{'onenet': event.enabled ? '1' : '0'},
-    );
+    final res = await _advanceApi.setOneNet(enabled: event.enabled);
     await _finish(emit, res);
   }
 
@@ -343,9 +336,7 @@ class AdvanceBloc extends Bloc<AdvanceEvent, AdvanceState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _advanceApi.setDmPlatform(
-      data: <String, dynamic>{'dm': event.enabled ? '1' : '0'},
-    );
+    final res = await _advanceApi.setDmPlatform(enabled: event.enabled);
     await _finish(emit, res);
   }
 

@@ -35,7 +35,7 @@ class DisplaySolutionApplied extends AdvanceEvent {
 class UeConfigApplied extends AdvanceEvent {
   const UeConfigApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final UeConfig data;
 
   @override
   List<Object?> get props {
@@ -58,7 +58,7 @@ class RsrpApplied extends AdvanceEvent {
 class WarmControlApplied extends AdvanceEvent {
   const WarmControlApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final WarmControl data;
 
   @override
   List<Object?> get props {
@@ -80,7 +80,7 @@ class SleepApplied extends AdvanceEvent {
 class SnmpApplied extends AdvanceEvent {
   const SnmpApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Snmp data;
 
   @override
   List<Object?> get props {
@@ -91,7 +91,7 @@ class SnmpApplied extends AdvanceEvent {
 class Tr069Applied extends AdvanceEvent {
   const Tr069Applied(this.data);
 
-  final Map<String, dynamic> data;
+  final Tr069 data;
 
   @override
   List<Object?> get props {
@@ -102,7 +102,7 @@ class Tr069Applied extends AdvanceEvent {
 class Tr369Applied extends AdvanceEvent {
   const Tr369Applied(this.data);
 
-  final Map<String, dynamic> data;
+  final Tr369 data;
 
   @override
   List<Object?> get props {
@@ -113,7 +113,7 @@ class Tr369Applied extends AdvanceEvent {
 class PortalApplied extends AdvanceEvent {
   const PortalApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Portal data;
 
   @override
   List<Object?> get props {
@@ -146,7 +146,7 @@ class DmApplied extends AdvanceEvent {
 class TelecomDmApplied extends AdvanceEvent {
   const TelecomDmApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final TelecomDm data;
 
   @override
   List<Object?> get props {
@@ -157,7 +157,7 @@ class TelecomDmApplied extends AdvanceEvent {
 class LinkDmApplied extends AdvanceEvent {
   const LinkDmApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final LinkDm data;
 
   @override
   List<Object?> get props {
@@ -168,7 +168,7 @@ class LinkDmApplied extends AdvanceEvent {
 class MqttApplied extends AdvanceEvent {
   const MqttApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final MqttSettings data;
 
   @override
   List<Object?> get props {
@@ -179,7 +179,7 @@ class MqttApplied extends AdvanceEvent {
 class IpPassthroughApplied extends AdvanceEvent {
   const IpPassthroughApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final IpPassthrough data;
 
   @override
   List<Object?> get props {
@@ -190,7 +190,7 @@ class IpPassthroughApplied extends AdvanceEvent {
 class MultiIpPassthroughApplied extends AdvanceEvent {
   const MultiIpPassthroughApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final MultiIpPassthrough data;
 
   @override
   List<Object?> get props {
@@ -201,7 +201,7 @@ class MultiIpPassthroughApplied extends AdvanceEvent {
 class DdnsApplied extends AdvanceEvent {
   const DdnsApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Ddns data;
 
   @override
   List<Object?> get props {
@@ -212,7 +212,7 @@ class DdnsApplied extends AdvanceEvent {
 class SipAlgApplied extends AdvanceEvent {
   const SipAlgApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final SipAlg data;
 
   @override
   List<Object?> get props {
@@ -223,7 +223,7 @@ class SipAlgApplied extends AdvanceEvent {
 class PciLockApplied extends AdvanceEvent {
   const PciLockApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final PciLock data;
 
   @override
   List<Object?> get props {
@@ -234,7 +234,7 @@ class PciLockApplied extends AdvanceEvent {
 class VpnGenericApplied extends AdvanceEvent {
   const VpnGenericApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final VpnGeneric data;
 
   @override
   List<Object?> get props {
@@ -245,7 +245,7 @@ class VpnGenericApplied extends AdvanceEvent {
 class L2tpv3Applied extends AdvanceEvent {
   const L2tpv3Applied(this.data);
 
-  final Map<String, dynamic> data;
+  final L2tpv3 data;
 
   @override
   List<Object?> get props {
@@ -256,7 +256,7 @@ class L2tpv3Applied extends AdvanceEvent {
 class GreApplied extends AdvanceEvent {
   const GreApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Gre data;
 
   @override
   List<Object?> get props {
@@ -267,7 +267,7 @@ class GreApplied extends AdvanceEvent {
 class IpsecApplied extends AdvanceEvent {
   const IpsecApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Ipsec data;
 
   @override
   List<Object?> get props {
@@ -278,7 +278,7 @@ class IpsecApplied extends AdvanceEvent {
 class VxlanApplied extends AdvanceEvent {
   const VxlanApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Vxlan data;
 
   @override
   List<Object?> get props {
@@ -289,7 +289,7 @@ class VxlanApplied extends AdvanceEvent {
 class VoiceAdvanceApplied extends AdvanceEvent {
   const VoiceAdvanceApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final VoiceAdvance data;
 
   @override
   List<Object?> get props {
@@ -300,7 +300,7 @@ class VoiceAdvanceApplied extends AdvanceEvent {
 class VoiceBasicApplied extends AdvanceEvent {
   const VoiceBasicApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final VoiceBasic data;
 
   @override
   List<Object?> get props {
@@ -311,7 +311,7 @@ class VoiceBasicApplied extends AdvanceEvent {
 class VoipAdvanceApplied extends AdvanceEvent {
   const VoipAdvanceApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final VoipAdvance data;
 
   @override
   List<Object?> get props {

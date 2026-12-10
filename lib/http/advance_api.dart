@@ -57,9 +57,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDisplaySolution({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setDisplaySolution({required String value}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -67,7 +65,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.displaySolution.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{'value': value},
         ),
       ),
     );
@@ -94,7 +92,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setUeConfig({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setUeConfig({required UeConfig data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -102,7 +100,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.ueConfig.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -130,7 +128,8 @@ class AdvanceApi extends ApiBase {
   }
 
   Future<HttpError?> setRsrpThreshold({
-    required Map<String, dynamic> data,
+    required bool enabled,
+    required String value,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -139,7 +138,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.rsrpThreshold.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{'rsrpThreshold': enabled ? value : '0'},
         ),
       ),
     );
@@ -166,9 +165,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setWarmControl({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setWarmControl({required WarmControl data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -176,7 +173,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.warmControl.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -203,9 +200,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setSleepSettings({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setSleepSettings({required String sleepTime}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -213,7 +208,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.sleepSettings.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{'sleepTime': sleepTime},
         ),
       ),
     );
@@ -238,7 +233,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setSnmp({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setSnmp({required Snmp data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -246,7 +241,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.snmp.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -267,7 +262,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setTr069({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setTr069({required Tr069 data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -275,7 +270,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.tr069.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -296,7 +291,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setTr369({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setTr369({required Tr369 data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -304,7 +299,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.tr369.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -327,7 +322,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setPortal({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setPortal({required Portal data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -335,7 +330,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.portal.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -358,7 +353,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setOneNet({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setOneNet({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -366,7 +361,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.oneNet.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{'onenet': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -389,7 +384,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDmPlatform({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setDmPlatform({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -397,7 +392,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.dmPlatform.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{'dm': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -424,7 +419,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setTelecomDm({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setTelecomDm({required TelecomDm data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -432,7 +427,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.telecomDm.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -459,7 +454,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setLinkDm({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setLinkDm({required LinkDm data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -467,7 +462,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.linkDm.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -490,9 +485,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setMqttSettings({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setMqttSettings({required MqttSettings data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -500,7 +493,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.mqttSettings.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -527,9 +520,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setIpPassthrough({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setIpPassthrough({required IpPassthrough data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -537,7 +528,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.ipPassthrough.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson(), 'ipPassMac': data.mac},
         ),
       ),
     );
@@ -565,7 +556,7 @@ class AdvanceApi extends ApiBase {
   }
 
   Future<HttpError?> setMultiIpPassthrough({
-    required Map<String, dynamic> data,
+    required MultiIpPassthrough data,
   }) async {
     final http = await client.dio();
     final response = await http.post(
@@ -574,7 +565,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.multiIpPassthrough.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: data.toJson(),
         ),
       ),
     );
@@ -599,7 +590,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDdns({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setDdns({required Ddns data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -607,7 +598,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.ddns.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -630,7 +621,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setSipAlg({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setSipAlg({required SipAlg data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -638,7 +629,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.sipAlg.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -661,7 +652,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setPciLock({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setPciLock({required PciLock data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -669,7 +660,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.pciLock.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -712,7 +703,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setVpnGeneric({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setVpnGeneric({required VpnGeneric data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -720,7 +711,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.vpnGeneric.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -747,7 +738,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setL2tpv3({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setL2tpv3({required L2tpv3 data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -755,7 +746,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.l2tpv3.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -776,7 +767,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setGre({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setGre({required Gre data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -784,7 +775,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.gre.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -805,7 +796,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setVxlan({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setVxlan({required Vxlan data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -813,7 +804,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.vxlan.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -836,9 +827,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setVoiceAdvance({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setVoiceAdvance({required VoiceAdvance data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -846,7 +835,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.voiceAdvance.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -873,7 +862,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setVoiceBasic({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setVoiceBasic({required VoiceBasic data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -881,7 +870,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.voiceBasic.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -908,9 +897,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setVoipAdvance({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setVoipAdvance({required VoipAdvance data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -918,7 +905,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.voipAdvance.value,
           method: 'POST',
-          extra: <String, dynamic>{...data},
+          extra: <String, dynamic>{...data.toJson()},
         ),
       ),
     );
@@ -949,7 +936,7 @@ class AdvanceApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setIpsec({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setIpsec({required Ipsec data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -957,7 +944,7 @@ class AdvanceApi extends ApiBase {
         client.commandData(
           cmd: Cmd.ipsec.value,
           method: 'POST',
-          extra: <String, dynamic>{...data, 'subcmd': 0},
+          extra: <String, dynamic>{...data.toJson(), 'subcmd': 0},
         ),
       ),
     );

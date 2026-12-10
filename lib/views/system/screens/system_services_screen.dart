@@ -158,22 +158,22 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
       return;
     }
     _disposeGenControllers();
-    _seedGenSection('commLog', state.commLog, <String>[
+    _seedGenSection('commLog', state.commLog.toJson(), <String>[
       'backup_time',
       'comm_level',
     ], <String>[]);
     _genSwitches['modemLog:modemLogSwitch'] = _isOn(
-      state.modemLog['modemLogSwitch'],
+      state.modemLog.modemLogSwitch,
     );
-    _modemLogOutput = _rawStrData(state.modemLog['outputMode']).isEmpty
+    _modemLogOutput = _rawStrData(state.modemLog.outputMode).isEmpty
         ? '0'
-        : _rawStrData(state.modemLog['outputMode']);
-    _adbOn = _isOn(state.adb['adbSwitch']);
-    _telnetOn = _isOn(state.sysService['telnet_orca']);
-    _sshOn = _isOn(state.ssh['ssh']);
-    _unormalOn = _isOn(state.unormal['sysUnormalRebootSwitch']);
-    _tr069LogOn = _isOn(state.tr069Log['switch']);
-    final sfpRaw = _rawStrData(state.sfpIpa['sfpIpaSwitch']);
+        : _rawStrData(state.modemLog.outputMode);
+    _adbOn = _isOn(state.adb.adbSwitch);
+    _telnetOn = _isOn(state.sysService.telnetOrca);
+    _sshOn = _isOn(state.ssh.ssh);
+    _unormalOn = _isOn(state.unormal.sysUnormalRebootSwitch);
+    _tr069LogOn = _isOn(state.tr069Log.switchValue);
+    final sfpRaw = _rawStrData(state.sfpIpa.sfpIpaSwitch);
     _sfpValue = sfpRaw.isEmpty ? '0' : sfpRaw;
     _seeded = true;
   }
@@ -396,7 +396,9 @@ class _SystemServicesScreenState extends State<SystemServicesScreen> {
                 busy: busy,
                 onApply: () {
                   context.read<SystemBloc>().add(
-                    CommLogApplied(_buildGenData('commLog', state.commLog)),
+                    CommLogApplied(
+                      _buildGenData('commLog', state.commLog.toJson()),
+                    ),
                   );
                 },
               ),

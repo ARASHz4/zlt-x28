@@ -164,7 +164,7 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
     _disposeGenControllers();
     _seedGenSection(
       'fota',
-      state.fota,
+      state.fota.toJson(),
       <String>[
         'url',
         'username',
@@ -178,7 +178,7 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
     );
     _seedGenSection(
       'autoUpgrade',
-      state.autoUpgrade,
+      state.autoUpgrade.toJson(),
       <String>['autoValue'],
       <String>['tr069Enabld'],
     );
@@ -234,7 +234,7 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
                       onApply: () {
                         final data = _buildGenData(
                           'autoUpgrade',
-                          state.autoUpgrade,
+                          state.autoUpgrade.toJson(),
                         );
                         data['tr069Enabld'] =
                             (_genSwitches['autoUpgrade:tr069Enabld'] ?? false)
@@ -262,7 +262,7 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
                       switchKeys: const <String>['fotaSwitch'],
                       busy: busy,
                       onApply: () {
-                        final data = _buildGenData('fota', state.fota);
+                        final data = _buildGenData('fota', state.fota.toJson());
                         data['fotaSwitch'] =
                             (_genSwitches['fota:fotaSwitch'] ?? false)
                             ? '1'

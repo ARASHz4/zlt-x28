@@ -153,7 +153,7 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
     _disposeGenControllers();
     _seedGenSection(
       'dateTime',
-      state.dateTime,
+      state.dateTime.toJson(),
       <String>[
         'systime',
         'timezone',
@@ -166,7 +166,7 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
     );
     _seedGenSection(
       'dst',
-      state.dst,
+      state.dst.toJson(),
       <String>[
         'dst_start_mon',
         'dst_start_day',
@@ -225,7 +225,10 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
                 switchKeys: const <String>['ntpSwitch'],
                 busy: busy,
                 onApply: () {
-                  final data = _buildGenData('dateTime', state.dateTime);
+                  final data = _buildGenData(
+                    'dateTime',
+                    state.dateTime.toJson(),
+                  );
                   data['ntpSwitch'] =
                       (_genSwitches['dateTime:ntpSwitch'] ?? false) ? '1' : '0';
                   context.read<SystemBloc>().add(DateTimeApplied(data));
@@ -263,7 +266,7 @@ class _SystemDatetimeScreenState extends State<SystemDatetimeScreen> {
                 switchKeys: const <String>['dst_switch'],
                 busy: busy,
                 onApply: () {
-                  final data = _buildGenData('dst', state.dst);
+                  final data = _buildGenData('dst', state.dst.toJson());
                   data['dst_switch'] = (_genSwitches['dst:dst_switch'] ?? false)
                       ? '1'
                       : '0';

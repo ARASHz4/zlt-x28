@@ -92,10 +92,10 @@ class _SystemLogsScreenState extends State<SystemLogsScreen> {
       return;
     }
     _disposeGenControllers();
-    _seedGenSection('logGradeSec', state.logInfo, <String>[
+    _seedGenSection('logGradeSec', state.logInfo.toJson(), <String>[
       'logGrade',
     ], <String>[]);
-    final logSizeRaw = int.tryParse(_rawStrData(state.logInfo['logSize'])) ?? 0;
+    final logSizeRaw = int.tryParse(_rawStrData(state.logInfo.logSize)) ?? 0;
     _logSizeController.text = (logSizeRaw / 1000).toString();
     _seeded = true;
   }

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:zlt_x28/models/command_result.dart';
 import 'package:zlt_x28/models/wan_link_detect.dart';
 import 'package:zlt_x28/models/network_mode_switch.dart';
 import 'package:zlt_x28/models/multi_wan_config.dart';
@@ -20,6 +19,9 @@ import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
 import 'package:zlt_x28/http/cmd.dart';
+import 'package:zlt_x28/models/data_switch.dart';
+import 'package:zlt_x28/models/data_roaming.dart';
+import 'package:zlt_x28/models/apn_config.dart';
 
 class NetworkApi extends ApiBase {
   NetworkApi(super.client);
@@ -74,7 +76,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getApnConfig() async {
+  Future<HttpResponse<ApnConfig?>> getApnConfig() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -82,21 +84,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.apnConfig.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.apnConfig.value,
+      parse.apnConfigResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setApnConfig({required Map<String, dynamic> data}) async {
@@ -118,7 +111,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getDataSwitch() async {
+  Future<HttpResponse<DataSwitch?>> getDataSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -126,21 +119,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.dataSwitch.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.dataSwitch.value,
+      parse.dataSwitchResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setDataSwitch({required Map<String, dynamic> data}) async {
@@ -162,7 +146,7 @@ class NetworkApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getDataRoaming() async {
+  Future<HttpResponse<DataRoaming?>> getDataRoaming() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -170,21 +154,12 @@ class NetworkApi extends ApiBase {
         client.commandData(cmd: Cmd.dataRoaming.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.dataRoaming.value,
+      parse.dataRoamingResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setDataRoaming({

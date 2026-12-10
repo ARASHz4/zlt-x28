@@ -50,27 +50,27 @@ class SystemState extends Equatable {
       sysInfo = const SysInfo(),
       deviceInfo = const DeviceInfo(),
       versionInfo = const DeviceVersionInfo(),
-      dataSwitch = const <String, dynamic>{},
-      roaming = const <String, dynamic>{},
-      apn = const <String, dynamic>{},
-      dateTime = const <String, dynamic>{},
-      dst = const <String, dynamic>{},
-      adb = const <String, dynamic>{},
-      modemLog = const <String, dynamic>{},
-      sysService = const <String, dynamic>{},
-      ssh = const <String, dynamic>{},
-      commLog = const <String, dynamic>{},
-      unormal = const <String, dynamic>{},
-      tr069Log = const <String, dynamic>{},
-      sfpIpa = const <String, dynamic>{},
-      lightsOut = const <String, dynamic>{},
-      wifiSchedule = const <String, dynamic>{},
-      restartTimer = const <String, dynamic>{},
-      logInfo = const <String, dynamic>{},
-      remoteCapture = const <String, dynamic>{},
-      selfCheck = const <String, dynamic>{},
-      autoUpgrade = const <String, dynamic>{},
-      fota = const <String, dynamic>{},
+      dataSwitch = const DataSwitch(),
+      roaming = const DataRoaming(),
+      apn = const ApnConfig(<String, dynamic>{}),
+      dateTime = const DateTimeSettings(),
+      dst = const DstSettings(),
+      adb = const AdbSwitch(),
+      modemLog = const ModemLogSwitch(),
+      sysService = const SysService(),
+      ssh = const SshSettings(),
+      commLog = const CommLogBackup(),
+      unormal = const UnormalReboot(),
+      tr069Log = const Tr069LogSwitch(),
+      sfpIpa = const SfpIpa(),
+      lightsOut = const LightsOut(),
+      wifiSchedule = const WifiSchedule(),
+      restartTimer = const RestartTimer(),
+      logInfo = const LogInfo(),
+      remoteCapture = const RemoteCapture(),
+      selfCheck = const SelfCheck(<String, dynamic>{}),
+      autoUpgrade = const AutoUpgrade(),
+      fota = const Fota(),
       sysLogText = '',
       pingResult = '',
       traceResult = '',
@@ -81,8 +81,8 @@ class SystemState extends Equatable {
       wcdmaCal = '',
       endcInfo = '',
       mountInfo = '',
-      multiApn = const <String, dynamic>{},
-      apnProcess = const <String, dynamic>{},
+      multiApn = const MultiApn(),
+      apnProcess = const ApnInfoProcess(),
       errorMessage = null,
       successMessage = null;
 
@@ -91,27 +91,27 @@ class SystemState extends Equatable {
   final SysInfo sysInfo;
   final DeviceInfo deviceInfo;
   final DeviceVersionInfo versionInfo;
-  final Map<String, dynamic> dataSwitch;
-  final Map<String, dynamic> roaming;
-  final Map<String, dynamic> apn;
-  final Map<String, dynamic> dateTime;
-  final Map<String, dynamic> dst;
-  final Map<String, dynamic> adb;
-  final Map<String, dynamic> modemLog;
-  final Map<String, dynamic> sysService;
-  final Map<String, dynamic> ssh;
-  final Map<String, dynamic> commLog;
-  final Map<String, dynamic> unormal;
-  final Map<String, dynamic> tr069Log;
-  final Map<String, dynamic> sfpIpa;
-  final Map<String, dynamic> lightsOut;
-  final Map<String, dynamic> wifiSchedule;
-  final Map<String, dynamic> restartTimer;
-  final Map<String, dynamic> logInfo;
-  final Map<String, dynamic> remoteCapture;
-  final Map<String, dynamic> selfCheck;
-  final Map<String, dynamic> autoUpgrade;
-  final Map<String, dynamic> fota;
+  final DataSwitch dataSwitch;
+  final DataRoaming roaming;
+  final ApnConfig apn;
+  final DateTimeSettings dateTime;
+  final DstSettings dst;
+  final AdbSwitch adb;
+  final ModemLogSwitch modemLog;
+  final SysService sysService;
+  final SshSettings ssh;
+  final CommLogBackup commLog;
+  final UnormalReboot unormal;
+  final Tr069LogSwitch tr069Log;
+  final SfpIpa sfpIpa;
+  final LightsOut lightsOut;
+  final WifiSchedule wifiSchedule;
+  final RestartTimer restartTimer;
+  final LogInfo logInfo;
+  final RemoteCapture remoteCapture;
+  final SelfCheck selfCheck;
+  final AutoUpgrade autoUpgrade;
+  final Fota fota;
   final String sysLogText;
   final String pingResult;
   final String traceResult;
@@ -122,8 +122,8 @@ class SystemState extends Equatable {
   final String wcdmaCal;
   final String endcInfo;
   final String mountInfo;
-  final Map<String, dynamic> multiApn;
-  final Map<String, dynamic> apnProcess;
+  final MultiApn multiApn;
+  final ApnInfoProcess apnProcess;
   final String? errorMessage;
   final String? successMessage;
 
@@ -133,27 +133,27 @@ class SystemState extends Equatable {
     SysInfo? sysInfo,
     DeviceInfo? deviceInfo,
     DeviceVersionInfo? versionInfo,
-    Map<String, dynamic>? dataSwitch,
-    Map<String, dynamic>? roaming,
-    Map<String, dynamic>? apn,
-    Map<String, dynamic>? dateTime,
-    Map<String, dynamic>? dst,
-    Map<String, dynamic>? adb,
-    Map<String, dynamic>? modemLog,
-    Map<String, dynamic>? sysService,
-    Map<String, dynamic>? ssh,
-    Map<String, dynamic>? commLog,
-    Map<String, dynamic>? unormal,
-    Map<String, dynamic>? tr069Log,
-    Map<String, dynamic>? sfpIpa,
-    Map<String, dynamic>? lightsOut,
-    Map<String, dynamic>? wifiSchedule,
-    Map<String, dynamic>? restartTimer,
-    Map<String, dynamic>? logInfo,
-    Map<String, dynamic>? remoteCapture,
-    Map<String, dynamic>? selfCheck,
-    Map<String, dynamic>? autoUpgrade,
-    Map<String, dynamic>? fota,
+    DataSwitch? dataSwitch,
+    DataRoaming? roaming,
+    ApnConfig? apn,
+    DateTimeSettings? dateTime,
+    DstSettings? dst,
+    AdbSwitch? adb,
+    ModemLogSwitch? modemLog,
+    SysService? sysService,
+    SshSettings? ssh,
+    CommLogBackup? commLog,
+    UnormalReboot? unormal,
+    Tr069LogSwitch? tr069Log,
+    SfpIpa? sfpIpa,
+    LightsOut? lightsOut,
+    WifiSchedule? wifiSchedule,
+    RestartTimer? restartTimer,
+    LogInfo? logInfo,
+    RemoteCapture? remoteCapture,
+    SelfCheck? selfCheck,
+    AutoUpgrade? autoUpgrade,
+    Fota? fota,
     String? sysLogText,
     String? pingResult,
     String? traceResult,
@@ -164,8 +164,8 @@ class SystemState extends Equatable {
     String? wcdmaCal,
     String? endcInfo,
     String? mountInfo,
-    Map<String, dynamic>? multiApn,
-    Map<String, dynamic>? apnProcess,
+    MultiApn? multiApn,
+    ApnInfoProcess? apnProcess,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,

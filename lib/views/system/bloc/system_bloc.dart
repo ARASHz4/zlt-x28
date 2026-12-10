@@ -7,6 +7,29 @@ import 'package:zlt_x28/http/system_api.dart';
 import 'package:zlt_x28/models/sys_info.dart';
 import 'package:zlt_x28/models/device_info.dart';
 import 'package:zlt_x28/models/device_version_info.dart';
+import 'package:zlt_x28/models/date_time_settings.dart';
+import 'package:zlt_x28/models/dst_settings.dart';
+import 'package:zlt_x28/models/adb_switch.dart';
+import 'package:zlt_x28/models/modem_log_switch.dart';
+import 'package:zlt_x28/models/sys_service.dart';
+import 'package:zlt_x28/models/ssh_settings.dart';
+import 'package:zlt_x28/models/comm_log_backup.dart';
+import 'package:zlt_x28/models/unormal_reboot.dart';
+import 'package:zlt_x28/models/tr069_log_switch.dart';
+import 'package:zlt_x28/models/sfp_ipa.dart';
+import 'package:zlt_x28/models/lights_out.dart';
+import 'package:zlt_x28/models/wifi_schedule.dart';
+import 'package:zlt_x28/models/restart_timer.dart';
+import 'package:zlt_x28/models/log_info.dart';
+import 'package:zlt_x28/models/remote_capture.dart';
+import 'package:zlt_x28/models/self_check.dart';
+import 'package:zlt_x28/models/auto_upgrade.dart';
+import 'package:zlt_x28/models/fota.dart';
+import 'package:zlt_x28/models/multi_apn.dart';
+import 'package:zlt_x28/models/apn_info_process.dart';
+import 'package:zlt_x28/models/data_switch.dart';
+import 'package:zlt_x28/models/data_roaming.dart';
+import 'package:zlt_x28/models/apn_config.dart';
 
 part 'system_event.dart';
 part 'system_state.dart';
@@ -163,45 +186,44 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
         sysInfo: sys.data ?? const SysInfo(),
         deviceInfo: dev.data ?? const DeviceInfo(),
         versionInfo: ver.data ?? const DeviceVersionInfo(),
-        dataSwitch: data.data?.toJson() ?? const <String, dynamic>{},
-        roaming: roam.data?.toJson() ?? const <String, dynamic>{},
-        apn: apn.data?.toJson() ?? const <String, dynamic>{},
-        dateTime: dateTimeRes.data?.toJson() ?? const <String, dynamic>{},
-        dst: dstRes.data?.toJson() ?? const <String, dynamic>{},
-        adb: adbRes.data?.toJson() ?? const <String, dynamic>{},
-        modemLog: modemLogRes.data?.toJson() ?? const <String, dynamic>{},
-        sysService: serviceRes.data?.toJson() ?? const <String, dynamic>{},
-        ssh: sshRes.data?.toJson() ?? const <String, dynamic>{},
-        commLog: commLogRes.data?.toJson() ?? const <String, dynamic>{},
-        unormal: unormalRes.data?.toJson() ?? const <String, dynamic>{},
-        tr069Log: tr069LogRes.data?.toJson() ?? const <String, dynamic>{},
-        sfpIpa: sfpRes.data?.toJson() ?? const <String, dynamic>{},
-        lightsOut: lightsRes.data?.toJson() ?? const <String, dynamic>{},
-        wifiSchedule: wifiSchedRes.data?.toJson() ?? const <String, dynamic>{},
-        restartTimer: restartRes.data?.toJson() ?? const <String, dynamic>{},
-        logInfo: logInfoRes.data?.toJson() ?? const <String, dynamic>{},
-        remoteCapture: remoteCapRes.data?.toJson() ?? const <String, dynamic>{},
-        selfCheck: selfCheckRes.data?.toJson() ?? const <String, dynamic>{},
-        autoUpgrade: autoUpgradeRes.data?.toJson() ?? const <String, dynamic>{},
-        detectionVersion:
-            detectionRes.data?.toJson()['get_version']?.toString() ?? '',
-        fota: fotaRes.data?.toJson() ?? const <String, dynamic>{},
+        dataSwitch: data.data ?? const DataSwitch(),
+        roaming: roam.data ?? const DataRoaming(),
+        apn: apn.data ?? const ApnConfig(<String, dynamic>{}),
+        dateTime: dateTimeRes.data ?? const DateTimeSettings(),
+        dst: dstRes.data ?? const DstSettings(),
+        adb: adbRes.data ?? const AdbSwitch(),
+        modemLog: modemLogRes.data ?? const ModemLogSwitch(),
+        sysService: serviceRes.data ?? const SysService(),
+        ssh: sshRes.data ?? const SshSettings(),
+        commLog: commLogRes.data ?? const CommLogBackup(),
+        unormal: unormalRes.data ?? const UnormalReboot(),
+        tr069Log: tr069LogRes.data ?? const Tr069LogSwitch(),
+        sfpIpa: sfpRes.data ?? const SfpIpa(),
+        lightsOut: lightsRes.data ?? const LightsOut(),
+        wifiSchedule: wifiSchedRes.data ?? const WifiSchedule(),
+        restartTimer: restartRes.data ?? const RestartTimer(),
+        logInfo: logInfoRes.data ?? const LogInfo(),
+        remoteCapture: remoteCapRes.data ?? const RemoteCapture(),
+        selfCheck: selfCheckRes.data ?? const SelfCheck(<String, dynamic>{}),
+        autoUpgrade: autoUpgradeRes.data ?? const AutoUpgrade(),
+        detectionVersion: detectionRes.data?.getVersion ?? '',
+        fota: fotaRes.data ?? const Fota(),
         lteCal: lteCalRes.isSuccess
-            ? (lteCalRes.data!.toJson()['message']?.toString() ?? '')
+            ? (lteCalRes.data?.message ?? '')
             : (lteCalRes.error?.displayMessage() ?? ''),
         nrCal: nrCalRes.isSuccess
-            ? (nrCalRes.data!.toJson()['message']?.toString() ?? '')
+            ? (nrCalRes.data?.message ?? '')
             : (nrCalRes.error?.displayMessage() ?? ''),
         wcdmaCal: wcdmaCalRes.isSuccess
-            ? (wcdmaCalRes.data!.toJson()['message']?.toString() ?? '')
+            ? (wcdmaCalRes.data?.message ?? '')
             : (wcdmaCalRes.error?.displayMessage() ?? ''),
         endcInfo: endcRes.isSuccess
-            ? (endcRes.data!.toJson()['message']?.toString() ?? '')
+            ? (endcRes.data?.message ?? '')
             : (endcRes.error?.displayMessage() ?? ''),
-        mountInfo: mountRes.data?.toJson()['mount_info']?.toString() ?? '',
+        mountInfo: mountRes.data?.mountInfo ?? '',
         sysLogText: sysLogRes.data?.toJson()['text']?.toString() ?? '',
-        multiApn: multiApnRes.data?.toJson() ?? const <String, dynamic>{},
-        apnProcess: apnProcessRes.data?.toJson() ?? const <String, dynamic>{},
+        multiApn: multiApnRes.data ?? const MultiApn(),
+        apnProcess: apnProcessRes.data ?? const ApnInfoProcess(),
       ),
     );
   }
@@ -804,7 +826,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(
         actionLoading: false,
-        selfCheck: res.data!.toJson(),
+        selfCheck: SelfCheck.fromJson(res.data!.raw),
         successMessage: 'saved',
         clearError: true,
       ),

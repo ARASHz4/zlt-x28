@@ -6,6 +6,32 @@ import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
 import 'package:zlt_x28/http/session_guard.dart';
 import 'package:zlt_x28/http/cmd.dart';
+import 'package:zlt_x28/models/date_time_settings.dart';
+import 'package:zlt_x28/models/dst_settings.dart';
+import 'package:zlt_x28/models/adb_switch.dart';
+import 'package:zlt_x28/models/modem_log_switch.dart';
+import 'package:zlt_x28/models/sys_service.dart';
+import 'package:zlt_x28/models/ssh_settings.dart';
+import 'package:zlt_x28/models/comm_log_backup.dart';
+import 'package:zlt_x28/models/unormal_reboot.dart';
+import 'package:zlt_x28/models/tr069_log_switch.dart';
+import 'package:zlt_x28/models/sfp_ipa.dart';
+import 'package:zlt_x28/models/lights_out.dart';
+import 'package:zlt_x28/models/wifi_schedule.dart';
+import 'package:zlt_x28/models/restart_timer.dart';
+import 'package:zlt_x28/models/log_info.dart';
+import 'package:zlt_x28/models/remote_capture.dart';
+import 'package:zlt_x28/models/self_check.dart';
+import 'package:zlt_x28/models/auto_upgrade.dart';
+import 'package:zlt_x28/models/detection_version.dart';
+import 'package:zlt_x28/models/fota.dart';
+import 'package:zlt_x28/models/lte_calibration.dart';
+import 'package:zlt_x28/models/nr_calibration.dart';
+import 'package:zlt_x28/models/wcdma_calibration.dart';
+import 'package:zlt_x28/models/endc_info.dart';
+import 'package:zlt_x28/models/mount_info.dart';
+import 'package:zlt_x28/models/multi_apn.dart';
+import 'package:zlt_x28/models/apn_info_process.dart';
 
 class SystemApi extends ApiBase {
   SystemApi(super.client);
@@ -165,7 +191,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getDateTime() async {
+  Future<HttpResponse<DateTimeSettings?>> getDateTime() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -173,21 +199,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.dateTime.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.dateTime.value,
+      parse.dateTimeSettingsResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setDateTime({required Map<String, dynamic> data}) async {
@@ -230,7 +247,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getDstSettings() async {
+  Future<HttpResponse<DstSettings?>> getDstSettings() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -238,21 +255,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.dstSettings.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.dstSettings.value,
+      parse.dstSettingsResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setDstSettings({
@@ -276,7 +284,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getAdbSwitch() async {
+  Future<HttpResponse<AdbSwitch?>> getAdbSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -284,21 +292,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.adbSwitch.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.adbSwitch.value,
+      parse.adbSwitchResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setAdbSwitch({required Map<String, dynamic> data}) async {
@@ -320,7 +319,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getModemLogSwitch() async {
+  Future<HttpResponse<ModemLogSwitch?>> getModemLogSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -328,21 +327,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.modemLogSwitch.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.modemLogSwitch.value,
+      parse.modemLogSwitchResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setModemLogSwitch({
@@ -366,7 +356,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getSysService() async {
+  Future<HttpResponse<SysService?>> getSysService() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -374,21 +364,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.sysService.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.sysService.value,
+      parse.sysServiceResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setSysService({required Map<String, dynamic> data}) async {
@@ -410,7 +391,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getSshSettings() async {
+  Future<HttpResponse<SshSettings?>> getSshSettings() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -418,21 +399,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.sshSettings.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.sshSettings.value,
+      parse.sshSettingsResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setSshSettings({
@@ -456,7 +428,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getCommLogBackup() async {
+  Future<HttpResponse<CommLogBackup?>> getCommLogBackup() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -464,21 +436,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.commLogBackup.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.commLogBackup.value,
+      parse.commLogBackupResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setCommLogBackup({
@@ -502,7 +465,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getUnormalReboot() async {
+  Future<HttpResponse<UnormalReboot?>> getUnormalReboot() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -510,21 +473,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.unormalReboot.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.unormalReboot.value,
+      parse.unormalRebootResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setUnormalReboot({
@@ -548,7 +502,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getTr069LogSwitch() async {
+  Future<HttpResponse<Tr069LogSwitch?>> getTr069LogSwitch() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -556,21 +510,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.tr069LogSwitch.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.tr069LogSwitch.value,
+      parse.tr069LogSwitchResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setTr069LogSwitch({
@@ -609,7 +554,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getSfpIpa() async {
+  Future<HttpResponse<SfpIpa?>> getSfpIpa() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -617,21 +562,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.sfpIpa.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.sfpIpa.value,
+      parse.sfpIpaResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setSfpIpa({required Map<String, dynamic> data}) async {
@@ -645,7 +581,7 @@ class SystemApi extends ApiBase {
     return commandFailure(response.statusCode, response.data, Cmd.sfpIpa.value);
   }
 
-  Future<HttpResponse<CommandResult?>> getLightsOut() async {
+  Future<HttpResponse<LightsOut?>> getLightsOut() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -653,21 +589,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.lightsOut.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.lightsOut.value,
+      parse.lightsOutResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setLightsOut({required Map<String, dynamic> data}) async {
@@ -689,7 +616,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getWifiSchedule() async {
+  Future<HttpResponse<WifiSchedule?>> getWifiSchedule() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -697,21 +624,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.wifiSchedule.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.wifiSchedule.value,
+      parse.wifiScheduleResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setWifiSchedule({
@@ -735,7 +653,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getRestartTimer() async {
+  Future<HttpResponse<RestartTimer?>> getRestartTimer() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -743,21 +661,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.restartTimer.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.restartTimer.value,
+      parse.restartTimerResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setRestartTimer({
@@ -781,7 +690,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getLogInfo() async {
+  Future<HttpResponse<LogInfo?>> getLogInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -789,21 +698,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.logInfo.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.logInfo.value,
+      parse.logInfoResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setLogInfo({required Map<String, dynamic> data}) async {
@@ -821,7 +721,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getRemoteCapture() async {
+  Future<HttpResponse<RemoteCapture?>> getRemoteCapture() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -829,21 +729,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.remoteCapture.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.remoteCapture.value,
+      parse.remoteCaptureResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setRemoteCapture({
@@ -867,7 +758,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getSelfCheck() async {
+  Future<HttpResponse<SelfCheck?>> getSelfCheck() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -875,21 +766,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.selfCheck.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.selfCheck.value,
+      parse.selfCheckResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> runSelfCheck() async {
@@ -917,7 +799,7 @@ class SystemApi extends ApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getAutoUpgrade() async {
+  Future<HttpResponse<AutoUpgrade?>> getAutoUpgrade() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -925,21 +807,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.autoUpgrade.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.autoUpgrade.value,
+      parse.autoUpgradeResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setAutoUpgrade({
@@ -963,7 +836,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getDetectionVersion() async {
+  Future<HttpResponse<DetectionVersion?>> getDetectionVersion() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -971,44 +844,26 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.detectionVersion.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.detectionVersion.value,
+      parse.detectionVersionResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getFota() async {
+  Future<HttpResponse<Fota?>> getFota() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(client.commandData(cmd: Cmd.fota.value, method: 'GET')),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.fota.value,
+      parse.fotaResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setFota({required Map<String, dynamic> data}) async {
@@ -1022,7 +877,7 @@ class SystemApi extends ApiBase {
     return commandFailure(response.statusCode, response.data, Cmd.fota.value);
   }
 
-  Future<HttpResponse<CommandResult?>> getLteCalibration() async {
+  Future<HttpResponse<LteCalibration?>> getLteCalibration() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1030,24 +885,15 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.lteCalibration.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.lteCalibration.value,
+      parse.lteCalibrationResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getNrCalibration() async {
+  Future<HttpResponse<NrCalibration?>> getNrCalibration() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1055,24 +901,15 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.nrCalibration.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.nrCalibration.value,
+      parse.nrCalibrationResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getWcdmaCalibration() async {
+  Future<HttpResponse<WcdmaCalibration?>> getWcdmaCalibration() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1080,24 +917,15 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.wcdmaCalibration.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.wcdmaCalibration.value,
+      parse.wcdmaCalibrationResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getEndcInfo() async {
+  Future<HttpResponse<EndcInfo?>> getEndcInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1105,24 +933,15 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.endcInfo.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.endcInfo.value,
+      parse.endcInfoResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getMountInfo() async {
+  Future<HttpResponse<MountInfo?>> getMountInfo() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1130,21 +949,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.mountInfo.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.mountInfo.value,
+      parse.mountInfoResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<CommandResult?>> getSysLog() async {
@@ -1251,7 +1061,7 @@ class SystemApi extends ApiBase {
     return HttpSuccess(parse.commandResult(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getMultiApn() async {
+  Future<HttpResponse<MultiApn?>> getMultiApn() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1259,21 +1069,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.multiApn.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.multiApn.value,
+      parse.multiApnResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setMultiApn({required Map<String, dynamic> data}) async {
@@ -1295,7 +1096,7 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getApnInfoProcess() async {
+  Future<HttpResponse<ApnInfoProcess?>> getApnInfoProcess() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1303,21 +1104,12 @@ class SystemApi extends ApiBase {
         client.commandData(cmd: Cmd.apnInfoProcess.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.apnInfoProcess.value,
+      parse.apnInfoProcessResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> moveMainApn({required Map<String, dynamic> data}) async {

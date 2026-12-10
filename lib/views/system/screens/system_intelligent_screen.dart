@@ -90,22 +90,20 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _lightsOn = _isOn(state.lightsOut['lights_out_sw']);
+    _lightsOn = _isOn(state.lightsOut.lightsOutSw);
     _lightsStartController.text =
-        '${_rawStrData(state.lightsOut['lights_out_start_hour'])}:${_rawStrData(state.lightsOut['lights_out_start_min'])}';
+        '${_rawStrData(state.lightsOut.lightsOutStartHour)}:${_rawStrData(state.lightsOut.lightsOutStartMin)}';
     _lightsEndController.text =
-        '${_rawStrData(state.lightsOut['lights_out_end_hour'])}:${_rawStrData(state.lightsOut['lights_out_end_min'])}';
-    _wifiSchedOn = _isOn(state.wifiSchedule['wifiSwitch']);
+        '${_rawStrData(state.lightsOut.lightsOutEndHour)}:${_rawStrData(state.lightsOut.lightsOutEndMin)}';
+    _wifiSchedOn = _isOn(state.wifiSchedule.wifiSwitch);
     _wifiOnTimeController.text =
-        '${_rawStrData(state.wifiSchedule['wifi_on_start_hour'])}:${_rawStrData(state.wifiSchedule['wifi_on_start_min'])}';
+        '${_rawStrData(state.wifiSchedule.wifiOnStartHour)}:${_rawStrData(state.wifiSchedule.wifiOnStartMin)}';
     _wifiOffTimeController.text =
-        '${_rawStrData(state.wifiSchedule['wifi_off_start_hour'])}:${_rawStrData(state.wifiSchedule['wifi_off_start_min'])}';
-    _restartOn = _isOn(state.restartTimer['timrRestartSwitch']);
+        '${_rawStrData(state.wifiSchedule.wifiOffStartHour)}:${_rawStrData(state.wifiSchedule.wifiOffStartMin)}';
+    _restartOn = _isOn(state.restartTimer.timrRestartSwitch);
     _restartTimeController.text =
-        '${_rawStrData(state.restartTimer['restartHour'])}:${_rawStrData(state.restartTimer['restartMinute'])}:${_rawStrData(state.restartTimer['restartSecond'])}';
-    _restartWeekController.text = _rawStrData(
-      state.restartTimer['restartWeek'],
-    );
+        '${_rawStrData(state.restartTimer.restartHour)}:${_rawStrData(state.restartTimer.restartMinute)}:${_rawStrData(state.restartTimer.restartSecond)}';
+    _restartWeekController.text = _rawStrData(state.restartTimer.restartWeek);
     _seeded = true;
   }
 
@@ -173,7 +171,9 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.lightsOut);
+                              final data = _withoutMeta(
+                                state.lightsOut.toJson(),
+                              );
                               final startParts = _lightsStartController.text
                                   .trim()
                                   .split(':');
@@ -235,7 +235,9 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.wifiSchedule);
+                              final data = _withoutMeta(
+                                state.wifiSchedule.toJson(),
+                              );
                               final onParts = _wifiOnTimeController.text
                                   .trim()
                                   .split(':');
@@ -299,7 +301,9 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.restartTimer);
+                              final data = _withoutMeta(
+                                state.restartTimer.toJson(),
+                              );
                               final parts = _restartTimeController.text
                                   .trim()
                                   .split(':');
@@ -318,7 +322,7 @@ class _SystemIntelligentScreenState extends State<SystemIntelligentScreen> {
                               data['restartWeek'] = _restartWeekController.text
                                   .trim();
                               data['restartMode'] = _rawStrData(
-                                state.restartTimer['restartMode'],
+                                state.restartTimer.restartMode,
                               );
                               context.read<SystemBloc>().add(
                                 RestartTimerApplied(data),

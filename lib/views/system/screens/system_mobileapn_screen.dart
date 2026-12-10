@@ -5,6 +5,7 @@ import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/system/bloc/system_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/widgets/common/ui_helpers.dart';
+import 'package:zlt_x28/models/multi_apn.dart';
 
 class SystemMobileApnScreen extends StatefulWidget {
   const SystemMobileApnScreen({super.key});
@@ -20,7 +21,7 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
   bool _roamingEnabled = false;
   final Map<String, TextEditingController> _apnControllers =
       <String, TextEditingController>{};
-  List<Map<String, dynamic>> _multiApnEntries = <Map<String, dynamic>>[];
+  List<MultiApnEntry> _multiApnEntries = <MultiApnEntry>[];
   bool _seeded = false;
 
   @override
@@ -116,35 +117,35 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
     );
   }
 
-  Future<Map<String, dynamic>?> _showMultiApnDialog(
+  Future<MultiApnEntry?> _showMultiApnDialog(
     BuildContext context,
-    Map<String, dynamic>? initial,
+    MultiApnEntry? initial,
   ) async {
     final t = AppLocalizations.of(context)!;
     final profileController = TextEditingController(
-      text: _rawStrData(initial?['apnProfileName']),
+      text: _rawStrData(initial?.apnProfileName),
     );
     final apnNameController = TextEditingController(
-      text: _rawStrData(initial?['apnName']),
+      text: _rawStrData(initial?.apnName),
     );
     final mtuController = TextEditingController(
-      text: _rawStrData(initial?['apnMTU']),
+      text: _rawStrData(initial?.apnMTU),
     );
     final pppTypeController = TextEditingController(
-      text: _rawStrData(initial?['pppType']),
+      text: _rawStrData(initial?.pppType),
     );
     final authTypeController = TextEditingController(
-      text: _rawStrData(initial?['authType']),
+      text: _rawStrData(initial?.authType),
     );
     final usernameController = TextEditingController(
-      text: _rawStrData(initial?['pppUsername']),
+      text: _rawStrData(initial?.pppUsername),
     );
     final passwordController = TextEditingController(
-      text: _rawStrData(initial?['pppPasswd']),
+      text: _rawStrData(initial?.pppPasswd),
     );
-    var switchOn = initial?['apnSwitch'] == true;
-    var natOn = initial?['apnNat'] == true;
-    final result = await showDialog<Map<String, dynamic>>(
+    var switchOn = initial?.apnSwitch == true;
+    var natOn = initial?.apnNat == true;
+    final result = await showDialog<MultiApnEntry>(
       context: context,
       builder: (dialogContext) {
         return StatefulBuilder(
@@ -205,17 +206,19 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                 ),
                 FilledButton(
                   onPressed: () {
-                    dialogContext.navigatorPop(<String, dynamic>{
-                      'apnSwitch': switchOn,
-                      'apnNat': natOn,
-                      'apnProfileName': profileController.text.trim(),
-                      'apnName': apnNameController.text.trim(),
-                      'apnMTU': mtuController.text.trim(),
-                      'pppType': pppTypeController.text.trim(),
-                      'authType': authTypeController.text.trim(),
-                      'pppUsername': usernameController.text.trim(),
-                      'pppPasswd': passwordController.text.trim(),
-                    });
+                    dialogContext.navigatorPop(
+                      MultiApnEntry(
+                        apnSwitch: switchOn,
+                        apnNat: natOn,
+                        apnProfileName: profileController.text.trim(),
+                        apnName: apnNameController.text.trim(),
+                        apnMTU: mtuController.text.trim(),
+                        pppType: pppTypeController.text.trim(),
+                        authType: authTypeController.text.trim(),
+                        pppUsername: usernameController.text.trim(),
+                        pppPasswd: passwordController.text.trim(),
+                      ),
+                    );
                   },
                   child: Text(t.confirm),
                 ),
@@ -266,13 +269,13 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _dataEnabled = _isOn(state.dataSwitch['data_switch']);
-    _roamingEnabled = _isOn(state.roaming['roamingEnable']);
+    _dataEnabled = _isOn(state.dataSwitch.dataSwitch);
+    _roamingEnabled = _isOn(state.roaming.roamingEnable);
     for (final controller in _apnControllers.values) {
       controller.dispose();
     }
     _apnControllers.clear();
-    for (final entry in state.apn.entries) {
+    for (final entry in state.apn.toJson().entries) {
       if (_isMetaKey(entry.key)) {
         continue;
       }
@@ -280,22 +283,7 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
         text: _txtRaw(entry.value),
       );
     }
-    _multiApnEntries = <Map<String, dynamic>>[];
-    final multiApnNum =
-        int.tryParse(_rawStrData(state.multiApn['multiApnNum'])) ?? 0;
-    for (var i = 1; i <= multiApnNum; i++) {
-      _multiApnEntries.add(<String, dynamic>{
-        'apnSwitch': _isOn(state.multiApn['apnSwitch$i']),
-        'apnProfileName': _rawStrData(state.multiApn['apnProfileName$i']),
-        'apnNat': _isOn(state.multiApn['apnNat$i']),
-        'apnName': _rawStrData(state.multiApn['apnName$i']),
-        'apnMTU': _rawStrData(state.multiApn['apnMTU$i']),
-        'pppType': _rawStrData(state.multiApn['pppType$i']),
-        'authType': _rawStrData(state.multiApn['authType$i']),
-        'pppUsername': _rawStrData(state.multiApn['pppUsername$i']),
-        'pppPasswd': _rawStrData(state.multiApn['pppPasswd$i']),
-      });
-    }
+    _multiApnEntries = List<MultiApnEntry>.from(state.multiApn.entries);
     _seeded = true;
   }
 
@@ -332,7 +320,7 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
           return LoadingBlock(label: t.loading);
         }
         final busy = state.actionLoading;
-        final currentDataSwitch = _onOff(t, state.dataSwitch['data_switch']);
+        final currentDataSwitch = _onOff(t, state.dataSwitch.dataSwitch);
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -368,7 +356,9 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.dataSwitch);
+                              final data = _withoutMeta(
+                                state.dataSwitch.toJson(),
+                              );
                               data['data_switch'] = _dataEnabled ? '1' : '0';
                               context.read<SystemBloc>().add(
                                 DataSwitchApplied(data),
@@ -382,7 +372,7 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                     const SizedBox(height: 8),
                     InfoRow(
                       label: '${t.roaming} (${t.currentSettings})',
-                      value: _onOff(t, state.roaming['roamingEnable']),
+                      value: _onOff(t, state.roaming.roamingEnable),
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
@@ -400,7 +390,7 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.roaming);
+                              final data = _withoutMeta(state.roaming.toJson());
                               data['roamingEnable'] = _roamingEnabled
                                   ? '1'
                                   : '0';
@@ -422,7 +412,7 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.apnConfig,
-                      data: state.apn,
+                      data: state.apn.toJson(),
                     );
                   },
                   icon: const Icon(Icons.code),
@@ -444,11 +434,13 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                             onPressed: busy
                                 ? null
                                 : () {
-                                    final data = _withoutMeta(state.apn);
+                                    final data = _withoutMeta(
+                                      state.apn.toJson(),
+                                    );
                                     for (final entry
                                         in _apnControllers.entries) {
                                       data[entry.key] = _convertApnValue(
-                                        state.apn[entry.key],
+                                        state.apn.toJson()[entry.key],
                                         entry.value.text,
                                       );
                                     }
@@ -492,15 +484,13 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(
-                            _multiApnEntries[i]['apnSwitch'] == true
+                            _multiApnEntries[i].apnSwitch == true
                                 ? Icons.check_circle_outline
                                 : Icons.cancel_outlined,
                           ),
-                          title: Text(
-                            _txt(_multiApnEntries[i]['apnProfileName']),
-                          ),
+                          title: Text(_txt(_multiApnEntries[i].apnProfileName)),
                           subtitle: Text(
-                            _rawStrData(_multiApnEntries[i]['apnName']),
+                            _rawStrData(_multiApnEntries[i].apnName),
                           ),
                           trailing: Wrap(
                             spacing: 4,
@@ -542,7 +532,9 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.multiApn);
+                              final data = _withoutMeta(
+                                state.multiApn.toJson(),
+                              );
                               data['multiApnNum'] = _multiApnEntries.length
                                   .toString();
                               for (
@@ -553,30 +545,30 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                                 final entry = _multiApnEntries[i];
                                 final index = i + 1;
                                 data['apnSwitch$index'] =
-                                    entry['apnSwitch'] == true ? '1' : '0';
+                                    entry.apnSwitch == true ? '1' : '0';
                                 data['apnProfileName$index'] = _rawStrData(
-                                  entry['apnProfileName'],
+                                  entry.apnProfileName,
                                 );
-                                data['apnNat$index'] = entry['apnNat'] == true
+                                data['apnNat$index'] = entry.apnNat == true
                                     ? '1'
                                     : '0';
                                 data['apnName$index'] = _rawStrData(
-                                  entry['apnName'],
+                                  entry.apnName,
                                 );
                                 data['apnMTU$index'] = _rawStrData(
-                                  entry['apnMTU'],
+                                  entry.apnMTU,
                                 );
                                 data['pppType$index'] = _rawStrData(
-                                  entry['pppType'],
+                                  entry.pppType,
                                 );
                                 data['authType$index'] = _rawStrData(
-                                  entry['authType'],
+                                  entry.authType,
                                 );
                                 data['pppUsername$index'] = _rawStrData(
-                                  entry['pppUsername'],
+                                  entry.pppUsername,
                                 );
                                 data['pppPasswd$index'] = _rawStrData(
-                                  entry['pppPasswd'],
+                                  entry.pppPasswd,
                                 );
                               }
                               context.read<SystemBloc>().add(
@@ -586,38 +578,36 @@ class _SystemMobileApnScreenState extends State<SystemMobileApnScreen> {
                       icon: const Icon(Icons.save_outlined),
                       label: Text(busy ? t.loading : t.applySettings),
                     ),
-                    if (state.apnProcess['apn_list'] is List &&
-                        (state.apnProcess['apn_list'] as List).isNotEmpty) ...[
+                    if (state.apnProcess.apnList.isNotEmpty) ...[
                       const Divider(height: 24),
-                      for (final item in (state.apnProcess['apn_list'] as List))
-                        if (item is Map)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              _rawStrData(item['apnProfileName']).isNotEmpty
-                                  ? _rawStrData(item['apnProfileName'])
-                                  : _rawStrData(item['apnName']),
-                            ),
-                            subtitle: Text(_rawStrData(item['apnNo'])),
-                            trailing: TextButton(
-                              onPressed: busy
-                                  ? null
-                                  : () async {
-                                      final confirmed = await _confirmAction(
-                                        context,
-                                        t.moveToMulti,
-                                      );
-                                      if (confirmed && context.mounted) {
-                                        context.read<SystemBloc>().add(
-                                          MainApnMoveRequested(
-                                            _rawStrData(item['apnNo']),
-                                          ),
-                                        );
-                                      }
-                                    },
-                              child: Text(t.moveToMulti),
-                            ),
+                      for (final item in state.apnProcess.apnList)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            _rawStrData(item.apnProfileName).isNotEmpty
+                                ? _rawStrData(item.apnProfileName)
+                                : _rawStrData(item.apnName),
                           ),
+                          subtitle: Text(_rawStrData(item.apnNo)),
+                          trailing: TextButton(
+                            onPressed: busy
+                                ? null
+                                : () async {
+                                    final confirmed = await _confirmAction(
+                                      context,
+                                      t.moveToMulti,
+                                    );
+                                    if (confirmed && context.mounted) {
+                                      context.read<SystemBloc>().add(
+                                        MainApnMoveRequested(
+                                          _rawStrData(item.apnNo),
+                                        ),
+                                      );
+                                    }
+                                  },
+                            child: Text(t.moveToMulti),
+                          ),
+                        ),
                     ],
                   ],
                 ),

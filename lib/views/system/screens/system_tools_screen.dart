@@ -123,10 +123,8 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _remoteCapOn = _isOn(state.remoteCapture['rpcapd_enable']);
-    _remoteCapPortController.text = _rawStrData(
-      state.remoteCapture['rpcapd_port'],
-    );
+    _remoteCapOn = _isOn(state.remoteCapture.rpcapdEnable);
+    _remoteCapPortController.text = _rawStrData(state.remoteCapture.rpcapdPort);
     _seeded = true;
   }
 
@@ -341,7 +339,9 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
                       onPressed: busy
                           ? null
                           : () {
-                              final data = _withoutMeta(state.remoteCapture);
+                              final data = _withoutMeta(
+                                state.remoteCapture.toJson(),
+                              );
                               data['rpcapd_enable'] = _remoteCapOn ? '1' : '0';
                               data['rpcapd_port'] = _remoteCapPortController
                                   .text
@@ -373,7 +373,7 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
                     ? Text(t.noData)
                     : Column(
                         children: [
-                          for (final entry in state.selfCheck.entries)
+                          for (final entry in state.selfCheck.toJson().entries)
                             if (entry.key != 'success' &&
                                 entry.key != 'cmd' &&
                                 entry.key != 'message')

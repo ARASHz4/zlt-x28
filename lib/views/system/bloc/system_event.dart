@@ -348,10 +348,6 @@ class RemoteCaptureApplied extends SystemEvent {
   }
 }
 
-class SelfCheckRunRequested extends SystemEvent {
-  const SelfCheckRunRequested();
-}
-
 class AutoUpgradeApplied extends SystemEvent {
   const AutoUpgradeApplied(this.data);
   final AutoUpgrade data;

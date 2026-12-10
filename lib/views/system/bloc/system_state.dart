@@ -70,7 +70,7 @@ class SystemState extends Equatable {
       restartTimer = const RestartTimer(),
       logInfo = const LogInfo(),
       remoteCapture = const RemoteCapture(),
-      selfCheck = const SelfCheck(<String, dynamic>{}),
+      selfCheck = const SelfCheck(),
       autoUpgrade = const AutoUpgrade(),
       fota = const Fota(),
       sysLogText = '',
@@ -84,7 +84,7 @@ class SystemState extends Equatable {
       nrCal = '',
       wcdmaCal = '',
       endcInfo = '',
-      mountInfo = '',
+      mountInfo = const <MountEntry>[],
       multiApn = const MultiApn(),
       apnProcess = const ApnInfoProcess(),
       errorMessage = null,
@@ -127,7 +127,7 @@ class SystemState extends Equatable {
   final String nrCal;
   final String wcdmaCal;
   final String endcInfo;
-  final String mountInfo;
+  final List<MountEntry> mountInfo;
   final MultiApn multiApn;
   final ApnInfoProcess apnProcess;
   final String? errorMessage;
@@ -171,7 +171,7 @@ class SystemState extends Equatable {
     String? nrCal,
     String? wcdmaCal,
     String? endcInfo,
-    String? mountInfo,
+    List<MountEntry>? mountInfo,
     MultiApn? multiApn,
     ApnInfoProcess? apnProcess,
     String? errorMessage,

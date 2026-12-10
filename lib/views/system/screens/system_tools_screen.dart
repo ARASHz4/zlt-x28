@@ -407,13 +407,13 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
               SectionCard(
                 title: t.selfCheck,
                 trailing: IconButton(
-                  tooltip: t.runSelfCheck,
-                  icon: const Icon(Icons.play_arrow),
+                  tooltip: t.refreshData,
+                  icon: const Icon(Icons.refresh),
                   onPressed: busy
                       ? null
                       : () {
                           context.read<SystemBloc>().add(
-                            const SelfCheckRunRequested(),
+                            const SystemRefreshed(),
                           );
                         },
                 ),
@@ -421,14 +421,15 @@ class _SystemToolsScreenState extends State<SystemToolsScreen> {
                     ? Text(t.noData)
                     : Column(
                         children: [
-                          for (final entry in state.selfCheck.toJson().entries)
-                            if (entry.key != 'success' &&
-                                entry.key != 'cmd' &&
-                                entry.key != 'message')
-                              InfoRow(
-                                label: entry.key,
-                                value: _txt(entry.value),
-                              ),
+                          for (final item in state.selfCheck.items)
+                            InfoRow(
+                              label: item.key,
+                              value: item.abnormal == null
+                                  ? _txt(item.value)
+                                  : item.abnormal == true
+                                  ? t.abnormal
+                                  : t.normal,
+                            ),
                         ],
                       ),
               ),

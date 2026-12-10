@@ -1651,6 +1651,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get dhcpClients => 'کلاینت‌های DHCP';
 
   @override
+  String get normal => 'سالم';
+
+  @override
+  String get abnormal => 'ناسالم';
+
+  @override
+  String get mountInfo => 'اطلاعات Mount';
+
+  @override
   String get linkDetectIntervalInvalid =>
       'بازه تشخیص باید بین ۱ تا ۱۸۰۰ ثانیه باشد';
 

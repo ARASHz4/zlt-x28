@@ -364,8 +364,7 @@ System: device info, APN, security, date/time, services, logs, network tools, up
 | 322 | POST | `setLogInfo` | `HttpError?` | Apply and save system log settings (level and size) |
 | 245 | GET | `getRemoteCapture` | `RemoteCapture?` | Read remote capture (rpcapd) |
 | 245 | POST | `setRemoteCapture` | `HttpError?` | Apply and save remote capture (rpcapd) |
-| 484 | GET | `getSelfCheck` | `SelfCheck?` | Read stored self-check status |
-| 484 | POST | `runSelfCheck` | `CommandResult?` | run device self-check |
+| 484 | GET | `getSelfCheck` | `SelfCheck?` | Read device self-check items (typed `SelfCheck` rows; assert/AT flags shown as Normal/Abnormal like the panel). The panel only GETs — there is no run POST. |
 | 240 | GET | `getAutoUpgrade` | `AutoUpgrade?` | Read automatic firmware upgrade |
 | 240 | POST | `setAutoUpgrade` | `HttpError?` | Apply and save automatic firmware upgrade — panel posts only `autoValue`. |
 | 238 | GET | `getDetectionVersion` | `DetectionVersion?` | Check for a new firmware version (`get_version`/`ver`/`realver`/`url`/`auto_grade`). |
@@ -383,7 +382,7 @@ System: device info, APN, security, date/time, services, logs, network tools, up
 | 267 | GET | `getNrCalibration` | `NrCalibration?` | Read NR (5G) calibration |
 | 421 | GET | `getWcdmaCalibration` | `WcdmaCalibration?` | Read WCDMA calibration |
 | 273 | GET | `getEndcInfo` | `EndcInfo?` | Read ENDC info (dual LTE+5G connectivity) |
-| 274 | GET | `getMountInfo` | `MountInfo?` | Read partition/mount information |
+| 274 | GET | `getMountInfo` | `MountInfo?` | Read partition/mount information — `mount_info` parsed into typed rows (source/target/fstype/options; list payloads and `mount`-style text lines both supported). |
 | 17 | GET | `getSysLog` | `CommandResult?` | Read system log text (displayed newest-first like the panel). |
 | 17 | POST | `clearSysLog` | `HttpError?` | Clear the system log. |
 | 204 | GET | `getFileData` | `CommandResult?` | Read read a system file (logs etc.) by url — Reads a text file by url; a NO_AUTH response here specifically notifies the SessionGuard. |

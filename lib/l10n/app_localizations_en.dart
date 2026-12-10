@@ -1652,6 +1652,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dhcpClients => 'DHCP Clients';
 
   @override
+  String get normal => 'Normal';
+
+  @override
+  String get abnormal => 'Abnormal';
+
+  @override
+  String get mountInfo => 'Mount Info';
+
+  @override
   String get linkDetectIntervalInvalid =>
       'Detection interval must be between 1 and 1800 seconds';
 

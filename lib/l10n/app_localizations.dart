@@ -3362,6 +3362,24 @@ abstract class AppLocalizations {
   /// **'DHCP Clients'**
   String get dhcpClients;
 
+  /// No description provided for @normal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get normal;
+
+  /// No description provided for @abnormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Abnormal'**
+  String get abnormal;
+
+  /// No description provided for @mountInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Mount Info'**
+  String get mountInfo;
+
   /// No description provided for @linkDetectIntervalInvalid.
   ///
   /// In en, this message translates to:

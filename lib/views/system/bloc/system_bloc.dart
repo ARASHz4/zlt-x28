@@ -6,6 +6,7 @@ import 'package:zlt_x28/http/device_api.dart';
 import 'package:zlt_x28/http/models/http_error.dart';
 import 'package:zlt_x28/http/network_api.dart';
 import 'package:zlt_x28/http/system_api.dart';
+import 'package:zlt_x28/models/mount_info.dart';
 import 'package:zlt_x28/models/sys_info.dart';
 import 'package:zlt_x28/models/device_info.dart';
 import 'package:zlt_x28/models/device_version_info.dart';
@@ -87,7 +88,6 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     on<TcpdumpStopRequested>(_onTcpdumpStop);
     on<TcpdumpStatusRequested>(_onTcpdumpStatus);
     on<RemoteCaptureApplied>(_onRemoteCaptureApplied);
-    on<SelfCheckRunRequested>(_onSelfCheckRun);
     on<AutoUpgradeApplied>(_onAutoUpgradeApplied);
     on<FotaApplied>(_onFotaApplied);
     on<MultiApnApplied>(_onMultiApnApplied);
@@ -219,7 +219,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
         restartTimer: restartRes.data ?? const RestartTimer(),
         logInfo: logInfoRes.data ?? const LogInfo(),
         remoteCapture: remoteCapRes.data ?? const RemoteCapture(),
-        selfCheck: selfCheckRes.data ?? const SelfCheck(<String, dynamic>{}),
+        selfCheck: selfCheckRes.data ?? const SelfCheck(),
         autoUpgrade: autoUpgradeRes.data ?? const AutoUpgrade(),
         detectionVersion: detectionRes.data ?? const DetectionVersion(),
         upgradeStatus: null,
@@ -237,7 +237,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
         endcInfo: endcRes.isSuccess
             ? (endcRes.data?.message ?? '')
             : (endcRes.error?.displayMessage() ?? ''),
-        mountInfo: mountRes.data?.mountInfo ?? '',
+        mountInfo: mountRes.data?.entries ?? const <MountEntry>[],
         sysLogText: sysLogRes.data?.toJson()['text']?.toString() ?? '',
         multiApn: multiApnRes.data ?? const MultiApn(),
         apnProcess: apnProcessRes.data ?? const ApnInfoProcess(),
@@ -1136,33 +1136,6 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     );
     final res = await _systemApi.setRemoteCapture(data: event.data);
     await _finishSaved(emit, res);
-  }
-
-  Future<void> _onSelfCheckRun(
-    SelfCheckRunRequested event,
-    Emitter<SystemState> emit,
-  ) async {
-    emit(
-      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
-    );
-    final res = await _systemApi.runSelfCheck();
-    if (res.isFailure) {
-      emit(
-        state.copyWith(
-          actionLoading: false,
-          errorMessage: res.error?.displayMessage() ?? 'Error',
-        ),
-      );
-      return;
-    }
-    emit(
-      state.copyWith(
-        actionLoading: false,
-        selfCheck: SelfCheck.fromJson(res.data!.raw),
-        successMessage: 'saved',
-        clearError: true,
-      ),
-    );
   }
 
   Future<void> _onAutoUpgradeApplied(

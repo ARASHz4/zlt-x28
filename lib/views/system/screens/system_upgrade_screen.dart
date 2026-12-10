@@ -504,7 +504,11 @@ class _SystemUpgradeScreenState extends State<SystemUpgradeScreen> {
                     InfoRow(label: 'NR', value: _txt(state.nrCal)),
                     InfoRow(label: 'WCDMA', value: _txt(state.wcdmaCal)),
                     InfoRow(label: 'ENDC', value: _txt(state.endcInfo)),
-                    InfoRow(label: 'mount_info', value: _txt(state.mountInfo)),
+                    for (final entry in state.mountInfo)
+                      InfoRow(
+                        label: _txt(entry.target ?? entry.source),
+                        value: _txt(entry.fstype ?? entry.source),
+                      ),
                   ],
                 ),
               ),

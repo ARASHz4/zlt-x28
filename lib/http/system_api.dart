@@ -795,31 +795,6 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> runSelfCheck() async {
-    final http = await client.dio();
-    final response = await http.post(
-      BaseHttpClient.cgi,
-      data: jsonEncode(
-        client.commandData(cmd: Cmd.selfCheck.value, method: 'POST'),
-      ),
-    );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        HttpError.fromJson(response.statusCode ?? 1000, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 1000,
-      json,
-      Cmd.selfCheck.value,
-    );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
-  }
-
   Future<HttpResponse<AutoUpgrade?>> getAutoUpgrade() async {
     final http = await client.dio();
     final response = await http.post(

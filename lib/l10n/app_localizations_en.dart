@@ -611,6 +611,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dayUnit => 'day';
 
   @override
+  String get deleteAll => 'Delete All';
+
+  @override
+  String get confirmDeleteAllLeases =>
+      'Delete all static leases and their bindings?';
+
+  @override
+  String get vlanIdDuplicate => 'This VLAN ID already exists';
+
+  @override
+  String get arpAgingTime => 'ARP Aging Time';
+
+  @override
+  String get arpAgingUpdated => 'ARP aging time updated';
+
+  @override
+  String get arpTimeInvalid => 'ARP aging time must be between 5 and 86400';
+
+  @override
+  String get roamingUpdated => 'Roaming settings updated';
+
+  @override
   String get dashboard => 'Dashboard';
 
   @override
@@ -1580,6 +1602,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rescanNetwork => 'Rescan Network';
+
+  @override
+  String get remainingFlow => 'Remaining';
+
+  @override
+  String get startDateInvalid => 'Billing day must be between 1 and 28';
+
+  @override
+  String get priorityMobile => 'Priority: Mobile';
+
+  @override
+  String get priorityWAN => 'Priority: Wired WAN';
+
+  @override
+  String get routerBinding => 'Router Binding';
+
+  @override
+  String get wlanWanMode => 'WLAN WAN Settings';
+
+  @override
+  String get encryption => 'Encryption';
+
+  @override
+  String get priorityStrategy => 'Priority Strategy';
+
+  @override
+  String get interface => 'Interface';
+
+  @override
+  String get rssi => 'RSSI';
+
+  @override
+  String get rsrq => 'RSRQ';
+
+  @override
+  String get sinr => 'SINR';
+
+  @override
+  String get pci => 'PCI';
+
+  @override
+  String get freq => 'Frequency';
+
+  @override
+  String get cellId => 'Cell ID';
+
+  @override
+  String get dhcpClients => 'DHCP Clients';
+
+  @override
+  String get linkDetectIntervalInvalid =>
+      'Detection interval must be between 1 and 1800 seconds';
+
+  @override
+  String get apnName => 'APN Name';
+
+  @override
+  String get apnMTU => 'MTU';
+
+  @override
+  String get apnNat => 'NAT';
+
+  @override
+  String get apnNatName => 'NAT Name';
+
+  @override
+  String get selectType => 'Select Type';
+
+  @override
+  String get authType => 'Auth Type';
+
+  @override
+  String get pppType => 'PPP Type';
 
   @override
   String get plmnScanned => 'Networks scanned';

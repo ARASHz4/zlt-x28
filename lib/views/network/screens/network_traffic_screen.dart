@@ -113,7 +113,35 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
     );
   }
 
+  String? _remainingFlow(NetworkState state) {
+    final limit = double.tryParse(_rawStr(state.trafficLimit.limitSize));
+    if (limit == null || limit <= 0) {
+      return null;
+    }
+    final unit = _rawStr(state.trafficLimit.flowLimitUnit);
+    final multiplier = unit == '2'
+        ? 1048576.0
+        : unit == '1'
+        ? 1024.0
+        : 1.0;
+    final used = double.tryParse(_rawStr(state.trafficLimit.dlMonFlow)) ?? 0;
+    var remaining = limit * multiplier - used;
+    if (remaining < 0) {
+      remaining = 0;
+    }
+    return remaining.toStringAsFixed(0);
+  }
+
   void _applyTraffic(BuildContext context, NetworkState state) {
+    final t = AppLocalizations.of(context)!;
+    final startText = _startDateController.text.trim();
+    if (startText.isNotEmpty) {
+      final start = int.tryParse(startText);
+      if (start == null || start < 1 || start > 28) {
+        context.showError(message: t.startDateInvalid, isWarning: true);
+        return;
+      }
+    }
     context.read<NetworkBloc>().add(
       TrafficLimitApplied(
         state.trafficLimit.copyWith(
@@ -146,7 +174,7 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
   ) async {
     final t = AppLocalizations.of(context)!;
     final controller = TextEditingController();
-    var unit = '1';
+    var unit = '0';
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
@@ -163,8 +191,9 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
                     initialValue: unit,
                     decoration: InputDecoration(labelText: t.limitSize),
                     items: const <DropdownMenuItem<String>>[
-                      DropdownMenuItem<String>(value: '1', child: Text('MB')),
-                      DropdownMenuItem<String>(value: '2', child: Text('GB')),
+                      DropdownMenuItem<String>(value: '0', child: Text('MB')),
+                      DropdownMenuItem<String>(value: '1', child: Text('GB')),
+                      DropdownMenuItem<String>(value: '2', child: Text('TB')),
                     ],
                     onChanged: (value) {
                       if (value == null) {
@@ -208,10 +237,17 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
       context.showError(message: t.requiredField);
       return;
     }
-    final isGb = parts.length > 1 && parts[1] == '2';
-    final used = (value * (isGb ? 1048576 : 1024)).toString();
+    final unitValue = parts.length > 1 ? parts[1] : '0';
+    // Panel multipliers: MB x1, GB x1024, TB x1048576 (base unit MB).
+    final multiplier = unitValue == '2'
+        ? 1048576.0
+        : unitValue == '1'
+        ? 1024.0
+        : 1.0;
+    final used = (value * multiplier).toString();
     final data = _withoutMeta(state.trafficLimit.toJson());
     data['usedFlow'] = used;
+    data['statisticsReset'] = '1';
     context.read<NetworkBloc>().add(
       TrafficResetApplied(TrafficLimit.fromJson(data)),
     );
@@ -311,6 +347,11 @@ class _NetworkTrafficScreenState extends State<NetworkTrafficScreen> {
                       label: t.usedFlow,
                       value: _txt(state.trafficLimit.dlMonFlow),
                     ),
+                    if (_remainingFlow(state) != null)
+                      InfoRow(
+                        label: t.remainingFlow,
+                        value: _txt(_remainingFlow(state)),
+                      ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(t.trafficLimit),

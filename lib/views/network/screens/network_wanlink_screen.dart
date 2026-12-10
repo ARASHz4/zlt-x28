@@ -9,7 +9,6 @@ import 'package:zlt_x28/models/wan_link_detect.dart';
 const List<String> _wanLinkFields = <String>[
   'LinkDetectAction',
   'checkWanLinkDetectMode',
-  'selectType',
   'wanLinkDetectSwitch',
   'wanLinkDetectCheckTime',
   'wanLinkDetectIP1',
@@ -25,10 +24,12 @@ const List<String> _wanLinkFields = <String>[
   'dnsv6_server3',
   'dial_wait_time',
   'reboot_wait_time',
-  'wan_mode',
-  'IpVersion',
-  'LinkMode',
 ];
+
+const Map<String, List<String>> _wlSelectOptions = <String, List<String>>{
+  'LinkDetectAction': <String>['0', '1', '2'],
+  'checkWanLinkDetectMode': <String>['0', '1', '2'],
+};
 
 class NetworkWanLinkScreen extends StatefulWidget {
   const NetworkWanLinkScreen({super.key});
@@ -45,6 +46,7 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
   bool _wlSwitch = false;
   bool _wlDns4Sw = false;
   bool _wlDns6Sw = false;
+  final Map<String, String> _wlSelects = <String, String>{};
   bool _seeded = false;
 
   @override
@@ -97,6 +99,17 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
     }
   }
 
+  List<String> _wlOptionsFor(String field) {
+    final options = List<String>.from(
+      _wlSelectOptions[field] ?? const <String>[],
+    );
+    final current = _wlSelects[field] ?? '';
+    if (current.isNotEmpty && !options.contains(current)) {
+      options.insert(0, current);
+    }
+    return options;
+  }
+
   Widget _genericConfigSection(
     BuildContext context, {
     required String title,
@@ -117,7 +130,32 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
         children: [
           if (header != null) ...[header, const SizedBox(height: 12)],
           for (final field in fields) ...[
-            if (switches.containsKey(field))
+            if (field == 'reboot_wait_time' &&
+                _wlSelects['LinkDetectAction'] != '2')
+              const SizedBox.shrink()
+            else if (_wlSelectOptions.containsKey(field))
+              DropdownButtonFormField<String>(
+                key: ValueKey<String>('$field:${_wlSelects[field] ?? ''}'),
+                initialValue: _wlSelects[field] ?? '',
+                decoration: InputDecoration(labelText: field),
+                items: _wlOptionsFor(field).map((option) {
+                  return DropdownMenuItem<String>(
+                    value: option,
+                    child: Text(option),
+                  );
+                }).toList(),
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        if (value == null) {
+                          return;
+                        }
+                        setState(() {
+                          _wlSelects[field] = value;
+                        });
+                      },
+              )
+            else if (switches.containsKey(field))
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(field),
@@ -148,6 +186,19 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
   }
 
   void _applyWanLink(BuildContext context, NetworkState state) {
+    final t = AppLocalizations.of(context)!;
+    final intervalText =
+        _wlControllers['wanLinkDetectCheckTime']?.text.trim() ?? '';
+    if (intervalText.isNotEmpty) {
+      final interval = int.tryParse(intervalText);
+      if (interval == null || interval < 1 || interval > 1800) {
+        context.showError(
+          message: t.linkDetectIntervalInvalid,
+          isWarning: true,
+        );
+        return;
+      }
+    }
     final data = _withoutMeta(state.wanLinkDetect.toJson());
     for (final entry in _wlControllers.entries) {
       data[entry.key] = entry.value.text.trim();
@@ -155,6 +206,12 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
     data['wanLinkDetectSwitch'] = _wlSwitch ? '1' : '0';
     data['dnsv4_server_sw'] = _wlDns4Sw ? '1' : '0';
     data['dnsv6_server_sw'] = _wlDns6Sw ? '1' : '0';
+    for (final entry in _wlSelects.entries) {
+      data[entry.key] = entry.value;
+    }
+    if (_wlSelects['LinkDetectAction'] != '2') {
+      data.remove('reboot_wait_time');
+    }
     context.read<NetworkBloc>().add(
       WanLinkDetectApplied(WanLinkDetect.fromJson(data)),
     );
@@ -168,6 +225,12 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
       _wlControllers,
       state.wanLinkDetect.toJson(),
       _wanLinkFields,
+    );
+    _wlSelects['LinkDetectAction'] = _rawStr(
+      state.wanLinkDetect.toJson()['LinkDetectAction'],
+    );
+    _wlSelects['checkWanLinkDetectMode'] = _rawStr(
+      state.wanLinkDetect.toJson()['checkWanLinkDetectMode'],
     );
     _wlSwitch = _isOn(state.wanLinkDetect.wanLinkDetectSwitch);
     _wlDns4Sw = _isOn(state.wanLinkDetect.dnsv4ServerSw);
@@ -231,6 +294,42 @@ class _NetworkWanLinkScreenState extends State<NetworkWanLinkScreen> {
                   _applyWanLink(context, state);
                 },
                 busy: busy,
+                header: Column(
+                  children: [
+                    InfoRow(
+                      label: 'selectType',
+                      value:
+                          _rawStr(state.wanLinkDetect.toJson()['selectType'])
+                              .isEmpty
+                          ? '-'
+                          : _rawStr(state.wanLinkDetect.toJson()['selectType']),
+                    ),
+                    InfoRow(
+                      label: 'wan_mode',
+                      value:
+                          _rawStr(state.wanLinkDetect.toJson()['wan_mode'])
+                              .isEmpty
+                          ? '-'
+                          : _rawStr(state.wanLinkDetect.toJson()['wan_mode']),
+                    ),
+                    InfoRow(
+                      label: 'IpVersion',
+                      value:
+                          _rawStr(state.wanLinkDetect.toJson()['IpVersion'])
+                              .isEmpty
+                          ? '-'
+                          : _rawStr(state.wanLinkDetect.toJson()['IpVersion']),
+                    ),
+                    InfoRow(
+                      label: 'LinkMode',
+                      value:
+                          _rawStr(state.wanLinkDetect.toJson()['LinkMode'])
+                              .isEmpty
+                          ? '-'
+                          : _rawStr(state.wanLinkDetect.toJson()['LinkMode']),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

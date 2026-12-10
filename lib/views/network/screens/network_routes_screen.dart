@@ -45,10 +45,12 @@ class NetworkRoutesScreen extends StatefulWidget {
 
 class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
   List<RouteEntry> _routes = <RouteEntry>[];
+  final TextEditingController _arpTimeController = TextEditingController();
   bool _seeded = false;
 
   @override
   void dispose() {
+    _arpTimeController.dispose();
     super.dispose();
   }
 
@@ -130,6 +132,11 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
       switchValues[item.key] = item.initial;
     }
     var selectedPorts = Set<String>.from(initialPorts);
+    var ifNameValue = initial['ifName'] ?? 'WAN';
+    const ifNameOptions = <String>['WAN', 'LAN', 'PPP', 'GRE'];
+    if (!ifNameOptions.contains(ifNameValue)) {
+      ifNameOptions.insert(0, ifNameValue);
+    }
     var ipv6ModeValue = initial['ipv6_mode'] ?? '0';
     if (ipv6ModeValue != '1' && ipv6ModeValue != '2') {
       ipv6ModeValue = '0';
@@ -154,6 +161,26 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
                             ipv6ModeValue = value;
                           });
                         })
+                      else if (field.key == 'ifName')
+                        DropdownButtonFormField<String>(
+                          key: ValueKey<String>(ifNameValue),
+                          initialValue: ifNameValue,
+                          decoration: InputDecoration(labelText: field.label),
+                          items: ifNameOptions.map((option) {
+                            return DropdownMenuItem<String>(
+                              value: option,
+                              child: Text(option),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value == null) {
+                              return;
+                            }
+                            setDialogState(() {
+                              ifNameValue = value;
+                            });
+                          },
+                        )
                       else
                         _textField(controllers[field.key]!, field.label),
                       const SizedBox(height: 12),
@@ -199,6 +226,7 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
                       values[entry.key] = entry.value.text.trim();
                     }
                     values['ipv6_mode'] = ipv6ModeValue;
+                    values['ifName'] = ifNameValue;
                     dialogContext.navigatorPop(
                       _DialogResult(
                         values: values,
@@ -305,6 +333,7 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
       return;
     }
     _routes = List<RouteEntry>.from(state.routeTable);
+    _arpTimeController.text = _rawStr(state.arpAging.arpTime);
     _seeded = true;
   }
 
@@ -318,6 +347,10 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
         }
         if (state.successMessage == 'routes_updated') {
           context.showSnackBar(message: t.routesUpdated);
+          _seeded = false;
+        }
+        if (state.successMessage == 'arp_aging_updated') {
+          context.showSnackBar(message: t.arpAgingUpdated);
           _seeded = false;
         }
         if (!state.loading) {
@@ -422,6 +455,42 @@ class _NetworkRoutesScreenState extends State<NetworkRoutesScreen> {
                           : () {
                               context.read<NetworkBloc>().add(
                                 RouteTableApplied(_routes),
+                              );
+                            },
+                      icon: const Icon(Icons.save_outlined),
+                      label: Text(busy ? t.loading : t.applySettings),
+                    ),
+                  ],
+                ),
+              ),
+              SectionCard(
+                title: t.arpAgingTime,
+                subtitle: t.currentSettings,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _textField(
+                      _arpTimeController,
+                      t.arpAgingTime,
+                      enabled: !busy,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              final value = int.tryParse(
+                                _arpTimeController.text.trim(),
+                              );
+                              if (value == null || value < 5 || value > 86400) {
+                                context.showError(
+                                  message: t.arpTimeInvalid,
+                                  isWarning: true,
+                                );
+                                return;
+                              }
+                              context.read<NetworkBloc>().add(
+                                ArpAgingApplied(value.toString()),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

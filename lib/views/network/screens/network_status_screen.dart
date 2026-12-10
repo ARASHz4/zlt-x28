@@ -14,10 +14,25 @@ class NetworkStatusScreen extends StatelessWidget {
       return '-';
     }
     final text = value.toString().trim();
-    if (text.isEmpty) {
+    if (text.isEmpty || text == 'NULL') {
       return '-';
     }
     return text;
+  }
+
+  String _onOff(AppLocalizations t, dynamic value) {
+    final text = value?.toString().trim().toLowerCase() ?? '';
+    final on = value == true || value == 1 || text == '1' || text == 'true';
+    return on ? t.on : t.off;
+  }
+
+  String _paired(dynamic first, dynamic second) {
+    final a = _txt(first);
+    final b = _txt(second);
+    if (b == '-') {
+      return a;
+    }
+    return '$a / $b';
   }
 
   @override
@@ -131,7 +146,16 @@ class NetworkStatusScreen extends StatelessWidget {
                     InfoRow(label: t.macAddress, value: _txt(state.lan.lanMac)),
                     InfoRow(
                       label: 'DHCP',
-                      value: _txt(state.lan.lanDhcpEnable),
+                      value: _onOff(t, state.lan.lanDhcpEnable),
+                    ),
+                    InfoRow(
+                      label: t.ipBegin,
+                      value: _txt(state.lan.dhcpStartIp),
+                    ),
+                    InfoRow(label: t.ipEnd, value: _txt(state.lan.dhcpEndIp)),
+                    InfoRow(
+                      label: t.interface,
+                      value: _txt(state.lan.lanRealIface),
                     ),
                   ],
                 ),
@@ -144,16 +168,77 @@ class NetworkStatusScreen extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.lteStatus,
-                      data: state.lte.toJson(),
+                      data: state.signal.toJson(),
                     );
                   },
                 ),
-                child: state.lte.isEmpty
+                child: Column(
+                  children: [
+                    InfoRow(
+                      label: t.networkType,
+                      value: _txt(state.signal.networkTypeStr),
+                    ),
+                    InfoRow(
+                      label: t.rsrp,
+                      value:
+                          '${_paired(state.signal.rsrp, state.signal.rsrp5g)} dBm',
+                    ),
+                    InfoRow(
+                      label: t.rssi,
+                      value:
+                          '${_paired(state.signal.rssi, state.signal.rssi5g)} dBm',
+                    ),
+                    InfoRow(
+                      label: t.rsrq,
+                      value:
+                          '${_paired(state.signal.rsrq, state.signal.rsrq5g)} dB',
+                    ),
+                    InfoRow(
+                      label: t.sinr,
+                      value:
+                          '${_paired(state.signal.sinr, state.signal.sinr5g)} dB',
+                    ),
+                    InfoRow(
+                      label: t.pci,
+                      value: _paired(state.signal.pci, state.signal.pci5g),
+                    ),
+                    InfoRow(
+                      label: t.freq,
+                      value: _paired(state.signal.freq, state.signal.freq5g),
+                    ),
+                    InfoRow(
+                      label: t.band,
+                      value: _paired(
+                        state.signal.currentband,
+                        state.signal.currentband5g,
+                      ),
+                    ),
+                    InfoRow(
+                      label: t.cellId,
+                      value: _paired(
+                        state.signal.cellId,
+                        state.signal.cellId5g,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SectionCard(
+                title: t.dhcpClients,
+                child: state.dhcpClients.isEmpty
                     ? Text(t.noData)
                     : Column(
-                        children: state.lte.toJson().entries.take(12).map((e) {
-                          return InfoRow(label: e.key, value: _txt(e.value));
-                        }).toList(),
+                        children: [
+                          for (final client in state.dhcpClients)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.devices_outlined),
+                              title: Text(_txt(client.hostname)),
+                              subtitle: Text(
+                                '${_txt(client.ip)} - ${_txt(client.mac)}',
+                              ),
+                            ),
+                        ],
                       ),
               ),
             ],

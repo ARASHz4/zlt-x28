@@ -19,6 +19,9 @@ class _NetworkMultiWanScreenState extends State<NetworkMultiWanScreen> {
   final Map<String, TextEditingController> _mwControllers =
       <String, TextEditingController>{};
   final Map<String, bool> _mwSwitches = <String, bool>{};
+  final Map<String, String> _mwSelects = <String, String>{};
+  final Map<String, String> _mwNat = <String, String>{};
+  final Map<String, String> _mwReadOnly = <String, String>{};
   List<String> _mwFields = <String>[];
   bool _seeded = false;
 
@@ -58,25 +61,57 @@ class _NetworkMultiWanScreenState extends State<NetworkMultiWanScreen> {
     return result;
   }
 
+  bool _isSelectKey(String key) {
+    final lower = key.toLowerCase();
+    return lower.contains('ipversion') ||
+        lower.contains('ipmode') ||
+        lower.contains('dhcpv6');
+  }
+
+  bool _isNatKey(String key) {
+    final lower = key.toLowerCase();
+    return lower.contains('nat') && !lower.contains('_sw_');
+  }
+
   void _seedMultiWan(Map<String, dynamic> raw) {
     for (final controller in _mwControllers.values) {
       controller.dispose();
     }
     _mwControllers.clear();
     _mwSwitches.clear();
+    _mwSelects.clear();
+    _mwNat.clear();
+    _mwReadOnly.clear();
     _mwFields = <String>[];
     final keys = raw.keys.toList()..sort();
     for (final key in keys) {
       if (key == 'success' || key == 'cmd' || key == 'message') {
         continue;
       }
+      if (key == 'multiWanNum') {
+        _mwReadOnly[key] = _rawStr(raw[key]);
+        continue;
+      }
       _mwFields.add(key);
       if (key.contains('_sw_')) {
         _mwSwitches[key] = _isOn(raw[key]);
+      } else if (_isSelectKey(key)) {
+        _mwSelects[key] = _rawStr(raw[key]);
+      } else if (_isNatKey(key)) {
+        _mwNat[key] = _isOn(raw[key]) ? '1' : '0';
       } else {
         _mwControllers[key] = TextEditingController(text: _rawStr(raw[key]));
       }
     }
+  }
+
+  List<String> _selectOptionsFor(String field) {
+    final options = <String>['0', '1', '2'];
+    final current = _mwSelects[field] ?? '';
+    if (current.isNotEmpty && !options.contains(current)) {
+      options.insert(0, current);
+    }
+    return options;
   }
 
   Widget _genericConfigSection(
@@ -99,7 +134,61 @@ class _NetworkMultiWanScreenState extends State<NetworkMultiWanScreen> {
         children: [
           if (header != null) ...[header, const SizedBox(height: 12)],
           for (final field in fields) ...[
-            if (switches.containsKey(field))
+            if (_mwSelects.containsKey(field))
+              DropdownButtonFormField<String>(
+                key: ValueKey<String>('$field:${_mwSelects[field] ?? ''}'),
+                initialValue: _mwSelects[field] ?? '',
+                decoration: InputDecoration(labelText: field),
+                items: _selectOptionsFor(field).map((option) {
+                  return DropdownMenuItem<String>(
+                    value: option,
+                    child: Text(option),
+                  );
+                }).toList(),
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        if (value == null) {
+                          return;
+                        }
+                        setState(() {
+                          _mwSelects[field] = value;
+                        });
+                      },
+              )
+            else if (_mwNat.containsKey(field))
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(field),
+                  RadioGroup<String>(
+                    groupValue: _mwNat[field] ?? '0',
+                    onChanged: (value) {
+                      if (busy) {
+                        return;
+                      }
+                      setState(() {
+                        _mwNat[field] = value ?? '0';
+                      });
+                    },
+                    child: Column(
+                      children: [
+                        RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(t.on),
+                          value: '1',
+                        ),
+                        RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(t.off),
+                          value: '0',
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            else if (switches.containsKey(field))
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(field),
@@ -136,6 +225,15 @@ class _NetworkMultiWanScreenState extends State<NetworkMultiWanScreen> {
     }
     for (final entry in _mwSwitches.entries) {
       data[entry.key] = entry.value ? '1' : '0';
+    }
+    for (final entry in _mwSelects.entries) {
+      data[entry.key] = entry.value;
+    }
+    for (final entry in _mwNat.entries) {
+      data[entry.key] = entry.value;
+    }
+    for (final entry in _mwReadOnly.entries) {
+      data[entry.key] = entry.value;
     }
     context.read<NetworkBloc>().add(
       MultiWanApplied(MultiWanConfig.fromJson(data)),
@@ -196,6 +294,15 @@ class _NetworkMultiWanScreenState extends State<NetworkMultiWanScreen> {
                   _applyMultiWan(context, state);
                 },
                 busy: busy,
+                header: Column(
+                  children: [
+                    for (final entry in _mwReadOnly.entries)
+                      InfoRow(
+                        label: entry.key,
+                        value: _rawStr(entry.value).isEmpty ? '-' : entry.value,
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

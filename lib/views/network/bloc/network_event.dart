@@ -165,3 +165,40 @@ class WanLinkDetectApplied extends NetworkEvent {
     return <Object?>[data];
   }
 }
+
+class ArpAgingApplied extends NetworkEvent {
+  const ArpAgingApplied(this.arpTime);
+
+  final String arpTime;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[arpTime];
+  }
+}
+
+class RoamingApplied extends NetworkEvent {
+  const RoamingApplied(this.enabled);
+
+  final bool enabled;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[enabled];
+  }
+}
+
+class RescanRequested extends NetworkEvent {
+  const RescanRequested();
+}
+
+class WlanWanModeApplied extends NetworkEvent {
+  const WlanWanModeApplied(this.data);
+
+  final WlanWanMode data;
+
+  @override
+  List<Object?> get props {
+    return <Object?>[data];
+  }
+}

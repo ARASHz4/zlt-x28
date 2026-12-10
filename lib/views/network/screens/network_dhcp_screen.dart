@@ -110,16 +110,11 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
   final TextEditingController _expireTimeController = TextEditingController();
   final TextEditingController _mainDnsController = TextEditingController();
   final TextEditingController _viceDnsController = TextEditingController();
-  final TextEditingController _mtuController = TextEditingController();
-  final TextEditingController _relayIp1Controller = TextEditingController();
-  final TextEditingController _relayIp2Controller = TextEditingController();
-  final TextEditingController _domainSuffixController = TextEditingController();
   final TextEditingController _ipv6StartController = TextEditingController();
   final TextEditingController _ipv6EndController = TextEditingController();
   final TextEditingController _ipv6MainDnsController = TextEditingController();
   final TextEditingController _ipv6ViceDnsController = TextEditingController();
   bool _dhcpEnabled = false;
-  bool _relayEnabled = false;
   String _ipv6Mode = '0';
   Set<String> _dhcpPorts = <String>{};
   List<StaticLeaseEntry> _reserve = <StaticLeaseEntry>[];
@@ -137,10 +132,6 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
     _expireTimeController.dispose();
     _mainDnsController.dispose();
     _viceDnsController.dispose();
-    _mtuController.dispose();
-    _relayIp1Controller.dispose();
-    _relayIp2Controller.dispose();
-    _domainSuffixController.dispose();
     _ipv6StartController.dispose();
     _ipv6EndController.dispose();
     _ipv6MainDnsController.dispose();
@@ -394,6 +385,32 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
     return result;
   }
 
+  List<String> _availablePortsExcluding(
+    String? supportHex,
+    List<String> names,
+    Iterable<String?> usedHexes,
+    String? ownHex,
+  ) {
+    final used = <String>{};
+    for (final hex in usedHexes) {
+      if (_rawStr(hex) == _rawStr(ownHex) && ownHex != null) {
+        continue;
+      }
+      used.addAll(_decodePorts(_rawStr(hex), names));
+    }
+    final supported = _decodePorts(_rawStr(supportHex), names);
+    final result = supported.where((port) {
+      return !used.contains(port);
+    }).toList();
+    // Keep the entry's own current ports selectable while editing.
+    for (final port in _decodePorts(_rawStr(ownHex), names)) {
+      if (!result.contains(port)) {
+        result.add(port);
+      }
+    }
+    return result;
+  }
+
   void _applyDhcp(BuildContext context, NetworkState state) {
     context.read<NetworkBloc>().add(
       DhcpApplied(
@@ -406,11 +423,6 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
           expireTime: _expireWithH(_expireTimeController.text),
           mainDns: _mainDnsController.text.trim(),
           viceDns: _viceDnsController.text.trim(),
-          mtu: _mtuController.text.trim(),
-          relaySw: _relayEnabled ? '1' : '0',
-          relayServerIp1: _relayIp1Controller.text.trim(),
-          relayServerIp2: _relayIp2Controller.text.trim(),
-          dnsDomainSuffix: _domainSuffixController.text.trim(),
           ipv6Mode: _ipv6Mode,
           ipv6StartIp: _ipv6StartController.text.trim(),
           ipv6EndIp: _ipv6EndController.text.trim(),
@@ -422,17 +434,28 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
     );
   }
 
+  String _computeLanMark(Iterable<String?> bindPorts) {
+    var value = 0;
+    for (final hex in bindPorts) {
+      value |= int.tryParse(_rawStr(hex), radix: 16) ?? 0;
+    }
+    return value.toRadixString(16);
+  }
+
   void _applyMulti(BuildContext context, NetworkState state) {
     final t = AppLocalizations.of(context)!;
     if (_multiEntries.isEmpty) {
       context.showError(message: t.noData);
       return;
     }
-    final lanMark = _rawStr(state.multiDhcp.lanMark);
     context.read<NetworkBloc>().add(
       MultiDhcpApplied(
         MultiDhcpConfig(
-          lanMark: lanMark.isEmpty ? '1' : lanMark,
+          lanMark: _computeLanMark(
+            _multiEntries.map((entry) {
+              return entry.bindPort;
+            }),
+          ),
           supprtList: state.multiDhcp.supprtList,
           entries: _multiEntries,
         ),
@@ -446,11 +469,14 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
       context.showError(message: t.noData);
       return;
     }
-    final lanMark = _rawStr(state.vlan.lanMark);
     context.read<NetworkBloc>().add(
       VlanApplied(
         VlanConfig(
-          lanMark: lanMark.isEmpty ? '1' : lanMark,
+          lanMark: _computeLanMark(
+            _vlanEntries.map((entry) {
+              return entry.vlanbindPort;
+            }),
+          ),
           supprtList: state.vlan.supprtList,
           entries: _vlanEntries,
         ),
@@ -577,11 +603,15 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
       switches: <_DialogSwitch>[
         _DialogSwitch('dhcpServer', t.dhcpServer, current?.dhcpServer == true),
       ],
-      availablePorts: _decodePorts(
-        _rawStr(state.multiDhcp.supprtList),
+      availablePorts: _availablePortsExcluding(
+        state.multiDhcp.supprtList,
         _dhcpPortNames,
-      ).toList(),
-      initialPorts: (current?.bindPort as Set<String>?) ?? <String>{},
+        _multiEntries.map((entry) {
+          return entry.bindPort;
+        }),
+        current?.bindPort,
+      ),
+      initialPorts: _decodePorts(_rawStr(current?.bindPort), _dhcpPortNames),
     );
     if (result == null || !mounted) {
       return;
@@ -594,7 +624,7 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
       viceDns: result.values['viceDns'] ?? '',
       ipBegin: result.values['ipBegin'] ?? '',
       ipEnd: result.values['ipEnd'] ?? '',
-      expireTime: result.values['expireTime'] ?? '',
+      expireTime: _expireWithH(result.values['expireTime'] ?? ''),
       ipv6Mode: result.values['ipv6_mode'] ?? '0',
       ipv6StartIp: result.values['ipv6_startIp'] ?? '',
       ipv6EndIp: result.values['ipv6_endIp'] ?? '',
@@ -663,14 +693,31 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
           current?.vlanDhcpServer == true,
         ),
       ],
-      availablePorts: _decodePorts(
-        _rawStr(state.vlan.supprtList),
+      availablePorts: _availablePortsExcluding(
+        state.vlan.supprtList,
         _vlanPortNames,
-      ).toList(),
-      initialPorts: (current?.vlanbindPort as Set<String>?) ?? <String>{},
+        _vlanEntries.map((entry) {
+          return entry.vlanbindPort;
+        }),
+        current?.vlanbindPort,
+      ),
+      initialPorts: _decodePorts(
+        _rawStr(current?.vlanbindPort),
+        _vlanPortNames,
+      ),
     );
-    if (result == null || !mounted) {
+    if (result == null || !mounted || !context.mounted) {
       return;
+    }
+    final vlanId = result.values['vlanId'] ?? '';
+    for (var i = 0; i < _vlanEntries.length; i++) {
+      if (index != null && i == index) {
+        continue;
+      }
+      if (_rawStr(_vlanEntries[i].vlanId) == vlanId && vlanId.isNotEmpty) {
+        context.showError(message: t.vlanIdDuplicate, isWarning: true);
+        return;
+      }
     }
     final entry = VlanEntry(
       vlanId: result.values['vlanId'] ?? '',
@@ -681,7 +728,7 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
       vlanViceDns: result.values['vlanViceDns'] ?? '',
       vlanIpBegin: result.values['vlanIpBegin'] ?? '',
       vlanIpEnd: result.values['vlanIpEnd'] ?? '',
-      vlanExpireTime: result.values['vlanExpireTime'] ?? '',
+      vlanExpireTime: _expireWithH(result.values['vlanExpireTime'] ?? ''),
       ipv6Mode: result.values['ipv6_mode'] ?? '0',
       ipv6StartIp: result.values['ipv6_startIp'] ?? '',
       ipv6EndIp: result.values['ipv6_endIp'] ?? '',
@@ -710,16 +757,11 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
     _expireTimeController.text = _rawStr(dhcp.expireTime);
     _mainDnsController.text = _rawStr(dhcp.mainDns);
     _viceDnsController.text = _rawStr(dhcp.viceDns);
-    _mtuController.text = _rawStr(dhcp.mtu);
-    _relayIp1Controller.text = _rawStr(dhcp.relayServerIp1);
-    _relayIp2Controller.text = _rawStr(dhcp.relayServerIp2);
-    _domainSuffixController.text = _rawStr(dhcp.dnsDomainSuffix);
     _ipv6StartController.text = _rawStr(dhcp.ipv6StartIp);
     _ipv6EndController.text = _rawStr(dhcp.ipv6EndIp);
     _ipv6MainDnsController.text = _rawStr(dhcp.ipv6MainDns);
     _ipv6ViceDnsController.text = _rawStr(dhcp.ipv6ViceDns);
     _dhcpEnabled = _isOn(dhcp.dhcpServer);
-    _relayEnabled = _isOn(dhcp.relaySw);
     final mode = _rawStr(dhcp.ipv6Mode);
     _ipv6Mode = (mode == '1' || mode == '2') ? mode : '0';
     _dhcpPorts = _decodePorts(_rawStr(dhcp.bindPort0), _dhcpPortNames);
@@ -835,29 +877,6 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
                       enabled: !busy,
                     ),
                     const SizedBox(height: 12),
-                    _textField(_mtuController, t.mtu, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(
-                      _domainSuffixController,
-                      t.domainSuffix,
-                      enabled: !busy,
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.relayServer),
-                      value: _relayEnabled,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _relayEnabled = value;
-                              });
-                            },
-                    ),
-                    _textField(_relayIp1Controller, t.relayIp1, enabled: !busy),
-                    const SizedBox(height: 12),
-                    _textField(_relayIp2Controller, t.relayIp2, enabled: !busy),
-                    const SizedBox(height: 12),
                     _ipv6ModeDropdown(_ipv6Mode, (value) {
                       setState(() {
                         _ipv6Mode = value;
@@ -950,14 +969,51 @@ class _NetworkDhcpScreenState extends State<NetworkDhcpScreen> {
                                 onPressed: busy
                                     ? null
                                     : () {
+                                        final removed = _reserve[i];
                                         setState(() {
                                           _reserve.removeAt(i);
+                                          _bindings.removeWhere((binding) {
+                                            return binding.flag == '1' &&
+                                                _rawStr(binding.ip) ==
+                                                    _rawStr(removed.ip) &&
+                                                _rawStr(binding.mac)
+                                                        .toLowerCase() ==
+                                                    _rawStr(removed.mac)
+                                                        .toLowerCase();
+                                          });
                                         });
                                       },
                               ),
                             ],
                           ),
                         ),
+                    if (_reserve.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () async {
+                                  final confirmed =
+                                      await UiHelpers.showConfirmDialog(
+                                        context,
+                                        message: t.confirmDeleteAllLeases,
+                                      );
+                                  if (confirmed == true) {
+                                    setState(() {
+                                      _reserve.clear();
+                                      _bindings.removeWhere((binding) {
+                                        return binding.flag == '1';
+                                      });
+                                    });
+                                  }
+                                },
+                          icon: const Icon(Icons.clear_all_outlined),
+                          label: Text(t.deleteAll),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: busy

@@ -54,7 +54,7 @@ class SystemState extends Equatable {
       versionInfo = const DeviceVersionInfo(),
       dataSwitch = const DataSwitch(),
       roaming = const DataRoaming(),
-      apn = const ApnConfig(<String, dynamic>{}),
+      apn = const ApnConfig(),
       dateTime = const DateTimeSettings(),
       dst = const DstSettings(),
       adb = const AdbSwitch(),

@@ -1,6 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/network_api.dart';
+import 'package:zlt_x28/models/arp_aging.dart';
+import 'package:zlt_x28/models/data_roaming.dart';
+import 'package:zlt_x28/models/network_signal.dart';
+import 'package:zlt_x28/models/dhcp_client_entry.dart';
+import 'package:zlt_x28/models/wlan_wan_mode.dart';
 import 'package:zlt_x28/models/wan_info.dart';
 import 'package:zlt_x28/models/lan_info.dart';
 import 'package:zlt_x28/models/lte_status.dart';
@@ -31,13 +36,17 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     on<MultiDhcpApplied>(_onMultiDhcpApplied);
     on<VlanApplied>(_onVlanApplied);
     on<RouteTableApplied>(_onRouteTableApplied);
+    on<ArpAgingApplied>(_onArpAgingApplied);
     on<LeaseApplied>(_onLeaseApplied);
     on<MobileNetworkApplied>(_onMobileNetworkApplied);
+    on<RoamingApplied>(_onRoamingApplied);
+    on<RescanRequested>(_onRescanRequested);
     on<TrafficLimitApplied>(_onTrafficLimitApplied);
     on<TrafficResetApplied>(_onTrafficResetApplied);
     on<BroadbandApplied>(_onBroadbandApplied);
     on<MultiWanApplied>(_onMultiWanApplied);
     on<NetModeSwitchApplied>(_onNetModeSwitchApplied);
+    on<WlanWanModeApplied>(_onWlanWanModeApplied);
     on<WanLinkDetectApplied>(_onWanLinkDetectApplied);
   }
 
@@ -54,12 +63,16 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     final leaseRes = await _networkApi.getStaticLease();
     final bindingRes = await _networkApi.getIpMacBinding();
     final routeRes = await _networkApi.getRouteTable();
+    final arpRes = await _networkApi.getArpAging();
     final networkSetRes = await _networkApi.getNetworkSetMode();
     final trafficRes = await _networkApi.getTrafficLimit();
     final broadbandRes = await _networkApi.getBroadbandConfig();
     final multiWanRes = await _networkApi.getMultiWanConfig();
     final netModeRes = await _networkApi.getNetworkModeSwitch();
     final wanLinkRes = await _networkApi.getWanLinkDetect();
+    final wlanWanRes = await _networkApi.getWanWlanMode();
+    final signalRes = await _networkApi.getNetworkSignal();
+    final dhcpClientsRes = await _networkApi.getDhcpClients();
 
     String? err;
     if (wanRes.isFailure) {
@@ -106,12 +119,16 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
         staticLease: leaseRes.data?.datas ?? const <StaticLeaseEntry>[],
         ipMacBinding: bindingRes.data?.datas ?? const <IpMacBindingEntry>[],
         routeTable: routeRes.data?.datas ?? const <RouteEntry>[],
+        arpAging: arpRes.data ?? const ArpAging(),
         networkSet: networkSetRes.data ?? const NetworkSetMode(),
         trafficLimit: trafficRes.data ?? const TrafficLimit(),
         broadband: broadbandRes.data ?? const BroadbandConfig(),
         multiWan: multiWanRes.data ?? const MultiWanConfig(<String, dynamic>{}),
         netModeSwitch: netModeRes.data ?? const NetworkModeSwitch(),
         wanLinkDetect: wanLinkRes.data ?? const WanLinkDetect(),
+        wlanWanMode: wlanWanRes.data ?? const WlanWanMode(),
+        signal: signalRes.data ?? const NetworkSignal(),
+        dhcpClients: dhcpClientsRes.data?.entries ?? const <DhcpClientEntry>[],
         errorMessage: err,
         clearError: err == null,
       ),
@@ -425,6 +442,19 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
       );
       return;
     }
+    // Panel side effect: UIS live mode turns the SFP IP-passthrough off.
+    if ((event.data.uisMode ?? '').trim() == '1') {
+      final sfpRes = await _networkApi.setSfpIpaSwitch(value: '0');
+      if (sfpRes != null) {
+        emit(
+          state.copyWith(
+            actionLoading: false,
+            errorMessage: sfpRes.displayMessage(),
+          ),
+        );
+        return;
+      }
+    }
     emit(
       state.copyWith(actionLoading: false, successMessage: 'broadband_updated'),
     );
@@ -496,6 +526,115 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
     }
     emit(
       state.copyWith(actionLoading: false, successMessage: 'wanlink_updated'),
+    );
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onArpAgingApplied(
+    ArpAgingApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.setArpAging(arpTime: event.arpTime);
+    if (res != null) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.displayMessage(),
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'arp_aging_updated',
+        clearError: true,
+      ),
+    );
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onRoamingApplied(
+    RoamingApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.setDataRoaming(
+      data: DataRoaming(roamingEnable: event.enabled ? '1' : '0'),
+    );
+    if (res != null) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.displayMessage(),
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'roaming_updated',
+        clearError: true,
+      ),
+    );
+    add(const NetworkRefreshed());
+  }
+
+  Future<void> _onRescanRequested(
+    RescanRequested event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.rescanNetwork();
+    if (res != null) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.displayMessage(),
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'rescan_done',
+        clearError: true,
+      ),
+    );
+  }
+
+  Future<void> _onWlanWanModeApplied(
+    WlanWanModeApplied event,
+    Emitter<NetworkState> emit,
+  ) async {
+    emit(
+      state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
+    );
+    final res = await _networkApi.setWanWlanMode(data: event.data);
+    if (res != null) {
+      emit(
+        state.copyWith(
+          actionLoading: false,
+          errorMessage: res.displayMessage(),
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        actionLoading: false,
+        successMessage: 'wlan_wan_updated',
+        clearError: true,
+      ),
     );
     add(const NetworkRefreshed());
   }

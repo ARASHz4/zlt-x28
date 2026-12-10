@@ -380,10 +380,10 @@ class MultiApnApplied extends SystemEvent {
 }
 
 class MainApnMoveRequested extends SystemEvent {
-  const MainApnMoveRequested(this.apnNo);
-  final String apnNo;
+  const MainApnMoveRequested(this.oldApnName);
+  final String oldApnName;
   @override
   List<Object?> get props {
-    return <Object?>[apnNo];
+    return <Object?>[oldApnName];
   }
 }

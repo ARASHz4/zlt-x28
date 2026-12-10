@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:zlt_x28/models/arp_aging.dart';
 import 'package:zlt_x28/models/multi_wan_info.dart';
+import 'package:zlt_x28/models/network_signal.dart';
+import 'package:zlt_x28/models/wlan_wan_mode.dart';
 import 'package:zlt_x28/models/dhcp_client_entry.dart';
 import 'package:zlt_x28/models/global_status.dart';
 import 'package:zlt_x28/models/wan_link_detect.dart';
@@ -106,7 +109,8 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.apnConfig.value,
           method: 'POST',
-          extra: data.toJson(),
+          // Panel main-APN save uses subcmd 3.
+          extra: <String, dynamic>{...data.toJson(), 'subcmd': 3},
         ),
       ),
     );
@@ -235,13 +239,31 @@ class NetworkApi extends ApiBase {
 
   Future<HttpError?> setDhcpConfig({required DhcpConfig data}) async {
     final http = await client.dio();
+    final dhcpServer = int.tryParse(data.dhcpServer ?? '');
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
         client.commandData(
           cmd: Cmd.dhcpConfig.value,
           method: 'POST',
-          extra: data.toJson(),
+          // Panel-exact keys; app-only fields (mtu, relay, domain suffix,
+          // supportList) are not sent. dhcpServer goes as a number.
+          extra: <String, dynamic>{
+            'dhcpServer': dhcpServer ?? data.dhcpServer,
+            'lanIp': data.lanIp ?? '',
+            'netMask': data.netMask ?? '',
+            'ipBegin': data.ipBegin ?? '',
+            'ipEnd': data.ipEnd ?? '',
+            'expireTime': data.expireTime ?? '',
+            'main_dns': data.mainDns ?? '',
+            'vice_dns': data.viceDns ?? '',
+            'bindPort0': data.bindPort0 ?? '',
+            'ipv6_mode': data.ipv6Mode ?? '0',
+            'ipv6_startIp': data.ipv6StartIp ?? '',
+            'ipv6_endIp': data.ipv6EndIp ?? '',
+            'ipv6_main_dns': data.ipv6MainDns ?? '',
+            'ipv6_vice_dns': data.ipv6ViceDns ?? '',
+          },
         ),
       ),
     );
@@ -450,6 +472,7 @@ class NetworkApi extends ApiBase {
           cmd: Cmd.routeTable.value,
           method: 'POST',
           extra: <String, dynamic>{
+            'success': true,
             'datas': datas.map((entry) {
               return entry.toJson();
             }).toList(),
@@ -657,7 +680,27 @@ class NetworkApi extends ApiBase {
         client.commandData(
           cmd: Cmd.networkModeSwitch.value,
           method: 'POST',
-          extra: data.toJson(),
+          // Panel-exact 277 payload; app-only ipPassSwitch and
+          // wanLinkDetectSwitch are not part of this save.
+          extra: <String, dynamic>{
+            'networkMode': data.networkMode ?? '',
+            'priorityStrategy': data.priorityStrategy ?? '',
+            'wanRouter': data.wanRouter ?? '',
+            'wanRouter1': data.wanRouter1 ?? '',
+            'wanRouter2': data.wanRouter2 ?? '',
+            'wanRouter3': data.wanRouter3 ?? '',
+            'apnRouter0': data.apnRouter0 ?? '',
+            'apnRouter1': data.apnRouter1 ?? '',
+            'apnRouter2': data.apnRouter2 ?? '',
+            'apnRouter3': data.apnRouter3 ?? '',
+            'wifi2Router': data.wifi2Router ?? '',
+            'wifi5Router': data.wifi5Router ?? '',
+            'wifiMode2': data.wifiMode2 ?? '',
+            'wifiMode5': data.wifiMode5 ?? '',
+            'lanMark': data.lanMark ?? '',
+            'apnNum': data.apnNum ?? '',
+            'wanNum': data.wanNum ?? '',
+          },
         ),
       ),
     );
@@ -764,6 +807,122 @@ class NetworkApi extends ApiBase {
       response.data,
       Cmd.multiWiredWanInfo.value,
       parse.multiWiredWanInfoResponse,
+    );
+  }
+
+  Future<HttpResponse<ArpAging?>> getArpAging() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.arpAging.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.arpAging.value,
+      parse.arpAgingResponse,
+    );
+  }
+
+  Future<HttpError?> setArpAging({required String arpTime}) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.arpAging.value,
+          method: 'POST',
+          extra: <String, dynamic>{'arpTime': arpTime},
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.arpAging.value,
+    );
+  }
+
+  Future<HttpError?> rescanNetwork() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.rescanNetwork.value, method: 'POST'),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.rescanNetwork.value,
+    );
+  }
+
+  Future<HttpError?> setSfpIpaSwitch({required String value}) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.sfpIpa.value,
+          method: 'POST',
+          extra: <String, dynamic>{'sfpIpaSwitch': value},
+        ),
+      ),
+    );
+    return commandFailure(response.statusCode, response.data, Cmd.sfpIpa.value);
+  }
+
+  Future<HttpResponse<WlanWanMode?>> getWanWlanMode() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.wanWlanMode.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.wanWlanMode.value,
+      parse.wlanWanModeResponse,
+    );
+  }
+
+  Future<HttpError?> setWanWlanMode({required WlanWanMode data}) async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(
+          cmd: Cmd.wanWlanMode.value,
+          method: 'POST',
+          extra: data.toJson(),
+        ),
+      ),
+    );
+    return commandFailure(
+      response.statusCode,
+      response.data,
+      Cmd.wanWlanMode.value,
+    );
+  }
+
+  Future<HttpResponse<NetworkSignal?>> getNetworkSignal() async {
+    final http = await client.dio();
+    final response = await http.post(
+      BaseHttpClient.cgi,
+      data: jsonEncode(
+        client.commandData(cmd: Cmd.networkSignal.value, method: 'GET'),
+      ),
+    );
+    return modelResponse(
+      response.statusCode,
+      response.data,
+      Cmd.networkSignal.value,
+      parse.networkSignalResponse,
     );
   }
 }

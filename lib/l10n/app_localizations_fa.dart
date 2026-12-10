@@ -609,6 +609,28 @@ class AppLocalizationsFa extends AppLocalizations {
   String get dayUnit => 'روز';
 
   @override
+  String get deleteAll => 'حذف همه';
+
+  @override
+  String get confirmDeleteAllLeases =>
+      'همه اجاره‌های ثابت و بایندینگ‌هایشان حذف شوند؟';
+
+  @override
+  String get vlanIdDuplicate => 'این شناسه VLAN قبلاً وجود دارد';
+
+  @override
+  String get arpAgingTime => 'زمان کهنگی ARP';
+
+  @override
+  String get arpAgingUpdated => 'زمان کهنگی ARP به‌روز شد';
+
+  @override
+  String get arpTimeInvalid => 'زمان کهنگی ARP باید بین ۵ تا ۸۶۴۰۰ باشد';
+
+  @override
+  String get roamingUpdated => 'تنظیمات رومینگ به‌روز شد';
+
+  @override
   String get dashboard => 'داشبورد';
 
   @override
@@ -1579,6 +1601,79 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get rescanNetwork => 'اسکن مجدد شبکه';
+
+  @override
+  String get remainingFlow => 'باقی‌مانده';
+
+  @override
+  String get startDateInvalid => 'روز شروع صورتحساب باید بین ۱ تا ۲۸ باشد';
+
+  @override
+  String get priorityMobile => 'اولویت: موبایل';
+
+  @override
+  String get priorityWAN => 'اولویت: WAN سیمی';
+
+  @override
+  String get routerBinding => 'اتصال روتر';
+
+  @override
+  String get wlanWanMode => 'تنظیمات WLAN ‏WAN';
+
+  @override
+  String get encryption => 'رمزنگاری';
+
+  @override
+  String get priorityStrategy => 'استراتژی اولویت';
+
+  @override
+  String get interface => 'رابط';
+
+  @override
+  String get rssi => 'RSSI';
+
+  @override
+  String get rsrq => 'RSRQ';
+
+  @override
+  String get sinr => 'SINR';
+
+  @override
+  String get pci => 'PCI';
+
+  @override
+  String get freq => 'فرکانس';
+
+  @override
+  String get cellId => 'شناسه سلول';
+
+  @override
+  String get dhcpClients => 'کلاینت‌های DHCP';
+
+  @override
+  String get linkDetectIntervalInvalid =>
+      'بازه تشخیص باید بین ۱ تا ۱۸۰۰ ثانیه باشد';
+
+  @override
+  String get apnName => 'نام APN';
+
+  @override
+  String get apnMTU => 'MTU';
+
+  @override
+  String get apnNat => 'NAT';
+
+  @override
+  String get apnNatName => 'نام NAT';
+
+  @override
+  String get selectType => 'نوع انتخاب';
+
+  @override
+  String get authType => 'نوع احراز هویت';
+
+  @override
+  String get pppType => 'نوع PPP';
 
   @override
   String get plmnScanned => 'شبکه‌ها اسکن شدند';

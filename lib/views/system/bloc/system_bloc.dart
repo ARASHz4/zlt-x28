@@ -203,7 +203,7 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
         versionInfo: ver.data ?? const DeviceVersionInfo(),
         dataSwitch: data.data ?? const DataSwitch(),
         roaming: roam.data ?? const DataRoaming(),
-        apn: apn.data ?? const ApnConfig(<String, dynamic>{}),
+        apn: apn.data ?? const ApnConfig(),
         dateTime: dateTimeRes.data ?? const DateTimeSettings(),
         dst: dstRes.data ?? const DstSettings(),
         adb: adbRes.data ?? const AdbSwitch(),
@@ -1205,7 +1205,26 @@ class SystemBloc extends Bloc<SystemEvent, SystemState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _systemApi.moveMainApn(apnNo: event.apnNo);
+    // Panel move flow: read the APN list, pick the first free slot number,
+    // then move the named main APN into the multi-APN list.
+    final listRes = await _systemApi.getApnInfoProcess();
+    final used = <int>{};
+    if (listRes.data != null) {
+      for (final entry in listRes.data!.apnList) {
+        final no = int.tryParse((entry.apnNo ?? '').trim());
+        if (no != null) {
+          used.add(no);
+        }
+      }
+    }
+    var freeNo = 1;
+    while (used.contains(freeNo)) {
+      freeNo++;
+    }
+    final res = await _systemApi.moveMainApn(
+      apnNo: freeNo.toString(),
+      oldApnName: event.oldApnName,
+    );
     await _finishSaved(emit, res);
   }
 }

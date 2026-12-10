@@ -22,6 +22,7 @@ class TrafficLimit {
     this.ulMonFlow,
     this.warnPercentage,
     this.usedFlow,
+    this.statisticsReset,
   });
 
   final String? dlMonFlow;
@@ -46,6 +47,7 @@ class TrafficLimit {
   final String? ulMonFlow;
   final String? warnPercentage;
   final String? usedFlow;
+  final String? statisticsReset;
 
   factory TrafficLimit.fromJson(Map<String, dynamic> json) {
     return TrafficLimit(
@@ -75,6 +77,7 @@ class TrafficLimit {
       ulMonFlow: json['ul_mon_flow']?.toString(),
       warnPercentage: json['warn_percentage']?.toString(),
       usedFlow: json['usedFlow']?.toString(),
+      statisticsReset: json['statisticsReset']?.toString(),
     );
   }
 
@@ -146,6 +149,9 @@ class TrafficLimit {
     if (usedFlow != null) {
       result['usedFlow'] = usedFlow;
     }
+    if (statisticsReset != null) {
+      result['statisticsReset'] = statisticsReset;
+    }
     return result;
   }
 
@@ -171,6 +177,8 @@ class TrafficLimit {
     String? startDate,
     String? ulMonFlow,
     String? warnPercentage,
+    String? usedFlow,
+    String? statisticsReset,
   }) {
     return TrafficLimit(
       dlMonFlow: dlMonFlow ?? this.dlMonFlow,
@@ -200,6 +208,8 @@ class TrafficLimit {
       startDate: startDate ?? this.startDate,
       ulMonFlow: ulMonFlow ?? this.ulMonFlow,
       warnPercentage: warnPercentage ?? this.warnPercentage,
+      usedFlow: usedFlow ?? this.usedFlow,
+      statisticsReset: statisticsReset ?? this.statisticsReset,
     );
   }
 }

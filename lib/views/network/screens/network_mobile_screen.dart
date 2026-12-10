@@ -17,6 +17,7 @@ class NetworkMobileScreen extends StatefulWidget {
 class _NetworkMobileScreenState extends State<NetworkMobileScreen> {
   bool _autoDial = false;
   bool _flightMode = false;
+  bool _roaming = false;
   bool _lteCA = false;
   bool _nrCA = false;
   bool _seeded = false;
@@ -72,6 +73,7 @@ class _NetworkMobileScreenState extends State<NetworkMobileScreen> {
     _flightMode = _isOn(networkSet.flightMode);
     _lteCA = _isOn(networkSet.lteCA);
     _nrCA = _isOn(networkSet.nrCA);
+    _roaming = _isOn(networkSet.roamingEnable);
     _seeded = true;
   }
 
@@ -86,6 +88,13 @@ class _NetworkMobileScreenState extends State<NetworkMobileScreen> {
         if (state.successMessage == 'mobile_network_updated') {
           context.showSnackBar(message: t.mobileNetworkUpdated);
           _seeded = false;
+        }
+        if (state.successMessage == 'roaming_updated') {
+          context.showSnackBar(message: t.roamingUpdated);
+          _seeded = false;
+        }
+        if (state.successMessage == 'rescan_done') {
+          context.showSnackBar(message: t.rescanDone);
         }
         if (!state.loading) {
           _seedFromState(state);
@@ -113,33 +122,34 @@ class _NetworkMobileScreenState extends State<NetworkMobileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     InfoRow(
-                      label: 'networkMode',
+                      label: t.networkMode,
                       value: _txt(state.networkSet.networkMode),
-                    ),
-                    InfoRow(
-                      label: 'deviceMode',
-                      value: _txt(state.networkSet.deviceMode),
-                    ),
-                    InfoRow(
-                      label: 'mode5g',
-                      value: _txt(state.networkSet.mode5g),
-                    ),
-                    InfoRow(
-                      label: t.roaming,
-                      value: _isOn(state.networkSet.roamingEnable)
-                          ? t.on
-                          : t.off,
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(t.autoDial),
                       value: _autoDial,
-                      onChanged: busy
+                      onChanged: busy || _flightMode
                           ? null
                           : (value) {
                               setState(() {
                                 _autoDial = value;
                               });
+                            },
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(t.roaming),
+                      value: _roaming,
+                      onChanged: busy || !_autoDial
+                          ? null
+                          : (value) {
+                              setState(() {
+                                _roaming = value;
+                              });
+                              context.read<NetworkBloc>().add(
+                                RoamingApplied(value),
+                              );
                             },
                     ),
                     SwitchListTile(
@@ -154,6 +164,21 @@ class _NetworkMobileScreenState extends State<NetworkMobileScreen> {
                               });
                             },
                     ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: busy
+                            ? null
+                            : () {
+                                context.read<NetworkBloc>().add(
+                                  const RescanRequested(),
+                                );
+                              },
+                        icon: const Icon(Icons.radar_outlined),
+                        label: Text(t.rescanNetwork),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(t.lteCarrierAggregation),

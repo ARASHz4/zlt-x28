@@ -1138,7 +1138,10 @@ class SystemApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> moveMainApn({required String apnNo}) async {
+  Future<HttpError?> moveMainApn({
+    required String apnNo,
+    required String oldApnName,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -1146,7 +1149,7 @@ class SystemApi extends ApiBase {
         client.commandData(
           cmd: Cmd.moveMainApn.value,
           method: 'POST',
-          extra: <String, dynamic>{'apnNo': apnNo},
+          extra: <String, dynamic>{'apnNo': apnNo, 'oldApnName': oldApnName},
         ),
       ),
     );

@@ -20,6 +20,9 @@ import 'package:zlt_x28/models/wan_info.dart';
 import 'package:zlt_x28/models/wan_link_detect.dart';
 import 'package:zlt_x28/parse_json/parse_json.dart';
 import 'package:flutter/foundation.dart';
+import 'package:zlt_x28/models/network_signal.dart';
+import 'package:zlt_x28/models/wlan_wan_mode.dart';
+import 'package:zlt_x28/models/arp_aging.dart';
 import 'package:zlt_x28/models/multi_wan_info.dart';
 
 class NetworkParseJson extends ParseJson {
@@ -345,6 +348,51 @@ class NetworkParseJson extends ParseJson {
         return null;
       }
       return MultiWiredWanInfo.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  ArpAging? arpAgingResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return ArpAging.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  WlanWanMode? wlanWanModeResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return WlanWanMode.fromJson(json);
+    } catch (ex) {
+      if (kDebugMode) {
+        print('parse fail $ex');
+      }
+      return null;
+    }
+  }
+
+  NetworkSignal? networkSignalResponse(dynamic data) {
+    try {
+      final json = decode(data);
+      if (json == null) {
+        return null;
+      }
+      return NetworkSignal.fromJson(json);
     } catch (ex) {
       if (kDebugMode) {
         print('parse fail $ex');

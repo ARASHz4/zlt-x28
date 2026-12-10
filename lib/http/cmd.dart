@@ -160,6 +160,8 @@ enum Cmd {
   multiWanInfo(291),
   multiWiredWanInfo(497),
   dashboardInfo(401),
+  arpAging(258),
+  wanWlanMode(285),
   wifiSchedule(503),
   gameTraffic(506),
   sliceConfig(254),

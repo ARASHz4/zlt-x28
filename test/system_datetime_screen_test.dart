@@ -286,7 +286,7 @@ class _FakeNetworkApi extends NetworkApi {
 
   @override
   Future<HttpResponse<ApnConfig?>> getApnConfig() async {
-    return HttpSuccess<ApnConfig?>(const ApnConfig(<String, dynamic>{}));
+    return HttpSuccess<ApnConfig?>(const ApnConfig());
   }
 }
 

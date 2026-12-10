@@ -15,10 +15,6 @@ const List<String> _broadbandFields = <String>[
   'Gateway4',
   'FirstDns4',
   'SecDns4',
-  'backupDns1',
-  'backupDns2',
-  'backupGateway',
-  'backupNetmask',
   'IpAddr6',
   'IpAddr6Len',
   'Gateway6',
@@ -33,7 +29,20 @@ const List<String> _broadbandFields = <String>[
   'vlanId',
   'NatEnable',
   'dhcpSw',
+  'dhcpBackWs',
+  'vlanSw',
+  'priorityStrategy',
+  'uisMode',
 ];
+
+const Map<String, List<String>> _selectOptions = <String, List<String>>{
+  'LinkMode': <String>['0', '1'],
+  'IpVersion': <String>['0', '1', '2'],
+  'IpMode': <String>['0', '1', '2'],
+  'Dhcpv6Mode': <String>['0', '1', '2', '3'],
+  'priorityStrategy': <String>['0', '1'],
+  'uisMode': <String>['0', '1'],
+};
 
 class NetworkBroadbandScreen extends StatefulWidget {
   const NetworkBroadbandScreen({super.key});
@@ -47,6 +56,9 @@ class NetworkBroadbandScreen extends StatefulWidget {
 class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
   bool _bbNatEnable = true;
   bool _bbDhcpSw = false;
+  bool _bbDhcpBackWs = false;
+  bool _bbVlanSw = false;
+  final Map<String, String> _bbSelects = <String, String>{};
   final Map<String, TextEditingController> _bbControllers =
       <String, TextEditingController>{};
   bool _seeded = false;
@@ -112,6 +124,17 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
     }
   }
 
+  List<String> _optionsFor(String field) {
+    final options = List<String>.from(
+      _selectOptions[field] ?? const <String>[],
+    );
+    final current = _bbSelects[field] ?? '';
+    if (current.isNotEmpty && !options.contains(current)) {
+      options.insert(0, current);
+    }
+    return options;
+  }
+
   Widget _genericConfigSection(
     BuildContext context, {
     required String title,
@@ -132,7 +155,29 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
         children: [
           if (header != null) ...[header, const SizedBox(height: 12)],
           for (final field in fields) ...[
-            if (switches.containsKey(field))
+            if (_selectOptions.containsKey(field))
+              DropdownButtonFormField<String>(
+                key: ValueKey<String>('$field:${_bbSelects[field] ?? ''}'),
+                initialValue: _bbSelects[field] ?? '',
+                decoration: InputDecoration(labelText: field),
+                items: _optionsFor(field).map((option) {
+                  return DropdownMenuItem<String>(
+                    value: option,
+                    child: Text(option),
+                  );
+                }).toList(),
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        if (value == null) {
+                          return;
+                        }
+                        setState(() {
+                          _bbSelects[field] = value;
+                        });
+                      },
+              )
+            else if (switches.containsKey(field))
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(field),
@@ -169,6 +214,11 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
     }
     data['NatEnable'] = _bbNatEnable ? '1' : '0';
     data['dhcpSw'] = _bbDhcpSw ? '1' : '0';
+    data['dhcpBackWs'] = _bbDhcpBackWs ? '1' : '0';
+    data['vlanSw'] = _bbVlanSw ? '1' : '0';
+    for (final entry in _bbSelects.entries) {
+      data[entry.key] = entry.value;
+    }
     context.read<NetworkBloc>().add(
       BroadbandApplied(BroadbandConfig.fromJson(data)),
     );
@@ -180,6 +230,14 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
     }
     _bbNatEnable = _isOn(state.broadband.natEnable);
     _bbDhcpSw = _isOn(state.broadband.dhcpSw);
+    _bbDhcpBackWs = _isOn(state.broadband.dhcpBackWs);
+    _bbVlanSw = _isOn(state.broadband.vlanSw);
+    _bbSelects['LinkMode'] = _rawStr(state.broadband.linkMode);
+    _bbSelects['IpVersion'] = _rawStr(state.broadband.ipVersion);
+    _bbSelects['IpMode'] = _rawStr(state.broadband.ipMode);
+    _bbSelects['Dhcpv6Mode'] = _rawStr(state.broadband.dhcpv6Mode);
+    _bbSelects['priorityStrategy'] = _rawStr(state.broadband.priorityStrategy);
+    _bbSelects['uisMode'] = _rawStr(state.broadband.uisMode);
     _seedGenControllers(
       _bbControllers,
       state.broadband.toJson(),
@@ -227,13 +285,19 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
                 switches: <String, bool>{
                   'NatEnable': _bbNatEnable,
                   'dhcpSw': _bbDhcpSw,
+                  'dhcpBackWs': _bbDhcpBackWs,
+                  'vlanSw': _bbVlanSw,
                 },
                 onSwitch: (key, value) {
                   setState(() {
                     if (key == 'NatEnable') {
                       _bbNatEnable = value;
-                    } else {
+                    } else if (key == 'dhcpSw') {
                       _bbDhcpSw = value;
+                    } else if (key == 'dhcpBackWs') {
+                      _bbDhcpBackWs = value;
+                    } else {
+                      _bbVlanSw = value;
                     }
                   });
                 },
@@ -243,6 +307,34 @@ class _NetworkBroadbandScreenState extends State<NetworkBroadbandScreen> {
                 busy: busy,
                 header: Column(
                   children: [
+                    InfoRow(
+                      label: t.networkMode,
+                      value: _txt(state.broadband.networkMode),
+                    ),
+                    InfoRow(
+                      label: 'wifiMode2',
+                      value: _txt(state.broadband.wifiMode2),
+                    ),
+                    InfoRow(
+                      label: 'wifiMode5',
+                      value: _txt(state.broadband.wifiMode5),
+                    ),
+                    InfoRow(
+                      label: 'backupDns1',
+                      value: _txt(state.broadband.backupDns1),
+                    ),
+                    InfoRow(
+                      label: 'backupDns2',
+                      value: _txt(state.broadband.backupDns2),
+                    ),
+                    InfoRow(
+                      label: 'backupGateway',
+                      value: _txt(state.broadband.backupGateway),
+                    ),
+                    InfoRow(
+                      label: 'backupNetmask',
+                      value: _txt(state.broadband.backupNetmask),
+                    ),
                     InfoRow(
                       label: 'dhcpAutoGateway',
                       value: _txt(state.broadband.dhcpAutoGateway),

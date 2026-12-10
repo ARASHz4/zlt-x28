@@ -1292,6 +1292,48 @@ abstract class AppLocalizations {
   /// **'day'**
   String get dayUnit;
 
+  /// No description provided for @deleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete All'**
+  String get deleteAll;
+
+  /// No description provided for @confirmDeleteAllLeases.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all static leases and their bindings?'**
+  String get confirmDeleteAllLeases;
+
+  /// No description provided for @vlanIdDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This VLAN ID already exists'**
+  String get vlanIdDuplicate;
+
+  /// No description provided for @arpAgingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'ARP Aging Time'**
+  String get arpAgingTime;
+
+  /// No description provided for @arpAgingUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'ARP aging time updated'**
+  String get arpAgingUpdated;
+
+  /// No description provided for @arpTimeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'ARP aging time must be between 5 and 86400'**
+  String get arpTimeInvalid;
+
+  /// No description provided for @roamingUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Roaming settings updated'**
+  String get roamingUpdated;
+
   /// No description provided for @dashboard.
   ///
   /// In en, this message translates to:
@@ -3223,6 +3265,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rescan Network'**
   String get rescanNetwork;
+
+  /// No description provided for @remainingFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get remainingFlow;
+
+  /// No description provided for @startDateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing day must be between 1 and 28'**
+  String get startDateInvalid;
+
+  /// No description provided for @priorityMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority: Mobile'**
+  String get priorityMobile;
+
+  /// No description provided for @priorityWAN.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority: Wired WAN'**
+  String get priorityWAN;
+
+  /// No description provided for @routerBinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Router Binding'**
+  String get routerBinding;
+
+  /// No description provided for @wlanWanMode.
+  ///
+  /// In en, this message translates to:
+  /// **'WLAN WAN Settings'**
+  String get wlanWanMode;
+
+  /// No description provided for @encryption.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption'**
+  String get encryption;
+
+  /// No description provided for @priorityStrategy.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority Strategy'**
+  String get priorityStrategy;
+
+  /// No description provided for @interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface'**
+  String get interface;
+
+  /// No description provided for @rssi.
+  ///
+  /// In en, this message translates to:
+  /// **'RSSI'**
+  String get rssi;
+
+  /// No description provided for @rsrq.
+  ///
+  /// In en, this message translates to:
+  /// **'RSRQ'**
+  String get rsrq;
+
+  /// No description provided for @sinr.
+  ///
+  /// In en, this message translates to:
+  /// **'SINR'**
+  String get sinr;
+
+  /// No description provided for @pci.
+  ///
+  /// In en, this message translates to:
+  /// **'PCI'**
+  String get pci;
+
+  /// No description provided for @freq.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get freq;
+
+  /// No description provided for @cellId.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell ID'**
+  String get cellId;
+
+  /// No description provided for @dhcpClients.
+  ///
+  /// In en, this message translates to:
+  /// **'DHCP Clients'**
+  String get dhcpClients;
+
+  /// No description provided for @linkDetectIntervalInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection interval must be between 1 and 1800 seconds'**
+  String get linkDetectIntervalInvalid;
+
+  /// No description provided for @apnName.
+  ///
+  /// In en, this message translates to:
+  /// **'APN Name'**
+  String get apnName;
+
+  /// No description provided for @apnMTU.
+  ///
+  /// In en, this message translates to:
+  /// **'MTU'**
+  String get apnMTU;
+
+  /// No description provided for @apnNat.
+  ///
+  /// In en, this message translates to:
+  /// **'NAT'**
+  String get apnNat;
+
+  /// No description provided for @apnNatName.
+  ///
+  /// In en, this message translates to:
+  /// **'NAT Name'**
+  String get apnNatName;
+
+  /// No description provided for @selectType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Type'**
+  String get selectType;
+
+  /// No description provided for @authType.
+  ///
+  /// In en, this message translates to:
+  /// **'Auth Type'**
+  String get authType;
+
+  /// No description provided for @pppType.
+  ///
+  /// In en, this message translates to:
+  /// **'PPP Type'**
+  String get pppType;
 
   /// No description provided for @plmnScanned.
   ///

@@ -30,6 +30,13 @@ class BroadbandConfig {
     this.dhcpAutoNetmask,
     this.dhcpSw,
     this.vlanId,
+    this.networkMode,
+    this.priorityStrategy,
+    this.uisMode,
+    this.wifiMode2,
+    this.wifiMode5,
+    this.dhcpBackWs,
+    this.vlanSw,
   });
 
   final String? dhcpv6Mode;
@@ -62,6 +69,13 @@ class BroadbandConfig {
   final String? dhcpAutoNetmask;
   final String? dhcpSw;
   final String? vlanId;
+  final String? networkMode;
+  final String? priorityStrategy;
+  final String? uisMode;
+  final String? wifiMode2;
+  final String? wifiMode5;
+  final String? dhcpBackWs;
+  final String? vlanSw;
 
   factory BroadbandConfig.fromJson(Map<String, dynamic> json) {
     return BroadbandConfig(
@@ -95,6 +109,13 @@ class BroadbandConfig {
       dhcpAutoNetmask: json['dhcpAutoNetmask']?.toString(),
       dhcpSw: json['dhcpSw']?.toString(),
       vlanId: json['vlanId']?.toString(),
+      networkMode: json['networkMode']?.toString(),
+      priorityStrategy: json['priorityStrategy']?.toString(),
+      uisMode: json['uisMode']?.toString(),
+      wifiMode2: json['wifiMode2']?.toString(),
+      wifiMode5: json['wifiMode5']?.toString(),
+      dhcpBackWs: json['dhcpBackWs']?.toString(),
+      vlanSw: json['vlanSw']?.toString(),
     );
   }
 
@@ -190,6 +211,27 @@ class BroadbandConfig {
     if (vlanId != null) {
       result['vlanId'] = vlanId;
     }
+    if (networkMode != null) {
+      result['networkMode'] = networkMode;
+    }
+    if (priorityStrategy != null) {
+      result['priorityStrategy'] = priorityStrategy;
+    }
+    if (uisMode != null) {
+      result['uisMode'] = uisMode;
+    }
+    if (wifiMode2 != null) {
+      result['wifiMode2'] = wifiMode2;
+    }
+    if (wifiMode5 != null) {
+      result['wifiMode5'] = wifiMode5;
+    }
+    if (dhcpBackWs != null) {
+      result['dhcpBackWs'] = dhcpBackWs;
+    }
+    if (vlanSw != null) {
+      result['vlanSw'] = vlanSw;
+    }
     return result;
   }
 
@@ -224,6 +266,13 @@ class BroadbandConfig {
     String? dhcpAutoNetmask,
     String? dhcpSw,
     String? vlanId,
+    String? networkMode,
+    String? priorityStrategy,
+    String? uisMode,
+    String? wifiMode2,
+    String? wifiMode5,
+    String? dhcpBackWs,
+    String? vlanSw,
   }) {
     return BroadbandConfig(
       dhcpv6Mode: dhcpv6Mode ?? this.dhcpv6Mode,
@@ -256,6 +305,13 @@ class BroadbandConfig {
       dhcpAutoNetmask: dhcpAutoNetmask ?? this.dhcpAutoNetmask,
       dhcpSw: dhcpSw ?? this.dhcpSw,
       vlanId: vlanId ?? this.vlanId,
+      networkMode: networkMode ?? this.networkMode,
+      priorityStrategy: priorityStrategy ?? this.priorityStrategy,
+      uisMode: uisMode ?? this.uisMode,
+      wifiMode2: wifiMode2 ?? this.wifiMode2,
+      wifiMode5: wifiMode5 ?? this.wifiMode5,
+      dhcpBackWs: dhcpBackWs ?? this.dhcpBackWs,
+      vlanSw: vlanSw ?? this.vlanSw,
     );
   }
 }

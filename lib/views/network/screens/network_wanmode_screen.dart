@@ -5,25 +5,7 @@ import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/network/bloc/network_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
 import 'package:zlt_x28/models/network_mode_switch.dart';
-
-const List<String> _netModeFields = <String>[
-  'priorityStrategy',
-  'wanRouter',
-  'wanRouter1',
-  'wanRouter2',
-  'wanRouter3',
-  'apnRouter0',
-  'apnRouter1',
-  'apnRouter2',
-  'apnRouter3',
-  'apnNum',
-  'wanNum',
-  'wifi2Router',
-  'wifi5Router',
-  'wifiMode2',
-  'wifiMode5',
-  'lanMark',
-];
+import 'package:zlt_x28/models/wlan_wan_mode.dart';
 
 class NetworkWanModeScreen extends StatefulWidget {
   const NetworkWanModeScreen({super.key});
@@ -36,18 +18,46 @@ class NetworkWanModeScreen extends StatefulWidget {
 
 class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
   String _netMode277 = '1';
-  bool _ipPassSwitch = false;
-  bool _wanLinkDetectSwitch277 = false;
-  final Map<String, TextEditingController> _nmControllers =
-      <String, TextEditingController>{};
+  String _priorityStrategy = '0';
+  final TextEditingController _wifiMode2Controller = TextEditingController();
+  final TextEditingController _wifiMode5Controller = TextEditingController();
+  final Map<String, String> _bindings = <String, String>{};
+  final TextEditingController _wlanSsidController = TextEditingController();
+  final TextEditingController _wlanPasswordController = TextEditingController();
+  String _wlanEncryption = '0';
   bool _seeded = false;
+
+  static const List<String> _wanBindingFields = <String>[
+    'wanRouter',
+    'wanRouter1',
+    'wanRouter2',
+    'wanRouter3',
+  ];
+  static const List<String> _apnBindingFields = <String>[
+    'apnRouter0',
+    'apnRouter1',
+    'apnRouter2',
+    'apnRouter3',
+  ];
 
   @override
   void dispose() {
-    for (final controller in _nmControllers.values) {
-      controller.dispose();
-    }
+    _wifiMode2Controller.dispose();
+    _wifiMode5Controller.dispose();
+    _wlanSsidController.dispose();
+    _wlanPasswordController.dispose();
     super.dispose();
+  }
+
+  String _txt(dynamic value) {
+    if (value == null) {
+      return '-';
+    }
+    final text = value.toString().trim();
+    if (text.isEmpty || text == 'NULL') {
+      return '-';
+    }
+    return text;
   }
 
   String _rawStr(dynamic value) {
@@ -57,63 +67,155 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
     return value.toString().trim();
   }
 
-  bool _isOn(dynamic value) {
-    if (value == true || value == 1) {
-      return true;
-    }
-    final text = _rawStr(value).toLowerCase();
-    return text == '1' || text == 'true' || text == 'on' || text == 'yes';
+  bool _bitOn(String? hex, int index) {
+    final value = int.tryParse(_rawStr(hex), radix: 16) ?? 0;
+    return ((value >> index) & 1) == 1;
   }
 
-  Map<String, dynamic> _withoutMeta(Map<String, dynamic> data) {
-    final result = <String, dynamic>{};
-    for (final entry in data.entries) {
-      if (entry.key == 'success' ||
-          entry.key == 'cmd' ||
-          entry.key == 'message') {
-        continue;
-      }
-      result[entry.key] = entry.value;
+  String _withBit(String? hex, int index, bool on) {
+    var value = int.tryParse(_rawStr(hex), radix: 16) ?? 0;
+    if (on) {
+      value |= (1 << index);
+    } else {
+      value &= ~(1 << index);
     }
-    return result;
+    return value.toRadixString(16);
   }
 
-  void _seedGenControllers(
-    Map<String, TextEditingController> target,
-    Map<String, dynamic> raw,
-    List<String> fields,
-  ) {
-    for (final controller in target.values) {
-      controller.dispose();
+  int _countOf(String? value, int fallback) {
+    final parsed = int.tryParse(_rawStr(value));
+    if (parsed == null || parsed <= 0) {
+      return fallback;
     }
-    target.clear();
-    for (final field in fields) {
-      target[field] = TextEditingController(text: _rawStr(raw[field]));
+    return parsed > 4 ? 4 : parsed;
+  }
+
+  bool get _strategyEditable {
+    return _netMode277 == '5' || _netMode277 == '7';
+  }
+
+  String get _effectiveStrategy {
+    if (_strategyEditable) {
+      return _priorityStrategy;
     }
+    return _netMode277 == '2' ? '1' : '0';
   }
 
   Widget _textField(
     TextEditingController controller,
     String label, {
     bool enabled = true,
+    bool obscure = false,
   }) {
     return TextField(
       controller: controller,
       enabled: enabled,
+      obscureText: obscure,
       decoration: InputDecoration(labelText: label),
     );
   }
 
+  Widget _bindingGroup(
+    AppLocalizations t, {
+    required String title,
+    required List<String> fields,
+    required int count,
+    required bool busy,
+  }) {
+    if (count <= 0) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.only(top: 10, bottom: 6),
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        for (final field in fields)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              Text('$field:', style: Theme.of(context).textTheme.bodySmall),
+              for (var i = 0; i < count; i++)
+                FilterChip(
+                  label: Text('${i + 1}'),
+                  selected: _bitOn(_bindings[field], i),
+                  onSelected: busy
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _bindings[field] = _withBit(
+                              _bindings[field],
+                              i,
+                              value,
+                            );
+                          });
+                        },
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _singleBinding(
+    AppLocalizations t, {
+    required String field,
+    required bool busy,
+  }) {
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(field),
+      value: _bitOn(_bindings[field], 0),
+      onChanged: busy
+          ? null
+          : (value) {
+              setState(() {
+                _bindings[field] = _withBit(_bindings[field], 0, value);
+              });
+            },
+    );
+  }
+
   void _applyNetMode(BuildContext context, NetworkState state) {
-    final data = _withoutMeta(state.netModeSwitch.toJson());
-    for (final entry in _nmControllers.entries) {
-      data[entry.key] = entry.value.text.trim();
+    final data = <String, dynamic>{};
+    for (final entry in state.netModeSwitch.toJson().entries) {
+      if (entry.key == 'success' ||
+          entry.key == 'cmd' ||
+          entry.key == 'message' ||
+          entry.key == 'ipPassSwitch' ||
+          entry.key == 'wanLinkDetectSwitch') {
+        continue;
+      }
+      data[entry.key] = entry.value;
     }
     data['networkMode'] = _netMode277;
-    data['ipPassSwitch'] = _ipPassSwitch ? '1' : '0';
-    data['wanLinkDetectSwitch'] = _wanLinkDetectSwitch277 ? '1' : '0';
+    data['priorityStrategy'] = _effectiveStrategy;
+    data['wifiMode2'] = _wifiMode2Controller.text.trim();
+    data['wifiMode5'] = _wifiMode5Controller.text.trim();
+    for (final entry in _bindings.entries) {
+      data[entry.key] = entry.value;
+    }
     context.read<NetworkBloc>().add(
       NetModeSwitchApplied(NetworkModeSwitch.fromJson(data)),
+    );
+  }
+
+  void _applyWlanWan(BuildContext context) {
+    context.read<NetworkBloc>().add(
+      WlanWanModeApplied(
+        WlanWanMode(
+          ssid: _wlanSsidController.text.trim(),
+          encryption: _wlanEncryption,
+          password: _wlanPasswordController.text.trim(),
+        ),
+      ),
     );
   }
 
@@ -125,13 +227,27 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
     _netMode277 = <String>['1', '2', '3', '4', '5', '7'].contains(mode277)
         ? mode277
         : '1';
-    _ipPassSwitch = _isOn(state.netModeSwitch.ipPassSwitch);
-    _wanLinkDetectSwitch277 = _isOn(state.netModeSwitch.wanLinkDetectSwitch);
-    _seedGenControllers(
-      _nmControllers,
-      state.netModeSwitch.toJson(),
-      _netModeFields,
-    );
+    final strategy = _rawStr(state.netModeSwitch.priorityStrategy);
+    _priorityStrategy = (strategy == '0' || strategy == '1') ? strategy : '0';
+    _wifiMode2Controller.text = _rawStr(state.netModeSwitch.wifiMode2);
+    _wifiMode5Controller.text = _rawStr(state.netModeSwitch.wifiMode5);
+    final model = state.netModeSwitch;
+    _bindings['wanRouter'] = _rawStr(model.wanRouter);
+    _bindings['wanRouter1'] = _rawStr(model.wanRouter1);
+    _bindings['wanRouter2'] = _rawStr(model.wanRouter2);
+    _bindings['wanRouter3'] = _rawStr(model.wanRouter3);
+    _bindings['apnRouter0'] = _rawStr(model.apnRouter0);
+    _bindings['apnRouter1'] = _rawStr(model.apnRouter1);
+    _bindings['apnRouter2'] = _rawStr(model.apnRouter2);
+    _bindings['apnRouter3'] = _rawStr(model.apnRouter3);
+    _bindings['wifi2Router'] = _rawStr(model.wifi2Router);
+    _bindings['wifi5Router'] = _rawStr(model.wifi5Router);
+    _wlanSsidController.text = _rawStr(state.wlanWanMode.ssid);
+    _wlanPasswordController.text = _rawStr(state.wlanWanMode.password);
+    _wlanEncryption = _rawStr(state.wlanWanMode.encryption);
+    if (_wlanEncryption.isEmpty) {
+      _wlanEncryption = '0';
+    }
     _seeded = true;
   }
 
@@ -147,6 +263,10 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
           context.showSnackBar(message: t.netModeUpdated);
           _seeded = false;
         }
+        if (state.successMessage == 'wlan_wan_updated') {
+          context.showSnackBar(message: t.netModeUpdated);
+          _seeded = false;
+        }
         if (!state.loading) {
           _seedFromState(state);
         }
@@ -155,7 +275,15 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
         if (state.loading) {
           return LoadingBlock(label: t.loading);
         }
+        _seedFromState(state);
         final busy = state.actionLoading;
+        final wanCount = _countOf(state.netModeSwitch.wanNum, 1);
+        final apnCount = _countOf(state.netModeSwitch.apnNum, 0);
+        final showWlanCard = _netMode277 == '3' || _netMode277 == '4';
+        final encryptionOptions = <String>['0', '1', '2'];
+        if (!encryptionOptions.contains(_wlanEncryption)) {
+          encryptionOptions.insert(0, _wlanEncryption);
+        }
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -165,14 +293,15 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
           child: ListView(
             addAutomaticKeepAlives: false,
             padding: const EdgeInsets.all(16),
-            children: [
+            children: <Widget>[
               SectionCard(
                 title: t.wanPriority,
                 subtitle: t.currentSettings,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+                  children: <Widget>[
                     DropdownButtonFormField<String>(
+                      key: ValueKey<String>(_netMode277),
                       initialValue: _netMode277,
                       decoration: InputDecoration(labelText: t.wanPriority),
                       items: <DropdownMenuItem<String>>[
@@ -212,34 +341,83 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
                               });
                             },
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('ipPassSwitch'),
-                      value: _ipPassSwitch,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _ipPassSwitch = value;
-                              });
-                            },
+                    const SizedBox(height: 12),
+                    if (_strategyEditable)
+                      DropdownButtonFormField<String>(
+                        key: ValueKey<String>(_priorityStrategy),
+                        initialValue: _priorityStrategy,
+                        decoration: InputDecoration(
+                          labelText: t.priorityStrategy,
+                        ),
+                        items: <DropdownMenuItem<String>>[
+                          DropdownMenuItem<String>(
+                            value: '0',
+                            child: Text(t.priorityMobile),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: '1',
+                            child: Text(t.priorityWAN),
+                          ),
+                        ],
+                        onChanged: busy
+                            ? null
+                            : (value) {
+                                if (value == null) {
+                                  return;
+                                }
+                                setState(() {
+                                  _priorityStrategy = value;
+                                });
+                              },
+                      )
+                    else
+                      InfoRow(
+                        label: t.priorityStrategy,
+                        value: _effectiveStrategy == '1'
+                            ? t.priorityWAN
+                            : t.priorityMobile,
+                      ),
+                    const SizedBox(height: 12),
+                    InfoRow(
+                      label: 'lanMark',
+                      value: _txt(state.netModeSwitch.lanMark),
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('wanLinkDetectSwitch'),
-                      value: _wanLinkDetectSwitch277,
-                      onChanged: busy
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _wanLinkDetectSwitch277 = value;
-                              });
-                            },
+                    InfoRow(
+                      label: 'apnNum',
+                      value: _txt(state.netModeSwitch.apnNum),
                     ),
-                    for (final field in _netModeFields) ...[
-                      _textField(_nmControllers[field]!, field, enabled: !busy),
-                      const SizedBox(height: 12),
-                    ],
+                    InfoRow(
+                      label: 'wanNum',
+                      value: _txt(state.netModeSwitch.wanNum),
+                    ),
+                    _bindingGroup(
+                      t,
+                      title: '${t.routerBinding} (WAN)',
+                      fields: _wanBindingFields,
+                      count: wanCount,
+                      busy: busy,
+                    ),
+                    _bindingGroup(
+                      t,
+                      title: '${t.routerBinding} (APN)',
+                      fields: _apnBindingFields,
+                      count: apnCount,
+                      busy: busy,
+                    ),
+                    _singleBinding(t, field: 'wifi2Router', busy: busy),
+                    _singleBinding(t, field: 'wifi5Router', busy: busy),
+                    _textField(
+                      _wifiMode2Controller,
+                      'wifiMode2',
+                      enabled: !busy,
+                    ),
+                    const SizedBox(height: 12),
+                    _textField(
+                      _wifiMode5Controller,
+                      'wifiMode5',
+                      enabled: !busy,
+                    ),
+                    const SizedBox(height: 16),
                     FilledButton.icon(
                       onPressed: busy
                           ? null
@@ -252,6 +430,56 @@ class _NetworkWanModeScreenState extends State<NetworkWanModeScreen> {
                   ],
                 ),
               ),
+              if (showWlanCard)
+                SectionCard(
+                  title: t.wlanWanMode,
+                  subtitle: t.currentSettings,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _textField(_wlanSsidController, t.ssid, enabled: !busy),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        key: ValueKey<String>(_wlanEncryption),
+                        initialValue: _wlanEncryption,
+                        decoration: InputDecoration(labelText: t.encryption),
+                        items: encryptionOptions.map((option) {
+                          return DropdownMenuItem<String>(
+                            value: option,
+                            child: Text(option),
+                          );
+                        }).toList(),
+                        onChanged: busy
+                            ? null
+                            : (value) {
+                                if (value == null) {
+                                  return;
+                                }
+                                setState(() {
+                                  _wlanEncryption = value;
+                                });
+                              },
+                      ),
+                      const SizedBox(height: 12),
+                      _textField(
+                        _wlanPasswordController,
+                        t.wifiPassword,
+                        enabled: !busy,
+                        obscure: true,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: busy
+                            ? null
+                            : () {
+                                _applyWlanWan(context);
+                              },
+                        icon: const Icon(Icons.save_outlined),
+                        label: Text(busy ? t.loading : t.applySettings),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         );

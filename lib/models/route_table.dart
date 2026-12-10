@@ -5,6 +5,7 @@ class RouteEntry {
     this.gateway,
     this.ifName,
     this.valid,
+    this.netmaskBits,
   });
 
   final String? ip;
@@ -12,6 +13,38 @@ class RouteEntry {
   final String? gateway;
   final String? ifName;
   final bool? valid;
+  final String? netmaskBits;
+
+  static String? computeNetmaskBits(String? mask) {
+    final text = (mask ?? '').trim();
+    if (text.isEmpty) {
+      return null;
+    }
+    final parts = text.split('.');
+    if (parts.length != 4) {
+      return null;
+    }
+    var bits = 0;
+    var seenZero = false;
+    for (final part in parts) {
+      final octet = int.tryParse(part.trim());
+      if (octet == null || octet < 0 || octet > 255) {
+        return null;
+      }
+      for (var bit = 7; bit >= 0; bit--) {
+        final on = ((octet >> bit) & 1) == 1;
+        if (on) {
+          if (seenZero) {
+            return null;
+          }
+          bits++;
+        } else {
+          seenZero = true;
+        }
+      }
+    }
+    return bits.toString();
+  }
 
   static bool _on(dynamic value) {
     if (value == true || value == 1) {
@@ -32,6 +65,7 @@ class RouteEntry {
       gateway: _str(json['gateway']),
       ifName: _str(json['ifName']),
       valid: json['valid'] == null ? null : _on(json['valid']),
+      netmaskBits: json['netmaskBits']?.toString(),
     );
   }
 
@@ -50,7 +84,11 @@ class RouteEntry {
       result['ifName'] = ifName;
     }
     if (valid != null) {
-      result['valid'] = valid == true ? '1' : '0';
+      result['valid'] = valid;
+    }
+    final bits = netmaskBits ?? computeNetmaskBits(netmask);
+    if (bits != null) {
+      result['netmaskBits'] = bits;
     }
     return result;
   }
@@ -61,6 +99,7 @@ class RouteEntry {
     String? gateway,
     String? ifName,
     bool? valid,
+    String? netmaskBits,
   }) {
     return RouteEntry(
       ip: ip ?? this.ip,
@@ -68,6 +107,7 @@ class RouteEntry {
       gateway: gateway ?? this.gateway,
       ifName: ifName ?? this.ifName,
       valid: valid ?? this.valid,
+      netmaskBits: netmaskBits ?? this.netmaskBits,
     );
   }
 }

@@ -66,8 +66,8 @@ Network and internet: WAN/LAN, mobile network, DHCP, routes and traffic.
 | 497 | GET | `getMultiWiredWanInfo` | `MultiWiredWanInfo?` | Read multi-wired WAN info entries (IP, netmask, gateway, MAC, DNS1/2, status) for the Overview table. |
 | 208 | GET | `getLanInfo` | `LanInfo?` | Read LAN status |
 | 82 | GET | `getLteStatus` | `LteStatus?` | Read LTE/5G status and signal — Cmd 82 is slow and flaky and may time out. |
-| 213 | GET | `getApnConfig` | `ApnConfig?` | Read main mobile APN configuration |
-| 213 | POST | `setApnConfig` | `HttpError?` | Apply and save main mobile APN configuration |
+| 213 | GET | `getApnConfig` | `ApnConfig?` | Read main mobile APN configuration (typed `ApnConfig`: profile/APN/MTU/NAT name+switch/selectType/auth/PPP fields). |
+| 213 | POST | `setApnConfig` | `HttpError?` | Apply and save main mobile APN configuration — panel main save carries `subcmd: 3`. |
 | 227 | GET | `getDataSwitch` | `DataSwitch?` | Read mobile data switch (on/off) |
 | 227 | POST | `setDataSwitch` | `HttpError?` | Apply and save mobile data switch (on/off) |
 | 220 | GET | `getDataRoaming` | `DataRoaming?` | Read data roaming |
@@ -75,7 +75,7 @@ Network and internet: WAN/LAN, mobile network, DHCP, routes and traffic.
 | 48 | POST | `connectNetwork` | `HttpError?` | connect the mobile network |
 | 49 | POST | `disconnectNetwork` | `HttpError?` | disconnect the mobile network |
 | 3 | GET | `getDhcpConfig` | `DhcpConfig?` | Read DHCP server and LAN settings |
-| 3 | POST | `setDhcpConfig` | `HttpError?` | Apply and save DHCP server and LAN settings |
+| 3 | POST | `setDhcpConfig` | `HttpError?` | Apply and save DHCP server and LAN settings — panel-exact keys only (app-only `mtu`/`relay_*`/`dns_domain_suffix`/`supportList` not sent); `dhcpServer` is sent as a number. |
 | 115 | GET | `getStaticLease` | `StaticLease?` | Read static IP reservation (lease) |
 | 115 | POST | `setStaticLease` | `HttpError?` | Apply and save static IP reservation (lease) |
 | 24 | GET | `getIpMacBinding` | `IpMacBinding?` | Read IP-to-MAC binding |
@@ -86,20 +86,24 @@ Network and internet: WAN/LAN, mobile network, DHCP, routes and traffic.
 | 290 | GET | `getVlanConfig` | `VlanConfig?` | Read VLAN tags and port binding |
 | 290 | POST | `setVlanConfig` | `HttpError?` | Apply and save VLAN tags and port binding |
 | 164 | GET | `getRouteTable` | `RouteTable?` | Read static route table |
-| 164 | POST | `setRouteTable` | `HttpError?` | Apply and save static route table |
+| 164 | POST | `setRouteTable` | `HttpError?` | Apply and save static route table — body carries `success: true`; each entry sends boolean `valid` and `netmaskBits` computed from the netmask. |
+| 258 | GET | `getArpAging` | `ArpAging?` | Read ARP aging time (`arpTime`) shown on the Routes screen. |
+| 258 | POST | `setArpAging` | `HttpError?` | Apply ARP aging time (validated 5–86400 seconds). |
 | 218 | GET | `getNetworkSetMode` | `NetworkSetMode?` | Read mobile network settings (auto-dial, flight mode, CA) |
 | 222 | POST | `setAutoDial` | `HttpError?` | Mobile data connect/disconnect (`dialMode` `1` = connect, `0` = disconnect) — also drives the Overview connect/disconnect button and the data switch. |
 | 226 | POST | `setFlightMode` | `HttpError?` | Apply and save flight mode |
 | 337 | GET | `getTrafficLimit` | `TrafficLimit?` | Read traffic limit and usage cycle |
-| 337 | POST | `setTrafficLimit` | `HttpError?` | Apply and save traffic limit and usage cycle |
+| 337 | POST | `setTrafficLimit` | `HttpError?` | Apply and save traffic limit and usage cycle — reset flow converts with panel multipliers (MB×1, GB×1024, TB×1048576), sets `statisticsReset: '1'`, and validates billing `startDate` 1–28. |
 | 302 | GET | `getBroadbandConfig` | `BroadbandConfig?` | Read broadband WAN configuration (PPPoE etc.) |
-| 302 | POST | `setBroadbandConfig` | `HttpError?` | Apply and save broadband WAN configuration (PPPoE etc.) |
+| 302 | POST | `setBroadbandConfig` | `HttpError?` | Apply and save broadband WAN configuration (PPPoE etc.) — includes `networkMode`, `priorityStrategy`, `uisMode`, `wifiMode2/5`, `dhcpBackWs` and `vlanSw`+`vlanId`; `LinkMode`/`IpVersion`/`IpMode`/`Dhcpv6Mode` are dropdowns; backup DNS/gateway values are read-only (set via the DHCP backup switch). When `uisMode` is `1`, the app also posts cmd 255 `{sfpIpaSwitch: "0"}` like the panel. |
 | 496 | GET | `getMultiWanConfig` | `MultiWanConfig?` | Read multiple WANs and priority |
-| 496 | POST | `setMultiWanConfig` | `HttpError?` | Apply and save multiple WANs and priority |
+| 496 | POST | `setMultiWanConfig` | `HttpError?` | Apply and save multiple WANs and priority — `multiWanNum` is read-only; keys matching ipversion/ipmode/dhcpv6 render as selects and NAT keys as on/off radios (dynamic-key payload). |
 | 277 | GET | `getNetworkModeSwitch` | `NetworkModeSwitch?` | Read WAN network mode and related switches (277) |
-| 277 | POST | `setNetworkModeSwitch` | `HttpError?` | Apply and save WAN network mode and related switches (277) |
+| 277 | POST | `setNetworkModeSwitch` | `HttpError?` | Apply and save WAN network mode (277) — panel-exact payload (mode, strategy, router/APN/Wi-Fi binding bitmasks sized by `wanNum`/`apnNum`, wifi modes, read-only counters); app-only `ipPassSwitch`/`wanLinkDetectSwitch` are not sent. `priorityStrategy` is editable only in mixed modes (5/7) and forced otherwise. |
+| 285 | GET | `getWanWlanMode` | `WlanWanMode?` | Read WLAN-as-WAN credentials (SSID/encryption/password) shown for modes 3/4. |
+| 285 | POST | `setWanWlanMode` | `HttpError?` | Apply WLAN-as-WAN credentials. |
 | 336 | GET | `getWanLinkDetect` | `WanLinkDetect?` | Read WAN link detection and DNS |
-| 336 | POST | `setWanLinkDetect` | `HttpError?` | Apply and save WAN link detection and DNS |
+| 336 | POST | `setWanLinkDetect` | `HttpError?` | Apply and save WAN link detection and DNS — mode/action are dropdowns, `reboot_wait_time` is sent only for the reboot action, interval validated 1–1800s; `selectType`/`wan_mode`/`IpVersion`/`LinkMode` are read-only echoes. |
 
 ## WifiApi
 
@@ -386,5 +390,5 @@ System: device info, APN, security, date/time, services, logs, network tools, up
 | 168 | POST/GET | `sendNetworkTool` | `CommandResult?` | network tool by subcmd (ping/trace/tcpdump etc.) — The subcmd selects the tool (ping etc.); isPost decides the body method. |
 | 130 | GET | `getMultiApn` | `MultiApn?` | Read multiple mobile APNs |
 | 130 | POST | `setMultiApn` | `HttpError?` | Apply and save multiple mobile APNs |
-| 248 | GET | `getApnInfoProcess` | `ApnInfoProcess?` | Read APN apply/process status |
-| 437 | POST | `moveMainApn` | `HttpError?` | move the main APN |
+| 248 | GET | `getApnInfoProcess` | `ApnInfoProcess?` | Read main-APN list (`apn_list`: profile name, APN name, slot number) used by the move-to-multi-APN flow. |
+| 437 | POST | `moveMainApn` | `HttpError?` | Move a main APN into the multi-APN list — body `{apnNo, oldApnName}`; the app first re-reads cmd 248 and picks the first free slot number, like the panel. |

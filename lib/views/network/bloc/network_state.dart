@@ -19,6 +19,10 @@ class NetworkState extends Equatable {
     required this.multiWan,
     required this.netModeSwitch,
     required this.wanLinkDetect,
+    required this.arpAging,
+    required this.wlanWanMode,
+    required this.signal,
+    required this.dhcpClients,
     this.errorMessage,
     this.successMessage,
   });
@@ -41,6 +45,10 @@ class NetworkState extends Equatable {
       multiWan = const MultiWanConfig(<String, dynamic>{}),
       netModeSwitch = const NetworkModeSwitch(),
       wanLinkDetect = const WanLinkDetect(),
+      arpAging = const ArpAging(),
+      wlanWanMode = const WlanWanMode(),
+      signal = const NetworkSignal(),
+      dhcpClients = const <DhcpClientEntry>[],
       errorMessage = null,
       successMessage = null;
 
@@ -61,6 +69,10 @@ class NetworkState extends Equatable {
   final MultiWanConfig multiWan;
   final NetworkModeSwitch netModeSwitch;
   final WanLinkDetect wanLinkDetect;
+  final ArpAging arpAging;
+  final WlanWanMode wlanWanMode;
+  final NetworkSignal signal;
+  final List<DhcpClientEntry> dhcpClients;
   final String? errorMessage;
   final String? successMessage;
 
@@ -82,6 +94,10 @@ class NetworkState extends Equatable {
     MultiWanConfig? multiWan,
     NetworkModeSwitch? netModeSwitch,
     WanLinkDetect? wanLinkDetect,
+    ArpAging? arpAging,
+    WlanWanMode? wlanWanMode,
+    NetworkSignal? signal,
+    List<DhcpClientEntry>? dhcpClients,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -105,6 +121,10 @@ class NetworkState extends Equatable {
       multiWan: multiWan ?? this.multiWan,
       netModeSwitch: netModeSwitch ?? this.netModeSwitch,
       wanLinkDetect: wanLinkDetect ?? this.wanLinkDetect,
+      arpAging: arpAging ?? this.arpAging,
+      wlanWanMode: wlanWanMode ?? this.wlanWanMode,
+      signal: signal ?? this.signal,
+      dhcpClients: dhcpClients ?? this.dhcpClients,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage: clearMessage
           ? null
@@ -132,6 +152,10 @@ class NetworkState extends Equatable {
       multiWan,
       netModeSwitch,
       wanLinkDetect,
+      arpAging,
+      wlanWanMode,
+      signal,
+      dhcpClients,
       errorMessage ?? '',
       successMessage ?? '',
     ];

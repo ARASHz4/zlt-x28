@@ -173,23 +173,19 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
                       onPressed: state.actionLoading
                           ? null
                           : () {
-                              final setting = Map<String, dynamic>.from(
-                                state.smsSetting.toJson(),
-                              );
-                              setting['smsSw'] = _smsSwOn ? '1' : '0';
-                              if (_smscEnabled) {
-                                setting['dmCsca'] = _dmCscaController.text
-                                    .trim();
-                              }
-                              setting['maxSize'] = _maxSizeController.text
-                                  .trim();
-                              setting['redirect_sw'] = _redirectSwOn
-                                  ? '1'
-                                  : '0';
-                              setting['redirect_phone'] =
-                                  _redirectPhoneController.text.trim();
                               context.read<SmsBloc>().add(
-                                SmsSettingApplied(setting),
+                                SmsSettingApplied(
+                                  state.smsSetting.copyWith(
+                                    smsSw: _smsSwOn ? '1' : '0',
+                                    dmCsca: _smscEnabled
+                                        ? _dmCscaController.text.trim()
+                                        : null,
+                                    maxSize: _maxSizeController.text.trim(),
+                                    redirectSw: _redirectSwOn ? '1' : '0',
+                                    redirectPhone: _redirectPhoneController.text
+                                        .trim(),
+                                  ),
+                                ),
                               );
                             },
                       icon: const Icon(Icons.save_outlined),

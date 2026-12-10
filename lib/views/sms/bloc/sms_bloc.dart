@@ -99,10 +99,8 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
     final res = await _smsApi.sendSms(
-      data: <String, dynamic>{
-        'phoneNo': event.number,
-        'content': base64Encode(utf8.encode(event.message)),
-      },
+      phone: event.number,
+      message: event.message,
     );
     if (res != null) {
       emit(
@@ -290,8 +288,10 @@ class SmsBloc extends Bloc<SmsEvent, SmsState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final data = <String, dynamic>{...event.data, 'subcmd': event.subcmd};
-    final res = await _smsApi.setPhoneBook(data: data);
+    final res = await _smsApi.setPhoneBook(
+      subcmd: event.subcmd,
+      data: event.data,
+    );
     if (res != null) {
       emit(
         state.copyWith(

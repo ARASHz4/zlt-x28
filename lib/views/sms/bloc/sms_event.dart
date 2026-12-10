@@ -59,7 +59,7 @@ class SmsAllReadRequested extends SmsEvent {
 
 class SmsSettingApplied extends SmsEvent {
   const SmsSettingApplied(this.data);
-  final Map<String, dynamic> data;
+  final SmsSetting data;
   @override
   List<Object?> get props {
     return <Object?>[data];
@@ -69,7 +69,7 @@ class SmsSettingApplied extends SmsEvent {
 class PhoneBookSaved extends SmsEvent {
   const PhoneBookSaved({required this.subcmd, required this.data});
   final int subcmd;
-  final Map<String, dynamic> data;
+  final PhoneBookEntry data;
   @override
   List<Object?> get props {
     return <Object?>[subcmd, data];

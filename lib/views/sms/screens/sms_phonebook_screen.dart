@@ -197,12 +197,20 @@ class _SmsPhonebookScreenState extends State<SmsPhonebookScreen> {
     if (result == null || !mounted || !context.mounted) {
       return;
     }
-    final data = <String, dynamic>{...result};
-    if (initial != null && initial.id != null) {
-      data['Id'] = initial.id;
-    }
     context.read<SmsBloc>().add(
-      PhoneBookSaved(subcmd: initial == null ? 0 : 1, data: data),
+      PhoneBookSaved(
+        subcmd: initial == null ? 0 : 1,
+        data: PhoneBookEntry(
+          id: initial?.id,
+          name: result['name'] ?? '',
+          mobilNumber: result['mobilNumber'] ?? '',
+          homeNumber: result['homeNumber'] ?? '',
+          officeNumber: result['officeNumber'] ?? '',
+          email: result['email'] ?? '',
+          group: result['group'] ?? '',
+          location: result['location'] ?? '',
+        ),
+      ),
     );
   }
 

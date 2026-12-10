@@ -76,13 +76,7 @@ void main() {
       client.setSession(sessionId: sessionId, language: 'EN', token: envToken);
       final api = SmsApi(client);
 
-      final res = await api.sendSms(
-        data: <String, dynamic>{
-          'number': smsNumber,
-          'smsContent': smsText,
-          'index': '-1',
-        },
-      );
+      final res = await api.sendSms(phone: smsNumber, message: smsText);
       expect(res == null, isTrue);
 
       await Hive.close();

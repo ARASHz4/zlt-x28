@@ -96,12 +96,22 @@ class SmsApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> sendSms({required Map<String, dynamic> data}) async {
+  Future<HttpError?> sendSms({
+    required String phone,
+    required String message,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: Cmd.sendSms.value, method: 'POST', extra: data),
+        client.commandData(
+          cmd: Cmd.sendSms.value,
+          method: 'POST',
+          extra: <String, dynamic>{
+            'phoneNo': phone,
+            'content': base64Encode(utf8.encode(message)),
+          },
+        ),
       ),
     );
     return commandFailure(
@@ -158,7 +168,7 @@ class SmsApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setSmsSetting({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setSmsSetting({required SmsSetting data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -166,7 +176,7 @@ class SmsApi extends ApiBase {
         client.commandData(
           cmd: Cmd.smsSetting.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -201,7 +211,10 @@ class SmsApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setPhoneBook({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setPhoneBook({
+    required int subcmd,
+    required PhoneBookEntry data,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -209,7 +222,7 @@ class SmsApi extends ApiBase {
         client.commandData(
           cmd: Cmd.phoneBookSave.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{...data.toJson(), 'subcmd': subcmd},
         ),
       ),
     );

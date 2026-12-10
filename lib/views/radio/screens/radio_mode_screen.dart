@@ -46,7 +46,7 @@ class _RadioModeScreenState extends State<RadioModeScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _modeController.text = _txtRaw(state.mode['networkMode']);
+    _modeController.text = _txtRaw(state.mode.networkMode);
     _seeded = true;
   }
 
@@ -86,7 +86,7 @@ class _RadioModeScreenState extends State<RadioModeScreen> {
                   children: [
                     InfoRow(
                       label: t.currentSettings,
-                      value: _txt(state.mode['networkMode']),
+                      value: _txt(state.mode.networkMode),
                     ),
                     const SizedBox(height: 8),
                     TextField(

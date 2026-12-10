@@ -102,8 +102,8 @@ class _RadioPlmnScreenState extends State<RadioPlmnScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _plmnLockOn = _txtRaw(state.plmnLock['lockPlmn']) == '1';
-    final lockListRaw = _txtRaw(state.plmnLock['lockPlmnList']);
+    _plmnLockOn = _txtRaw(state.plmnLock.lockPlmn) == '1';
+    final lockListRaw = _txtRaw(state.plmnLock.lockPlmnList);
     _plmnLockList = lockListRaw.isEmpty
         ? <String>[]
         : lockListRaw

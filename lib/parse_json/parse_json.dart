@@ -1,4 +1,8 @@
 import 'package:zlt_x28/models/command_result.dart';
+import 'package:zlt_x28/models/unlock_sim.dart';
+import 'package:zlt_x28/models/sim_status.dart';
+import 'package:zlt_x28/models/plmn_lock.dart';
+import 'package:zlt_x28/models/network_signal.dart';
 import 'package:zlt_x28/models/mac_filter_config.dart';
 import 'package:zlt_x28/models/wps_config.dart';
 import 'package:zlt_x28/models/wlan_5g_tpc.dart';
@@ -474,6 +478,38 @@ class ParseJson {
   MacFilterConfig? macFilterConfigResponse(Map<String, dynamic> json) {
     try {
       return MacFilterConfig.fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  NetworkSignal? networkSignalResponse(Map<String, dynamic> json) {
+    try {
+      return NetworkSignal.fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  PlmnLock? plmnLockResponse(Map<String, dynamic> json) {
+    try {
+      return PlmnLock.fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  SimStatus? simStatusResponse(Map<String, dynamic> json) {
+    try {
+      return SimStatus.fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  UnlockSim? unlockSimResponse(Map<String, dynamic> json) {
+    try {
+      return UnlockSim.fromJson(json);
     } catch (_) {
       return null;
     }

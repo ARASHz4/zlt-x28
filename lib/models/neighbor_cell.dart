@@ -1,40 +1,51 @@
 class NeighborCell {
   const NeighborCell({
-    required this.raw,
-    this.success,
-    this.cmd,
-    this.message,
     this.pcid4g,
     this.earfcn4g,
     this.rsrp4g,
     this.eci,
+    this.lteInfo,
+    this.nrInfo,
   });
 
-  final Map<String, dynamic> raw;
-  final bool? success;
-  final int? cmd;
-  final String? message;
   final String? pcid4g;
   final String? earfcn4g;
   final String? rsrp4g;
   final String? eci;
+  final String? lteInfo;
+  final String? nrInfo;
 
   factory NeighborCell.fromJson(Map<String, dynamic> json) {
     return NeighborCell(
-      raw: json,
-      success: json['success'] is bool ? json['success'] as bool : null,
-      cmd: json['cmd'] is int
-          ? json['cmd'] as int
-          : int.tryParse(json['cmd']?.toString() ?? ''),
-      message: json['message']?.toString(),
       pcid4g: json['pcid_4g']?.toString(),
       earfcn4g: json['earfcn_4g']?.toString(),
       rsrp4g: json['rsrp_4g']?.toString(),
       eci: json['eci']?.toString(),
+      lteInfo: json['lte_info']?.toString(),
+      nrInfo: json['nr_info']?.toString(),
     );
   }
 
   Map<String, dynamic> toJson() {
-    return raw;
+    final result = <String, dynamic>{};
+    if (pcid4g != null) {
+      result['pcid_4g'] = pcid4g;
+    }
+    if (earfcn4g != null) {
+      result['earfcn_4g'] = earfcn4g;
+    }
+    if (rsrp4g != null) {
+      result['rsrp_4g'] = rsrp4g;
+    }
+    if (eci != null) {
+      result['eci'] = eci;
+    }
+    if (lteInfo != null) {
+      result['lte_info'] = lteInfo;
+    }
+    if (nrInfo != null) {
+      result['nr_info'] = nrInfo;
+    }
+    return result;
   }
 }

@@ -53,14 +53,6 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
     return value.toString().trim();
   }
 
-  String _maskOf(Map<String, dynamic> band, String maskKey, String legacyKey) {
-    final value = _txtRaw(band[maskKey]);
-    if (value.isNotEmpty) {
-      return value;
-    }
-    return _txtRaw(band[legacyKey]);
-  }
-
   String _bandSummary(Set<int> selected, String prefix) {
     if (selected.isEmpty) {
       return '-';
@@ -107,19 +99,23 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
     if (_seeded || state.loading) {
       return;
     }
-    _band4Enabled = _txtRaw(state.band['band_4g_switch']) == '1';
-    _band5Enabled = _txtRaw(state.band['band_5g_switch']) == '1';
-    _band4Support = bandIndexesFromMask(_txtRaw(state.band['all_band_4g']));
-    _band5Support = bandIndexesFromMask(_txtRaw(state.band['all_band_5g']));
+    _band4Enabled = _txtRaw(state.band.band4gSwitch) == '1';
+    _band5Enabled = _txtRaw(state.band.band5gSwitch) == '1';
+    _band4Support = bandIndexesFromMask(_txtRaw(state.band.allBand4g));
+    _band5Support = bandIndexesFromMask(_txtRaw(state.band.allBand5g));
     _band4Selected = bandIndexesFromMask(
-      _maskOf(state.band, 'band_4g_mask', 'lock_band_4g'),
+      _txtRaw(state.band.band4gMask).isNotEmpty
+          ? _txtRaw(state.band.band4gMask)
+          : _txtRaw(state.band.lockBand4g),
     );
     _band5Selected = bandIndexesFromMask(
-      _maskOf(state.band, 'band_5g_mask', 'lock_band_5g'),
+      _txtRaw(state.band.band5gMask).isNotEmpty
+          ? _txtRaw(state.band.band5gMask)
+          : _txtRaw(state.band.lockBand5g),
     );
-    _cellLockEnabled = _txtRaw(state.cellLock['lte_lock_sw']) == '1';
-    _cellFreqController.text = _txtRaw(state.cellLock['lte_lock_freq']);
-    _cellPciController.text = _txtRaw(state.cellLock['lte_lock_pci']);
+    _cellLockEnabled = _txtRaw(state.cellLock.lteLockSw) == '1';
+    _cellFreqController.text = _txtRaw(state.cellLock.lteLockFreq);
+    _cellPciController.text = _txtRaw(state.cellLock.lteLockPci);
     _seeded = true;
   }
 
@@ -174,7 +170,7 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.bandLock,
-                      data: state.band,
+                      data: state.band.toJson(),
                     );
                   },
                 ),
@@ -263,26 +259,22 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
                                     'band4gRadio': _band4Enabled ? '1' : '0',
                                     'lock4gBand': bandMaskFromIndexes(
                                       _band4Selected,
-                                      preserveHex: _maskOf(
-                                        state.band,
-                                        'band_4g_mask',
-                                        'lock_band_4g',
-                                      ),
-                                      supportHex: _txtRaw(
-                                        state.band['all_band_4g'],
-                                      ),
+                                      preserveHex:
+                                          _txtRaw(state.band.band4gMask)
+                                              .isNotEmpty
+                                          ? _txtRaw(state.band.band4gMask)
+                                          : _txtRaw(state.band.lockBand4g),
+                                      supportHex: _txtRaw(state.band.allBand4g),
                                     ),
                                     'band5gRadio': _band5Enabled ? '1' : '0',
                                     'lock5gBand': bandMaskFromIndexes(
                                       _band5Selected,
-                                      preserveHex: _maskOf(
-                                        state.band,
-                                        'band_5g_mask',
-                                        'lock_band_5g',
-                                      ),
-                                      supportHex: _txtRaw(
-                                        state.band['all_band_5g'],
-                                      ),
+                                      preserveHex:
+                                          _txtRaw(state.band.band5gMask)
+                                              .isNotEmpty
+                                          ? _txtRaw(state.band.band5gMask)
+                                          : _txtRaw(state.band.lockBand5g),
+                                      supportHex: _txtRaw(state.band.allBand5g),
                                     ),
                                   }),
                                 );
@@ -302,7 +294,7 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.neighborCells,
-                      data: state.cells,
+                      data: state.cells.toJson(),
                     );
                   },
                 ),
@@ -311,17 +303,14 @@ class _RadioLockScreenState extends State<RadioLockScreen> {
                     InfoRow(
                       label: t.currentSettings,
                       value:
-                          'sw=${_txt(state.cellLock['lte_lock_sw'])} freq=${_txt(state.cellLock['lte_lock_freq'])} pci=${_txt(state.cellLock['lte_lock_pci'])}',
+                          'sw=${_txt(state.cellLock.lteLockSw)} freq=${_txt(state.cellLock.lteLockFreq)} pci=${_txt(state.cellLock.lteLockPci)}',
                     ),
                     const SizedBox(height: 8),
                     InfoRow(
                       label: 'LTE Info',
-                      value: _txt(state.cells['lte_info']),
+                      value: _txt(state.cells.lteInfo),
                     ),
-                    InfoRow(
-                      label: 'NR Info',
-                      value: _txt(state.cells['nr_info']),
-                    ),
+                    InfoRow(label: 'NR Info', value: _txt(state.cells.nrInfo)),
                     const SizedBox(height: 8),
                     SizedBox(
                       width: double.infinity,

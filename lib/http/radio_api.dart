@@ -11,11 +11,15 @@ import 'package:zlt_x28/http/base_http_client.dart';
 import 'package:zlt_x28/http/models/http_response.dart';
 import 'package:zlt_x28/http/api_base.dart';
 import 'package:zlt_x28/http/cmd.dart';
+import 'package:zlt_x28/models/network_signal.dart';
+import 'package:zlt_x28/models/plmn_lock.dart';
+import 'package:zlt_x28/models/sim_status.dart';
+import 'package:zlt_x28/models/unlock_sim.dart';
 
 class RadioApi extends ApiBase {
   RadioApi(super.client);
 
-  Future<HttpResponse<CommandResult?>> getNetworkSignal() async {
+  Future<HttpResponse<NetworkSignal?>> getNetworkSignal() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -23,21 +27,12 @@ class RadioApi extends ApiBase {
         client.commandData(cmd: Cmd.networkSignal.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.networkSignal.value,
+      parse.networkSignalResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpResponse<NetworkMode?>> getNetworkMode() async {
@@ -352,7 +347,7 @@ class RadioApi extends ApiBase {
     return HttpSuccess(parse.plmnScanResponse(json));
   }
 
-  Future<HttpResponse<CommandResult?>> getPlmnLock() async {
+  Future<HttpResponse<PlmnLock?>> getPlmnLock() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -360,21 +355,12 @@ class RadioApi extends ApiBase {
         client.commandData(cmd: Cmd.plmnLock.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.plmnLock.value,
+      parse.plmnLockResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> setPlmnLock({required Map<String, dynamic> data}) async {
@@ -396,7 +382,7 @@ class RadioApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getSimStatus() async {
+  Future<HttpResponse<SimStatus?>> getSimStatus() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -404,21 +390,12 @@ class RadioApi extends ApiBase {
         client.commandData(cmd: Cmd.simStatus.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.simStatus.value,
+      parse.simStatusResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> sendModemPin({required Map<String, dynamic> data}) async {
@@ -440,7 +417,7 @@ class RadioApi extends ApiBase {
     );
   }
 
-  Future<HttpResponse<CommandResult?>> getUnlockSim() async {
+  Future<HttpResponse<UnlockSim?>> getUnlockSim() async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -448,21 +425,12 @@ class RadioApi extends ApiBase {
         client.commandData(cmd: Cmd.unlockSim.value, method: 'GET'),
       ),
     );
-    final json = decodeMap(response.data);
-    if (json == null) {
-      return HttpFailure(
-        httpErrorFromResponse(response.statusCode, response.data),
-      );
-    }
-    final failure = routerFailure(
-      response.statusCode ?? 200,
-      json,
+    return modelResponse(
+      response.statusCode,
+      response.data,
       Cmd.unlockSim.value,
+      parse.unlockSimResponse,
     );
-    if (failure != null) {
-      return HttpFailure(failure);
-    }
-    return HttpSuccess(parse.commandResult(json));
   }
 
   Future<HttpError?> unlockSim({required Map<String, dynamic> data}) async {

@@ -2,6 +2,14 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/http/radio_api.dart';
 import 'package:zlt_x28/models/plmn_scan.dart';
+import 'package:zlt_x28/models/network_signal.dart';
+import 'package:zlt_x28/models/network_mode.dart';
+import 'package:zlt_x28/models/band_lock.dart';
+import 'package:zlt_x28/models/neighbor_cell.dart';
+import 'package:zlt_x28/models/cell_lock.dart';
+import 'package:zlt_x28/models/plmn_lock.dart';
+import 'package:zlt_x28/models/sim_status.dart';
+import 'package:zlt_x28/models/unlock_sim.dart';
 
 part 'radio_event.dart';
 part 'radio_state.dart';
@@ -71,15 +79,15 @@ class RadioBloc extends Bloc<RadioEvent, RadioState> {
         loading: false,
         errorMessage: err,
         clearError: err == null,
-        signal: signalRes.data?.toJson() ?? const <String, dynamic>{},
-        mode: modeRes.data?.toJson() ?? const <String, dynamic>{},
-        band: bandRes.data?.toJson() ?? const <String, dynamic>{},
-        cells: cellsRes.data?.toJson() ?? const <String, dynamic>{},
-        cellLock: cellLockRes.data?.toJson() ?? const <String, dynamic>{},
+        signal: signalRes.data ?? const NetworkSignal(),
+        mode: modeRes.data ?? const NetworkMode(),
+        band: bandRes.data ?? const BandLock(),
+        cells: cellsRes.data ?? const NeighborCell(),
+        cellLock: cellLockRes.data ?? const CellLock(),
         plmnEntries: plmnScanRes.data?.entries ?? const <PlmnEntry>[],
-        plmnLock: plmnLockRes.data?.toJson() ?? const <String, dynamic>{},
-        simStatus: simStatusRes.data?.toJson() ?? const <String, dynamic>{},
-        unlockSim: unlockSimRes.data?.toJson() ?? const <String, dynamic>{},
+        plmnLock: plmnLockRes.data ?? const PlmnLock(),
+        simStatus: simStatusRes.data ?? const SimStatus(),
+        unlockSim: unlockSimRes.data ?? const UnlockSim(),
       ),
     );
   }

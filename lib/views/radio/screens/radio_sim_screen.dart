@@ -140,7 +140,7 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
 
   Future<void> _togglePin(BuildContext context, RadioState state) async {
     final t = AppLocalizations.of(context)!;
-    final currentlyOn = _isOnValue(state.simStatus['lock_pin_switch']);
+    final currentlyOn = _isOnValue(state.simStatus.lockPinSwitch);
     final values = await _showPinDialog(
       context,
       title: t.enterPin,
@@ -276,9 +276,9 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
                 child: Builder(
                   builder: (context) {
                     final sim = state.simStatus;
-                    final pinSwitchOn = _isOnValue(sim['lock_pin_switch']);
-                    final pinLocked = _txtRaw(sim['lock_pin_flag']) == '1';
-                    final pukLocked = _txtRaw(sim['lock_puk_flag']) == '1';
+                    final pinSwitchOn = _isOnValue(sim.lockPinSwitch);
+                    final pinLocked = _txtRaw(sim.lockPinFlag) == '1';
+                    final pukLocked = _txtRaw(sim.lockPukFlag) == '1';
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -292,11 +292,11 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
                         ),
                         InfoRow(
                           label: t.pinAttemptsLeft,
-                          value: _txt(sim['pin_left_times']),
+                          value: _txt(sim.pinLeftTimes),
                         ),
                         InfoRow(
                           label: t.pukAttemptsLeft,
-                          value: _txt(sim['puk_left_times']),
+                          value: _txt(sim.pukLeftTimes),
                         ),
                         const SizedBox(height: 12),
                         if (pukLocked)
@@ -361,11 +361,11 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
                   children: [
                     InfoRow(
                       label: t.remainAttempts,
-                      value: _txt(state.unlockSim['remainCount']),
+                      value: _txt(state.unlockSim.remainCount),
                     ),
                     InfoRow(
                       label: t.featureEnabled,
-                      value: _isOnValue(state.unlockSim['functionSwitch'])
+                      value: _isOnValue(state.unlockSim.functionSwitch)
                           ? t.yes
                           : t.no,
                     ),
@@ -379,9 +379,8 @@ class _RadioSimScreenState extends State<RadioSimScreen> {
                     FilledButton.icon(
                       onPressed:
                           busy ||
-                              _txtRaw(state.unlockSim['functionSwitch']) ==
-                                  '0' ||
-                              _txtRaw(state.unlockSim['remainCount']) == '0'
+                              _txtRaw(state.unlockSim.functionSwitch) == '0' ||
+                              _txtRaw(state.unlockSim.remainCount) == '0'
                           ? null
                           : () async {
                               final code = _unlockCodeController.text.trim();

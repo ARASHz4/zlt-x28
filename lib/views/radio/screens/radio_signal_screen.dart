@@ -50,31 +50,31 @@ class RadioSignalScreen extends StatelessWidget {
                     UiHelpers.showJsonDialog(
                       context,
                       title: t.radioSignal,
-                      data: state.signal,
+                      data: state.signal.toJson(),
                     );
                   },
                 ),
                 child: Column(
                   children: [
-                    InfoRow(label: 'PLMN', value: _txt(state.signal['PLMN'])),
+                    InfoRow(label: 'PLMN', value: _txt(state.signal.plmn)),
                     InfoRow(
                       label: t.networkType,
-                      value: _txt(state.signal['network_type_str']),
+                      value: _txt(state.signal.networkTypeStr),
                     ),
                     InfoRow(
                       label: 'Band',
-                      value: _txt(state.signal['currentband']),
+                      value: _txt(state.signal.currentband),
                     ),
                     InfoRow(
                       label: '5G Band',
-                      value: _txt(state.signal['currentband_5g']),
+                      value: _txt(state.signal.currentband5g),
                     ),
-                    InfoRow(label: 'PCI', value: _txt(state.signal['PCI'])),
-                    InfoRow(label: 'EARFCN', value: _txt(state.signal['FREQ'])),
-                    InfoRow(label: 'RSRP', value: _txt(state.signal['RSRP'])),
-                    InfoRow(label: 'RSRQ', value: _txt(state.signal['RSRQ'])),
-                    InfoRow(label: 'SINR', value: _txt(state.signal['SINR'])),
-                    InfoRow(label: 'CQI', value: _txt(state.signal['CQI'])),
+                    InfoRow(label: 'PCI', value: _txt(state.signal.pci)),
+                    InfoRow(label: 'EARFCN', value: _txt(state.signal.freq)),
+                    InfoRow(label: 'RSRP', value: _txt(state.signal.rsrp)),
+                    InfoRow(label: 'RSRQ', value: _txt(state.signal.rsrq)),
+                    InfoRow(label: 'SINR', value: _txt(state.signal.sinr)),
+                    InfoRow(label: 'CQI', value: _txt(state.signal.cqi)),
                   ],
                 ),
               ),

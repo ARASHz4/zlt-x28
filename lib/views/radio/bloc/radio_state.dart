@@ -24,16 +24,16 @@ class RadioState extends Equatable {
   const RadioState.initial()
     : loading = true,
       actionLoading = false,
-      signal = const <String, dynamic>{},
-      mode = const <String, dynamic>{},
-      band = const <String, dynamic>{},
-      cells = const <String, dynamic>{},
-      cellLock = const <String, dynamic>{},
+      signal = const NetworkSignal(),
+      mode = const NetworkMode(),
+      band = const BandLock(),
+      cells = const NeighborCell(),
+      cellLock = const CellLock(),
       atResult = '',
       plmnEntries = const <PlmnEntry>[],
-      plmnLock = const <String, dynamic>{},
-      simStatus = const <String, dynamic>{},
-      unlockSim = const <String, dynamic>{},
+      plmnLock = const PlmnLock(),
+      simStatus = const SimStatus(),
+      unlockSim = const UnlockSim(),
       atResultMap = null,
       scanResult = null,
       operatorResult = null,
@@ -42,16 +42,16 @@ class RadioState extends Equatable {
 
   final bool loading;
   final bool actionLoading;
-  final Map<String, dynamic> signal;
-  final Map<String, dynamic> mode;
-  final Map<String, dynamic> band;
-  final Map<String, dynamic> cells;
-  final Map<String, dynamic> cellLock;
+  final NetworkSignal signal;
+  final NetworkMode mode;
+  final BandLock band;
+  final NeighborCell cells;
+  final CellLock cellLock;
   final String atResult;
   final List<PlmnEntry> plmnEntries;
-  final Map<String, dynamic> plmnLock;
-  final Map<String, dynamic> simStatus;
-  final Map<String, dynamic> unlockSim;
+  final PlmnLock plmnLock;
+  final SimStatus simStatus;
+  final UnlockSim unlockSim;
   final Map<String, dynamic>? atResultMap;
   final Map<String, dynamic>? scanResult;
   final Map<String, dynamic>? operatorResult;
@@ -61,16 +61,16 @@ class RadioState extends Equatable {
   RadioState copyWith({
     bool? loading,
     bool? actionLoading,
-    Map<String, dynamic>? signal,
-    Map<String, dynamic>? mode,
-    Map<String, dynamic>? band,
-    Map<String, dynamic>? cells,
-    Map<String, dynamic>? cellLock,
+    NetworkSignal? signal,
+    NetworkMode? mode,
+    BandLock? band,
+    NeighborCell? cells,
+    CellLock? cellLock,
     String? atResult,
     List<PlmnEntry>? plmnEntries,
-    Map<String, dynamic>? plmnLock,
-    Map<String, dynamic>? simStatus,
-    Map<String, dynamic>? unlockSim,
+    PlmnLock? plmnLock,
+    SimStatus? simStatus,
+    UnlockSim? unlockSim,
     Map<String, dynamic>? atResultMap,
     Map<String, dynamic>? scanResult,
     Map<String, dynamic>? operatorResult,

@@ -4,6 +4,8 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/ddos.dart';
+import 'package:zlt_x28/models/simple_access.dart';
 
 class FirewallProtectionScreen extends StatefulWidget {
   const FirewallProtectionScreen({super.key});
@@ -190,10 +192,12 @@ class _FirewallProtectionScreenState extends State<FirewallProtectionScreen> {
                     }),
                     _applyButton(busy, () {
                       context.read<FirewallBloc>().add(
-                        DdosApplied(<String, dynamic>{
-                          'ddosSwich': _ddosOn ? '1' : '0',
-                          'ackFloodSwich': _ackFloodOn ? '1' : '0',
-                        }),
+                        DdosApplied(
+                          Ddos(
+                            ddosSwich: _ddosOn ? '1' : '0',
+                            ackFloodSwich: _ackFloodOn ? '1' : '0',
+                          ),
+                        ),
                       );
                     }),
                   ],
@@ -223,15 +227,49 @@ class _FirewallProtectionScreenState extends State<FirewallProtectionScreen> {
                         const SizedBox(height: 12),
                       ],
                     _applyButton(busy, () {
-                      final data = <String, dynamic>{};
-                      for (final entry in _saSwitches.entries) {
-                        data[entry.key] = entry.value ? '1' : '0';
-                      }
-                      for (final entry in _saControllers.entries) {
-                        data[entry.key] = entry.value.text.trim();
-                      }
                       context.read<FirewallBloc>().add(
-                        SimpleAccessApplied(data),
+                        SimpleAccessApplied(
+                          SimpleAccess(
+                            enableIcmpFromLanSw:
+                                _saSwitches['enable_icmp_from_lan_sw'] == true
+                                ? '1'
+                                : '0',
+                            enableIcmpFromWanSw:
+                                _saSwitches['enable_icmp_from_wan_sw'] == true
+                                ? '1'
+                                : '0',
+                            enableWebLoginFromLanSw:
+                                _saSwitches['enable_web_login_from_lan_sw'] ==
+                                    true
+                                ? '1'
+                                : '0',
+                            enableWebLoginFromWanSw:
+                                _saSwitches['enable_web_login_from_wan_sw'] ==
+                                    true
+                                ? '1'
+                                : '0',
+                            lanIpForIcmp: <String>[
+                              for (var i = 0; i < 5; i++)
+                                _saControllers['lan_ip_for_icmp_$i']!.text
+                                    .trim(),
+                            ],
+                            wanIpForIcmp: <String>[
+                              for (var i = 0; i < 5; i++)
+                                _saControllers['wan_ip_for_icmp_$i']!.text
+                                    .trim(),
+                            ],
+                            lanIpForWebLogin: <String>[
+                              for (var i = 0; i < 5; i++)
+                                _saControllers['lan_ip_for_web_login_$i']!.text
+                                    .trim(),
+                            ],
+                            wanIpForWebLogin: <String>[
+                              for (var i = 0; i < 5; i++)
+                                _saControllers['wan_ip_for_web_login_$i']!.text
+                                    .trim(),
+                            ],
+                          ),
+                        ),
                       );
                     }),
                   ],

@@ -157,96 +157,74 @@ void main() {
       final fw = await api.getFirewallSwitch();
       if (fw.isSuccess) {
         await check('setFirewallSwitch', () {
-          return api.setFirewallSwitch(
-            data: <String, dynamic>{
-              'fw_switch': fw.data!.toJson()['fw_switch']?.toString() ?? '1',
-            },
-          );
+          return api.setFirewallSwitch(enabled: fw.data?.fwSwitch == '1');
         });
       }
       final dmz = await api.getDmz();
       if (dmz.isSuccess) {
         await check('setDmz', () {
-          return api.setDmz(
-            data: <String, dynamic>{
-              'enabled': dmz.data!.toJson()['enabled']?.toString() ?? '0',
-              'ip': dmz.data!.toJson()['ip']?.toString() ?? '',
-            },
-          );
+          return api.setDmz(data: dmz.data!);
         });
       }
       final remote = await api.getRemoteWebPort();
       if (remote.isSuccess) {
         await check('setRemoteWebPort', () {
-          return api.setRemoteWebPort(data: withoutMeta(remote.data!.toJson()));
+          return api.setRemoteWebPort(data: remote.data!);
         });
       }
       final upnp = await api.getUpnpStatus();
       if (upnp.isSuccess) {
         await check('setUpnpStatus', () {
-          return api.setUpnpStatus(
-            data: <String, dynamic>{
-              'upnpSwitch':
-                  upnp.data!.toJson()['upnpSwitch']?.toString() ?? '0',
-            },
-          );
+          return api.setUpnpStatus(enabled: upnp.data?.upnpSwitch == '1');
         });
       }
       final ddos = await api.getDdos();
       if (ddos.isSuccess) {
         await check('setDdos', () {
-          return api.setDdos(data: withoutMeta(ddos.data!.toJson()));
+          return api.setDdos(data: ddos.data!);
         });
       }
       final simple = await api.getSimpleAccess();
       if (simple.isSuccess) {
         await check('setSimpleAccess', () {
-          return api.setSimpleAccess(data: withoutMeta(simple.data!.toJson()));
+          return api.setSimpleAccess(data: simple.data!);
         });
       }
       final parent = await api.getParentControl();
       if (parent.isSuccess) {
         await check('setParentControl', () {
-          return api.setParentControl(
-            data: <String, dynamic>{
-              'enable': parent.data!.toJson()['enable']?.toString() ?? '0',
-            },
-          );
+          return api.setParentControl(enabled: parent.data?.enable == '1');
         });
       }
 
       final portForward = await api.getPortForward();
       if (portForward.isSuccess) {
         await check('setPortForward', () {
-          return api.setPortForward(
-            datas: _datasOf(portForward.data!.toJson()),
-          );
+          return api.setPortForward(datas: portForward.data!.datas);
         });
       }
       final ipPort = await api.getIpPortFilter();
       if (ipPort.isSuccess) {
         await check('setIpPortFilter', () {
-          return api.setIpPortFilter(datas: _datasOf(ipPort.data!.toJson()));
+          return api.setIpPortFilter(datas: ipPort.data!.datas);
         });
       }
       final macRules = await api.getMacFilterRules();
       if (macRules.isSuccess) {
         await check('setMacFilterRules', () {
-          return api.setMacFilterRules(
-            datas: _datasOf(macRules.data!.toJson()),
-          );
+          return api.setMacFilterRules(datas: macRules.data!.datas);
         });
       }
       final portFilter = await api.getPortFilter();
       if (portFilter.isSuccess) {
         await check('setPortFilter', () {
-          return api.setPortFilter(datas: _datasOf(portFilter.data!.toJson()));
+          return api.setPortFilter(datas: portFilter.data!.datas);
         });
       }
       final urlFilter = await api.getUrlFilter();
       if (urlFilter.isSuccess) {
         await check('setUrlFilter', () {
-          return api.setUrlFilter(datas: _datasOf(urlFilter.data!.toJson()));
+          return api.setUrlFilter(datas: urlFilter.data!.datas);
         });
       }
       final binding = await networkApi.getIpMacBinding();
@@ -258,35 +236,31 @@ void main() {
       final speed = await api.getSpeedLimit();
       if (speed.isSuccess) {
         await check('setSpeedLimit', () {
-          return api.setSpeedLimit(datas: _datasOf(speed.data!.toJson()));
+          return api.setSpeedLimit(datas: speed.data!.datas);
         });
       }
       final game = await api.getGameTraffic();
       if (game.isSuccess) {
         await check('setGameTraffic', () {
-          return api.setGameTraffic(datas: _datasOf(game.data!.toJson()));
+          return api.setGameTraffic(datas: game.data!.datas);
         });
       }
       final defaults = await api.getDefaultFilter();
       if (defaults.isSuccess) {
         await check('setDefaultFilter', () {
-          return api.setDefaultFilter(datas: _datasOf(defaults.data!.toJson()));
+          return api.setDefaultFilter(datas: defaults.data!.datas);
         });
       }
       final macDefaults = await api.getMacDefaultFilter();
       if (macDefaults.isSuccess) {
         await check('setMacDefaultFilter', () {
-          return api.setMacDefaultFilter(
-            datas: _datasOf(macDefaults.data!.toJson()),
-          );
+          return api.setMacDefaultFilter(datas: macDefaults.data!.datas);
         });
       }
       final urlDefaults = await api.getUrlDefaultFilter();
       if (urlDefaults.isSuccess) {
         await check('setUrlDefaultFilter', () {
-          return api.setUrlDefaultFilter(
-            datas: _datasOf(urlDefaults.data!.toJson()),
-          );
+          return api.setUrlDefaultFilter(datas: urlDefaults.data!.datas);
         });
       }
       await check('applyFilter', () {

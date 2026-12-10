@@ -433,13 +433,7 @@ class _FirewallBindingSpeedScreenState
                   _editBinding(context, index);
                 },
                 onApply: () {
-                  context.read<FirewallBloc>().add(
-                    BindingApplied(
-                      _bindings.map((entry) {
-                        return entry.toJson();
-                      }).toList(),
-                    ),
-                  );
+                  context.read<FirewallBloc>().add(BindingApplied(_bindings));
                 },
                 busy: busy,
               ),
@@ -461,11 +455,7 @@ class _FirewallBindingSpeedScreenState
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    SpeedLimitApplied(
-                      _speedLimit.map((entry) {
-                        return entry.toJson();
-                      }).toList(),
-                    ),
+                    SpeedLimitApplied(_speedLimit),
                   );
                 },
                 busy: busy,
@@ -488,11 +478,7 @@ class _FirewallBindingSpeedScreenState
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    GameTrafficApplied(
-                      _gameTraffic.map((entry) {
-                        return entry.toJson();
-                      }).toList(),
-                    ),
+                    GameTrafficApplied(_gameTraffic),
                   );
                 },
                 busy: busy,

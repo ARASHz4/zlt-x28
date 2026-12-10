@@ -31,7 +31,7 @@ class FwSwitchApplied extends FirewallEvent {
 class DmzApplied extends FirewallEvent {
   const DmzApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Dmz data;
 
   @override
   List<Object?> get props {
@@ -42,7 +42,7 @@ class DmzApplied extends FirewallEvent {
 class RemoteWebPortApplied extends FirewallEvent {
   const RemoteWebPortApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final RemoteWebPort data;
 
   @override
   List<Object?> get props {
@@ -64,7 +64,7 @@ class UpnpApplied extends FirewallEvent {
 class DdosApplied extends FirewallEvent {
   const DdosApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final Ddos data;
 
   @override
   List<Object?> get props {
@@ -75,7 +75,7 @@ class DdosApplied extends FirewallEvent {
 class SimpleAccessApplied extends FirewallEvent {
   const SimpleAccessApplied(this.data);
 
-  final Map<String, dynamic> data;
+  final SimpleAccess data;
 
   @override
   List<Object?> get props {
@@ -97,7 +97,7 @@ class ParentApplied extends FirewallEvent {
 class PortForwardApplied extends FirewallEvent {
   const PortForwardApplied(this.datas);
 
-  final List<dynamic> datas;
+  final List<PortForwardEntry> datas;
 
   @override
   List<Object?> get props {
@@ -108,7 +108,7 @@ class PortForwardApplied extends FirewallEvent {
 class IpPortFilterApplied extends FirewallEvent {
   const IpPortFilterApplied(this.datas);
 
-  final List<dynamic> datas;
+  final List<IpPortFilterEntry> datas;
 
   @override
   List<Object?> get props {
@@ -119,7 +119,7 @@ class IpPortFilterApplied extends FirewallEvent {
 class MacFilterRulesApplied extends FirewallEvent {
   const MacFilterRulesApplied(this.datas);
 
-  final List<dynamic> datas;
+  final List<FirewallMacFilterEntry> datas;
 
   @override
   List<Object?> get props {
@@ -130,7 +130,7 @@ class MacFilterRulesApplied extends FirewallEvent {
 class PortFilterApplied extends FirewallEvent {
   const PortFilterApplied(this.datas);
 
-  final List<dynamic> datas;
+  final List<PortFilterEntry> datas;
 
   @override
   List<Object?> get props {
@@ -141,7 +141,7 @@ class PortFilterApplied extends FirewallEvent {
 class UrlFilterApplied extends FirewallEvent {
   const UrlFilterApplied(this.datas);
 
-  final List<dynamic> datas;
+  final List<UrlFilterEntry> datas;
 
   @override
   List<Object?> get props {
@@ -152,7 +152,7 @@ class UrlFilterApplied extends FirewallEvent {
 class BindingApplied extends FirewallEvent {
   const BindingApplied(this.datas);
 
-  final List<dynamic> datas;
+  final List<IpMacBindingEntry> datas;
 
   @override
   List<Object?> get props {
@@ -163,7 +163,7 @@ class BindingApplied extends FirewallEvent {
 class SpeedLimitApplied extends FirewallEvent {
   const SpeedLimitApplied(this.datas);
 
-  final List<dynamic> datas;
+  final List<SpeedLimitEntry> datas;
 
   @override
   List<Object?> get props {
@@ -174,7 +174,7 @@ class SpeedLimitApplied extends FirewallEvent {
 class GameTrafficApplied extends FirewallEvent {
   const GameTrafficApplied(this.datas);
 
-  final List<dynamic> datas;
+  final List<GameTrafficEntry> datas;
 
   @override
   List<Object?> get props {

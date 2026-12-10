@@ -201,9 +201,7 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _firewallApi.setFirewallSwitch(
-      data: <String, dynamic>{'fw_switch': event.enabled ? '1' : '0'},
-    );
+    final res = await _firewallApi.setFirewallSwitch(enabled: event.enabled);
     await _finishConfig(emit, res);
   }
 
@@ -230,9 +228,7 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _firewallApi.setUpnpStatus(
-      data: <String, dynamic>{'upnpSwitch': event.enabled ? '1' : '0'},
-    );
+    final res = await _firewallApi.setUpnpStatus(enabled: event.enabled);
     await _finishConfig(emit, res);
   }
 
@@ -262,9 +258,7 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final res = await _firewallApi.setParentControl(
-      data: <String, dynamic>{'enable': event.enabled ? '1' : '0'},
-    );
+    final res = await _firewallApi.setParentControl(enabled: event.enabled);
     await _finishConfig(emit, res);
   }
 
@@ -369,24 +363,51 @@ class FirewallBloc extends Bloc<FirewallEvent, FirewallState> {
     emit(
       state.copyWith(actionLoading: true, clearError: true, clearMessage: true),
     );
-    final datas = <dynamic>[
-      <String, dynamic>{
-        'enableRule': true,
-        'acceptAll': event.acceptAll,
-        'ippro': 'IPV4',
-      },
-      <String, dynamic>{
-        'enableRule': true,
-        'acceptAll': event.acceptAll,
-        'ippro': 'IPV6',
-      },
-    ];
     HttpError? res;
     if (event.isUrl) {
-      res = await _firewallApi.setUrlDefaultFilter(datas: datas);
+      res = await _firewallApi.setUrlDefaultFilter(
+        datas: <UrlDefaultFilterEntry>[
+          UrlDefaultFilterEntry(
+            enableRule: true,
+            acceptAll: event.acceptAll,
+            ippro: 'IPV4',
+          ),
+          UrlDefaultFilterEntry(
+            enableRule: true,
+            acceptAll: event.acceptAll,
+            ippro: 'IPV6',
+          ),
+        ],
+      );
     } else {
-      res = await _firewallApi.setDefaultFilter(datas: datas);
-      res ??= await _firewallApi.setMacDefaultFilter(datas: datas);
+      res = await _firewallApi.setDefaultFilter(
+        datas: <DefaultFilterEntry>[
+          DefaultFilterEntry(
+            enableRule: true,
+            acceptAll: event.acceptAll,
+            ippro: 'IPV4',
+          ),
+          DefaultFilterEntry(
+            enableRule: true,
+            acceptAll: event.acceptAll,
+            ippro: 'IPV6',
+          ),
+        ],
+      );
+      res ??= await _firewallApi.setMacDefaultFilter(
+        datas: <MacDefaultFilterEntry>[
+          MacDefaultFilterEntry(
+            enableRule: true,
+            acceptAll: event.acceptAll,
+            ippro: 'IPV4',
+          ),
+          MacDefaultFilterEntry(
+            enableRule: true,
+            acceptAll: event.acceptAll,
+            ippro: 'IPV6',
+          ),
+        ],
+      );
     }
     await _finishList(emit, res);
   }

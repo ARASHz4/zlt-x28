@@ -1,7 +1,9 @@
 class UrlDefaultFilterEntry {
-  const UrlDefaultFilterEntry({this.acceptAll});
+  const UrlDefaultFilterEntry({this.acceptAll, this.enableRule, this.ippro});
 
   final bool? acceptAll;
+  final bool? enableRule;
+  final String? ippro;
 
   static bool _on(dynamic value) {
     if (value == true || value == 1) {
@@ -14,6 +16,8 @@ class UrlDefaultFilterEntry {
   factory UrlDefaultFilterEntry.fromJson(Map<String, dynamic> json) {
     return UrlDefaultFilterEntry(
       acceptAll: json['acceptAll'] == null ? null : _on(json['acceptAll']),
+      enableRule: json['enableRule'] == null ? null : _on(json['enableRule']),
+      ippro: json['ippro']?.toString(),
     );
   }
 
@@ -22,11 +26,25 @@ class UrlDefaultFilterEntry {
     if (acceptAll != null) {
       result['acceptAll'] = acceptAll;
     }
+    if (enableRule != null) {
+      result['enableRule'] = enableRule;
+    }
+    if (ippro != null) {
+      result['ippro'] = ippro;
+    }
     return result;
   }
 
-  UrlDefaultFilterEntry copyWith({bool? acceptAll}) {
-    return UrlDefaultFilterEntry(acceptAll: acceptAll ?? this.acceptAll);
+  UrlDefaultFilterEntry copyWith({
+    bool? acceptAll,
+    bool? enableRule,
+    String? ippro,
+  }) {
+    return UrlDefaultFilterEntry(
+      acceptAll: acceptAll ?? this.acceptAll,
+      enableRule: enableRule ?? this.enableRule,
+      ippro: ippro ?? this.ippro,
+    );
   }
 }
 

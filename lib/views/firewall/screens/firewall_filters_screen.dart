@@ -533,11 +533,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    IpPortFilterApplied(
-                      _ipPortFilter.map((entry) {
-                        return entry.toJson();
-                      }).toList(),
-                    ),
+                    IpPortFilterApplied(_ipPortFilter),
                   );
                 },
                 busy: busy,
@@ -560,11 +556,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    MacFilterRulesApplied(
-                      _macFilterRules.map((entry) {
-                        return entry.toJson();
-                      }).toList(),
-                    ),
+                    MacFilterRulesApplied(_macFilterRules),
                   );
                 },
                 busy: busy,
@@ -587,11 +579,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    PortFilterApplied(
-                      _portFilter.map((entry) {
-                        return entry.toJson();
-                      }).toList(),
-                    ),
+                    PortFilterApplied(_portFilter),
                   );
                 },
                 busy: busy,
@@ -614,11 +602,7 @@ class _FirewallFiltersScreenState extends State<FirewallFiltersScreen> {
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    UrlFilterApplied(
-                      _urlFilter.map((entry) {
-                        return entry.toJson();
-                      }).toList(),
-                    ),
+                    UrlFilterApplied(_urlFilter),
                   );
                 },
                 busy: busy,

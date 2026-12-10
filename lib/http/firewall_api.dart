@@ -45,9 +45,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setFirewallSwitch({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setFirewallSwitch({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -55,7 +53,7 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.firewallSwitch.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'fw_switch': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -86,7 +84,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDmz({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setDmz({required Dmz data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -94,7 +92,11 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.dmz.value,
           method: 'POST',
-          extra: <String, dynamic>{...data, 'subcmd': 6, 'success': true},
+          extra: <String, dynamic>{
+            ...data.toJson(),
+            'subcmd': 6,
+            'success': true,
+          },
         ),
       ),
     );
@@ -117,9 +119,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setRemoteWebPort({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setRemoteWebPort({required RemoteWebPort data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -127,7 +127,7 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.remoteWebPort.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -154,7 +154,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setUpnpStatus({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setUpnpStatus({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -162,7 +162,7 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.upnpStatus.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'upnpSwitch': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -187,12 +187,16 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDdos({required Map<String, dynamic> data}) async {
+  Future<HttpError?> setDdos({required Ddos data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
       data: jsonEncode(
-        client.commandData(cmd: Cmd.ddos.value, method: 'POST', extra: data),
+        client.commandData(
+          cmd: Cmd.ddos.value,
+          method: 'POST',
+          extra: data.toJson(),
+        ),
       ),
     );
     return commandFailure(response.statusCode, response.data, Cmd.ddos.value);
@@ -214,9 +218,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setSimpleAccess({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setSimpleAccess({required SimpleAccess data}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -224,7 +226,7 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.simpleAccess.value,
           method: 'POST',
-          extra: data,
+          extra: data.toJson(),
         ),
       ),
     );
@@ -251,9 +253,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setParentControl({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<HttpError?> setParentControl({required bool enabled}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -261,7 +261,7 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.parentControl.value,
           method: 'POST',
-          extra: data,
+          extra: <String, dynamic>{'enable': enabled ? '1' : '0'},
         ),
       ),
     );
@@ -292,7 +292,9 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setPortForward({required List<dynamic> datas}) async {
+  Future<HttpError?> setPortForward({
+    required List<PortForwardEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -300,7 +302,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.portForward.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -347,7 +354,9 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setIpPortFilter({required List<dynamic> datas}) async {
+  Future<HttpError?> setIpPortFilter({
+    required List<IpPortFilterEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -355,7 +364,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.ipPortFilter.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -386,7 +400,9 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setMacFilterRules({required List<dynamic> datas}) async {
+  Future<HttpError?> setMacFilterRules({
+    required List<FirewallMacFilterEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -394,7 +410,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.macFilterRules.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -425,7 +446,9 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setPortFilter({required List<dynamic> datas}) async {
+  Future<HttpError?> setPortFilter({
+    required List<PortFilterEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -433,7 +456,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.portFilter.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -464,7 +492,7 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setUrlFilter({required List<dynamic> datas}) async {
+  Future<HttpError?> setUrlFilter({required List<UrlFilterEntry> datas}) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -472,7 +500,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.urlFilter.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -499,7 +532,9 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setDefaultFilter({required List<dynamic> datas}) async {
+  Future<HttpError?> setDefaultFilter({
+    required List<DefaultFilterEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -507,7 +542,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.defaultFilter.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -534,7 +574,9 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setMacDefaultFilter({required List<dynamic> datas}) async {
+  Future<HttpError?> setMacDefaultFilter({
+    required List<MacDefaultFilterEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -542,7 +584,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.macDefaultFilter.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -569,7 +616,9 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setUrlDefaultFilter({required List<dynamic> datas}) async {
+  Future<HttpError?> setUrlDefaultFilter({
+    required List<UrlDefaultFilterEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -577,7 +626,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.urlDefaultFilter.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -608,7 +662,9 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setSpeedLimit({required List<dynamic> datas}) async {
+  Future<HttpError?> setSpeedLimit({
+    required List<SpeedLimitEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -616,7 +672,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.speedLimit.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );
@@ -647,7 +708,9 @@ class FirewallApi extends ApiBase {
     );
   }
 
-  Future<HttpError?> setGameTraffic({required List<dynamic> datas}) async {
+  Future<HttpError?> setGameTraffic({
+    required List<GameTrafficEntry> datas,
+  }) async {
     final http = await client.dio();
     final response = await http.post(
       BaseHttpClient.cgi,
@@ -655,7 +718,12 @@ class FirewallApi extends ApiBase {
         client.commandData(
           cmd: Cmd.gameTraffic.value,
           method: 'POST',
-          extra: <String, dynamic>{'success': true, 'datas': datas},
+          extra: <String, dynamic>{
+            'success': true,
+            'datas': datas.map((entry) {
+              return entry.toJson();
+            }).toList(),
+          },
         ),
       ),
     );

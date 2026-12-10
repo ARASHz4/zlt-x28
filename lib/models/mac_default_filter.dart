@@ -1,7 +1,9 @@
 class MacDefaultFilterEntry {
-  const MacDefaultFilterEntry({this.acceptAll});
+  const MacDefaultFilterEntry({this.acceptAll, this.enableRule, this.ippro});
 
   final bool? acceptAll;
+  final bool? enableRule;
+  final String? ippro;
 
   static bool _on(dynamic value) {
     if (value == true || value == 1) {
@@ -14,6 +16,8 @@ class MacDefaultFilterEntry {
   factory MacDefaultFilterEntry.fromJson(Map<String, dynamic> json) {
     return MacDefaultFilterEntry(
       acceptAll: json['acceptAll'] == null ? null : _on(json['acceptAll']),
+      enableRule: json['enableRule'] == null ? null : _on(json['enableRule']),
+      ippro: json['ippro']?.toString(),
     );
   }
 
@@ -22,11 +26,25 @@ class MacDefaultFilterEntry {
     if (acceptAll != null) {
       result['acceptAll'] = acceptAll;
     }
+    if (enableRule != null) {
+      result['enableRule'] = enableRule;
+    }
+    if (ippro != null) {
+      result['ippro'] = ippro;
+    }
     return result;
   }
 
-  MacDefaultFilterEntry copyWith({bool? acceptAll}) {
-    return MacDefaultFilterEntry(acceptAll: acceptAll ?? this.acceptAll);
+  MacDefaultFilterEntry copyWith({
+    bool? acceptAll,
+    bool? enableRule,
+    String? ippro,
+  }) {
+    return MacDefaultFilterEntry(
+      acceptAll: acceptAll ?? this.acceptAll,
+      enableRule: enableRule ?? this.enableRule,
+      ippro: ippro ?? this.ippro,
+    );
   }
 }
 

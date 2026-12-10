@@ -347,11 +347,7 @@ class _FirewallPortForwardingScreenState
                 },
                 onApply: () {
                   context.read<FirewallBloc>().add(
-                    PortForwardApplied(
-                      _portForward.map((entry) {
-                        return entry.toJson();
-                      }).toList(),
-                    ),
+                    PortForwardApplied(_portForward),
                   );
                 },
                 busy: busy,

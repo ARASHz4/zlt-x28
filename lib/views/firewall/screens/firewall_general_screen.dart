@@ -4,6 +4,7 @@ import 'package:zlt_x28/extensions.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/firewall/bloc/firewall_bloc.dart';
 import 'package:zlt_x28/widgets/common/info_widgets.dart';
+import 'package:zlt_x28/models/dmz.dart';
 
 class FirewallGeneralScreen extends StatefulWidget {
   const FirewallGeneralScreen({super.key});
@@ -165,10 +166,12 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
                     const SizedBox(height: 12),
                     _applyButton(busy, () {
                       context.read<FirewallBloc>().add(
-                        DmzApplied(<String, dynamic>{
-                          'enabled': _dmzOn ? '1' : '0',
-                          'ip': _dmzIpController.text.trim(),
-                        }),
+                        DmzApplied(
+                          Dmz(
+                            enabled: _dmzOn ? '1' : '0',
+                            ip: _dmzIpController.text.trim(),
+                          ),
+                        ),
                       );
                     }),
                   ],
@@ -199,19 +202,15 @@ class _FirewallGeneralScreenState extends State<FirewallGeneralScreen> {
                     ),
                     const SizedBox(height: 12),
                     _applyButton(busy, () {
-                      final data =
-                          Map<String, dynamic>.from(
-                              state.remoteWebPort.toJson(),
-                            )
-                            ..remove('success')
-                            ..remove('cmd')
-                            ..remove('message');
-                      data['http_type'] = _httpTypeController.text.trim();
-                      data['remotePort'] = _remotePortController.text.trim();
-                      data['remoteHttpsPort'] = _remoteHttpsPortController.text
-                          .trim();
                       context.read<FirewallBloc>().add(
-                        RemoteWebPortApplied(data),
+                        RemoteWebPortApplied(
+                          state.remoteWebPort.copyWith(
+                            httpType: _httpTypeController.text.trim(),
+                            remotePort: _remotePortController.text.trim(),
+                            remoteHttpsPort: _remoteHttpsPortController.text
+                                .trim(),
+                          ),
+                        ),
                       );
                     }),
                   ],

@@ -73,7 +73,6 @@ void main() {
       final res = await api.login(username: username, password: password);
 
       expect(res.isSuccess, isTrue);
-      expect(res.data?.success, isTrue);
       expect((res.data?.sessionId ?? '').isNotEmpty, isTrue);
 
       await Hive.close();

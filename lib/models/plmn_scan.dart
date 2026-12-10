@@ -36,36 +36,30 @@ class PlmnEntry {
 }
 
 class PlmnScan {
-  const PlmnScan({
-    required this.raw,
-    required this.entries,
-    this.success,
-    this.cmd,
-    this.message,
-  });
+  const PlmnScan({required this.entries});
 
-  final Map<String, dynamic> raw;
   final List<PlmnEntry> entries;
-  final bool? success;
-  final int? cmd;
-  final String? message;
 
   factory PlmnScan.fromJson(
     Map<String, dynamic> json, {
     List<PlmnEntry> entries = const <PlmnEntry>[],
   }) {
-    return PlmnScan(
-      raw: json,
-      entries: entries,
-      success: json['success'] is bool ? json['success'] as bool : null,
-      cmd: json['cmd'] is int
-          ? json['cmd'] as int
-          : int.tryParse(json['cmd']?.toString() ?? ''),
-      message: json['message']?.toString(),
-    );
+    return PlmnScan(entries: entries);
   }
 
   Map<String, dynamic> toJson() {
-    return raw;
+    return <String, dynamic>{
+      'sccan_plmn_list': entries
+          .map((entry) {
+            return [
+              entry.status,
+              entry.name,
+              entry.field2,
+              entry.plmn,
+              entry.act,
+            ].join(',');
+          })
+          .join('|'),
+    };
   }
 }

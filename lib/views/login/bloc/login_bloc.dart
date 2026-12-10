@@ -95,7 +95,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     }
 
     final result = res.data!;
-    if (result.success != true || (result.sessionId ?? '').isEmpty) {
+    if ((result.sessionId ?? '').isEmpty) {
       emit(state.copyWith(loading: false, errorMessage: 'Login failed'));
       return;
     }
@@ -111,7 +111,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       auth: result.auth ?? '',
       userLevel: result.userLevel ?? '',
       language: event.languageCode.toUpperCase(),
-      rawLoginResponse: result.raw,
+      rawLoginResponse: result.toJson(),
       updatedAtIso: DateTime.now().toIso8601String(),
     );
     await _sessionStorage.save(session);

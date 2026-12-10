@@ -20,9 +20,7 @@ class _NoSessionAuthApi extends AuthApi {
     String isAutoUpgrade = '0',
     int subcmd = 0,
   }) async {
-    return HttpSuccess(
-      LoginResult(raw: const <String, dynamic>{'success': true}),
-    );
+    return HttpSuccess(LoginResult());
   }
 }
 
@@ -37,12 +35,7 @@ class _GoodAuthApi extends AuthApi {
     int subcmd = 0,
   }) async {
     return HttpSuccess(
-      LoginResult(
-        raw: const <String, dynamic>{'success': true},
-        success: true,
-        sessionId: 'test-session',
-        token: 'test-token',
-      ),
+      LoginResult(sessionId: 'test-session', token: 'test-token'),
     );
   }
 }

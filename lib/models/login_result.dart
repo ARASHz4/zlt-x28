@@ -1,9 +1,5 @@
 class LoginResult {
   const LoginResult({
-    required this.raw,
-    this.success,
-    this.cmd,
-    this.message,
     this.sessionId,
     this.token,
     this.auth,
@@ -14,10 +10,6 @@ class LoginResult {
     this.loginTime,
   });
 
-  final Map<String, dynamic> raw;
-  final bool? success;
-  final int? cmd;
-  final String? message;
   final String? sessionId;
   final String? token;
   final String? auth;
@@ -29,12 +21,6 @@ class LoginResult {
 
   factory LoginResult.fromJson(Map<String, dynamic> json) {
     return LoginResult(
-      raw: json,
-      success: json['success'] is bool ? json['success'] as bool : null,
-      cmd: json['cmd'] is int
-          ? json['cmd'] as int
-          : int.tryParse(json['cmd']?.toString() ?? ''),
-      message: json['message']?.toString(),
       sessionId: json['sessionId']?.toString(),
       token: json['token']?.toString(),
       auth: json['AUTH']?.toString(),
@@ -47,21 +33,47 @@ class LoginResult {
   }
 
   Map<String, dynamic> toJson() {
-    return raw;
+    final result = <String, dynamic>{};
+    if (sessionId != null) {
+      result['sessionId'] = sessionId;
+    }
+    if (token != null) {
+      result['token'] = token;
+    }
+    if (auth != null) {
+      result['AUTH'] = auth;
+    }
+    if (userLevel != null) {
+      result['user_level'] = userLevel;
+    }
+    if (loginFail != null) {
+      result['login_fail'] = loginFail;
+    }
+    if (loginFail2 != null) {
+      result['login_fail2'] = loginFail2;
+    }
+    if (loginTimes != null) {
+      result['login_times'] = loginTimes;
+    }
+    if (loginTime != null) {
+      result['login_time'] = loginTime;
+    }
+    return result;
   }
 
   String toDisplayString() {
     final lines = <String>[];
     void add(String label, Object? value) {
-      if (value == null) return;
-      final s = value.toString();
-      if (s.isEmpty) return;
-      lines.add('$label: $s');
+      if (value == null) {
+        return;
+      }
+      final text = value.toString();
+      if (text.isEmpty) {
+        return;
+      }
+      lines.add('$label: $text');
     }
 
-    add('success', success);
-    add('cmd', cmd);
-    add('message', message);
     add('sessionId', sessionId);
     add('AUTH', auth);
     add('user_level', userLevel);
@@ -69,8 +81,6 @@ class LoginResult {
     add('login_fail2', loginFail2);
     add('login_times', loginTimes);
     add('login_time', loginTime);
-
-    if (lines.isEmpty) return raw.toString();
     return lines.join('\n');
   }
 }

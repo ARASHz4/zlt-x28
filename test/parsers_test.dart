@@ -105,7 +105,6 @@ void main() {
     })!;
 
     expect(result.token, 'abc123token');
-    expect(result.cmd, 233);
   });
 
   test('nextLoginResponse parses token', () {

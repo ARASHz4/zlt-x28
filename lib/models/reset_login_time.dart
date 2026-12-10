@@ -1,31 +1,17 @@
 class ResetLoginTime {
-  const ResetLoginTime({
-    required this.raw,
-    this.success,
-    this.cmd,
-    this.token,
-    this.message,
-  });
+  const ResetLoginTime({this.token});
 
-  final Map<String, dynamic> raw;
-  final bool? success;
-  final int? cmd;
   final String? token;
-  final String? message;
 
   factory ResetLoginTime.fromJson(Map<String, dynamic> json) {
-    return ResetLoginTime(
-      raw: json,
-      success: json['success'] is bool ? json['success'] as bool : null,
-      cmd: json['cmd'] is int
-          ? json['cmd'] as int
-          : int.tryParse(json['cmd']?.toString() ?? ''),
-      token: json['token']?.toString(),
-      message: json['message']?.toString(),
-    );
+    return ResetLoginTime(token: json['token']?.toString());
   }
 
   Map<String, dynamic> toJson() {
-    return raw;
+    final result = <String, dynamic>{};
+    if (token != null) {
+      result['token'] = token;
+    }
+    return result;
   }
 }

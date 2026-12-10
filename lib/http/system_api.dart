@@ -1204,7 +1204,9 @@ class SystemApi extends ApiBase {
     }
     final text = response.data?.toString() ?? '';
     if (text.contains('"message":"NO_AUTH"')) {
-      SessionGuard.notifyExpired();
+      if (!SessionGuard.isSuppressed) {
+        SessionGuard.notifyExpired();
+      }
       return HttpFailure(httpErrorFromResponse(401, text));
     }
     return HttpSuccess(

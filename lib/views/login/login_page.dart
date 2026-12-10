@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zlt_x28/database/session_storage.dart';
 import 'package:zlt_x28/database/settings_storage.dart';
 import 'package:zlt_x28/extensions.dart';
+import 'package:zlt_x28/http/session_guard.dart';
 import 'package:zlt_x28/l10n/app_localizations.dart';
 import 'package:zlt_x28/views/home/home_shell.dart';
 import 'package:zlt_x28/views/login/bloc/login_bloc.dart';
@@ -53,7 +54,16 @@ class _LoginViewState extends State<_LoginView> {
   bool _didSyncControllers = false;
 
   @override
+  void initState() {
+    super.initState();
+    // While the login screen is up, session-expiry notifications must not
+    // trigger a spurious renewal/redirect cycle (e.g. after a failed login).
+    SessionGuard.suppress();
+  }
+
+  @override
   void dispose() {
+    SessionGuard.unsuppress();
     _ipController.dispose();
     _userController.dispose();
     _passController.dispose();

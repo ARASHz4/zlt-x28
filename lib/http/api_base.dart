@@ -64,7 +64,7 @@ class ApiBase {
       return null;
     }
 
-    if (isAuthError && notifySessionExpired) {
+    if (isAuthError && notifySessionExpired && !SessionGuard.isSuppressed) {
       SessionGuard.notifyExpired();
     }
 
